@@ -2,6 +2,14 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.6.1] - 2026-12-07
+
+### Security
+- Added `.github/codeql/codeql-config.yml` (excluding test/scratch/dist directories) and tuned `.github/workflows/security.yml` to CodeQL's default security suite.
+- Hardened upstream URL construction in `packages/patcher/src/proxy.ts` and `packages/patcher/src/proxy/googlePoolFailover.ts` (`buildSafeUpstreamUrl` enforcing single-slash relative paths and origin equality to prevent SSRF/host override).
+- Added prototype-pollution guards (`__proto__`, `constructor`, `prototype`) in `packages/gateway/src/reasoning-effort.ts`, `packages/gateway/src/config.ts`, and `packages/plugin/lib/updates.mjs`.
+- Fixed wildcard regex escaping in `packages/gateway/src/blocklist.ts` and eliminated polynomial ReDoS in `packages/shared/src/catalog.mjs` (`stripParenthesized`) and `packages/patcher/src/proxy.ts`.
+
 ## [1.6.0] - 2026-12-07
 
 ### Added

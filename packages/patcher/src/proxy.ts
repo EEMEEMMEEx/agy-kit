@@ -544,6 +544,19 @@ function hasSubagentTool(body: GeminiRequestBody): boolean {
   );
 }
 
+function buildSafeUpstreamUrl(rawPath: string | undefined, targetOrigin: string): URL {
+  const base = new URL(targetOrigin);
+  if (base.protocol !== 'https:' && base.protocol !== 'http:') {
+    throw new Error(`Unsupported upstream protocol: ${base.protocol}`);
+  }
+  const pathPart = typeof rawPath === 'string' && rawPath.startsWith('/') && !rawPath.startsWith('//') ? rawPath : '/';
+  const resolved = new URL(pathPart, base);
+  if (resolved.origin !== base.origin) {
+    throw new Error('Upstream URL origin mismatch');
+  }
+  return resolved;
+}
+
 /** Forward the native model catalog and add saved models; any upstream failure lists saved models only. */
 function forwardCloudCodeCatalog(
   req: http.IncomingMessage,
@@ -551,7 +564,7 @@ function forwardCloudCodeCatalog(
   body: Buffer,
   targetUrl: string,
 ): void {
-  const parsedUrl = new URL(req.url!, targetUrl);
+  const parsedUrl = buildSafeUpstreamUrl(req.url, targetUrl);
   const fwdHeaders = forwardingHeaders(req.headers);
   fwdHeaders['host'] = parsedUrl.host;
   fwdHeaders['content-length'] = String(body.length);
@@ -645,7 +658,7 @@ function forwardCloudCodeExperiments(
   targetUrl: string,
   roleIds: OrchestratorRoleIds,
 ): void {
-  const parsedUrl = new URL(req.url!, targetUrl);
+  const parsedUrl = buildSafeUpstreamUrl(req.url, targetUrl);
   const fwdHeaders = forwardingHeaders(req.headers);
   fwdHeaders['host'] = parsedUrl.host;
   fwdHeaders['content-length'] = String(body.length);
@@ -768,7 +781,7 @@ function forwardToGoogle(
   const targetUrl = isCloudCodeUrl
     ? cloudCodeOrigin || cloudCodeRouting?.resolve(req.headers) || 'https://daily-cloudcode-pa.googleapis.com'
     : 'https://generativelanguage.googleapis.com';
-  const parsedUrl = new URL(req.url!, targetUrl);
+  const parsedUrl = buildSafeUpstreamUrl(req.url, targetUrl);
 
   const headers = forwardingHeaders(req.headers);
   headers['host'] = parsedUrl.host;
@@ -1484,7 +1497,7 @@ function handleRequest(req: http.IncomingMessage, res: http.ServerResponse): voi
       log.info('[Proxy] Intercepting models list request');
 
       const targetUrl = 'https://generativelanguage.googleapis.com';
-      const parsedUrl = new URL(req.url!, targetUrl);
+      const parsedUrl = buildSafeUpstreamUrl(req.url, targetUrl);
       const mdlHeaders: Record<string, string | string[] | undefined> = {
         ...(req.headers as Record<string, string | string[] | undefined>),
       };
@@ -1666,8 +1679,8 @@ function handleRequest(req: http.IncomingMessage, res: http.ServerResponse): voi
     }
 
     // 4. Intercept standard generateContent / streamGenerateContent request
-    const generateMatch = req.url!.match(/\/(?:v1|v1beta)\/(models\/[^:]+):generateContent/);
-    const streamMatch = req.url!.match(/\/(?:v1|v1beta)\/(models\/[^:]+):streamGenerateContent/);
+    const generateMatch = req.url!.match(/\/(?:v1|v1beta)\/(models\/[^:/?#]+):generateContent/);
+    const streamMatch = req.url!.match(/\/(?:v1|v1beta)\/(models\/[^:/?#]+):streamGenerateContent/);
 
     const isGenerate = !!generateMatch;
     const isStandardStream = !!streamMatch;

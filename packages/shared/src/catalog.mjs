@@ -31,10 +31,24 @@ export const MODEL_PRICING_BASELINE = Object.freeze({
   'claude-sonnet-5-5': { input: 2, output: 10, cache: 0.1 },
 });
 
+function stripParenthesized(text) {
+  let out = '';
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '(') {
+      depth++;
+    } else if (ch === ')' && depth > 0) {
+      depth--;
+    } else if (depth === 0) {
+      out += ch;
+    }
+  }
+  return out;
+}
+
 export function normalizeModelKey(label) {
-  return String(label || '')
-    .toLowerCase()
-    .replace(/\([^)]*\)/g, '')
+  return stripParenthesized(String(label || '').toLowerCase())
     .trim()
     .replace(/\s+/g, '-')
     .replace(/(claude-(?:opus|sonnet|haiku)-\d+)\.(\d+)/, '$1-$2');

@@ -1,0 +1,11 @@
+name: "agy-kit CodeQL Config"
+
+disable-default-queries: false
+
+paths-ignore:
+  - "**/tests/**"
+  - "**/test/**"
+  - "**/__tests__/**"
+  - "**/scratch/**"
+  - "**/dist/**"
+  - "tests/**"

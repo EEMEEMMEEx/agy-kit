@@ -38,7 +38,13 @@ export function checkBlocked(providers: string | string[], model: string, conten
       return { blocked: true, reason: `Provider "${p}" is blocked` };
     }
   }
-  if (blocklist.blockedModels.some(p => model === p || model.includes(p) || model.startsWith(p.replace('*', '')) || (p.includes('*') && new RegExp('^' + p.replace(/\*/g, '.*') + '$').test(model)))) {
+  if (blocklist.blockedModels.some(p => {
+    const literalPrefix = p.replace(/\*/g, '');
+    if (model === p || model.includes(p) || (literalPrefix && model.startsWith(literalPrefix))) return true;
+    if (!p.includes('*')) return false;
+    const escaped = p.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*');
+    return new RegExp('^' + escaped + '$').test(model);
+  })) {
     return { blocked: true, reason: `Model "${model}" matches a blocked pattern` };
   }
   if (content && blocklist.contentPatterns.length > 0) {

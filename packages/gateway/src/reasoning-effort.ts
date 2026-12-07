@@ -110,7 +110,10 @@ export function getReasoningEffortConfig(): ReasoningEffortConfig {
   return _config;
 }
 
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 export function setModelReasoningEffort(model: string, effort: ReasoningEffort | null): boolean {
+  if (!model || UNSAFE_KEYS.has(model)) return false;
   if (!effort || effort === 'default') {
     delete _config.models[model];
   } else {
@@ -120,7 +123,10 @@ export function setModelReasoningEffort(model: string, effort: ReasoningEffort |
 }
 
 export function getEffortForModel(resolvedModel: string): ReasoningEffort | null {
-  return _config.models[resolvedModel] || null;
+  if (!resolvedModel || UNSAFE_KEYS.has(resolvedModel)) return null;
+  return Object.prototype.hasOwnProperty.call(_config.models, resolvedModel)
+    ? _config.models[resolvedModel]
+    : null;
 }
 
 export function reload(): void {

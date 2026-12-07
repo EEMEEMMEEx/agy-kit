@@ -186,9 +186,14 @@ export async function attemptGooglePoolFailover(
       let headers: http.OutgoingHttpHeaders;
       try {
         const origin = googleAccountEndpoint(lease.account, pool.apiUrl || cloudCodeOrigin);
-        target = new URL(req.url || '', origin);
+        const rawPath = req.url || '';
+        if (!rawPath.startsWith('/') || rawPath.startsWith('//')) {
+          throw new Error('Unsupported native generation path');
+        }
+        const baseOrigin = new URL(origin);
+        target = new URL(rawPath, baseOrigin);
         if (
-          target.origin !== new URL(origin).origin ||
+          target.origin !== baseOrigin.origin ||
           !/^\/v1internal:(?:streamGenerateContent|generateContent)$/.test(target.pathname)
         )
           throw new Error('Unsupported native generation path');

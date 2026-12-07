@@ -514,6 +514,7 @@ export function createUpdateCheckStore(
     const mergeLocalized = map => {
       if (!map || typeof map !== 'object') return;
       for (const [k, v] of Object.entries(map)) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
         if (typeof v === 'string' && v.trim() && (Object.hasOwn(localizedNotes, k) || Object.keys(localizedNotes).length < 16)) {
           localizedNotes[k] = v.slice(0, 12000);
         }

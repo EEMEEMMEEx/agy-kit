@@ -117,7 +117,10 @@ function createConfig() {
         apiKey: '',
         baseUrl: p.baseUrl,
         enabled: true,
-        models: p.models.reduce((acc, m) => { acc[m] = m; return acc; }, {} as Record<string, string>),
+        models: p.models.reduce((acc, m) => {
+          if (m !== '__proto__' && m !== 'constructor' && m !== 'prototype') acc[m] = m;
+          return acc;
+        }, {} as Record<string, string>),
       } as ProviderConfig));
       this.providers = buildProviders(this.providerPriority, localProviders);
       fs.writeFileSync(dataFile('local-providers.json'), JSON.stringify(localProviders, null, 2), 'utf8');
