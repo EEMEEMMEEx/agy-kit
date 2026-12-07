@@ -213,6 +213,7 @@
   </style>
 </head>
 <body>
+  <button class="theme-btn" id="langBtn" aria-label="Switch language" style="right:64px;width:auto;padding:0 10px;font:600 11px/1 var(--font);color:var(--text);">EN</button>
   <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">
     <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
@@ -221,11 +222,11 @@
 
   <div class="container">
     <div class="mark">
-      <img src="/antigravity-logo.png" alt="Antigravity Model Gateway">
+      <img src="/agy-kit-logo.svg" alt="agy-kit Model Gateway">
     </div>
 
-    <h1>Antigravity</h1>
-    <p class="sub">Model Gateway · antigravity-add-model</p>
+    <h1>agy-kit</h1>
+    <p class="sub" id="loginSub">Model Gateway · agy-kit</p>
 
     <div class="error" id="error"></div>
 
@@ -267,6 +268,34 @@
       icon.innerHTML = document.documentElement.getAttribute('data-theme') === 'light' ? moonPath : sunPath;
     };
     updateIcon();
+
+    const loginI18n = {
+      en: { btn: 'EN', sub: 'Model Gateway · agy-kit', user: 'Username', pass: 'Password', submit: 'Sign in' },
+      th: { btn: 'ไทย', sub: 'เกตเวย์โมเดล · agy-kit', user: 'ชื่อผู้ใช้', pass: 'รหัสผ่าน', submit: 'เข้าสู่ระบบ' },
+    };
+    const langBtn = document.getElementById('langBtn');
+    const applyLoginLang = (lang) => {
+      const code = lang === 'th' ? 'th' : 'en';
+      const d = loginI18n[code];
+      document.documentElement.lang = code;
+      document.documentElement.setAttribute('data-lang', code);
+      try { localStorage.setItem('agy-kit-lang', code); } catch {}
+      if (langBtn) langBtn.textContent = d.btn;
+      const sub = document.getElementById('loginSub');
+      if (sub) sub.textContent = d.sub;
+      const u = document.getElementById('username');
+      if (u) u.placeholder = d.user;
+      const p = document.getElementById('password');
+      if (p) p.placeholder = d.pass;
+      const s = document.querySelector('#submitBtn span');
+      if (s) s.textContent = d.submit;
+    };
+    if (langBtn) {
+      langBtn.addEventListener('click', () => {
+        applyLoginLang(document.documentElement.getAttribute('data-lang') === 'th' ? 'en' : 'th');
+      });
+    }
+    try { if (localStorage.getItem('agy-kit-lang') === 'th') applyLoginLang('th'); } catch {}
 
     btn.addEventListener('click', () => {
       const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';

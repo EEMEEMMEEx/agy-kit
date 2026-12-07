@@ -2,6 +2,12 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.5.0] - 2026-12-07
+
+### Added
+- Thai (`TH`) i18n localization (`EN / ไทย` toggle persisted in `localStorage`) for Gateway Dashboard (`index.html`) and Sign-in (`login.html`).
+- Playwright E2E visual & responsive test suite (`tests/e2e/dashboard.playwright.test.mjs` via `npm run test:ui`) verifying real Dark/Light theme rendering, Obsidian–Gold–Cyan tokens, SVG logo loading, Thai i18n switching, zero page errors, and responsive sidebar collapse.
+
 ## [1.4.1] - 2026-12-07
 
 ### Fixed

@@ -87,6 +87,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;left:7px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:var(--text3);pointer-events:none"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input type="text" id="globalSearch" placeholder="Search (/)..." onkeydown="if(event.key==='Enter')searchAll()" style="width:100%;padding:5px 8px 5px 26px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:12px;font-family:var(--font);outline:none">
       </div>
+      <button type="button" class="lang-toggle-btn" id="agyKitLangToggle" title="Switch language (EN / ไทย)" aria-label="Switch language" onclick="toggleAgyKitLanguage()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span id="agyKitLangLabel">EN</span>
+      </button>
       <button type="button" class="theme-toggle-btn" id="agyKitThemeToggle" title="Toggle theme" aria-label="Toggle light or dark theme" onclick="(function(){const r=document.documentElement;const next=r.getAttribute('data-theme')==='light'?'dark':'light';r.setAttribute('data-theme',next);try{localStorage.setItem('agy-kit-theme',next);}catch{}})()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       </button>
@@ -897,6 +901,48 @@
 
 <script>
 try{const savedTheme=localStorage.getItem('agy-kit-theme');if(savedTheme==='light'||savedTheme==='dark')document.documentElement.setAttribute('data-theme',savedTheme);}catch{}
+const AGY_KIT_I18N={
+  en:{
+    langLabel:'EN',search:'Search (/)...',collapse:'Collapse',refresh:'Refresh',running:'Running',
+    nav:{dashboard:'Dashboard',requests:'Requests',config:'Config',models:'Models',browse:'Browse Models',cost:'Cost',log:'Live Log',history:'History',sessions:'Sessions','model-options':'Model Options'},
+    sub:{dashboard:'Overview & stats',requests:'Recent proxy traffic',config:'Providers & settings',models:'Active routing matrix',browse:'Discover upstream models',cost:'Token & spend analytics',log:'Real-time gateway log',history:'Stored request history',sessions:'Conversation sessions','model-options':'Reasoning & compaction'}
+  },
+  th:{
+    langLabel:'ไทย',search:'ค้นหา (/)...',collapse:'ย่อแถบข้าง',refresh:'รีเฟรช',running:'กำลังทำงาน',
+    nav:{dashboard:'แดชบอร์ด',requests:'คำขอ',config:'ตั้งค่า',models:'โมเดล',browse:'ค้นหาโมเดล',cost:'ค่าใช้จ่าย',log:'ล็อกสด',history:'ประวัติ',sessions:'เซสชัน','model-options':'ตัวเลือกโมเดล'},
+    sub:{dashboard:'ภาพรวมและสถิติ',requests:'รายการคำขอล่าสุด',config:'ผู้ให้บริการและการตั้งค่า',models:'ตารางเส้นทางโมเดล',browse:'ค้นหาโมเดลจากผู้ให้บริการ',cost:'วิเคราะห์โทเค็นและค่าใช้จ่าย',log:'บันทึกการทำงานแบบเรียลไทม์',history:'ประวัติคำขอที่บันทึกไว้',sessions:'เซสชันการสนทนา','model-options':'การคิดวิเคราะห์และบีบอัดบริบท'}
+  }
+};
+function setAgyKitLanguage(lang){
+  const code=lang==='th'?'th':'en';
+  const dict=AGY_KIT_I18N[code];
+  document.documentElement.lang=code;
+  document.documentElement.setAttribute('data-lang',code);
+  try{localStorage.setItem('agy-kit-lang',code);}catch{}
+  const label=document.getElementById('agyKitLangLabel');
+  if(label)label.textContent=dict.langLabel;
+  const search=document.getElementById('globalSearch');
+  if(search)search.placeholder=dict.search;
+  const collapseSpan=document.querySelector('.sidebar-toggle span');
+  if(collapseSpan)collapseSpan.textContent=dict.collapse;
+  document.querySelectorAll('.nav-item[data-tab]').forEach((item)=>{
+    const tab=item.getAttribute('data-tab');
+    const span=item.querySelector('span:not(.badge)');
+    if(tab&&span&&dict.nav[tab])span.textContent=dict.nav[tab];
+  });
+  const activeTab=document.querySelector('.nav-item.active')?.getAttribute('data-tab')||'dashboard';
+  const titleEl=document.getElementById('pageTitle');
+  const subEl=document.getElementById('pageSubtitle');
+  if(titleEl&&dict.nav[activeTab])titleEl.textContent=dict.nav[activeTab];
+  if(subEl&&dict.sub[activeTab])subEl.textContent=dict.sub[activeTab];
+}
+function toggleAgyKitLanguage(){
+  const cur=document.documentElement.getAttribute('data-lang')==='th'?'th':'en';
+  setAgyKitLanguage(cur==='th'?'en':'th');
+}
+window.setAgyKitLanguage=setAgyKitLanguage;
+window.toggleAgyKitLanguage=toggleAgyKitLanguage;
+try{const savedLang=localStorage.getItem('agy-kit-lang');if(savedLang==='th')setAgyKitLanguage('th');}catch{}
 const API = '';
 let eventSource = null;
 const logBuf = [];
