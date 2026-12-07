@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
-    "jsdom": "^26.1.0",
+    "jsdom": "^31.0.1",
     "tsx": "^4.22.3",
     "typescript": "^5.7.0"
   },
