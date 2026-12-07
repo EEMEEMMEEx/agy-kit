@@ -2,6 +2,14 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.6.2] - 2026-12-07
+
+### Security
+- Fixed exponential ReDoS in `POSIX_OR_REL_PATH_RE` (`packages/plugin/lib/translator.mjs`).
+- Eliminated shell argument interpolation in `headlessQuitAndInstall` (`packages/patcher/src/updater.ts`) by passing paths as positional `sh -c` arguments.
+- Replaced `Math.random()` with Web Crypto (`crypto.randomUUID` / `getRandomValues`) for account ID generation in `packages/patcher/src/customPreload.ts`.
+- Added pattern length guard (`<=256`) for content blocklist regexes in `packages/gateway/src/blocklist.ts`.
+
 ## [1.6.1] - 2026-12-07
 
 ### Security

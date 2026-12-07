@@ -49,6 +49,7 @@ export function checkBlocked(providers: string | string[], model: string, conten
   }
   if (content && blocklist.contentPatterns.length > 0) {
     for (const pattern of blocklist.contentPatterns) {
+      if (typeof pattern !== 'string' || !pattern || pattern.length > 256) continue;
       try {
         if (new RegExp(pattern, 'i').test(content)) {
           return { blocked: true, reason: `Content matches blocked pattern: ${pattern}` };

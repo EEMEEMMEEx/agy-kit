@@ -188,23 +188,28 @@ function headlessQuitAndInstall(downloadedFilePath: string): void {
     const appPath = process.env.APPIMAGE || process.execPath;
     const args = ['--ozone-platform=headless', '--headless', '--disable-gpu', '--no-sandbox'];
     let script = '';
+    let shArgs: string[];
     if (downloadedFilePath) {
       console.log(`[AutoUpdater] Will manually replace ${appPath} with ${downloadedFilePath}`);
       script = `
-        while kill -0 ${currentPid} 2>/dev/null; do sleep 0.5; done
-        cp -f "${downloadedFilePath}" "${appPath}"
-        chmod +x "${appPath}"
-        "${appPath}" ${args.join(' ')}
+        pid="$1"; src="$2"; dst="$3"; shift 3
+        while kill -0 "$pid" 2>/dev/null; do sleep 0.5; done
+        cp -f "$src" "$dst"
+        chmod +x "$dst"
+        exec "$dst" "$@"
       `;
+      shArgs = ['-c', script, '_', String(currentPid), downloadedFilePath, appPath, ...args];
     } else {
       console.warn('[AutoUpdater] No downloaded file path found, relaunching without update.');
       script = `
-        while kill -0 ${currentPid} 2>/dev/null; do sleep 0.5; done
+        pid="$1"; dst="$2"; shift 2
+        while kill -0 "$pid" 2>/dev/null; do sleep 0.5; done
         sleep 3
-        "${appPath}" ${args.join(' ')}
+        exec "$dst" "$@"
       `;
+      shArgs = ['-c', script, '_', String(currentPid), appPath, ...args];
     }
-    const child = spawn('sh', ['-c', script], {
+    const child = spawn('sh', shArgs, {
       detached: true,
       stdio: 'ignore',
       env: { ...process.env, ELECTRON_OZONE_PLATFORM_HINT: 'headless' },

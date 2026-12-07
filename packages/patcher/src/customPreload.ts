@@ -367,7 +367,15 @@ window.addEventListener('DOMContentLoaded', () => {
     list.id = 'agy-google-accounts-list';
     const editor = element('div');
     const status = statusNode();
-    const randomId = () => `account-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    const randomId = () => {
+      const rand =
+        typeof globalThis.crypto?.randomUUID === 'function'
+          ? globalThis.crypto.randomUUID().replace(/-/g, '').slice(0, 12)
+          : Array.from(globalThis.crypto.getRandomValues(new Uint8Array(6)), (b) =>
+              b.toString(16).padStart(2, '0'),
+            ).join('');
+      return `account-${Date.now()}-${rand}`;
+    };
     const addAccount = (account: GoogleAccountEntry) => {
       if (!account.id || (!account.refreshToken && !account.accessToken))
         throw new Error('An account needs an ID and a refresh token or access token.');
