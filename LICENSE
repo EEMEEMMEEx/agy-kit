@@ -1,0 +1,13 @@
+agy-kit Dual License & Attribution Notice
+
+This repository consolidates components from multiple open-source projects:
+
+1. Root workspace, packages/shared, packages/cli, packages/plugin (derived from
+   WhiteBr1ck/agy-powertools), and packages/gateway (derived from
+   vahapogut/antigravity-add-model/gateway):
+   Licensed under the MIT License. See packages/plugin/LICENSE and
+   packages/gateway/LICENSE.upstream for full MIT license terms.
+
+2. packages/patcher (derived from vahapogut/antigravity-add-model):
+   Licensed under the Apache License, Version 2.0. See packages/patcher/LICENSE
+   for full Apache-2.0 license terms.

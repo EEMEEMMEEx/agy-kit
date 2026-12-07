@@ -1,0 +1,52 @@
+# Changelog
+
+All notable changes to `agy-kit` are documented in this file.
+
+## [1.4.0] - 2026-12-07
+
+### Added
+- Unified Data Layer (`packages/shared/src/catalog.mjs`) consolidating AI provider presets, model baseline pricing, and user overrides (`kit-config.json`), with atomic projection into Gateway `pricing.json` and Plugin `ai-providers.json` via `agy-kit config <providers|pricing|sync>`.
+
+## [1.3.0] - 2026-12-07
+
+### Added
+- Unified **agy-kit Control Center** card inside the Sidecar Panel (`packages/plugin/lib/sidecar-ui.mjs`) displaying live Model Gateway (`:51000`) and Local Proxy / Patcher (`:50999`) status with direct Dashboard launch and authenticated `GET /api/kit-status` endpoint.
+
+## [1.2.0] - 2026-12-07
+
+### Added
+- End-to-end `agy-kit update apply` orchestrator (`packages/cli/src/updater.mjs`) executing `patch restore → git update → build → plugin install → patch apply` under the shared `agy-kit-patch.lock`, with `--dry-run`, `--json`, `--skip-patch`, `--skip-plugin`, and GitHub Releases version checking.
+
+## [1.1.2] - 2026-12-07
+
+### Changed
+- Synced UI design tokens (`design-tokens.mjs`), Gateway Dashboard (`dashboard.css`, `login.html`), and Custom Models Manager (`customPreload.ts`) to the Obsidian Carbon + Champagne Gold + Liquid Cyan brand palette (removing all legacy purple accents).
+
+## [1.1.1] - 2026-12-07
+
+### Changed
+- Upgraded `agy-kit` vector SVG logo to a luxury futuristic Obsidian Carbon + Champagne Titanium Gold + Liquid Cyan design with 3D faceted monolith, precision horology orbital ticks, and levitating diamond core.
+
+## [1.1.0] - 2026-12-07
+
+### Added
+- Unified `agy-kit` vector SVG logo (`assets/logo.svg`, Deep Slate + Cyan-to-Emerald `#06B6D4 → #10B981` palette) synced across `README.md`, `packages/plugin`, and `packages/gateway` dashboard.
+
+## [1.0.1] - 2026-12-07
+
+### Fixed
+- Increased WebSocket probe timeout headroom in `packages/plugin/tests/runtime-control.test.mjs` (`400ms` → `1200ms`) so full parallel `npm run test:plugin` runs pass deterministically under Windows CPU load.
+
+## [1.0.0] - 2026-12-07
+
+### Added
+- Unified npm monorepo workspace (`packages/shared`, `packages/cli`, `packages/plugin`, `packages/patcher`, `packages/gateway`) consolidating `agy-powertools` (`v2.19.15`) and `antigravity-add-model` (`v2.0.2`).
+- Single `agy-kit` CLI router supporting `install`, `uninstall`, `plugin`, `patch`, `gateway`, `proxy`, `ide`, `mcp`, `doctor`, `update`, and `migrate`.
+- Unified cross-platform installers (`install.ps1` for Windows, `install.sh` for Linux/macOS/WSL) with Node `>=22.13` and bundled `agy-node` fallback.
+- Non-destructive, idempotent `agy-kit migrate` engine upgrading existing `agy-powertools` and `antigravity-add-model` installations without losing configs, `app.asar` backups, or gateway SQLite history.
+- Shared `agy-kit` Design System (`packages/shared/src/design-tokens.mjs` + emoji-free vector SVG `icons.mjs`), Dark/Light theme toggle for Gateway Dashboard, and unified styling for Custom Models & Fleet Manager.
+- Release pipeline (`scripts/release.mjs`) with single-version enforcement, checksum manifest generation, and cross-platform GitHub Actions CI.
+
+### Fixed
+- Eliminated duplicate composer `contextRing` rendering by yielding `contextUsagePreload.ts` automatically when `packages/plugin` owns composer telemetry.
+- Added shared `agy-kit-patch.lock` coordination between `deploy.mjs` and `launcher.mjs` to prevent Antigravity auto-relaunch during `app.asar` patching.

@@ -1,0 +1,16 @@
+{
+  "name": "@agy-kit/shared",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./version": "./src/version.mjs",
+    "./paths": "./src/paths.mjs",
+    "./fs-resilience": "./src/fs-resilience.mjs",
+    "./node-runtime": "./src/node-runtime.mjs",
+    "./design-tokens": "./src/design-tokens.mjs",
+    "./icons": "./src/icons.mjs",
+    "./catalog": "./src/catalog.mjs"
+  }
+}

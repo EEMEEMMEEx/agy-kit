@@ -1,0 +1,12 @@
+{
+  "name": "@agy-kit/cli",
+  "version": "1.4.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "agy-kit": "./bin/agy-kit.mjs"
+  },
+  "dependencies": {
+    "@agy-kit/shared": "*"
+  }
+}

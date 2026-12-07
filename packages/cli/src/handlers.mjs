@@ -1,0 +1,263 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import {
+  devToolsPortFile,
+  gatewayDataDir,
+  getRootDir,
+  isLockActive,
+  kitPaths,
+  legacyPowertoolsPaths,
+  patcherStateHome,
+  readKitConfig,
+  resolveUnifiedPricing,
+  syncKitConfigToTargets,
+  UNIFIED_PROVIDERS,
+} from '../../shared/src/index.mjs';
+import { migrateInstallation, parseMigrateArgs } from './migrate.mjs';
+import { applyKitUpdate, parseUpdateApplyArgs } from './updater.mjs';
+
+export function defaultSpawnNode(scriptPath, args = [], { cwd = getRootDir(), env = process.env } = {}) {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, [scriptPath, ...args], {
+      cwd,
+      env,
+      stdio: 'inherit',
+      windowsHide: true,
+    });
+    child.on('error', (err) => {
+      console.error(err.message);
+      resolve(1);
+    });
+    child.on('exit', (code) => resolve(code ?? 1));
+  });
+}
+
+function resolvePackagePath(...parts) {
+  return path.join(getRootDir(), 'packages', ...parts);
+}
+
+export function createDefaultHandlers({ spawnNode = defaultSpawnNode } = {}) {
+  const runScript = (pkg, relScript, args = []) => {
+    const scriptPath = resolvePackagePath(pkg, relScript);
+    const cwd = resolvePackagePath(pkg);
+    return spawnNode(scriptPath, args, { cwd });
+  };
+
+  async function pluginHandler(args, { stdout, stderr }) {
+    const [sub, ...rest] = args;
+    const map = {
+      install: 'scripts/install.mjs',
+      uninstall: 'scripts/uninstall.mjs',
+      sync: 'scripts/sync.mjs',
+      preview: 'scripts/native-preview.mjs',
+      'fork-session': 'scripts/fork-session.mjs',
+    };
+    if (sub === 'status') {
+      const kit = kitPaths();
+      const legacy = legacyPowertoolsPaths();
+      const status = {
+        kitInstalled: fs.existsSync(path.join(kit.pluginDir, 'plugin.json')),
+        legacyPowertoolsInstalled: fs.existsSync(path.join(legacy.pluginDir, 'plugin.json')),
+        devToolsPortFileExists: fs.existsSync(devToolsPortFile()),
+        patchLockActive: isLockActive(kit.patchLockFile),
+      };
+      stdout(JSON.stringify(status, null, 2));
+      return 0;
+    }
+    if (!sub || !(sub in map)) {
+      stderr('Usage: agy-kit plugin <install|uninstall|status|sync|preview|fork-session> [args...]');
+      return 1;
+    }
+    return runScript('plugin', map[sub], rest);
+  }
+
+  async function patchHandler(args, { stderr }) {
+    const [sub, ...rest] = args;
+    if (sub === 'apply') return runScript('patcher', 'scripts/deploy.mjs', rest);
+    if (sub === 'check') return runScript('patcher', 'scripts/deploy.mjs', ['--check', ...rest]);
+    if (sub === 'restore') return runScript('patcher', 'scripts/deploy.mjs', ['--restore', ...rest]);
+    stderr('Usage: agy-kit patch <apply|check|restore> [--resources PATH] [--patch-language-server]');
+    return 1;
+  }
+
+  async function gatewayHandler(args) {
+    return runScript('patcher', 'scripts/gateway.mjs', args);
+  }
+
+  async function proxyHandler(args, { stderr }) {
+    const [sub, ...rest] = args;
+    if (!sub || !['start', 'stop', 'status'].includes(sub)) {
+      stderr('Usage: agy-kit proxy <start|stop|status> [args...]');
+      return 1;
+    }
+    return runScript('patcher', 'scripts/desktop-service.mjs', [sub, ...rest]);
+  }
+
+  async function ideHandler(args, { stderr }) {
+    const [sub, ...rest] = args;
+    if (sub === 'mcp') return runScript('patcher', 'scripts/ide-mcp.mjs', rest);
+    if (!sub || !['check', 'apply', 'restore', 'status', 'launch'].includes(sub)) {
+      stderr('Usage: agy-kit ide <check|apply|restore|status|launch|mcp> [args...]');
+      return 1;
+    }
+    return runScript('patcher', 'scripts/ide.mjs', [sub, ...rest]);
+  }
+
+  async function mcpHandler(args, { stderr }) {
+    const [sub, ...rest] = args;
+    if (sub === 'model-delegation') return runScript('patcher', 'scripts/model-delegation-mcp.mjs', rest);
+    if (sub === 'external-agent') return runScript('plugin', 'scripts/external-agent-mcp.mjs', rest);
+    stderr('Usage: agy-kit mcp <model-delegation|external-agent> [args...]');
+    return 1;
+  }
+
+  async function doctorHandler(args, { stdout }) {
+    if (args.includes('--repair')) {
+      return runScript('patcher', 'scripts/deploy.mjs', args.filter((a) => a !== '--repair'));
+    }
+    const kit = kitPaths();
+    const legacy = legacyPowertoolsPaths();
+    stdout(
+      JSON.stringify(
+        {
+          kitPluginInstalled: fs.existsSync(path.join(kit.pluginDir, 'plugin.json')),
+          legacyPowertoolsInstalled: fs.existsSync(path.join(legacy.pluginDir, 'plugin.json')),
+          patcherStateHome: patcherStateHome(),
+          gatewayDataDir: gatewayDataDir(),
+          patchLockActive: isLockActive(kit.patchLockFile),
+        },
+        null,
+        2,
+      ),
+    );
+    return runScript('patcher', 'scripts/doctor.mjs', args);
+  }
+
+  async function updateHandler(args, { stdout, stderr }) {
+    const [sub, ...rest] = args;
+    if (sub === 'apply') {
+      const opts = parseUpdateApplyArgs(rest);
+      const result = await applyKitUpdate(opts);
+      if (opts.json) {
+        stdout(JSON.stringify(result, null, 2));
+      } else {
+        const mode = result.dryRun ? '[DRY-RUN] ' : '';
+        const summary = result.steps.map((s) => `${s.id}:${s.status}`).join(' -> ');
+        stdout(`${mode}agy-kit update apply (${result.ok ? 'OK' : `FAILED at ${result.failedStep}`}): ${summary}`);
+      }
+      return result.ok ? 0 : 1;
+    }
+    if (!sub || !['check', 'prepare'].includes(sub)) {
+      stderr('Usage: agy-kit update <check|prepare|apply> [args...]');
+      return 1;
+    }
+    return runScript('patcher', 'scripts/update-preflight.mjs', [sub, ...rest]);
+  }
+
+  async function installHandler(args, io) {
+    const wantsPlugin = args.includes('--plugin');
+    const wantsPatch = args.includes('--patch');
+    const wantsGateway = args.includes('--gateway');
+    const wantsAll = args.includes('--all') || (!wantsPlugin && !wantsPatch && !wantsGateway);
+    const passthrough = args.filter((a) => !['--all', '--plugin', '--patch', '--gateway'].includes(a));
+
+    if (wantsAll || wantsPlugin) {
+      const code = await pluginHandler(['install', ...passthrough], io);
+      if (code !== 0) return code;
+    }
+    if (wantsAll || wantsPatch) {
+      const code = await patchHandler(['apply', ...passthrough], io);
+      if (code !== 0) return code;
+    }
+    if (wantsGateway) {
+      const code = await gatewayHandler(['setup', ...passthrough], io);
+      if (code !== 0) return code;
+    }
+    return 0;
+  }
+
+  async function uninstallHandler(args, io) {
+    const wantsPlugin = args.includes('--plugin');
+    const wantsPatch = args.includes('--patch');
+    const wantsAll = args.includes('--all') || (!wantsPlugin && !wantsPatch);
+    const passthrough = args.filter((a) => !['--all', '--plugin', '--patch'].includes(a));
+
+    if (wantsAll || wantsPatch) {
+      const code = await patchHandler(['restore', ...passthrough], io);
+      if (code !== 0) return code;
+    }
+    if (wantsAll || wantsPlugin) {
+      const code = await pluginHandler(['uninstall', ...passthrough], io);
+      if (code !== 0) return code;
+    }
+    return 0;
+  }
+
+  async function migrateHandler(args, { stdout }) {
+    const opts = parseMigrateArgs(args);
+    const result = migrateInstallation(opts);
+    if (opts.json) {
+      stdout(JSON.stringify(result, null, 2));
+      return 0;
+    }
+    if (result.nothingToMigrate) {
+      stdout('No legacy agy-powertools or antigravity-add-model installation found. Nothing to migrate.');
+      return 0;
+    }
+    const mode = result.dryRun ? '[DRY-RUN] ' : '';
+    stdout(
+      `${mode}agy-kit migration summary:\n` +
+        `  - agy-powertools: detected=${result.powertools.detected}, copied=${result.powertools.copied}, skipped=${result.powertools.skipped}, configUpdated=${result.powertools.configUpdated}\n` +
+        `  - antigravity-add-model: detected=${result.addModel.detected}, preservedInPlace=${result.addModel.preservedInPlace}, deployments=${result.addModel.deploymentCount}, gatewayFiles=${result.addModel.gatewayFileCount}`,
+    );
+    return 0;
+  }
+
+  async function configHandler(args, { stdout, stderr }) {
+    const [sub, ...rest] = args;
+    const asJson = rest.includes('--json');
+    if (sub === 'providers') {
+      if (asJson) {
+        stdout(JSON.stringify(UNIFIED_PROVIDERS, null, 2));
+      } else {
+        stdout(UNIFIED_PROVIDERS.map((p) => `${p.id.padEnd(13)} ${p.label} (${p.apiFormat})`).join('\n'));
+      }
+      return 0;
+    }
+    if (sub === 'pricing') {
+      const model = rest.find((a) => !a.startsWith('-')) || '';
+      const pIdx = rest.indexOf('--provider');
+      const provider = pIdx >= 0 ? rest[pIdx + 1] : '';
+      const cfg = readKitConfig();
+      const resolved = resolveUnifiedPricing({ model, provider, overrides: cfg.pricingOverrides });
+      stdout(JSON.stringify(resolved, null, 2));
+      return resolved ? 0 : 1;
+    }
+    if (sub === 'sync') {
+      const dryRun = rest.includes('--dry-run');
+      const hIdx = rest.indexOf('--home');
+      const home = hIdx >= 0 ? rest[hIdx + 1] : undefined;
+      const result = syncKitConfigToTargets({ home, dryRun });
+      stdout(JSON.stringify(result, null, 2));
+      return 0;
+    }
+    stderr('Usage: agy-kit config <providers|pricing <model>|sync [--dry-run]> [--json]');
+    return 1;
+  }
+
+  return {
+    install: installHandler,
+    uninstall: uninstallHandler,
+    plugin: pluginHandler,
+    patch: patchHandler,
+    gateway: gatewayHandler,
+    proxy: proxyHandler,
+    ide: ideHandler,
+    mcp: mcpHandler,
+    doctor: doctorHandler,
+    config: configHandler,
+    update: updateHandler,
+    migrate: migrateHandler,
+  };
+}

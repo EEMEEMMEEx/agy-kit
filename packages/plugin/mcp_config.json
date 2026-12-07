@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "external": {
+      "command": "node",
+      "args": ["./scripts/external-agent-mcp.mjs"],
+      "env": {
+        "NODE_USE_ENV_PROXY": "0"
+      }
+    }
+  }
+}

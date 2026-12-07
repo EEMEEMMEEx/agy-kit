@@ -1,0 +1,111 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { runMacSwitch } from '../lib/mac-switch-worker.mjs';
+
+function fixture(t) {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'agy-mac-switch-')));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const profile = join(dir, 'Profile');
+  mkdirSync(profile);
+  const id = '11111111-2222-3333-4444-555555555555', email = 'alpha@example.com', hash = 'ABCDEF123456';
+  const pendingSwitch = { switchId: id, targetId: 'acct-one', targetEmail: email, profileDir: profile };
+  const stateFile = join(dir, 'accounts.json'), receiptFile = join(dir, 'relaunch-ack.json');
+  writeFileSync(stateFile, JSON.stringify({ pendingSwitch }));
+  const env = {
+    AGY_SWITCH_ID: id, AGY_SWITCH_ACCOUNT_ID: 'acct-one', AGY_SWITCH_EMAIL: email, AGY_SWITCH_HASH: hash,
+    AGY_SWITCH_DATA_DIR: dir, AGY_SWITCH_PROFILE_DIR: profile, AGY_RELAUNCH_TARGET: '/Applications/Antigravity.app',
+    AGY_ONBOARDING_EMAIL: email, AGY_ONBOARDING_GCP_TOS: 'false'
+  };
+  const events = [];
+  const desktop = { exists: true, email: 'beta@example.com', hash: '000000000000' };
+  const vault = {
+    restoreToActive(accountId, opts) {
+      events.push('restore');
+      assert.equal(accountId, pendingSwitch.targetId);
+      assert.deepEqual(opts, { expectedEmail: email, expectedHash: hash });
+      Object.assign(desktop, { email, hash: hash.toLowerCase() });
+      return { ok: true };
+    },
+    inspectActive() { events.push('verify'); return desktop; }
+  };
+  const ownProcess = ' 321 /Applications/Antigravity.app/Contents/MacOS/Antigravity\n';
+  const deps = { env, createVault: () => vault, ownPid: 321, readProcesses: () => ownProcess };
+  const receipt = () => JSON.parse(readFileSync(receiptFile, 'utf8'));
+  return { deps, events, receipt, id, email, profile, desktop, vault, receiptFile, stateFile, ownProcess };
+}
+
+test('macOS restores once old writers exit and confirms only after a separate successful launch', t => {
+  const f = fixture(t);
+  const profileFile = join(f.profile, 'app_storage.json'), scope = join(f.profile, 'credential-user-scope');
+  writeFileSync(profileFile, JSON.stringify({ setting: true }));
+  writeFileSync(scope, 'fixture scope');
+  f.deps.readProcesses = () => {
+    f.events.push('no-writers');
+    return f.ownProcess + ' 234 /usr/bin/other\n 235 \n';
+  };
+  runMacSwitch('restore', f.deps);
+  assert.deepEqual(f.events, ['no-writers', 'restore', 'verify']);
+  assert.equal(f.desktop.email, f.email);
+  assert.equal(f.receipt().state, 'restored');
+  assert.equal(f.receipt().appliedSwitchId, undefined);
+  assert.deepEqual(JSON.parse(readFileSync(profileFile, 'utf8')), {
+    setting: true, 'agy.onboarding.lastLoginUsername': f.email, 'agy.onboarding.lastLoginIsGcpTos': 'false'
+  });
+  assert.equal(readFileSync(scope, 'utf8'), 'fixture scope');
+  runMacSwitch('launched', f.deps);
+  assert.equal(f.receipt().appliedSwitchId, f.id);
+  assert.equal(f.receipt().state, 'launched');
+  assert.equal(f.receipt().ok, true);
+});
+
+test('macOS leaves newer switches and their receipts untouched', t => {
+  const f = fixture(t);
+  writeFileSync(f.stateFile, JSON.stringify({ pendingSwitch: { switchId: 'a-new-request' } }));
+  assert.throws(() => runMacSwitch('restore', f.deps), /stale-switch/);
+  assert.throws(() => runMacSwitch('failed', f.deps), /stale-switch/);
+  assert.deepEqual(f.events, []);
+  assert.equal(existsSync(f.receiptFile), false);
+});
+
+test('macOS fails closed on a surviving writer (including case-insensitive APFS path), unusable process list, or unavailable keychain', async t => {
+  for (const [label, reason, configure] of [
+    ['writers-still-running', 'writers-still-running', f => { f.deps.readProcesses = () => f.ownProcess + '222 /Applications/Antigravity.app/Contents/Resources/bin/language_server'; }],
+    ['writers-case-insensitive', 'writers-still-running', f => { f.deps.readProcesses = () => f.ownProcess + '222 /applications/antigravity.app/contents/Resources/bin/language_server'; }],
+    ['process-list-throws', 'process-list-unavailable', f => { f.deps.readProcesses = () => { throw new Error('ps exited nonzero'); }; }],
+    ['process-list-empty', 'process-list-unavailable', f => { f.deps.readProcesses = () => ''; }],
+    ['process-list-missing-own-pid', 'process-list-unavailable', f => { f.deps.readProcesses = () => '999 /usr/bin/other\n'; }],
+    ['credential-switch-failed', 'credential-switch-failed', f => { f.vault.restoreToActive = () => ({ ok: false }); }],
+    ['credential-readback-mismatch', 'credential-readback-mismatch', f => { f.vault.restoreToActive = () => ({ ok: true }); }]
+  ]) {
+    await t.test(label, t => {
+      const f = fixture(t);
+      configure(f);
+      assert.throws(() => runMacSwitch('restore', f.deps), new RegExp(reason));
+      assert.equal(f.receipt().failedSwitchId, f.id);
+      assert.equal(f.receipt().reason, reason);
+      assert.equal(f.receipt().appliedSwitchId, undefined);
+      assert.equal(f.desktop.email, 'beta@example.com');
+    });
+  }
+});
+
+test('macOS reports unreadable onboarding state, launch failure, and a missing restore receipt', t => {
+  const f = fixture(t);
+  const storage = join(f.profile, 'app_storage.json');
+  writeFileSync(storage, '{');
+  assert.throws(() => runMacSwitch('restore', f.deps), /onboarding-sync-failed/);
+  assert.equal(f.receipt().reason, 'onboarding-sync-failed');
+  assert.equal(f.desktop.email, 'beta@example.com');
+  assert.equal(readFileSync(storage, 'utf8'), '{');
+  writeFileSync(storage, '{}');
+  runMacSwitch('restore', f.deps);
+  f.deps.env.AGY_SWITCH_FAILURE_REASON = 'launch-failed';
+  assert.throws(() => runMacSwitch('failed', f.deps), /launch-failed/);
+  assert.equal(f.receipt().reason, 'launch-failed');
+  assert.throws(() => runMacSwitch('launched', f.deps), /unconfirmed-restore/);
+  assert.equal(f.receipt().ok, false);
+  assert.equal(f.receipt().appliedSwitchId, undefined);
+});

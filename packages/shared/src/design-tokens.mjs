@@ -1,0 +1,87 @@
+export const AGY_KIT_TOKENS = Object.freeze({
+  dark: {
+    bg: '#07090e',
+    bgElevated: '#0f1420',
+    surface: 'rgba(255, 255, 255, 0.03)',
+    surfaceHover: 'rgba(255, 255, 255, 0.055)',
+    surface2: 'rgba(255, 255, 255, 0.07)',
+    surface3: 'rgba(255, 255, 255, 0.11)',
+    border: 'rgba(212, 175, 55, 0.14)',
+    borderStrong: 'rgba(212, 175, 55, 0.28)',
+    borderFocus: 'rgba(34, 211, 238, 0.55)',
+    text: '#f1f5f9',
+    textSecondary: '#94a3b8',
+    textMuted: '#64748b',
+    accent: '#22d3ee',
+    accentHover: '#67e8f9',
+    accentDim: 'rgba(34, 211, 238, 0.14)',
+    gold: '#d4af37',
+    goldHover: '#fde68a',
+    goldDim: 'rgba(212, 175, 55, 0.14)',
+    success: '#10b981',
+    successDim: 'rgba(16, 185, 129, 0.12)',
+    warning: '#f59e0b',
+    warningDim: 'rgba(245, 158, 11, 0.12)',
+    danger: '#f87171',
+    dangerDim: 'rgba(248, 113, 113, 0.12)',
+    info: '#38bdf8',
+    shadow: '0 1px 3px rgba(0, 0, 0, 0.5)',
+    shadowLg: '0 16px 48px rgba(0, 0, 0, 0.65)',
+  },
+  light: {
+    bg: '#f6f8fb',
+    bgElevated: '#ffffff',
+    surface: 'rgba(15, 23, 42, 0.025)',
+    surfaceHover: 'rgba(15, 23, 42, 0.05)',
+    surface2: 'rgba(15, 23, 42, 0.065)',
+    surface3: 'rgba(15, 23, 42, 0.1)',
+    border: 'rgba(15, 23, 42, 0.09)',
+    borderStrong: 'rgba(15, 23, 42, 0.16)',
+    borderFocus: 'rgba(8, 145, 178, 0.5)',
+    text: '#0f172a',
+    textSecondary: '#475569',
+    textMuted: '#64748b',
+    accent: '#0891b2',
+    accentHover: '#0e7490',
+    accentDim: 'rgba(8, 145, 178, 0.1)',
+    gold: '#b8902e',
+    goldHover: '#927020',
+    goldDim: 'rgba(184, 144, 46, 0.12)',
+    success: '#059669',
+    successDim: 'rgba(5, 150, 105, 0.1)',
+    warning: '#d97706',
+    warningDim: 'rgba(217, 119, 6, 0.1)',
+    danger: '#dc2626',
+    dangerDim: 'rgba(220, 38, 38, 0.1)',
+    info: '#0284c7',
+    shadow: '0 1px 3px rgba(15, 23, 42, 0.08)',
+    shadowLg: '0 16px 40px rgba(15, 23, 42, 0.14)',
+  },
+  shared: {
+    radius: '10px',
+    radiusSm: '6px',
+    radiusLg: '14px',
+    fontSans: "'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif",
+    fontMono: "'SF Mono', 'Cascadia Code', 'Fira Code', ui-monospace, Consolas, monospace",
+    transitionFast: '150ms cubic-bezier(0.4, 0, 0.2, 1)',
+    transitionBase: '200ms cubic-bezier(0.16, 1, 0.3, 1)',
+  },
+});
+
+function formatTokenVars(prefix, entries) {
+  return Object.entries(entries)
+    .map(([k, v]) => `  --${prefix}-${k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}: ${v};`)
+    .join('\n');
+}
+
+export function renderDesignTokensCss() {
+  return [
+    ':root {',
+    formatTokenVars('kit', AGY_KIT_TOKENS.dark),
+    formatTokenVars('kit', AGY_KIT_TOKENS.shared),
+    '}',
+    '[data-theme="light"] {',
+    formatTokenVars('kit', AGY_KIT_TOKENS.light),
+    '}',
+  ].join('\n');
+}

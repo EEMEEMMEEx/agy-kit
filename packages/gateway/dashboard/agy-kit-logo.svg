@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <!-- Obsidian Carbon Chassis -->
+    <linearGradient id="chassisBg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141925"/>
+      <stop offset="48%" stop-color="#0A0D14"/>
+      <stop offset="100%" stop-color="#05070B"/>
+    </linearGradient>
+
+    <!-- Top Specular Glass Sheen -->
+    <radialGradient id="glassSheen" cx="64" cy="14" r="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="55%" stop-color="#94A3B8" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Core Ambient Aura -->
+    <radialGradient id="coreAura" cx="64" cy="68" r="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.18"/>
+      <stop offset="55%" stop-color="#D4AF37" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Champagne Titanium Bezel -->
+    <linearGradient id="goldBezel" x1="14" y1="10" x2="114" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7" stop-opacity="0.85"/>
+      <stop offset="32%" stop-color="#D4AF37" stop-opacity="0.72"/>
+      <stop offset="68%" stop-color="#786026" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#E2E8F0" stop-opacity="0.4"/>
+    </linearGradient>
+
+    <!-- Inner Recessed Bevel -->
+    <linearGradient id="innerRim" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.5"/>
+    </linearGradient>
+
+    <!-- Liquid Cyan Orbital Arc -->
+    <linearGradient id="orbitalArc" x1="88" y1="26" x2="32" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="28%" stop-color="#38BDF8"/>
+      <stop offset="68%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#14B8A6" stop-opacity="0.18"/>
+    </linearGradient>
+
+    <!-- Champagne Counter-Arc -->
+    <linearGradient id="goldArc" x1="34" y1="42" x2="74" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.15"/>
+      <stop offset="50%" stop-color="#FDE68A" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#D4AF37" stop-opacity="0.25"/>
+    </linearGradient>
+
+    <!-- 3D Faceted A: Left Brushed Platinum -->
+    <linearGradient id="platinumFacet" x1="40" y1="34" x2="64" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="45%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+
+    <!-- 3D Faceted A: Right Satin Champagne Gold -->
+    <linearGradient id="champagneFacet" x1="64" y1="34" x2="88" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7"/>
+      <stop offset="42%" stop-color="#E5C158"/>
+      <stop offset="82%" stop-color="#B8902E"/>
+      <stop offset="100%" stop-color="#785A18"/>
+    </linearGradient>
+
+    <!-- Levitation Horizon Pulse -->
+    <linearGradient id="levitatePulse" x1="50" y1="90" x2="78" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#67E8F9" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Soft Energy Glow -->
+    <filter id="cyanGlow" x="0" y="0" width="128" height="128" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="3.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <clipPath id="chassisClip">
+      <rect x="8" y="8" width="112" height="112" rx="30"/>
+    </clipPath>
+  </defs>
+
+  <!-- Sculpted Obsidian Squircle Base -->
+  <rect x="8" y="8" width="112" height="112" rx="30" fill="url(#chassisBg)"/>
+  <g clip-path="url(#chassisClip)">
+    <ellipse cx="64" cy="14" rx="58" ry="30" fill="url(#glassSheen)"/>
+    <circle cx="64" cy="68" r="44" fill="url(#coreAura)"/>
+  </g>
+
+  <!-- Double Chamfered Luxury Bezel -->
+  <rect x="8.75" y="8.75" width="110.5" height="110.5" rx="29.25" stroke="url(#goldBezel)" stroke-width="1.5"/>
+  <rect x="13" y="13" width="102" height="102" rx="25" stroke="url(#innerRim)" stroke-width="1"/>
+
+  <!-- Precision Horology / Aerospace Outer Ring & Cardinal Ticks -->
+  <circle cx="64" cy="64" r="44" stroke="#D4AF37" stroke-opacity="0.16" stroke-width="0.9" stroke-dasharray="2 5"/>
+  <g stroke="#E5C158" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round">
+    <line x1="64" y1="17.5" x2="64" y2="21.5"/>
+    <line x1="64" y1="106.5" x2="64" y2="110.5"/>
+    <line x1="17.5" y1="64" x2="21.5" y2="64"/>
+    <line x1="106.5" y1="64" x2="110.5" y2="64"/>
+  </g>
+
+  <!-- Orbital Telemetry Track & Luminous Energy Arc -->
+  <circle cx="64" cy="64" r="37" stroke="#1E293B" stroke-opacity="0.7" stroke-width="2"/>
+  <path d="M 33.69 42.78 A 37 37 0 0 1 73.58 28.26" stroke="url(#goldArc)" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M 82.5 31.96 A 37 37 0 1 1 29.23 51.35" stroke="url(#orbitalArc)" stroke-width="2.8" stroke-linecap="round" filter="url(#cyanGlow)"/>
+  <circle cx="82.5" cy="31.96" r="3.1" fill="#F0FDFA" filter="url(#cyanGlow)"/>
+  <circle cx="82.5" cy="31.96" r="1.4" fill="#38BDF8"/>
+
+  <!-- Sculpted 3D Machined "A" Monolith -->
+  <g>
+    <!-- Left Brushed Platinum Facet -->
+    <path d="M 64 33 L 39.5 86 L 50.5 86 L 64 55.5 Z" fill="url(#platinumFacet)"/>
+    <path d="M 64 33 L 39.5 86 L 42.8 86 L 64 40 Z" fill="#FFFFFF" fill-opacity="0.38"/>
+    <!-- Right Satin Champagne Gold Facet -->
+    <path d="M 64 33 L 64 55.5 L 77.5 86 L 88.5 86 Z" fill="url(#champagneFacet)"/>
+    <!-- Precision Machined Center Spine -->
+    <line x1="64" y1="33.5" x2="64" y2="55.5" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="0.9"/>
+  </g>
+
+  <!-- Levitating Antigravity Diamond Core -->
+  <g filter="url(#cyanGlow)">
+    <polygon points="64,65.5 56.5,74 64,74" fill="#E0F2FE"/>
+    <polygon points="64,65.5 71.5,74 64,74" fill="#F0FDFA"/>
+    <polygon points="56.5,74 64,82.5 64,74" fill="#06B6D4"/>
+    <polygon points="71.5,74 64,82.5 64,74" fill="#0D9488"/>
+  </g>
+
+  <!-- Antigravity Levitation Horizon Pulse -->
+  <line x1="50" y1="90" x2="78" y2="90" stroke="url(#levitatePulse)" stroke-width="1.6" stroke-linecap="round"/>
+</svg>
