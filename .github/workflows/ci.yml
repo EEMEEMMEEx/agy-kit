@@ -8,6 +8,8 @@ on:
 
 jobs:
   verify:
+    env:
+      GIT_DEFAULT_HASH: sha256
     strategy:
       fail-fast: false
       matrix:

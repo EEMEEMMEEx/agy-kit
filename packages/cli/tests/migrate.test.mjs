@@ -118,6 +118,8 @@ test('migrate preserves standalone antigravity-add-model backups and gateway dat
 
 test('agy-kit migrate CLI handles side-by-side powertools + add-model installation via --json', async () => {
   const home = makeTempHome();
+  const prevAppDataDir = process.env.ANTIGRAVITY_APP_DATA_DIR;
+  delete process.env.ANTIGRAVITY_APP_DATA_DIR;
   try {
     const stateDir = path.join(home, 'state-patcher');
     writeFile(
@@ -140,6 +142,11 @@ test('agy-kit migrate CLI handles side-by-side powertools + add-model installati
     assert.equal(parsed.addModel.detected, true);
     assert.equal(parsed.addModel.preservedInPlace, true);
   } finally {
+    if (prevAppDataDir === undefined) {
+      delete process.env.ANTIGRAVITY_APP_DATA_DIR;
+    } else {
+      process.env.ANTIGRAVITY_APP_DATA_DIR = prevAppDataDir;
+    }
     fs.rmSync(home, { recursive: true, force: true });
   }
 });

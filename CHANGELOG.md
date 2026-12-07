@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.4.1] - 2026-12-07
+
+### Fixed
+- Set `GIT_DEFAULT_HASH: sha256` in `.github/workflows/ci.yml` so `actions/checkout@v4` initializes a SHA-256 repository and fetches commits from this SHA-256 repo on Ubuntu, Windows, and macOS runners.
+
 ## [1.4.0] - 2026-12-07
 
 ### Added
