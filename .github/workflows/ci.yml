@@ -5,9 +5,80 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  verify:
+  lint-and-syntax:
+    name: Lint, Typecheck & Syntax
+    runs-on: ubuntu-latest
+    env:
+      GIT_DEFAULT_HASH: sha256
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Verify single version source
+        run: npm run release:check
+      - name: Lint patcher TypeScript
+        run: npm --workspace=packages/patcher run lint
+      - name: Typecheck gateway
+        run: npm --workspace=packages/gateway run typecheck
+      - name: Check POSIX installer syntax
+        run: |
+          sh -n install.sh
+          sh -n packages/plugin/install.sh
+      - name: Check ESM JavaScript syntax
+        run: |
+          node --check packages/cli/bin/agy-kit.mjs
+          node --check scripts/release.mjs
+          for f in packages/shared/src/*.mjs packages/cli/src/*.mjs; do
+            node --check "$f"
+          done
+      - name: Validate workspace package.json files
+        run: |
+          node -e "
+            const fs = require('node:fs');
+            for (const p of ['package.json','packages/shared/package.json','packages/cli/package.json','packages/plugin/package.json','packages/patcher/package.json','packages/gateway/package.json']) {
+              JSON.parse(fs.readFileSync(p, 'utf8'));
+            }
+            console.log('All package.json files are valid JSON');
+          "
+
+  powershell-syntax:
+    name: PowerShell Installer Syntax
+    runs-on: windows-latest
+    env:
+      GIT_DEFAULT_HASH: sha256
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate PowerShell scripts via AST parser
+        shell: pwsh
+        run: |
+          $files = @('install.ps1', 'packages/plugin/install.ps1')
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file), [ref]$tokens, [ref]$errors)
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error "$file : $($_.Message)" }
+              exit 1
+            }
+            Write-Host "Syntax OK: $file"
+          }
+
+  test-matrix:
+    name: Build & Test (${{ matrix.os }})
     env:
       GIT_DEFAULT_HASH: sha256
     strategy:
@@ -35,3 +106,26 @@ jobs:
         run: npm run test:patcher
       - name: Run plugin tests
         run: npm run test:plugin
+
+  release-dry-run:
+    name: Release Manifest Verification
+    needs: [lint-and-syntax, test-matrix]
+    runs-on: ubuntu-latest
+    env:
+      GIT_DEFAULT_HASH: sha256
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build release manifest
+        run: npm run build:release
+      - name: Upload release manifest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-manifest
+          path: dist/release-manifest.json
+          retention-days: 14

@@ -1,0 +1,1 @@
+*agy-kit — Unified Antigravity Toolkit · [Issues](https://github.com/EEMEEMMEEx/agy-kit/issues) · [Security](https://github.com/EEMEEMMEEx/agy-kit/security) · [Changelog](https://github.com/EEMEEMMEEx/agy-kit/blob/main/CHANGELOG.md)*
