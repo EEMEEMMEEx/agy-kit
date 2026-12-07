@@ -16,6 +16,7 @@ import {
 } from '../../shared/src/index.mjs';
 import { migrateInstallation, parseMigrateArgs } from './migrate.mjs';
 import { applyKitUpdate, parseUpdateApplyArgs } from './updater.mjs';
+import { runInitWizard } from './init-wizard.mjs';
 
 export function defaultSpawnNode(scriptPath, args = [], { cwd = getRootDir(), env = process.env } = {}) {
   return new Promise((resolve) => {
@@ -246,7 +247,17 @@ export function createDefaultHandlers({ spawnNode = defaultSpawnNode } = {}) {
     return 1;
   }
 
+  async function initHandler(args, io) {
+    const res = await runInitWizard(args, {
+      stdout: io.stdout,
+      stderr: io.stderr,
+      runInstall: installHandler,
+    });
+    return res.exitCode ?? (res.ok ? 0 : 1);
+  }
+
   return {
+    init: initHandler,
     install: installHandler,
     uninstall: uninstallHandler,
     plugin: pluginHandler,

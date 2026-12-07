@@ -2,6 +2,7 @@ import { assertNodeVersion, getKitVersion } from '../../shared/src/index.mjs';
 import { createDefaultHandlers } from './handlers.mjs';
 
 export const COMMANDS = Object.freeze({
+  init: 'Interactive first-time setup wizard (modules, API keys, migrate, config sync)',
   install: 'Install agy-kit components (--all | --plugin | --patch | --gateway)',
   uninstall: 'Uninstall agy-kit components (--all | --plugin | --patch)',
   plugin: 'Manage Antigravity plugin & sidecar (install|uninstall|status|sync|preview|fork-session)',

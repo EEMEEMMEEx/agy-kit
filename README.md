@@ -67,6 +67,7 @@ npx agy-kit migrate
 
 | Command | Description |
 | :--- | :--- |
+| `agy-kit init [--yes] [--dry-run] [--json]` | Interactive first-time setup wizard (modules, API keys, `migrate` + `config sync`) |
 | `agy-kit install [--all\|--plugin\|--patch\|--gateway]` | Install selected components |
 | `agy-kit uninstall [--all\|--plugin\|--patch]` | Uninstall / restore selected components |
 | `agy-kit plugin <install\|uninstall\|status\|sync\|preview\|fork-session>` | Manage Antigravity plugin & sidecar |

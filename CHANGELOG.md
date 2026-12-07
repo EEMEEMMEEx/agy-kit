@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.7.0] - 2026-12-07
+
+### Added
+- **Interactive Setup Wizard (`agy-kit init`)** (`packages/cli/src/init-wizard.mjs`): guided terminal onboarding that detects and migrates legacy installs, selects modules (Plugin / Patcher / Gateway), prompts for AI provider API keys (masked in logs), writes `kit-config.json`, runs `config sync`, and installs selected modules in one step; also supports `--yes`, `--dry-run`, `--json`, `--provider`, and `--api-key`.
+
 ## [1.6.2] - 2026-12-07
 
 ### Security
