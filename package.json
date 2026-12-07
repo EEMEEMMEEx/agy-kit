@@ -1,6 +1,6 @@
 {
   "name": "agy-kit",
-  "version": "1.7.0",
+  "version": "1.10.0",
   "private": true,
   "description": "Unified Antigravity toolkit consolidating agy-powertools and antigravity-add-model",
   "type": "module",
@@ -21,7 +21,7 @@
     "test:plugin": "npm --workspace=packages/plugin test",
     "test:patcher": "npm --workspace=packages/patcher test",
     "test:gateway": "npm --workspace=packages/gateway test",
-    "test:ui": "node --test tests/e2e/dashboard.playwright.test.mjs",
+    "test:ui": "node --test tests/e2e/*.playwright.test.mjs",
     "test:all": "npm run test:shared && npm run test:cli && npm run test:plugin && npm run test:patcher && npm run test:gateway && npm run test:ui",
     "build:patcher": "npm --workspace=packages/patcher run build",
     "build:gateway": "npm --workspace=packages/gateway run build",

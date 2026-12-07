@@ -241,3 +241,56 @@ test('compaction effort loads independently and the settings form submits the se
     assert.equal(select.value, 'inherit');
   } finally { dom.window.close(); }
 });
+
+test('Thai i18n translates all tabs, table headers, action buttons, and provider config forms', async () => {
+  const { dom, w } = providerFixture();
+  try {
+    await w.loadProviderMetadata();
+    w.updateProviderSettings({
+      providers: [{ id: 'openrouter', hasKey: true }, { id: 'nvidia', hasKey: false }],
+      env: { OPENROUTER_API_KEY: 'sk-•••' },
+    });
+    w.renderProviderPriority(['openrouter', 'nvidia'], [{ id: 'openrouter', hasKey: true }, { id: 'nvidia', hasKey: false }]);
+    w.renderPricingEditor({ openrouter: { default: { input: 1, output: 2 } } });
+    w.api = async (method: string, reqPath: string) => {
+      if (reqPath.startsWith('/api/requests/by-date')) {
+        return [{ id: 'r1', timestamp: '2026-12-07T10:00:00.000Z', type: 'text', direction: 'incoming', model: 'gemini-3.5-flash', prompt_tokens: 10, output_tokens: 20, content: 'hello' }];
+      }
+      return { ok: true };
+    };
+
+    w.setAgyKitLanguage('th');
+    assert.equal(w.document.documentElement.lang, 'th');
+    assert.equal(w.document.querySelector('#sec-dashboard .s-label').textContent.trim(), 'คำขอ');
+    assert.equal(w.document.querySelector('#sec-config [data-i18n="cfg.providerCredsTitle"]').textContent.trim(), 'ข้อมูลรับรองและ Endpoint ของผู้ให้บริการ');
+    assert.equal(w.document.getElementById('provider-key-openrouter').placeholder, 'ตั้งค่าแล้ว — เว้นว่างเพื่อใช้ค่าเดิม');
+    assert.equal(w.document.getElementById('provider-key-nvidia').placeholder, 'กรอก API Key');
+    assert.equal(w.document.querySelector('[data-provider-key-status="openrouter"]').textContent.trim(), '✓ ตั้งค่าแล้ว');
+    assert.equal(w.document.querySelector('[data-provider-key-status="nvidia"]').textContent.trim(), '○ ยังไม่ตั้งค่า');
+    assert.match(w.document.getElementById('providerPriorityList').textContent, /\+ เพิ่มผู้ให้บริการ/);
+    assert.equal(w.document.querySelector('#sec-config [data-i18n="common.saveChanges"]').textContent.trim(), 'บันทึกการเปลี่ยนแปลง');
+    assert.equal(w.document.querySelector('#sec-models [data-i18n="models.goToConfig"]').textContent.trim(), 'ไปที่ตั้งค่า');
+    assert.equal(w.document.querySelector('#sec-browse [data-i18n="browse.fetch"]').textContent.trim(), 'ดึงข้อมูล');
+    assert.equal(w.document.querySelector('#sec-cost [data-i18n="cost.pricingTitle"]').textContent.trim(), 'การตั้งค่าราคา (Pricing)');
+    assert.match(w.document.getElementById('pricingEditor').textContent, /อินพุต \/ 1M/);
+    assert.equal(w.document.querySelector('#sec-sessions [data-i18n="sess.compare"]').textContent.trim(), 'เปรียบเทียบ');
+
+    await w.renderRequests();
+    const reqHeaders = Array.from(w.document.querySelectorAll('#requestsContent thead th'), (th: any) => th.textContent.trim());
+    assert.deepEqual(reqHeaders.slice(0, 5), ['เวลา', 'ประเภท', 'โมเดล', 'โทเค็น', 'เนื้อหา']);
+
+    // Switching tabs in Thai preserves Thai title and subtitle
+    w.loadRateLimit = w.loadBlocklist = w.loadCertInfo = w.loadWebhook = () => {};
+    w.switchTab('config');
+    assert.equal(w.document.getElementById('pageTitle').textContent.trim(), 'ตั้งค่า');
+    assert.equal(w.document.getElementById('pageSubtitle').textContent.trim(), 'ผู้ให้บริการและการตั้งค่า');
+
+    // Toggle back to English cleanly restores labels and placeholders
+    w.setAgyKitLanguage('en');
+    await Promise.resolve();
+    assert.equal(w.document.documentElement.lang, 'en');
+    assert.equal(w.document.getElementById('pageTitle').textContent.trim(), 'Config');
+    assert.equal(w.document.getElementById('provider-key-openrouter').placeholder, 'Configured — leave empty to keep');
+    assert.equal(w.document.querySelector('#sec-config [data-i18n="common.saveChanges"]').textContent.trim(), 'Save Changes');
+  } finally { dom.window.close(); }
+});

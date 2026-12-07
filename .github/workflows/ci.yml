@@ -42,7 +42,7 @@ jobs:
         run: |
           node --check packages/cli/bin/agy-kit.mjs
           node --check scripts/release.mjs
-          for f in packages/shared/src/*.mjs packages/cli/src/*.mjs; do
+          for f in packages/shared/src/*.mjs packages/cli/src/*.mjs tests/e2e/*.mjs; do
             node --check "$f"
           done
       - name: Validate workspace package.json files
@@ -107,9 +107,27 @@ jobs:
       - name: Run plugin tests
         run: npm run test:plugin
 
+  e2e-ui:
+    name: Playwright UI E2E (ubuntu-latest)
+    runs-on: ubuntu-latest
+    env:
+      GIT_DEFAULT_HASH: sha256
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install Playwright Chromium
+        run: npx playwright-core install chromium --with-deps
+      - name: Run Playwright UI E2E tests
+        run: npm run test:ui
+
   release-dry-run:
     name: Release Manifest Verification
-    needs: [lint-and-syntax, test-matrix]
+    needs: [lint-and-syntax, test-matrix, e2e-ui]
     runs-on: ubuntu-latest
     env:
       GIT_DEFAULT_HASH: sha256

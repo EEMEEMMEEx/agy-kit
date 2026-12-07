@@ -2,6 +2,22 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.10.0] - 2026-12-07
+
+### Added
+- **Sidecar Panel Playwright E2E Test** (`tests/e2e/sidecar.playwright.test.mjs`, `tests/e2e/browser-helper.mjs`): automated headless Chromium verification of the `agy-kit Control Center` Sidecar UI covering Status indicators, interactive Models CRUD/Test with masked API keys, Accounts quota progress bars, and compact viewport responsiveness with zero `pageerror`s.
+- **CI Playwright E2E Job** (`.github/workflows/ci.yml`): wired `npm run test:ui` into GitHub Actions (`e2e-ui` job with `playwright-core install chromium --with-deps` and strict CI browser-launch failure enforcement).
+
+## [1.9.0] - 2026-12-07
+
+### Added
+- **Full Thai (`TH`) i18n across all Gateway Dashboard tabs** (`packages/gateway/dashboard/index.html`): expanded localization from Sidebar/Topbar/Login to cover all 10 tabs (Dashboard, Requests, Config, Models, Browse Models, Cost, Live Log, History, Model Options, Sessions), including table headers, action buttons, pagination, modals, and Provider configuration forms with live language switching and tab-switch preservation.
+
+## [1.8.0] - 2026-12-07
+
+### Added
+- **Interactive Models & Accounts in Sidecar Panel** (`packages/plugin/lib/sidecar-ui.mjs`, `packages/plugin/lib/kit-models-store.mjs`): expanded the `agy-kit Control Center` with **Status**, **Models** (add/edit/delete/test Custom Models with masked API keys and `http(s)` URL validation), and **Accounts** (live account quota progress bars) tabs backed by authenticated `/api/kit/models`, `/api/kit/models/test`, and `/api/kit/accounts` endpoints.
+
 ## [1.7.0] - 2026-12-07
 
 ### Added

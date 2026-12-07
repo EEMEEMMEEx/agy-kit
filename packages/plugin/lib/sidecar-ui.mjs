@@ -4,6 +4,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { toZhTw } from './zh-tw.mjs';
+import {
+  deleteCustomModel,
+  getKitAccountsQuota,
+  listCustomModels,
+  testCustomModel,
+  upsertCustomModel,
+} from './kit-models-store.mjs';
 
 function findPreloadJs(env) {
   const candidates = [
@@ -272,18 +279,61 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
         </div>
         <button type="button" id="kit-refresh-btn" class="secondary" style="padding:4px 9px;font-size:11px;">Refresh</button>
       </div>
-      <div style="display:grid;gap:8px;font-size:12px;color:#cbd5e1;">
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
-          <span>Model Gateway</span>
-          <span id="kit-gateway-status" style="font-weight:600;color:#94a3b8;">Checking…</span>
+      <div role="tablist" aria-label="agy-kit views" style="display:flex;gap:6px;margin-bottom:10px;">
+        <button type="button" id="kit-tab-status" role="tab" aria-selected="true" class="secondary" style="flex:1;padding:5px 8px;font-size:11px;border-color:rgba(34,211,238,0.45);color:#67e8f9;">Status</button>
+        <button type="button" id="kit-tab-models" role="tab" aria-selected="false" class="secondary" style="flex:1;padding:5px 8px;font-size:11px;">Models</button>
+        <button type="button" id="kit-tab-accounts" role="tab" aria-selected="false" class="secondary" style="flex:1;padding:5px 8px;font-size:11px;">Accounts</button>
+      </div>
+      <div id="kit-view-status">
+        <div style="display:grid;gap:8px;font-size:12px;color:#cbd5e1;">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
+            <span>Model Gateway</span>
+            <span id="kit-gateway-status" style="font-weight:600;color:#94a3b8;">Checking…</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
+            <span>Local Proxy / Patcher</span>
+            <span id="kit-proxy-status" style="font-weight:600;color:#94a3b8;">Checking…</span>
+          </div>
         </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
-          <span>Local Proxy / Patcher</span>
-          <span id="kit-proxy-status" style="font-weight:600;color:#94a3b8;">Checking…</span>
+        <div class="actions" style="margin-top:10px;">
+          <a id="kit-gateway-link" class="btn secondary" href="http://127.0.0.1:51000" target="_blank" rel="noopener noreferrer" style="border-color:rgba(34,211,238,0.4);color:#67e8f9;">Open Gateway Dashboard</a>
         </div>
       </div>
-      <div class="actions" style="margin-top:10px;">
-        <a id="kit-gateway-link" class="btn secondary" href="http://127.0.0.1:51000" target="_blank" rel="noopener noreferrer" style="border-color:rgba(34,211,238,0.4);color:#67e8f9;">Open Gateway Dashboard</a>
+      <div id="kit-view-models" hidden>
+        <div id="kit-models-list" style="display:grid;gap:6px;margin-bottom:10px;font-size:12px;color:#cbd5e1;"></div>
+        <form id="kit-model-form" style="display:grid;gap:7px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);">
+          <input type="hidden" id="kit-model-id" value="">
+          <div style="font-size:11px;font-weight:600;color:#e2e8f0;" id="kit-model-form-title">Add Custom Model</div>
+          <input type="text" id="kit-model-name" placeholder="Display Name (e.g. GPT-4o Custom)" required style="padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.85);color:#f1f5f9;font-size:12px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+            <select id="kit-model-provider" style="padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.85);color:#f1f5f9;font-size:12px;">
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic</option>
+              <option value="google">Google Gemini</option>
+              <option value="openrouter">OpenRouter</option>
+              <option value="deepseek">DeepSeek</option>
+              <option value="ollama">Ollama (Local)</option>
+              <option value="custom">Custom</option>
+            </select>
+            <select id="kit-model-format" style="padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.85);color:#f1f5f9;font-size:12px;">
+              <option value="openai">OpenAI Format</option>
+              <option value="anthropic">Anthropic Format</option>
+              <option value="google">Google Format</option>
+            </select>
+          </div>
+          <input type="text" id="kit-model-modelid" placeholder="Model ID (e.g. gpt-4o)" required style="padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.85);color:#f1f5f9;font-size:12px;">
+          <input type="url" id="kit-model-url" placeholder="API URL (https://api.openai.com/v1/chat/completions)" required style="padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.85);color:#f1f5f9;font-size:12px;">
+          <input type="password" id="kit-model-key" placeholder="API Key (optional when editing)" autocomplete="off" style="padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.85);color:#f1f5f9;font-size:12px;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="submit" id="kit-model-save-btn" style="padding:6px 10px;font-size:11px;">Save Model</button>
+            <button type="button" id="kit-model-test-btn" class="secondary" style="padding:6px 10px;font-size:11px;">Test</button>
+            <button type="button" id="kit-model-cancel-btn" class="secondary" style="padding:6px 10px;font-size:11px;" hidden>Cancel</button>
+          </div>
+          <div id="kit-model-feedback" class="meta" style="font-size:11px;" hidden></div>
+        </form>
+      </div>
+      <div id="kit-view-accounts" hidden>
+        <div id="kit-accounts-list" style="display:grid;gap:8px;font-size:12px;color:#cbd5e1;"></div>
       </div>
     </div>
   </section>
@@ -910,6 +960,284 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
       const kitProxyStatus = document.getElementById('kit-proxy-status');
       const kitGatewayLink = document.getElementById('kit-gateway-link');
       const kitRefreshBtn = document.getElementById('kit-refresh-btn');
+      const kitTabStatus = document.getElementById('kit-tab-status');
+      const kitTabModels = document.getElementById('kit-tab-models');
+      const kitTabAccounts = document.getElementById('kit-tab-accounts');
+      const kitViewStatus = document.getElementById('kit-view-status');
+      const kitViewModels = document.getElementById('kit-view-models');
+      const kitViewAccounts = document.getElementById('kit-view-accounts');
+      const kitModelsList = document.getElementById('kit-models-list');
+      const kitModelForm = document.getElementById('kit-model-form');
+      const kitModelFormTitle = document.getElementById('kit-model-form-title');
+      const kitModelIdInput = document.getElementById('kit-model-id');
+      const kitModelNameInput = document.getElementById('kit-model-name');
+      const kitModelProviderInput = document.getElementById('kit-model-provider');
+      const kitModelFormatInput = document.getElementById('kit-model-format');
+      const kitModelModelIdInput = document.getElementById('kit-model-modelid');
+      const kitModelUrlInput = document.getElementById('kit-model-url');
+      const kitModelKeyInput = document.getElementById('kit-model-key');
+      const kitModelTestBtn = document.getElementById('kit-model-test-btn');
+      const kitModelCancelBtn = document.getElementById('kit-model-cancel-btn');
+      const kitModelFeedback = document.getElementById('kit-model-feedback');
+      const kitAccountsList = document.getElementById('kit-accounts-list');
+
+      let activeKitTab = 'status';
+      function switchKitTab(tab) {
+        activeKitTab = tab;
+        const tabs = [
+          ['status', kitTabStatus, kitViewStatus],
+          ['models', kitTabModels, kitViewModels],
+          ['accounts', kitTabAccounts, kitViewAccounts],
+        ];
+        for (const [key, tabEl, viewEl] of tabs) {
+          const active = key === tab;
+          if (tabEl) {
+            tabEl.setAttribute('aria-selected', active ? 'true' : 'false');
+            tabEl.style.borderColor = active ? 'rgba(34,211,238,0.45)' : '';
+            tabEl.style.color = active ? '#67e8f9' : '';
+          }
+          if (viewEl) viewEl.hidden = !active;
+        }
+        if (tab === 'models') void loadKitModels();
+        if (tab === 'accounts') void loadKitAccounts();
+      }
+      if (kitTabStatus) kitTabStatus.addEventListener('click', () => switchKitTab('status'));
+      if (kitTabModels) kitTabModels.addEventListener('click', () => switchKitTab('models'));
+      if (kitTabAccounts) kitTabAccounts.addEventListener('click', () => switchKitTab('accounts'));
+
+      function showModelFeedback(msg, isError) {
+        if (!kitModelFeedback) return;
+        kitModelFeedback.textContent = msg;
+        kitModelFeedback.style.color = isError ? '#f87171' : '#34d399';
+        kitModelFeedback.hidden = !msg;
+      }
+
+      function resetModelForm() {
+        if (kitModelIdInput) kitModelIdInput.value = '';
+        if (kitModelNameInput) kitModelNameInput.value = '';
+        if (kitModelProviderInput) kitModelProviderInput.value = 'openai';
+        if (kitModelFormatInput) kitModelFormatInput.value = 'openai';
+        if (kitModelModelIdInput) kitModelModelIdInput.value = '';
+        if (kitModelUrlInput) kitModelUrlInput.value = '';
+        if (kitModelKeyInput) kitModelKeyInput.value = '';
+        if (kitModelFormTitle) kitModelFormTitle.textContent = 'Add Custom Model';
+        if (kitModelCancelBtn) kitModelCancelBtn.hidden = true;
+      }
+
+      function renderKitModels(models) {
+        if (!kitModelsList) return;
+        kitModelsList.textContent = '';
+        if (!Array.isArray(models) || models.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.02);color:#94a3b8;';
+          empty.textContent = 'No custom models configured yet.';
+          kitModelsList.appendChild(empty);
+          return;
+        }
+        for (const m of models) {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);';
+          const meta = document.createElement('div');
+          meta.style.cssText = 'min-width:0;flex:1;';
+          const nameEl = document.createElement('div');
+          nameEl.style.cssText = 'font-weight:600;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+          nameEl.textContent = m.name;
+          const subEl = document.createElement('div');
+          subEl.style.cssText = 'font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+          subEl.textContent = m.provider + ' / ' + m.modelId + (m.hasApiKey ? (' (' + m.apiKeyPreview + ')') : '');
+          meta.appendChild(nameEl);
+          meta.appendChild(subEl);
+
+          const btns = document.createElement('div');
+          btns.style.cssText = 'display:flex;gap:4px;flex-shrink:0;';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'secondary';
+          editBtn.style.cssText = 'padding:3px 7px;font-size:11px;';
+          editBtn.textContent = 'Edit';
+          editBtn.addEventListener('click', () => {
+            if (kitModelIdInput) kitModelIdInput.value = m.id;
+            if (kitModelNameInput) kitModelNameInput.value = m.name;
+            if (kitModelProviderInput) kitModelProviderInput.value = m.provider || 'custom';
+            if (kitModelFormatInput) kitModelFormatInput.value = m.apiFormat || 'openai';
+            if (kitModelModelIdInput) kitModelModelIdInput.value = m.modelId;
+            if (kitModelUrlInput) kitModelUrlInput.value = m.apiUrl;
+            if (kitModelKeyInput) kitModelKeyInput.value = '';
+            if (kitModelFormTitle) kitModelFormTitle.textContent = 'Edit Custom Model';
+            if (kitModelCancelBtn) kitModelCancelBtn.hidden = false;
+            showModelFeedback('', false);
+          });
+
+          const testBtn = document.createElement('button');
+          testBtn.type = 'button';
+          testBtn.className = 'secondary';
+          testBtn.style.cssText = 'padding:3px 7px;font-size:11px;';
+          testBtn.textContent = 'Test';
+          testBtn.addEventListener('click', async () => {
+            showModelFeedback('Testing ' + m.name + '…', false);
+            try {
+              const res = await fetch(authUrl('/api/kit/models/test'), {
+                method: 'POST',
+                headers: authHeaders(true),
+                body: JSON.stringify({ id: m.id }),
+              });
+              const data = await res.json();
+              showModelFeedback(m.name + ': ' + (data.message || (data.ok ? 'OK' : 'Failed')) + (data.latencyMs ? (' (' + data.latencyMs + 'ms)') : ''), !data.ok);
+            } catch (err) {
+              showModelFeedback('Test failed: ' + err.message, true);
+            }
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'secondary';
+          delBtn.style.cssText = 'padding:3px 7px;font-size:11px;color:#fca5a5;';
+          delBtn.textContent = 'Del';
+          delBtn.addEventListener('click', async () => {
+            try {
+              await fetch(authUrl('/api/kit/models/' + encodeURIComponent(m.id)), {
+                method: 'DELETE',
+                headers: authHeaders(false),
+              });
+              await loadKitModels();
+              showModelFeedback('Deleted ' + m.name, false);
+            } catch (err) {
+              showModelFeedback('Delete failed: ' + err.message, true);
+            }
+          });
+
+          btns.appendChild(editBtn);
+          btns.appendChild(testBtn);
+          btns.appendChild(delBtn);
+          row.appendChild(meta);
+          row.appendChild(btns);
+          kitModelsList.appendChild(row);
+        }
+      }
+
+      async function loadKitModels() {
+        try {
+          const res = await fetch(authUrl('/api/kit/models'), { headers: authHeaders(false) });
+          if (!res.ok) return;
+          const data = await res.json();
+          renderKitModels(data.models || []);
+        } catch {}
+      }
+
+      if (kitModelCancelBtn) {
+        kitModelCancelBtn.addEventListener('click', () => {
+          resetModelForm();
+          showModelFeedback('', false);
+        });
+      }
+
+      if (kitModelForm) {
+        kitModelForm.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          const payload = {
+            id: kitModelIdInput ? kitModelIdInput.value : '',
+            name: kitModelNameInput ? kitModelNameInput.value : '',
+            provider: kitModelProviderInput ? kitModelProviderInput.value : 'custom',
+            apiFormat: kitModelFormatInput ? kitModelFormatInput.value : 'openai',
+            modelId: kitModelModelIdInput ? kitModelModelIdInput.value : '',
+            apiUrl: kitModelUrlInput ? kitModelUrlInput.value : '',
+            apiKey: kitModelKeyInput ? kitModelKeyInput.value : '',
+          };
+          try {
+            const res = await fetch(authUrl('/api/kit/models'), {
+              method: 'POST',
+              headers: authHeaders(true),
+              body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              showModelFeedback(data.error || 'Failed to save model', true);
+              return;
+            }
+            resetModelForm();
+            await loadKitModels();
+            showModelFeedback('Saved ' + (data.model?.name || 'model'), false);
+          } catch (err) {
+            showModelFeedback('Save failed: ' + err.message, true);
+          }
+        });
+      }
+
+      if (kitModelTestBtn) {
+        kitModelTestBtn.addEventListener('click', async () => {
+          const payload = {
+            id: kitModelIdInput ? kitModelIdInput.value : '',
+            apiFormat: kitModelFormatInput ? kitModelFormatInput.value : 'openai',
+            modelId: kitModelModelIdInput ? kitModelModelIdInput.value : '',
+            apiUrl: kitModelUrlInput ? kitModelUrlInput.value : '',
+            apiKey: kitModelKeyInput ? kitModelKeyInput.value : '',
+          };
+          showModelFeedback('Testing connection…', false);
+          try {
+            const res = await fetch(authUrl('/api/kit/models/test'), {
+              method: 'POST',
+              headers: authHeaders(true),
+              body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            showModelFeedback((data.message || (data.ok ? 'OK' : 'Failed')) + (data.latencyMs ? (' (' + data.latencyMs + 'ms)') : ''), !data.ok);
+          } catch (err) {
+            showModelFeedback('Test failed: ' + err.message, true);
+          }
+        });
+      }
+
+      function renderKitAccounts(data) {
+        if (!kitAccountsList) return;
+        kitAccountsList.textContent = '';
+        const accounts = Array.isArray(data?.accounts) ? data.accounts : [];
+        if (accounts.length === 0) {
+          const empty = document.createElement('div');
+          empty.style.cssText = 'padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.02);color:#94a3b8;';
+          empty.textContent = 'No connected accounts or quota snapshots detected.';
+          kitAccountsList.appendChild(empty);
+          return;
+        }
+        for (const acc of accounts) {
+          const card = document.createElement('div');
+          card.style.cssText = 'padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);';
+          const top = document.createElement('div');
+          top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;';
+          const label = document.createElement('span');
+          label.style.cssText = 'font-weight:600;color:#f1f5f9;';
+          label.textContent = acc.label;
+          const badge = document.createElement('span');
+          badge.style.cssText = 'font-size:11px;color:' + (acc.quotaPct >= 90 ? '#f87171' : acc.quotaPct >= 70 ? '#fbbf24' : '#34d399') + ';';
+          badge.textContent = acc.quotaPct + '% used';
+          top.appendChild(label);
+          top.appendChild(badge);
+
+          const track = document.createElement('div');
+          track.style.cssText = 'height:5px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;';
+          const fill = document.createElement('div');
+          fill.style.cssText = 'height:100%;width:' + acc.quotaPct + '%;background:linear-gradient(90deg,#22d3ee,#d4af37);';
+          track.appendChild(fill);
+
+          const sub = document.createElement('div');
+          sub.style.cssText = 'margin-top:4px;font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;';
+          sub.textContent = acc.provider + ' | ' + acc.status + (acc.quotaLimit ? (' (' + acc.quotaUsed + '/' + acc.quotaLimit + ')') : '');
+
+          card.appendChild(top);
+          card.appendChild(track);
+          card.appendChild(sub);
+          kitAccountsList.appendChild(card);
+        }
+      }
+
+      async function loadKitAccounts() {
+        try {
+          const res = await fetch(authUrl('/api/kit/accounts'), { headers: authHeaders(false) });
+          if (!res.ok) return;
+          const data = await res.json();
+          renderKitAccounts(data);
+        } catch {}
+      }
 
       async function pollKitStatus() {
         if (!kitGatewayStatus || !kitProxyStatus) return;
@@ -926,7 +1254,11 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
           if (kitGatewayLink && gw.url) kitGatewayLink.href = gw.url;
         } catch {}
       }
-      if (kitRefreshBtn) kitRefreshBtn.addEventListener('click', () => { void pollKitStatus(); });
+      if (kitRefreshBtn) kitRefreshBtn.addEventListener('click', () => {
+        void pollKitStatus();
+        if (activeKitTab === 'models') void loadKitModels();
+        if (activeKitTab === 'accounts') void loadKitAccounts();
+      });
 
       applyStatus({ healthy: false, enabled: true, language: currentLang });
       void poll();
@@ -970,6 +1302,12 @@ export function startSidecarWebUi({
   version = '',
   getStatus,
   getKitStatus = defaultGetKitStatus,
+  kitDataDir = '',
+  listKitModels = null,
+  saveKitModel = null,
+  deleteKitModel = null,
+  testKitModel = null,
+  getKitAccounts = null,
   onRelaunch,
   onSetSettings,
   onCheckUpdate,
@@ -1031,6 +1369,59 @@ export function startSidecarWebUi({
       const kit = (await getKitStatus?.()) || { gateway: { online: false, port: 51000 }, proxy: { online: false, port: 50999 }, patchLockActive: false };
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify(kit));
+      return;
+    }
+    if (req.method === 'GET' && url.pathname === '/api/kit/models') {
+      if (!authorized(req, url)) {
+        res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'unauthorized' }));
+        return;
+      }
+      const models = listKitModels ? await listKitModels() : listCustomModels({ dataDir: kitDataDir, env });
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, models }));
+      return;
+    }
+    if (req.method === 'POST' && url.pathname === '/api/kit/models') {
+      try {
+        const body = await readJsonBody(req, 16384);
+        const model = saveKitModel ? await saveKitModel(body) : upsertCustomModel(body, { dataDir: kitDataDir, env });
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: true, model }));
+      } catch (error) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, error: error.message }));
+      }
+      return;
+    }
+    if (req.method === 'POST' && url.pathname === '/api/kit/models/test') {
+      try {
+        const body = await readJsonBody(req, 16384);
+        const result = testKitModel ? await testKitModel(body) : await testCustomModel(body, { dataDir: kitDataDir, env });
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify(result));
+      } catch (error) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, error: error.message }));
+      }
+      return;
+    }
+    if (req.method === 'DELETE' && url.pathname.startsWith('/api/kit/models/')) {
+      const modelId = decodeURIComponent(url.pathname.slice('/api/kit/models/'.length));
+      const result = deleteKitModel ? await deleteKitModel(modelId) : deleteCustomModel(modelId, { dataDir: kitDataDir, env });
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(result));
+      return;
+    }
+    if (req.method === 'GET' && url.pathname === '/api/kit/accounts') {
+      if (!authorized(req, url)) {
+        res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'unauthorized' }));
+        return;
+      }
+      const data = getKitAccounts ? await getKitAccounts() : await getKitAccountsQuota({ dataDir: kitDataDir, env });
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(data));
       return;
     }
     if (req.method === 'GET' && url.pathname === '/api/update/status') {

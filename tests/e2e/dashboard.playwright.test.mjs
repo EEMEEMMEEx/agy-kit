@@ -3,26 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { chromium } from 'playwright-core';
+import { launchBrowserOrSkip } from './browser-helper.mjs';
 
 const DASHBOARD_DIR = path.resolve('packages/gateway/dashboard');
-
-function findBrowserExecutable() {
-  const candidates =
-    process.platform === 'win32'
-      ? [
-          'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
-          'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
-          'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
-        ]
-      : process.platform === 'darwin'
-        ? [
-            '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-            '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-          ]
-        : ['/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/google-chrome', '/usr/bin/microsoft-edge'];
-  return candidates.find((p) => fs.existsSync(p)) || undefined;
-}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -38,9 +21,40 @@ function startDashboardFixtureServer() {
     if (url.pathname.startsWith('/api/')) {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
       if (url.pathname === '/api/providers') {
-        res.end(JSON.stringify({ providers: [], priority: [] }));
+        res.end(JSON.stringify({
+          providers: [
+            { id: 'openrouter', name: 'OpenRouter', envKey: 'OPENROUTER_API_KEY', baseUrlEnv: 'OPENROUTER_BASE_URL', baseUrl: 'https://openrouter.ai/api/v1' },
+            { id: 'ollama', name: 'Ollama', envKey: '', baseUrlEnv: 'OLLAMA_BASE_URL', baseUrl: 'http://localhost:11434/v1' },
+          ],
+          priority: ['openrouter', 'ollama'],
+        }));
+      } else if (url.pathname === '/api/status') {
+        res.end(JSON.stringify({
+          configured: true,
+          provider: 'openrouter',
+          baseUrl: 'https://openrouter.ai/api/v1',
+          proxyPort: 51000,
+          apiPort: 51001,
+          logLevel: 'info',
+          stats: { totalRequests: 1, totalTokens: 30, prompt_tokens: 10, output_tokens: 20, totalToolCalls: 0, errors: 0 },
+          env: { OPENROUTER_API_KEY: 'sk-•••' },
+          providers: [{ id: 'openrouter', hasKey: true }, { id: 'ollama', hasKey: false, enabled: true }],
+          providerPriority: ['openrouter', 'ollama'],
+        }));
+      } else if (url.pathname === '/api/requests/by-date') {
+        res.end(JSON.stringify([
+          { id: 'req-1', timestamp: '2026-12-07T10:00:00.000Z', type: 'text', direction: 'incoming', provider: 'openrouter', model: 'gemini-3.5-flash', prompt_tokens: 10, output_tokens: 20, cost: 0.001, duration_ms: 120, content: 'hello' },
+        ]));
       } else if (url.pathname === '/api/models') {
-        res.end(JSON.stringify({ models: {}, defaults: {} }));
+        res.end(JSON.stringify({ models: {}, defaults: {}, _provider_models: {} }));
+      } else if (url.pathname === '/api/cost') {
+        res.end(JSON.stringify({ total: { requests: 1, prompt_tokens: 10, output_tokens: 20, total_cost: 0.001 }, byProvider: [{ key: 'openrouter', requests: 1, prompt_tokens: 10, output_tokens: 20, total_cost: 0.001 }], byModel: [], byDay: [] }));
+      } else if (url.pathname === '/api/pricing') {
+        res.end(JSON.stringify({ '$meta': { autoFree: true }, openrouter: { default: { input: 1, output: 2 } } }));
+      } else if (url.pathname === '/api/reasoning-effort') {
+        res.end(JSON.stringify({ autoDetected: [], config: { models: {} } }));
+      } else if (url.pathname === '/api/sessions') {
+        res.end(JSON.stringify([]));
       } else {
         res.end(JSON.stringify({ ok: true, status: 'running', requests: [], history: [], sessions: [] }));
       }
@@ -71,14 +85,8 @@ function startDashboardFixtureServer() {
 }
 
 test('Playwright: Gateway Dashboard renders Obsidian-Gold-Cyan Dark/Light themes, TH i18n, logo, and responsive layout', async (t) => {
-  const executablePath = findBrowserExecutable();
-  let browser;
-  try {
-    browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
-  } catch (err) {
-    t.skip(`No Chromium/Edge binary available for Playwright: ${err.message}`);
-    return;
-  }
+  const browser = await launchBrowserOrSkip(t);
+  if (!browser) return;
 
   const fixture = await startDashboardFixtureServer();
   try {
@@ -112,19 +120,53 @@ test('Playwright: Gateway Dashboard renders Obsidian-Gold-Cyan Dark/Light themes
     assert.equal(lightTheme.bg, 'rgb(246, 248, 251)');
     assert.equal(lightTheme.accent, '#0891b2');
 
-    // 3. Thai (TH i18n) toggle & restoration
+    // 3. Thai (TH i18n) toggle across tabs (tables, action buttons, provider forms) & restoration
     await page.click('#agyKitLangToggle');
     const thState = await page.evaluate(() => ({
       lang: document.documentElement.lang,
       title: document.getElementById('pageTitle')?.textContent?.trim(),
       search: document.getElementById('globalSearch')?.getAttribute('placeholder'),
       modelsNav: document.querySelector('.nav-item[data-tab="models"] span')?.textContent?.trim(),
+      dashCard: document.querySelector('#sec-dashboard .s-label')?.textContent?.trim(),
+      refreshBtn: document.querySelector('.topbar-actions .btn span')?.textContent?.trim(),
     }));
     assert.equal(thState.lang, 'th');
     assert.equal(thState.title, 'แดชบอร์ด');
     assert.equal(thState.search, 'ค้นหา (/)...');
     assert.equal(thState.modelsNav, 'โมเดล');
+    assert.equal(thState.dashCard, 'คำขอ');
+    assert.equal(thState.refreshBtn, 'รีเฟรช');
 
+    // Verify Requests table headers in Thai
+    await page.click('.nav-item[data-tab="requests"]');
+    await page.waitForSelector('#requestsContent thead th');
+    const reqTh = await page.evaluate(() => ({
+      title: document.getElementById('pageTitle')?.textContent?.trim(),
+      subtitle: document.getElementById('pageSubtitle')?.textContent?.trim(),
+      headers: Array.from(document.querySelectorAll('#requestsContent thead th')).map((th) => th.textContent?.trim()),
+      clearBtn: document.querySelector('#sec-requests .btn-danger span')?.textContent?.trim(),
+    }));
+    assert.equal(reqTh.title, 'คำขอ');
+    assert.equal(reqTh.subtitle, 'รายการคำขอล่าสุด');
+    assert.deepEqual(reqTh.headers.slice(0, 5), ['เวลา', 'ประเภท', 'โมเดล', 'โทเค็น', 'เนื้อหา']);
+    assert.equal(reqTh.clearBtn, 'ล้าง');
+
+    // Verify Config provider forms & buttons in Thai
+    await page.click('.nav-item[data-tab="config"]');
+    await page.waitForSelector('#provider-key-openrouter');
+    const cfgTh = await page.evaluate(() => ({
+      title: document.getElementById('pageTitle')?.textContent?.trim(),
+      credsHeading: document.querySelector('#sec-config [data-i18n="cfg.providerCredsTitle"]')?.textContent?.trim(),
+      keyPlaceholder: document.getElementById('provider-key-openrouter')?.getAttribute('placeholder'),
+      saveBtn: document.querySelector('#sec-config [data-i18n="common.saveChanges"]')?.textContent?.trim(),
+    }));
+    assert.equal(cfgTh.title, 'ตั้งค่า');
+    assert.equal(cfgTh.credsHeading, 'ข้อมูลรับรองและ Endpoint ของผู้ให้บริการ');
+    assert.equal(cfgTh.keyPlaceholder, 'ตั้งค่าแล้ว — เว้นว่างเพื่อใช้ค่าเดิม');
+    assert.equal(cfgTh.saveBtn, 'บันทึกการเปลี่ยนแปลง');
+
+    // Toggle back to English and verify restoration
+    await page.click('.nav-item[data-tab="dashboard"]');
     await page.click('#agyKitLangToggle');
     assert.equal(await page.evaluate(() => document.getElementById('pageTitle')?.textContent?.trim()), 'Dashboard');
 
