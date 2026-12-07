@@ -21,8 +21,8 @@ jobs:
     env:
       GIT_DEFAULT_HASH: sha256
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22.x'
           cache: 'npm'
@@ -61,7 +61,7 @@ jobs:
     env:
       GIT_DEFAULT_HASH: sha256
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Validate PowerShell scripts via AST parser
         shell: pwsh
         run: |
@@ -87,8 +87,8 @@ jobs:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22.x'
           cache: 'npm'
@@ -132,8 +132,8 @@ jobs:
     env:
       GIT_DEFAULT_HASH: sha256
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22.x'
           cache: 'npm'
@@ -142,7 +142,7 @@ jobs:
       - name: Build release manifest
         run: npm run build:release
       - name: Upload release manifest artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-manifest
           path: dist/release-manifest.json
