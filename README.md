@@ -12,14 +12,38 @@ Unified Antigravity toolkit consolidating **agy-powertools** (native Antigravity
 
 ## Quick Install
 
-### Windows (PowerShell)
+### One-Liner (No `git clone` required)
+
+Downloads the latest verified GitHub Release archive, validates `SHA256SUMS.txt`, extracts into `~/.agy-kit`, and runs `agy-kit install`:
+
+#### Windows (PowerShell)
+```powershell
+irm https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.ps1 | iex
+# Pin version or pass arguments:
+$env:AGY_KIT_VERSION='v1.6.0'; $env:AGY_KIT_ARGS='--all'; irm https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.ps1 | iex
+# Uninstall:
+$env:AGY_KIT_MODE='Uninstall'; irm https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.ps1 | iex
+```
+
+#### Linux / macOS / WSL
+```sh
+curl -fsSL https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.sh | sh
+# Pin version or pass arguments:
+AGY_KIT_VERSION=v1.6.0 curl -fsSL https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.sh | sh -s -- --all
+# Uninstall:
+curl -fsSL https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.sh | sh -s -- --uninstall --all
+```
+
+### From a Local Clone
+
+#### Windows (PowerShell)
 ```powershell
 .\install.ps1 --all
 # Or uninstall:
 .\install.ps1 -Mode Uninstall --all
 ```
 
-### Linux / macOS / WSL
+#### Linux / macOS / WSL
 ```sh
 ./install.sh --all
 # Or uninstall:

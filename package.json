@@ -1,6 +1,6 @@
 {
   "name": "agy-kit",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "description": "Unified Antigravity toolkit consolidating agy-powertools and antigravity-add-model",
   "type": "module",
@@ -27,6 +27,7 @@
     "build:gateway": "npm --workspace=packages/gateway run build",
     "build": "npm run build:patcher && npm run build:gateway",
     "build:release": "npm run build && node scripts/release.mjs --manifest",
+    "release:package": "npm run build && node scripts/release.mjs --package",
     "release:check": "node scripts/release.mjs --check",
     "release:sync-version": "node scripts/release.mjs --sync-version",
     "doctor": "node packages/cli/bin/agy-kit.mjs doctor",

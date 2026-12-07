@@ -2,6 +2,12 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.6.0] - 2026-12-07
+
+### Added
+- **One-Liner Installer** (`install.ps1`, `install.sh`): supports zero-clone installation via `irm ... | iex` (Windows) and `curl -fsSL ... | sh` (Linux/macOS/WSL) with automatic latest-release resolution, mandatory `SHA256SUMS.txt` verification, extraction to `~/.agy-kit`, and full backward compatibility with local clones.
+- **Auto Release Workflow** (`.github/workflows/release.yml`, `scripts/release.mjs --package`): automatically verifies, builds, tests, packages `agy-kit-v<ver>.zip` and `agy-kit-v<ver>.tar.gz` + `SHA256SUMS.txt` + `release-manifest.json`, and publishes GitHub Releases on `v*` tag pushes.
+
 ## [1.5.0] - 2026-12-07
 
 ### Added
