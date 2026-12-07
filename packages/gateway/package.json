@@ -19,7 +19,7 @@
     "test": "node --import tsx test/run-gateway.ts"
   },
   "dependencies": {
-    "chart.js": "4.4.7",
+    "chart.js": "4.6.2",
     "dotenv": "^17.4.2",
     "undici": "^7.30.1"
   },
