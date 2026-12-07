@@ -31,7 +31,7 @@ jobs:
       - name: Verify single version source
         run: npm run release:check
       - name: Lint patcher TypeScript
-        run: npm --workspace=packages/patcher run lint
+        run: npm --workspace=packages/patcher run lint -- --max-warnings=0
       - name: Typecheck gateway
         run: npm --workspace=packages/gateway run typecheck
       - name: Check POSIX installer syntax

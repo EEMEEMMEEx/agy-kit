@@ -130,7 +130,7 @@ describe('context limits and profile isolation', () => {
     const { createModelActions } = await import('../modelActions');
     const actions = createModelActions({
       store: { filename: path.join(root, 'custom_models.json'), list: () => [{ name: 'models/exact', contextWindow: 42000 }] },
-    } as any);
+    } as unknown as Parameters<typeof createModelActions>[0]);
     expect(await actions['storage:get-chat-context-usage']({ conversationId: id, modelName: 'models/exact', discoverLimit: true }))
       .toMatchObject({ currentTokens: 10, maxTokens: 42000, limitSource: 'configured' });
     expect(fetch).not.toHaveBeenCalled();

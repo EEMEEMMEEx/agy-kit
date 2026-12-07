@@ -19,7 +19,9 @@ function manager() {
   directories.push(directory);
   return createModelManager(directory, codec, async () => {});
 }
-async function fixture(reply: (req: http.IncomingMessage, res: http.ServerResponse, body: any) => void) {
+async function fixture(
+  reply: (req: http.IncomingMessage, res: http.ServerResponse, body: Record<string, unknown>) => void,
+) {
   const server = http.createServer(async (req, res) => {
     const chunks: Buffer[] = [];
     for await (const chunk of req) chunks.push(Buffer.from(chunk));
@@ -44,7 +46,11 @@ describe('explicit generation test', () => {
   it.each(['openai', 'anthropic', 'google'] as const)(
     'uses the production %s format with a short fixed prompt and measured diagnostics',
     async (format) => {
-      let captured: any;
+      let captured: {
+        url?: string;
+        body: { max_tokens?: number; generationConfig?: { maxOutputTokens?: number }; [key: string]: unknown };
+        headers: http.IncomingHttpHeaders;
+      };
       const url = await fixture((req, res, body) => {
         captured = { url: req.url, body, headers: req.headers };
         res.setHeader('Content-Type', 'application/json');

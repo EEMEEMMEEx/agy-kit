@@ -3,6 +3,35 @@ import * as https from 'https';
 import { createHash, randomUUID } from 'crypto';
 import { StringDecoder } from 'string_decoder';
 import type { CustomModel } from '../proxy';
+
+interface UpstreamToolCall {
+  index?: number;
+  function?: { arguments?: string };
+}
+
+interface UpstreamPayload {
+  error?: unknown;
+  type?: string;
+  response?: UpstreamPayload;
+  content?: unknown[];
+  content_block?: { type?: string };
+  delta?: { text?: string; thinking?: string; partial_json?: string; stop_reason?: string };
+  choices?: Array<{
+    delta?: {
+      content?: string;
+      reasoning_content?: string;
+      reasoning?: string;
+      tool_calls?: UpstreamToolCall[];
+    };
+    message?: { tool_calls?: UpstreamToolCall[] };
+    finish_reason?: string;
+  }>;
+  candidates?: Array<{
+    content?: { parts?: unknown[] };
+    finishReason?: string;
+  }>;
+  [key: string]: unknown;
+}
 import { describeOpencodeAccessError, isOpencodeEndpoint, resolveApiFormat } from '../providers';
 import {
   acquireGoogleAccount,
@@ -487,7 +516,7 @@ export async function runCustomModelRequest(
               const data = dataLines.join('\n');
               dataLines = [];
               if (!data) return;
-              let chunk: Record<string, any>;
+              let chunk: UpstreamPayload;
               if (data.trim() === '[DONE]') {
                 terminal = true;
                 // Some compatible endpoints omit finish_reason. Flush remaining
@@ -591,7 +620,7 @@ export async function runCustomModelRequest(
               if (size > 20 * 1024 * 1024) throw new UpstreamError('Upstream response exceeds 20 MB.', 502, false);
               chunks.push(bytes as Buffer);
             }
-            let parsed: Record<string, any>;
+            let parsed: UpstreamPayload;
             try {
               parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'));
             } catch {

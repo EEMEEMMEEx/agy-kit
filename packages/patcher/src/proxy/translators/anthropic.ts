@@ -26,7 +26,6 @@ import {
   translatedToolCalls,
   stateTimestamps,
   touchStateTimestamp,
-  StreamContext,
 } from '../shared';
 import { detectModelCapabilitiesByName } from '../modelUtils';
 

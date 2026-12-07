@@ -35,16 +35,30 @@ test('Playwright: Sidecar Panel renders Status, interactive Models CRUD/Test, Ac
     }),
   );
 
+  const serviceActions = [];
   const closeServer = await startSidecarWebUi({
     port,
     token,
-    version: '1.10.0',
+    version: '1.11.0',
     kitDataDir,
-    getStatus: async () => ({ healthy: true, enabled: true, language: 'en', version: '1.10.0' }),
+    getStatus: async () => ({ healthy: true, enabled: true, language: 'en', version: '1.11.0' }),
     getKitStatus: async () => ({
       gateway: { online: true, port: 51000, url: 'http://127.0.0.1:51000' },
       proxy: { online: true, port: 50999, url: 'http://127.0.0.1:50999' },
       patchLockActive: false,
+    }),
+    onControlKitService: async ({ service, action }) => {
+      serviceActions.push(`${service}:${action}`);
+      return { ok: true, output: `${service} ${action} completed` };
+    },
+    getKitLogs: async ({ service }) => ({
+      ok: true,
+      service,
+      exists: true,
+      lines:
+        service === 'proxy'
+          ? ['[proxy] listening on 127.0.0.1:50999']
+          : ['[gateway] server ready on :51000'],
     }),
     testKitModel: async (body) => ({
       ok: true,
@@ -82,6 +96,27 @@ test('Playwright: Sidecar Panel renders Status, interactive Models CRUD/Test, Ac
     assert.equal(statusInfo.gwHref, 'http://127.0.0.1:51000');
     assert.equal(statusInfo.statusSelected, 'true');
     assert.doesNotMatch(statusInfo.panelText, /\p{Extended_Pictographic}/u);
+
+    // 1b. Service controls (Start/Stop/Restart) & Compact Tail Logs
+    await page.waitForFunction(() =>
+      (document.getElementById('kit-logs-output')?.textContent || '').includes('[gateway] server ready on :51000'),
+    );
+    await page.click('#kit-gateway-restart');
+    await page.waitForFunction(() =>
+      (document.getElementById('kit-service-feedback')?.textContent || '').includes('gateway restart succeeded'),
+    );
+    await page.click('#kit-proxy-stop');
+    await page.waitForFunction(() =>
+      (document.getElementById('kit-service-feedback')?.textContent || '').includes('proxy stop succeeded'),
+    );
+    await page.waitForFunction(() =>
+      (document.getElementById('kit-logs-output')?.textContent || '').includes('[proxy] listening on 127.0.0.1:50999'),
+    );
+    await page.click('#kit-log-src-gateway');
+    await page.waitForFunction(() =>
+      (document.getElementById('kit-logs-output')?.textContent || '').includes('[gateway] server ready on :51000'),
+    );
+    assert.deepEqual(serviceActions, ['gateway:restart', 'proxy:stop']);
 
     // 2. Models tab: empty state -> create -> masked key -> test -> edit -> delete
     await page.click('#kit-tab-models');

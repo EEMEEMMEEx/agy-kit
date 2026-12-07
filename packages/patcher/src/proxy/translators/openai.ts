@@ -12,7 +12,6 @@ import {
   formatTranslatedResponse,
   normalizeToolArgs,
   ToolCallArgs,
-  TranslatedCallInfo,
   ToolSchemas,
 } from './utils';
 import {
@@ -631,7 +630,7 @@ export function mapOpenAIChunkToGemini(
         let args: ToolCallArgs = {};
         try {
           args = JSON.parse(tc.arguments);
-        } catch (_e) {
+        } catch {
           args = {};
         }
         args = normalizeToolArgs(tc.name, args, toolSchemas) as ToolCallArgs;

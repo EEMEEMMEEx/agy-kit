@@ -25,10 +25,11 @@ async function fixture(html = composer, route = `/c/${idA}`) {
   });
   windows.push(dom);
   await new Promise<void>((done) => dom.window.addEventListener('DOMContentLoaded', () => done(), { once: true }));
-  const requests: { payload: any; resolve: (value: any) => void }[] = [];
+  const requests: { payload: Record<string, unknown>; resolve: (value: unknown) => void }[] = [];
   const invoke = vi.fn((channel: string, payload?: unknown) => {
     if (channel === 'storage:get-custom-models') return Promise.resolve([]);
-    if (channel === 'storage:get-chat-context-usage') return new Promise((resolve) => requests.push({ payload, resolve }));
+    if (channel === 'storage:get-chat-context-usage')
+      return new Promise((resolve) => requests.push({ payload: (payload || {}) as Record<string, unknown>, resolve }));
     throw new Error(`Unexpected IPC ${channel}`);
   });
   Object.assign(dom.getInternalVMContext(), {
@@ -87,7 +88,9 @@ describe('reactive context ring', () => {
 
   it('never treats arbitrary React UUIDs or last-used storage as the open conversation', async () => {
     const f = await fixture(composer, '/');
-    const box = f.dom.window.document.querySelector('[data-testid="agent-input-box"]') as any;
+    const box = f.dom.window.document.querySelector('[data-testid="agent-input-box"]') as HTMLElement & {
+      __reactFiberFixture?: unknown;
+    };
     box.__reactFiberFixture = { memoizedProps: { toolId: idA, item: { id: idB } } };
     f.dom.window.localStorage.setItem(`antigravity-multi-conversation-layout-v3-${idA}`, idA);
     f.dom.window.dispatchEvent(new f.dom.window.Event('focus'));
@@ -107,7 +110,9 @@ describe('reactive context ring', () => {
 
   it('uses named native composer conversation properties in multiple panes', async () => {
     const f = await fixture(composer + composer, '/');
-    const boxes = [...f.dom.window.document.querySelectorAll('[data-testid="agent-input-box"]')] as any[];
+    const boxes = [...f.dom.window.document.querySelectorAll('[data-testid="agent-input-box"]')] as Array<
+      HTMLElement & { __reactFiberFixture?: unknown }
+    >;
     boxes[0].__reactFiberFixture = { memoizedProps: { conversationId: idA } };
     boxes[1].__reactFiberFixture = { memoizedProps: { cascadeId: idB } };
     f.dom.window.dispatchEvent(new f.dom.window.Event('focus'));
@@ -144,7 +149,9 @@ describe('reactive context ring', () => {
     expect(f.ring().parentElement?.hasAttribute('data-agy-context-toolbar')).toBe(true);
     expect(f.dom.window.getComputedStyle(f.ring().parentElement!).display).toBe('inline-flex');
     expect(f.dom.window.getComputedStyle(f.ring().parentElement!).alignItems).toBe('center');
-    const input = f.dom.window.document.querySelector('[role="combobox"]') as any;
+    const input = f.dom.window.document.querySelector('[role="combobox"]') as HTMLElement & {
+      __reactFiberFixture?: unknown;
+    };
     input.__reactFiberFixture = { memoizedProps: { conversationId: idB } };
     f.dom.window.dispatchEvent(new f.dom.window.Event('focus'));
     f.requests[0].resolve({ conversationId: idA, source: 'estimated', currentTokens: 100 });

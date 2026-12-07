@@ -59,10 +59,11 @@ async function fixture(
   openWindows.push(dom);
   await new Promise<void>((done) => dom.window.addEventListener('DOMContentLoaded', () => done(), { once: true }));
   let models = structuredClone(initialModels);
-  const handlers: Record<string, (...args: any[]) => unknown> = {
+  const handlers: Record<string, (...args: unknown[]) => unknown> = {
     'storage:get-custom-models': () => structuredClone(models),
     'storage:get-provider-presets': () => presets,
-    'storage:save-custom-model': (entry) => {
+    'storage:save-custom-model': (rawEntry) => {
+      const entry = rawEntry as Record<string, unknown>;
       const index = models.findIndex(
         (value) => value.name === (entry.copyFrom ? entry.name : entry.originalName || entry.name),
       );

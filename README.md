@@ -78,6 +78,7 @@ npx agy-kit migrate
 | `agy-kit mcp <model-delegation\|external-agent>` | Launch MCP servers |
 | `agy-kit doctor [--repair]` | Run unified diagnostics across plugin, patch, and gateway |
 | `agy-kit config <providers\|pricing\|sync>` | Inspect or sync unified providers & pricing to Plugin + Gateway |
+| `agy-kit backup <export\|import> [file]` | Export or import configs across machines (`--redact` \| `--encrypt`) |
 | `agy-kit update <check\|prepare\|apply>` | Preflight or run end-to-end `patch restore → update → build → plugin → patch apply` |
 | `agy-kit migrate [--dry-run] [--json]` | Migrate legacy installations |
 

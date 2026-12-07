@@ -30,11 +30,11 @@ function directory() {
 }
 async function fixture() {
   const dataDirectory = directory();
-  const requests: { url?: string; authorization?: string; body: any }[] = [];
+  const requests: { url?: string; authorization?: string; body: Record<string, unknown> | undefined }[] = [];
   const state = { version: 1, token: randomBytes(32).toString('hex'), instance: randomUUID(), pid: process.pid, port: 0 };
   const f = {
     dataDirectory, requests, state, health: {} as Record<string, unknown>,
-    result: structuredClone(answer) as any, status: 200, raw: undefined as string | undefined,
+    result: structuredClone(answer) as unknown, status: 200, raw: undefined as string | undefined,
     models: [{ name: 'models/fixture-child', displayName: 'Fixture child', description: 'Independent model', apiKey: 'never-return-model-api-key' }],
     hold: false, entered: deferred(), disconnected: deferred(), healthRequests: 0,
   };

@@ -9,6 +9,7 @@ import * as https from 'https';
 import * as fs from 'fs';
 import * as path from 'path';
 import log from 'electron-log';
+import * as cryptoStore from './cryptoStore';
 
 // ─── Types ────────────────────────────────────────────────────────────────
 
@@ -125,7 +126,6 @@ import {
   modelReasoningContent,
   activeStreamContexts,
   translatedToolCalls,
-  stateTimestamps,
   startCleanupInterval,
   stopCleanupInterval,
   recordOfficialQuota,
@@ -177,15 +177,16 @@ function currentLanguageServerPort(): number | undefined {
   }
 }
 
-// Dynamic imports (stays require for Electron-specific modules)
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const cryptoStore = require('./cryptoStore');
+function getElectronApp(): { getPath(name: string): string; getAppPath(): string } {
+  // Electron is optional in standalone Node proxy mode and stubbed via require() in tests.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires
+  return require('electron').app;
+}
 
 // ─── Model Helpers ────────────────────────────────────────────────────────
 
 function getCustomModelsPath(): string {
-  const geminiDir =
-    serviceDataDirectory || path.join(require('electron').app.getPath('home'), '.gemini', 'antigravity');
+  const geminiDir = serviceDataDirectory || path.join(getElectronApp().getPath('home'), '.gemini', 'antigravity');
   return path.join(geminiDir, 'custom_models.json');
 }
 
@@ -337,8 +338,9 @@ const checkedConfigBackups = new Set<string>();
 
 export function loadCustomModels(): CustomModel[] {
   const filePath = getCustomModelsPath();
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const { validateCustomModel } = require('./schemaValidator');
+  // Lazy require keeps top-level proxy dependencies minimal for sandboxed lifecycle tests.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires
+  const { validateCustomModel } = require('./schemaValidator') as typeof import('./schemaValidator');
 
   if (!fs.existsSync(filePath)) {
     const defaultModels = {
@@ -381,7 +383,7 @@ export function loadCustomModels(): CustomModel[] {
     } catch (e) {
       log.error('[Proxy] Failed to write default custom_models.json', e);
     }
-    return cryptoStore.decryptModels(defaultModels.models);
+    return cryptoStore.decryptModels(defaultModels.models as CustomModel[]);
   }
 
   try {
@@ -884,7 +886,9 @@ function forwardToGoogle(
         const encoding = proxyRes.headers['content-encoding'];
         if (encoding === 'gzip') {
           try {
-            const zlib = require('zlib');
+            // Lazy require keeps top-level proxy dependencies minimal for sandboxed unit tests.
+            // eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-var-requires
+            const zlib = require('zlib') as typeof import('zlib');
             text = zlib.gunzipSync(fullResBody).toString('utf-8');
           } catch (e) {
             log.error('[Proxy] gunzipSync failed:', e);
@@ -1771,7 +1775,7 @@ export async function startProxy(options: ProxyStartOptions = {}): Promise<numbe
   languageServerRoutingEnabled = options.allowLanguageServerRouting !== false;
   shutdownGraceMs = options.shutdownGraceMs ?? DEFAULT_SHUTDOWN_GRACE_MS;
   cloudCodeRouting = options.ideCloudCodeRouting ? new CloudCodeRouting() : undefined;
-  const requiredPort = options.port ?? getRequiredProxyPort(require('electron').app.getAppPath());
+  const requiredPort = options.port ?? getRequiredProxyPort(getElectronApp().getAppPath());
   const newServer = http.createServer((req, res) => {
     if (!guardLoopbackRequest(req, res, currentLanguageServerPort())) return;
     // Already-connected clients can pipeline another request while the listener drains.

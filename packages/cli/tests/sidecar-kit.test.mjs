@@ -6,6 +6,7 @@ import path from 'node:path';
 import net from 'node:net';
 import { renderAuxPaneHtml, startSidecarWebUi } from '../../plugin/lib/sidecar-ui.mjs';
 import { testCustomModel, upsertCustomModel } from '../../plugin/lib/kit-models-store.mjs';
+import { readServiceLogTail, validateServiceAction, validateServiceName } from '../../plugin/lib/kit-service-control.mjs';
 
 function getFreePort() {
   return new Promise((resolve, reject) => {
@@ -227,5 +228,91 @@ test('testCustomModel uses stored API key and returns latency without echoing se
     assert.doesNotMatch(JSON.stringify(result), /sk-ds-secret-1234/);
   } finally {
     fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
+
+test('Sidecar service control & log tail endpoints enforce auth, allowlists, and bounded tails', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-kit-svc-logs-'));
+  const gwLog = path.join(tmpDir, 'gateway-service.log');
+  const pxLog = path.join(tmpDir, 'service.log');
+  fs.writeFileSync(gwLog, 'line-1\nline-2\nline-3\ngateway ready\n');
+  fs.writeFileSync(pxLog, 'proxy boot\nproxy listening :50999\n');
+
+  assert.throws(() => validateServiceName('evil;rm -rf'), /Unsupported service/);
+  assert.throws(() => validateServiceAction('killall'), /Unsupported action/);
+
+  const tail = readServiceLogTail('gateway', { lines: 2, logPaths: { gateway: gwLog } });
+  assert.equal(tail.ok, true);
+  assert.equal(tail.exists, true);
+  assert.deepEqual(tail.lines, ['line-3', 'gateway ready']);
+
+  const missingTail = readServiceLogTail('proxy', {
+    lines: 10,
+    logPaths: { proxy: path.join(tmpDir, 'missing.log') },
+  });
+  assert.equal(missingTail.ok, true);
+  assert.equal(missingTail.exists, false);
+  assert.deepEqual(missingTail.lines, []);
+
+  const port = await getFreePort();
+  const token = 'svc-control-token-456';
+  const calls = [];
+  const close = await startSidecarWebUi({
+    port,
+    token,
+    version: '1.11.0',
+    getStatus: async () => ({ healthy: true, enabled: true, language: 'en' }),
+    onControlKitService: async ({ service, action }) => {
+      calls.push({ service, action });
+      return { ok: true, output: `${service} ${action} ok` };
+    },
+    getKitLogs: async ({ service, lines }) =>
+      readServiceLogTail(service, { lines, logPaths: { gateway: gwLog, proxy: pxLog } }),
+  });
+
+  try {
+    const base = `http://127.0.0.1:${port}`;
+    // Unauthorized requests rejected
+    const unauthSvc = await fetch(`${base}/api/kit/service`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ service: 'gateway', action: 'start' }),
+    });
+    assert.equal(unauthSvc.status, 401);
+
+    const unauthLogs = await fetch(`${base}/api/kit/logs?service=gateway`);
+    assert.equal(unauthLogs.status, 401);
+
+    // Invalid service/action rejected with 400
+    const badSvc = await fetch(`${base}/api/kit/service`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-sidecar-token': token },
+      body: JSON.stringify({ service: 'unknown', action: 'start' }),
+    });
+    assert.equal(badSvc.status, 400);
+
+    // Valid service control
+    const okSvc = await fetch(`${base}/api/kit/service`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-sidecar-token': token },
+      body: JSON.stringify({ service: 'gateway', action: 'restart' }),
+    });
+    assert.equal(okSvc.status, 200);
+    const svcJson = await okSvc.json();
+    assert.equal(svcJson.ok, true);
+    assert.equal(svcJson.output, 'gateway restart ok');
+    assert.deepEqual(calls, [{ service: 'gateway', action: 'restart' }]);
+
+    // Valid logs tail
+    const okLogs = await fetch(`${base}/api/kit/logs?service=proxy&lines=1`, {
+      headers: { 'x-sidecar-token': token },
+    });
+    assert.equal(okLogs.status, 200);
+    const logsJson = await okLogs.json();
+    assert.equal(logsJson.exists, true);
+    assert.deepEqual(logsJson.lines, ['proxy listening :50999']);
+  } finally {
+    await close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });

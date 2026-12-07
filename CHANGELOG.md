@@ -2,6 +2,17 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.11.0] - 2026-12-07
+
+### Added
+- **Cross-Machine Backup / Restore (`agy-kit backup export|import`)** (`packages/cli/src/backup.mjs`): bundles `kit-config.json`, `settings.json`, `ai-providers.json`, `kit-custom-models.json`, `pricing.json`, `gateway/models.json`, and `gateway/pricing.json` into a single portable archive with `--redact` (masks API keys/secrets and preserves local keys on import) or `--encrypt` (AES-256-GCM + `scrypt` passphrase encryption with fail-closed auth verification), plus `--dry-run`, `.bak` pre-overwrite backups, and `--json`.
+- **Sidecar Service Controls & Compact Log Tail** (`packages/plugin/lib/sidecar-ui.mjs`, `packages/plugin/lib/kit-service-control.mjs`): added inline vector SVG Start / Stop / Restart controls for Model Gateway and Local Proxy plus a compact scrollable Tail Logs viewer right inside the `agy-kit Control Center` Status tab, backed by authenticated `/api/kit/service` and `/api/kit/logs` endpoints with strict allowlist validation and bounded tail reads.
+
+## [1.10.1] - 2026-12-07
+
+### Changed
+- **Zero-Warning ESLint Enforcement in Patcher** (`packages/patcher`, `.github/workflows/ci.yml`): resolved all 80 ESLint warnings across `packages/patcher/src` and `packages/patcher/src/__tests__` (replaced explicit `any` with concrete types, converted local/built-in `require()` calls to static ES imports, removed unused variables/imports/directives, and made `encryptModels`/`decryptModels` generic), and locked `--max-warnings=0` in `packages/patcher/package.json` and GitHub Actions CI.
+
 ## [1.10.0] - 2026-12-07
 
 ### Added

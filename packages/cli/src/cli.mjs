@@ -13,6 +13,7 @@ export const COMMANDS = Object.freeze({
   mcp: 'Run MCP servers (model-delegation|external-agent)',
   doctor: 'Run unified health diagnostics (--repair)',
   config: 'Manage unified providers & pricing (providers|pricing|sync)',
+  backup: 'Export or import agy-kit configs across machines (export|import)',
   update: 'Check, prepare, or apply agy-kit updates (check|prepare|apply)',
   migrate: 'Migrate existing agy-powertools or antigravity-add-model installs (--dry-run)',
 });

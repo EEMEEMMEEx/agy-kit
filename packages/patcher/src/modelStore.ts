@@ -52,7 +52,10 @@ export function normalizeModelConfig(payload: unknown): ModelEntry[] {
         return provider.models.map((item) => {
           const model = typeof item === 'string' ? { id: item } : object(item);
           const external = String(model.externalModelName || model.id || model.name || '');
-          const { models: _models, id: _id, name: _name, ...defaults } = provider;
+          const defaults = { ...provider };
+          delete defaults.models;
+          delete defaults.id;
+          delete defaults.name;
           return {
             ...defaults,
             ...model,

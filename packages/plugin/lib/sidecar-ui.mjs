@@ -11,6 +11,12 @@ import {
   testCustomModel,
   upsertCustomModel,
 } from './kit-models-store.mjs';
+import {
+  controlKitService,
+  readServiceLogTail,
+  validateServiceAction,
+  validateServiceName,
+} from './kit-service-control.mjs';
 
 function findPreloadJs(env) {
   const candidates = [
@@ -286,14 +292,63 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
       </div>
       <div id="kit-view-status">
         <div style="display:grid;gap:8px;font-size:12px;color:#cbd5e1;">
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
-            <span>Model Gateway</span>
-            <span id="kit-gateway-status" style="font-weight:600;color:#94a3b8;">Checking…</span>
+          <div style="display:grid;gap:6px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span>Model Gateway</span>
+              <span id="kit-gateway-status" style="font-weight:600;color:#94a3b8;">Checking…</span>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button type="button" id="kit-gateway-start" data-kit-service="gateway" data-kit-action="start" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                <span>Start</span>
+              </button>
+              <button type="button" id="kit-gateway-stop" data-kit-service="gateway" data-kit-action="stop" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+                <span>Stop</span>
+              </button>
+              <button type="button" id="kit-gateway-restart" data-kit-service="gateway" data-kit-action="restart" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                <span>Restart</span>
+              </button>
+            </div>
           </div>
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
-            <span>Local Proxy / Patcher</span>
-            <span id="kit-proxy-status" style="font-weight:600;color:#94a3b8;">Checking…</span>
+          <div style="display:grid;gap:6px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span>Local Proxy / Patcher</span>
+              <span id="kit-proxy-status" style="font-weight:600;color:#94a3b8;">Checking…</span>
+            </div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button type="button" id="kit-proxy-start" data-kit-service="proxy" data-kit-action="start" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                <span>Start</span>
+              </button>
+              <button type="button" id="kit-proxy-stop" data-kit-service="proxy" data-kit-action="stop" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+                <span>Stop</span>
+              </button>
+              <button type="button" id="kit-proxy-restart" data-kit-service="proxy" data-kit-action="restart" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                <span>Restart</span>
+              </button>
+            </div>
           </div>
+        </div>
+        <div id="kit-service-feedback" class="meta" style="margin-top:8px;font-size:11px;" hidden></div>
+        <div id="kit-logs-panel" style="margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(2,6,23,0.55);border:1px solid rgba(255,255,255,0.07);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+            <div style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:#e2e8f0;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              <span>Tail Logs</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:4px;">
+              <button type="button" id="kit-log-src-gateway" class="secondary" style="padding:2px 7px;font-size:10px;border-color:rgba(34,211,238,0.45);color:#67e8f9;">Gateway</button>
+              <button type="button" id="kit-log-src-proxy" class="secondary" style="padding:2px 7px;font-size:10px;">Proxy</button>
+              <button type="button" id="kit-logs-refresh" class="secondary" aria-label="Refresh logs" style="display:inline-flex;align-items:center;padding:3px 6px;font-size:10px;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+              </button>
+            </div>
+          </div>
+          <pre id="kit-logs-output" style="margin:0;padding:7px 8px;max-height:130px;overflow:auto;border-radius:6px;background:rgba(2,6,23,0.9);border:1px solid rgba(255,255,255,0.06);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;line-height:1.4;color:#cbd5e1;white-space:pre-wrap;word-break:break-word;">Loading logs…</pre>
         </div>
         <div class="actions" style="margin-top:10px;">
           <a id="kit-gateway-link" class="btn secondary" href="http://127.0.0.1:51000" target="_blank" rel="noopener noreferrer" style="border-color:rgba(34,211,238,0.4);color:#67e8f9;">Open Gateway Dashboard</a>
@@ -980,6 +1035,21 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
       const kitModelCancelBtn = document.getElementById('kit-model-cancel-btn');
       const kitModelFeedback = document.getElementById('kit-model-feedback');
       const kitAccountsList = document.getElementById('kit-accounts-list');
+      const kitServiceFeedback = document.getElementById('kit-service-feedback');
+      const kitLogSrcGateway = document.getElementById('kit-log-src-gateway');
+      const kitLogSrcProxy = document.getElementById('kit-log-src-proxy');
+      const kitLogsRefresh = document.getElementById('kit-logs-refresh');
+      const kitLogsOutput = document.getElementById('kit-logs-output');
+      const kitServiceButtons = [
+        ['gateway', 'start', document.getElementById('kit-gateway-start')],
+        ['gateway', 'stop', document.getElementById('kit-gateway-stop')],
+        ['gateway', 'restart', document.getElementById('kit-gateway-restart')],
+        ['proxy', 'start', document.getElementById('kit-proxy-start')],
+        ['proxy', 'stop', document.getElementById('kit-proxy-stop')],
+        ['proxy', 'restart', document.getElementById('kit-proxy-restart')],
+      ].filter((entry) => Boolean(entry[2]));
+      let activeLogService = 'gateway';
+      let serviceActionBusy = false;
 
       let activeKitTab = 'status';
       function switchKitTab(tab) {
@@ -1254,8 +1324,90 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
           if (kitGatewayLink && gw.url) kitGatewayLink.href = gw.url;
         } catch {}
       }
+      function showServiceFeedback(msg, isError) {
+        if (!kitServiceFeedback) return;
+        kitServiceFeedback.textContent = msg;
+        kitServiceFeedback.style.color = isError ? '#f87171' : '#34d399';
+        kitServiceFeedback.hidden = !msg;
+      }
+
+      function setLogSource(svc) {
+        activeLogService = svc === 'proxy' ? 'proxy' : 'gateway';
+        const pairs = [
+          ['gateway', kitLogSrcGateway],
+          ['proxy', kitLogSrcProxy],
+        ];
+        for (const [key, el] of pairs) {
+          if (!el) continue;
+          const active = key === activeLogService;
+          el.style.borderColor = active ? 'rgba(34,211,238,0.45)' : '';
+          el.style.color = active ? '#67e8f9' : '';
+        }
+        void loadKitLogs(activeLogService);
+      }
+
+      async function loadKitLogs(service = activeLogService) {
+        if (!kitLogsOutput) return;
+        try {
+          const res = await fetch(authUrl('/api/kit/logs?service=' + encodeURIComponent(service) + '&lines=40'), {
+            headers: authHeaders(false),
+          });
+          if (!res.ok) {
+            kitLogsOutput.textContent = 'Unable to load ' + service + ' logs (HTTP ' + res.status + ').';
+            return;
+          }
+          const data = await res.json();
+          if (!data.exists || !Array.isArray(data.lines) || data.lines.length === 0) {
+            kitLogsOutput.textContent = 'No ' + service + ' logs yet.';
+          } else {
+            kitLogsOutput.textContent = data.lines.join('\\n');
+            kitLogsOutput.scrollTop = kitLogsOutput.scrollHeight;
+          }
+        } catch {
+          kitLogsOutput.textContent = 'Failed to fetch ' + service + ' logs.';
+        }
+      }
+
+      async function runKitServiceAction(service, action) {
+        if (serviceActionBusy) return;
+        serviceActionBusy = true;
+        for (const [, , b] of kitServiceButtons) b.disabled = true;
+        showServiceFeedback('Running ' + action + ' on ' + service + '…', false);
+        try {
+          const res = await fetch(authUrl('/api/kit/service'), {
+            method: 'POST',
+            headers: authHeaders(true),
+            body: JSON.stringify({ service, action }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            showServiceFeedback(data.error || ('Failed to ' + action + ' ' + service), true);
+          } else {
+            const detail = data.output ? (' — ' + String(data.output).split('\\n')[0]) : '';
+            showServiceFeedback(service + ' ' + action + ' succeeded' + detail, false);
+          }
+        } catch (err) {
+          showServiceFeedback((err && err.message) || ('Failed to ' + action + ' ' + service), true);
+        } finally {
+          serviceActionBusy = false;
+          for (const [, , b] of kitServiceButtons) b.disabled = false;
+          void pollKitStatus();
+          setLogSource(service);
+        }
+      }
+
+      for (const [svc, act, b] of kitServiceButtons) {
+        b.addEventListener('click', () => {
+          void runKitServiceAction(svc, act);
+        });
+      }
+      if (kitLogSrcGateway) kitLogSrcGateway.addEventListener('click', () => setLogSource('gateway'));
+      if (kitLogSrcProxy) kitLogSrcProxy.addEventListener('click', () => setLogSource('proxy'));
+      if (kitLogsRefresh) kitLogsRefresh.addEventListener('click', () => void loadKitLogs(activeLogService));
+
       if (kitRefreshBtn) kitRefreshBtn.addEventListener('click', () => {
         void pollKitStatus();
+        if (activeKitTab === 'status') void loadKitLogs(activeLogService);
         if (activeKitTab === 'models') void loadKitModels();
         if (activeKitTab === 'accounts') void loadKitAccounts();
       });
@@ -1263,6 +1415,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
       applyStatus({ healthy: false, enabled: true, language: currentLang });
       void poll();
       void pollKitStatus();
+      void loadKitLogs(activeLogService);
       setInterval(poll, 3000);
       setInterval(pollKitStatus, 10000);
     })();
@@ -1308,6 +1461,8 @@ export function startSidecarWebUi({
   deleteKitModel = null,
   testKitModel = null,
   getKitAccounts = null,
+  onControlKitService = null,
+  getKitLogs = null,
   onRelaunch,
   onSetSettings,
   onCheckUpdate,
@@ -1422,6 +1577,42 @@ export function startSidecarWebUi({
       const data = getKitAccounts ? await getKitAccounts() : await getKitAccountsQuota({ dataDir: kitDataDir, env });
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify(data));
+      return;
+    }
+    if (req.method === 'POST' && url.pathname === '/api/kit/service') {
+      try {
+        const body = await readJsonBody(req, 4096);
+        const service = validateServiceName(body?.service);
+        const action = validateServiceAction(body?.action);
+        const result = onControlKitService
+          ? await onControlKitService({ service, action })
+          : await controlKitService({ service, action, env });
+        res.writeHead(result?.ok === false ? 500 : 200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ service, action, ...result }));
+      } catch (error) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, error: error.message }));
+      }
+      return;
+    }
+    if (req.method === 'GET' && url.pathname === '/api/kit/logs') {
+      if (!authorized(req, url)) {
+        res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'unauthorized' }));
+        return;
+      }
+      try {
+        const service = validateServiceName(url.searchParams.get('service') || 'gateway');
+        const lines = Math.min(200, Math.max(1, Number.parseInt(url.searchParams.get('lines') || '40', 10) || 40));
+        const result = getKitLogs
+          ? await getKitLogs({ service, lines })
+          : readServiceLogTail(service, { lines, env });
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify(result));
+      } catch (error) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, error: error.message }));
+      }
       return;
     }
     if (req.method === 'GET' && url.pathname === '/api/update/status') {

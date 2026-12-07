@@ -269,7 +269,7 @@ describe('preload model-response compatibility', () => {
       nativePickerAvailable: true, contextWindow: 85000, nativeContextWindow: 90000, nativeMaxOutputTokens: 8192,
       nativeModelExperiments,
     }]);
-    let result: any;
+    let result: { models: Record<string, unknown> };
     if (transport === 'fetch') result = await (await fixture.window.fetch(modelsUrl)).json();
     else {
       const xhr = new fixture.TestXHR();
@@ -298,6 +298,9 @@ describe('preload model-response compatibility', () => {
     ]);
     const result = await (await fixture.window.fetch(modelsUrl)).json();
     expect(result.models.native).toEqual(native);
-    expect(new Set(Object.values(result.models).map((entry: any) => entry.displayName)).size).toBe(3);
+    expect(
+      new Set(Object.values(result.models as Record<string, { displayName?: string }>).map((entry) => entry.displayName))
+        .size,
+    ).toBe(3);
   });
 });

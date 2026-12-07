@@ -17,6 +17,7 @@ import {
 import { migrateInstallation, parseMigrateArgs } from './migrate.mjs';
 import { applyKitUpdate, parseUpdateApplyArgs } from './updater.mjs';
 import { runInitWizard } from './init-wizard.mjs';
+import { exportBackup, importBackup, parseBackupArgs } from './backup.mjs';
 
 export function defaultSpawnNode(scriptPath, args = [], { cwd = getRootDir(), env = process.env } = {}) {
   return new Promise((resolve) => {
@@ -256,6 +257,66 @@ export function createDefaultHandlers({ spawnNode = defaultSpawnNode } = {}) {
     return res.exitCode ?? (res.ok ? 0 : 1);
   }
 
+  async function backupHandler(args, { stdout, stderr }) {
+    const opts = parseBackupArgs(args);
+    if (opts.sub !== 'export' && opts.sub !== 'import') {
+      stderr(
+        'Usage:\n' +
+          '  agy-kit backup export [file] [--redact] [--encrypt --passphrase <pw>] [--home <dir>] [--json]\n' +
+          '  agy-kit backup import <file> [--passphrase <pw>] [--dry-run] [--overwrite-redacted] [--no-backup] [--home <dir>] [--json]',
+      );
+      return 1;
+    }
+    try {
+      const effectiveEnv = opts.home
+        ? { ...process.env, ANTIGRAVITY_APP_DATA_DIR: '', AG_GATEWAY_DATA_DIR: '' }
+        : process.env;
+      if (opts.sub === 'export') {
+        const result = exportBackup({
+          outputFile: opts.file,
+          redact: opts.redact,
+          encrypt: opts.encrypt,
+          passphrase: opts.passphrase,
+          home: opts.home,
+          env: effectiveEnv,
+        });
+        if (opts.json) {
+          stdout(JSON.stringify(result, null, 2));
+        } else {
+          const extra = result.redacted ? `, redacted=${result.redactedCount}` : '';
+          stdout(
+            `Exported agy-kit backup (${result.mode}${extra}) -> ${result.outputFile}\n` +
+              `  Included (${result.included.length}): ${result.included.join(', ') || 'none'}`,
+          );
+        }
+        return 0;
+      }
+
+      const result = importBackup({
+        inputFile: opts.file,
+        passphrase: opts.passphrase,
+        dryRun: opts.dryRun,
+        overwriteRedacted: opts.overwriteRedacted,
+        noBackup: opts.noBackup,
+        home: opts.home,
+        env: effectiveEnv,
+      });
+      if (opts.json) {
+        stdout(JSON.stringify(result, null, 2));
+      } else {
+        const prefix = result.dryRun ? '[DRY-RUN] ' : '';
+        stdout(
+          `${prefix}Imported agy-kit backup (${result.mode}) <- ${result.inputFile}\n` +
+            `  Restored (${result.restored.length}): ${result.restored.map((r) => r.key).join(', ') || 'none'}`,
+        );
+      }
+      return 0;
+    } catch (err) {
+      stderr(`agy-kit backup ${opts.sub} failed: ${err.message}`);
+      return 1;
+    }
+  }
+
   return {
     init: initHandler,
     install: installHandler,
@@ -268,6 +329,7 @@ export function createDefaultHandlers({ spawnNode = defaultSpawnNode } = {}) {
     mcp: mcpHandler,
     doctor: doctorHandler,
     config: configHandler,
+    backup: backupHandler,
     update: updateHandler,
     migrate: migrateHandler,
   };

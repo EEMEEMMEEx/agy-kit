@@ -18,7 +18,7 @@
     "dev": "npx tsc --watch",
     "test": "vitest run",
     "test:watch": "vitest",
-    "lint": "npx eslint src/**/*.ts",
+    "lint": "npx eslint src/**/*.ts --max-warnings=0",
     "lint:fix": "npx eslint src/**/*.ts --fix",
     "format": "npx prettier --write \"src/**/*.ts\"",
     "format:check": "npx prettier --check \"src/**/*.ts\"",

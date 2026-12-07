@@ -1,9 +1,7 @@
 declare namespace NodeJS {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   interface Process extends EventEmitter {
     resourcesPath: string;
   }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const process: Process;
   interface ErrnoException extends Error {
     code?: string;
@@ -11,6 +9,19 @@ declare namespace NodeJS {
 }
 
 declare namespace Electron {
+  interface Event {
+    preventDefault(): void;
+  }
+
+  interface Input {
+    type: string;
+    key: string;
+    meta: boolean;
+    control: boolean;
+    shift: boolean;
+    alt: boolean;
+  }
+
   interface IpcRendererEvent {
     sender: unknown;
     senderId: number;
@@ -36,17 +47,15 @@ declare namespace Electron {
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 declare class EventEmitter {
-  on(event: string, listener: (...args: any[]) => void): this;
-  once(event: string, listener: (...args: any[]) => void): this;
-  removeListener(event: string, listener: (...args: any[]) => void): this;
+  on(event: string, listener: (...args: unknown[]) => void): this;
+  once(event: string, listener: (...args: unknown[]) => void): this;
+  removeListener(event: string, listener: (...args: unknown[]) => void): this;
   removeAllListeners(event: string): this;
-  emit(event: string, ...args: any[]): boolean;
+  emit(event: string, ...args: unknown[]): boolean;
 }
 
 declare module 'electron' {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export const app: {
     getPath(name: string): string;
     getAppPath(): string;
@@ -59,7 +68,10 @@ declare module 'electron' {
       [key: string]: any;
     };
     requestSingleInstanceLock(): boolean;
-    on(event: string, listener: (...args: any[]) => void): void;
+    on(event: 'browser-window-created', listener: (event: Electron.Event, window: BrowserWindowInstance) => void): void;
+    on(event: 'open-url', listener: (event: Electron.Event, url: string) => void): void;
+    on(event: 'before-quit', listener: (event: Electron.Event) => void): void;
+    on(event: string, listener: (...args: unknown[]) => void): void;
     isDefaultProtocolClient(protocol: string): boolean;
     setAsDefaultProtocolClient(protocol: string): boolean;
     whenReady(): Promise<void>;
@@ -75,9 +87,8 @@ declare module 'electron' {
     };
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export const protocol: {
-    handle(scheme: string, handler: (request: any) => Promise<Response>): void;
+    handle(scheme: string, handler: (request: Request) => Promise<Response>): void;
     registerSchemesAsPrivileged(schemes: unknown[]): void;
   };
 
@@ -191,7 +202,6 @@ declare module 'electron' {
   };
 
   // Type-only export for function signatures that need BrowserWindow as a type
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   export type BrowserWindowType = BrowserWindowInstance;
 
   export const BrowserWindow: {
@@ -241,9 +251,21 @@ declare module 'electron' {
     closeDevTools(): void;
     toggleDevTools(): void;
     loadURL(url: string): Promise<void>;
-    on(channel: string, listener: (...args: any[]) => void): void;
-    once(channel: string, listener: (...args: any[]) => void): void;
-    removeListener(channel: string, listener: (...args: any[]) => void): void;
+    on(channel: 'before-input-event', listener: (event: Electron.Event, input: Electron.Input) => void): void;
+    on(
+      channel: 'did-fail-load',
+      listener: (
+        event: Electron.Event,
+        errorCode: number,
+        errorDescription: string,
+        validatedURL: string,
+        isMainFrame: boolean,
+      ) => void,
+    ): void;
+    on(channel: 'preload-error', listener: (event: Electron.Event, preloadPath: string, error: Error) => void): void;
+    on(channel: string, listener: (...args: unknown[]) => void): void;
+    once(channel: string, listener: (...args: unknown[]) => void): void;
+    removeListener(channel: string, listener: (...args: unknown[]) => void): void;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     setWindowOpenHandler(handler: (details: { url: string }) => any): void;
   }

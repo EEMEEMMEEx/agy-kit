@@ -1,6 +1,7 @@
-// eslint-disable-next-line @typescript-eslint/no-var-requires
 const { safeStorage, app } = (() => {
   try {
+    // Electron is optional in standalone Node proxy mode and stubbed via require() in tests.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     return require('electron');
   } catch {
     return {};
@@ -84,7 +85,7 @@ export function removePlaintextBackup(filePath: string): boolean {
 export function isEncryptionAvailable(): boolean {
   try {
     return !!(safeStorage && safeStorage.isEncryptionAvailable());
-  } catch (_e) {
+  } catch {
     return false;
   }
 }
@@ -171,13 +172,12 @@ interface ModelWithKey {
   apiKey?: string;
   encrypted?: boolean;
   provider?: string;
-  [key: string]: unknown;
 }
 
 /**
  * Iterates through a list of custom models and encrypts their API keys.
  */
-export function encryptModels(models: ModelWithKey[] | null): ModelWithKey[] {
+export function encryptModels<T extends ModelWithKey>(models: T[] | null): T[] {
   if (!models || !Array.isArray(models)) return [];
   return models.map((model) => {
     if (model.apiKey && model.apiKey !== 'none' && !model.encrypted) {
@@ -194,7 +194,7 @@ export function encryptModels(models: ModelWithKey[] | null): ModelWithKey[] {
 /**
  * Iterates through a list of custom models and decrypts their API keys for in-memory use.
  */
-export function decryptModels(models: ModelWithKey[] | null): ModelWithKey[] {
+export function decryptModels<T extends ModelWithKey>(models: T[] | null): T[] {
   if (!models || !Array.isArray(models)) return [];
   return models.map((model) => {
     if (model.encrypted) {

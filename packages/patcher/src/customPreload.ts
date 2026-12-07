@@ -2552,15 +2552,42 @@ window.addEventListener('DOMContentLoaded', () => {
     return contentType?.split(';', 1)[0].trim().toLowerCase() === 'application/json';
   }
 
-  const customModelsCache: { models: any[]; ts: number } = { models: [], ts: 0 };
+  interface InjectedCustomModel {
+    name?: string;
+    displayName?: string;
+    externalModelName?: string;
+    enabled?: boolean;
+    nativePickerAvailable?: boolean;
+    nativeCatalogId?: string;
+    nativeModelId?: string;
+    nativeContextWindow?: number;
+    contextWindow?: number;
+    nativeMaxOutputTokens?: number;
+    maxOutputTokens?: number;
+    nativeModelExperiments?: unknown;
+  }
 
-  function injectMissingCustomModels(parsed: Record<string, unknown>, customModels: any[]): boolean {
+  interface CatalogModelEntry {
+    displayName?: string;
+    model?: string;
+    [key: string]: unknown;
+  }
+
+  interface TrackedXHR extends XMLHttpRequest {
+    _agy_url?: string;
+    _agy_method?: string;
+    _agy_async?: boolean;
+  }
+
+  const customModelsCache: { models: InjectedCustomModel[]; ts: number } = { models: [], ts: 0 };
+
+  function injectMissingCustomModels(parsed: Record<string, unknown>, customModels: InjectedCustomModel[]): boolean {
     const key = ['models', 'availableModels', 'available_models'].find((name) => parsed[name] !== undefined) || 'models';
     const collection = parsed[key];
     // Preserve list/protocol shapes we do not own; the proxy handles array catalogs.
     if (collection !== undefined && (!collection || typeof collection !== 'object' || Array.isArray(collection))) return false;
-    const modelsObj = (collection || {}) as Record<string, any>;
-    const legacySlug = (model: any) => 'custom-' + String(model.externalModelName || model.name || '')
+    const modelsObj = (collection || {}) as Record<string, CatalogModelEntry>;
+    const legacySlug = (model: InjectedCustomModel) => 'custom-' + String(model.externalModelName || model.name || '')
       .replace(/^models\//, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase();
     const usedLabels = new Set(Object.values(modelsObj).map((entry) => entry?.displayName).filter((label) => typeof label === 'string'));
     let changed = false;
@@ -2597,7 +2624,7 @@ window.addEventListener('DOMContentLoaded', () => {
     return changed;
   }
 
-  async function getCustomModelsForInjection(): Promise<any[]> {
+  async function getCustomModelsForInjection(): Promise<InjectedCustomModel[]> {
     if (Date.now() - customModelsCache.ts < 30000) return customModelsCache.models;
     try {
       customModelsCache.models = (await storageAPI.getCustomModels()).filter((model) => model.enabled !== false);
@@ -2617,20 +2644,22 @@ window.addEventListener('DOMContentLoaded', () => {
     username?: string | null,
     password?: string | null,
   ) {
-    (this as any)._agy_url = typeof url === 'string' ? url : url.toString();
-    (this as any)._agy_method = method;
-    (this as any)._agy_async = async !== false;
+    const xhr = this as TrackedXHR;
+    xhr._agy_url = typeof url === 'string' ? url : url.toString();
+    xhr._agy_method = method;
+    xhr._agy_async = async !== false;
     return origXHROpen.call(this, method, url, async !== false, username, password);
   };
 
   const origXHRSend = XMLHttpRequest.prototype.send;
   XMLHttpRequest.prototype.send = function (body?: Document | XMLHttpRequestBodyInit | null) {
-    const url: string = (this as any)._agy_url || '';
+    const xhr = this as TrackedXHR;
+    const url: string = xhr._agy_url || '';
 
     if ((url.includes('GetAvailableModels') || url.includes('fetchAvailableModels')) && isSafeToIntercept(url)) {
       // Warm the cache without delaying native XHR events. If it is not ready by
       // DONE, leave the response alone; load/readystatechange ordering must survive.
-      if ((this as any)._agy_async) void getCustomModelsForInjection();
+      if (xhr._agy_async) void getCustomModelsForInjection();
       const origOnReady = this.onreadystatechange;
       this.onreadystatechange = (ev: Event) => {
         if (

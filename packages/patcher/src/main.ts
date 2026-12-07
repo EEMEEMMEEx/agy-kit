@@ -23,6 +23,7 @@ import { setupApplicationMenu } from './menu';
 import { registerCustomSchemes, registerCustomSchemeHandlers } from './customScheme';
 import { DEFAULTS, SettingsService, SettingKey } from './services/settingsService';
 import { maybeShowIdeInstallWizard } from './ideInstall';
+import { getProxyPort } from './proxy';
 
 const gotTheLock = app.requestSingleInstanceLock();
 if (!gotTheLock) {
@@ -151,7 +152,7 @@ app
         return;
       }
       if (details.url.includes('LanguageServerService/GetAvailableModels')) {
-        const proxyPort = (require('./proxy').getProxyPort as () => number)();
+        const proxyPort = getProxyPort();
         if (proxyPort > 0) {
           const redirectTarget = `http://127.0.0.1:${proxyPort}/GetAvailableModels?ls=${encodeURIComponent(details.url)}`;
           console.log(`[Proxy Intercept] Redirecting GetAvailableModels to proxy: ${redirectTarget}`);
@@ -256,7 +257,7 @@ app
     // Initial window — opened once after the LS has successfully started.
     if (!HEADLESS) {
       setupApplicationMenu(url);
-      const mainWindow = createWindow(url);
+      createWindow(url);
       if (app.dock) {
         const dockMenu = Menu.buildFromTemplate([
           {
