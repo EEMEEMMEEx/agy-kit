@@ -56,7 +56,7 @@ test('createUpdateCheckStore throttles checks by TTL, triggers immediately on An
           status: compareVersions(remoteVersion, currentVersion) > 0 ? 'available' : 'current',
           currentVersion,
           version: remoteVersion,
-          releaseUrl: `https://github.com/WhiteBr1ck/agy-powertools/releases/tag/v${remoteVersion}`,
+          releaseUrl: `https://github.com/EEMEEMMEEx/agy-kit/releases/tag/v${remoteVersion}`,
           notes: '## 中文说明\n- 新增自动检查更新',
           canInstall: true
         };
@@ -138,7 +138,7 @@ test('autoCheck retries an unavailable installer after 15 minutes and caches rec
 test('checkForUpdates falls back to GitHub web redirect and .sha256 verification on 403/429 without auth', async () => {
   const options = { currentVersion: '2.16.3', project: { githubUrl: 'https://github.com/owner/repo' } };
   const digest = 'b'.repeat(64);
-  const pkg = 'agy-powertools-v2.17.1.bundle.gz';
+  const pkg = 'agy-kit-v2.17.1.bundle.gz';
   const calls = [];
   const timeouts = [];
   const res = await checkForUpdates({
@@ -197,7 +197,7 @@ test('checkForUpdates falls back to GitHub web redirect and .sha256 verification
 });
 
 test('asset probes retry rejected HEAD requests with a ranged GET and validate every download URL', async t => {
-  const pkg = 'agy-powertools-v2.17.1.bundle.gz';
+  const pkg = 'agy-kit-v2.17.1.bundle.gz';
   const asset = `https://github.com/owner/repo/releases/download/v2.17.1/${pkg}`;
   const storage = 'https://release-assets.githubusercontent.com/bundle';
   for (const scenario of [
@@ -257,7 +257,7 @@ test('asset probes retry rejected HEAD requests with a ranged GET and validate e
 test('web fallback enforces origin, tag, checksum, and transient-error guards', async () => {
   const options = { currentVersion: '2.16.3', project: { githubUrl: 'https://github.com/owner/repo' } };
   const digest = 'c'.repeat(64);
-  const pkg = 'agy-powertools-v2.17.1.bundle.gz';
+  const pkg = 'agy-kit-v2.17.1.bundle.gz';
 
   for (const badLoc of ['https://evil.example/owner/repo/releases/tag/v2.17.1', 'https://github.com/other/repo/releases/tag/v2.17.1', 'https://github.com/owner/repo/releases/tag/v2.17.1?q=1']) {
     const res = await checkForUpdates({
@@ -434,7 +434,7 @@ test('extractReleaseNotesForLanguage filters bilingual release bodies and preser
 test('extractChangelogSection extracts exact stable and prerelease sections without bleeding or unsafe tag injection', () => {
   const guideVi = readFileSync(new URL('../docs/README_VI.md', import.meta.url), 'utf8');
   const section = extractChangelogSection(guideVi, '2.18.0');
-  assert.match(section, /Tác nhân phụ \(Powertools\)/);
+  assert.match(section, /Tác nhân phụ \(Agy Kit\)/);
   assert.doesNotMatch(section, /###\s*v?2\.17\./);
   assert.equal(extractChangelogSection(guideVi, '2.99.99'), '');
   assert.equal(extractChangelogSection('### v2.18.01\n- Other', '2.18.0'), '');
@@ -465,13 +465,13 @@ test('fetchLocalizedReleaseNotes supports prerelease tags, rejects unsafe tags, 
   const preNotes = await fetchLocalizedReleaseNotes({
     version: 'v2.19.0-beta.1',
     language: 'vi',
-    project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+    project: { githubUrl: 'https://github.com/EEMEEMMEEx/agy-kit' },
     fetcher: async url => {
       seenUrls.push(url);
       return new Response('### v2.19.0-beta.1\n- Bản thử nghiệm\n\n### v2.18.0\n- Cũ', { status: 200 });
     }
   });
-  assert.deepEqual(seenUrls, ['https://raw.githubusercontent.com/WhiteBr1ck/agy-powertools/v2.19.0-beta.1/docs/README_VI.md']);
+  assert.deepEqual(seenUrls, ['https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/v2.19.0-beta.1/packages/plugin/docs/README_VI.md']);
   assert.equal(preNotes, '- Bản thử nghiệm');
 
   // Path traversal / injection tags must make zero network calls
@@ -479,7 +479,7 @@ test('fetchLocalizedReleaseNotes supports prerelease tags, rejects unsafe tags, 
     const res = await fetchLocalizedReleaseNotes({
       version: bad,
       language: 'vi',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+      project: { githubUrl: 'https://github.com/EEMEEMMEEx/agy-kit' },
       fetcher: async () => { throw new Error('Should not fetch for unsafe tag: ' + bad); }
     });
     assert.equal(res, '');
@@ -490,7 +490,7 @@ test('fetchLocalizedReleaseNotes supports prerelease tags, rejects unsafe tags, 
   const untrusted = await fetchLocalizedReleaseNotes({
     version: '2.19.0',
     language: 'vi',
-    project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+    project: { githubUrl: 'https://github.com/EEMEEMMEEx/agy-kit' },
     fetcher: async () => ({
       ok: true,
       url: 'https://evil.example/docs/README_VI.md',
@@ -515,12 +515,12 @@ test('checkForUpdates and createUpdateCheckStore fetch, cache, negatively cache 
     const okResult = await checkForUpdates({
       currentVersion: '2.17.3',
       language: 'vi',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+      project: { githubUrl: 'https://github.com/EEMEEMMEEx/agy-kit' },
       fetcher: async url => {
-        if (url === 'https://api.github.com/repos/WhiteBr1ck/agy-powertools/releases/latest') {
+        if (url === 'https://api.github.com/repos/EEMEEMMEEx/agy-kit/releases/latest') {
           return new Response(JSON.stringify(releasePayload), { status: 200 });
         }
-        if (url === 'https://raw.githubusercontent.com/WhiteBr1ck/agy-powertools/v2.18.0/docs/README_VI.md') {
+        if (url === 'https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/v2.18.0/packages/plugin/docs/README_VI.md') {
           guideHits++;
           return new Response(guidePayload, { status: 200 });
         }
@@ -535,7 +535,7 @@ test('checkForUpdates and createUpdateCheckStore fetch, cache, negatively cache 
     const failOpen = await checkForUpdates({
       currentVersion: '2.17.3',
       language: 'vi',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+      project: { githubUrl: 'https://github.com/EEMEEMMEEx/agy-kit' },
       fetcher: async url => {
         if (url.startsWith('https://api.github.com/')) return new Response(JSON.stringify(releasePayload), { status: 200 });
         return new Response('Not found', { status: 404 });
@@ -551,7 +551,7 @@ test('checkForUpdates and createUpdateCheckStore fetch, cache, negatively cache 
     store.recordResult({
       status: 'available',
       version: '2.18.0',
-      releaseUrl: 'https://github.com/WhiteBr1ck/agy-powertools/releases/tag/v2.18.0',
+      releaseUrl: 'https://github.com/EEMEEMMEEx/agy-kit/releases/tag/v2.18.0',
       notes: releasePayload.body,
       canInstall: true
     }, { currentVersion: '2.17.3' });
@@ -562,7 +562,7 @@ test('checkForUpdates and createUpdateCheckStore fetch, cache, negatively cache 
     const reqA = store.localizeNotes({
       version: '2.18.0',
       language: 'vi',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+      project: { githubUrl: 'https://github.com/EEMEEMMEEx/agy-kit' },
       fetcher: async () => {
         storeFetches++;
         await inflightPromise;
@@ -572,7 +572,7 @@ test('checkForUpdates and createUpdateCheckStore fetch, cache, negatively cache 
     const reqB = store.localizeNotes({
       version: '2.18.0',
       language: 'vi',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+      project: { githubUrl: 'https://github.com/EEMEEMMEEx/agy-kit' },
       fetcher: async () => { throw new Error('Concurrent call must share inflight promise'); }
     });
     releaseDeferred();
@@ -585,7 +585,7 @@ test('checkForUpdates and createUpdateCheckStore fetch, cache, negatively cache 
     const cached = await store.localizeNotes({
       version: '2.18.0',
       language: 'vi',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+      project: { githubUrl: 'https://github.com/EEMEEMMEEx/agy-kit' },
       fetcher: async () => { throw new Error('Should use cached localizedNotes'); }
     });
     assert.equal(cached.notes, fetchedA.notes);
@@ -596,7 +596,7 @@ test('checkForUpdates and createUpdateCheckStore fetch, cache, negatively cache 
     const frMiss1 = await store.localizeNotes({
       version: '2.18.0',
       language: 'fr',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+      project: { githubUrl: 'https://github.com/EEMEEMMEEx/agy-kit' },
       fetcher: async () => { frFetches++; return new Response('Not found', { status: 404 }); }
     });
     assert.equal(frMiss1.notes, '');
@@ -606,7 +606,7 @@ test('checkForUpdates and createUpdateCheckStore fetch, cache, negatively cache 
     const frMissCached = await store.localizeNotes({
       version: '2.18.0',
       language: 'fr',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+      project: { githubUrl: 'https://github.com/EEMEEMMEEx/agy-kit' },
       fetcher: async () => { frFetches++; return new Response('### v2.18.0\n- Français', { status: 200 }); }
     });
     assert.equal(frMissCached.notes, '');
@@ -616,7 +616,7 @@ test('checkForUpdates and createUpdateCheckStore fetch, cache, negatively cache 
     const frAfterTtl = await store.localizeNotes({
       version: '2.18.0',
       language: 'fr',
-      project: { githubUrl: 'https://github.com/WhiteBr1ck/agy-powertools' },
+      project: { githubUrl: 'https://github.com/EEMEEMMEEx/agy-kit' },
       fetcher: async () => { frFetches++; return new Response('### v2.18.0\n- Français', { status: 200 }); }
     });
     assert.equal(frAfterTtl.notes, '- Français');

@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Powertools Logo" />
-  <h1>Agy Powertools</h1>
+  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Kit Logo" />
+  <h1>Agy Kit</h1>
   <p><strong>Antigravity 2.0용 네이티브 확장 플러그인</strong></p>
   <p>다국어 UI, 컨텍스트 및 사용량 통계, 컴팩트 레이아웃, 대화 분기 및 편집, 다중 계정 전환, 비-TUN 프록시, SSH 및 WSL2 지원</p>
   <!-- plugin-badges:start -->
   <p>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
-    <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
+    <a href="https://github.com/EEMEEMMEEx/agy-kit/releases"><img src="https://img.shields.io/github/v/release/EEMEEMMEEx/agy-kit?label=Release&color=2563eb" height="20" alt="Release" /></a>
+    <a href="https://github.com/EEMEEMMEEx/agy-kit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/EEMEEMMEEx/agy-kit/ci.yml?label=CI" height="20" alt="CI" /></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/github/license/EEMEEMMEEx/agy-kit?label=License&color=16a34a" height="20" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Antigravity-2.35.0-0f172a" height="20" alt="Antigravity 2.35.0" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
@@ -24,7 +24,7 @@
 </div>
 
 <p align="center">
-  <img src="./images/hero-workspace.png" alt="Agy Powertools 작업 공간" width="100%" />
+  <img src="./images/hero-workspace.png" alt="Agy Kit 작업 공간" width="100%" />
 </p>
 
 > 로컬 디버깅 인터페이스를 통해 Antigravity 2.0에 연결하고, 로컬 SQLite 및 JSONL 세션 파일을 읽기 전용 모드로 읽어옵니다. 클라이언트 설치 파일을 수정하거나 외부 웹페이지를 열지 않습니다.
@@ -96,9 +96,9 @@
 
 ## 주요 기능
 
-- **다국어 UI**: 대화 본문과 코드 블록은 그대로 유지하면서 Powertools 패널, 주요 Antigravity 메뉴, 권한 대화 상자, 설정 및 Swarm iframe을 현지화합니다.
+- **다국어 UI**: 대화 본문과 코드 블록은 그대로 유지하면서 Agy Kit 패널, 주요 Antigravity 메뉴, 권한 대화 상자, 설정 및 Swarm iframe을 현지화합니다.
 - **컨텍스트 및 속도 통계**: 입력창 옆에 컨텍스트 사용량 링(캐시 재사용, 압축 횟수, Orchestrator 계획/실행 모델 막대 포함)과 속도 다이얼(`tok/s`, TTFT, 모델 대 도구 소요 시간, 추정 세션 비용)을 추가하며 서브에이전트 통계도 함께 제공합니다.
-- **로컬 사용량 및 요청 대시보드**: 데스크톱과 `agy` CLI 사용량을 통합한 `Powertools` 사이드바 페이지를 추가합니다. 사용량 개요(53주 히트맵, 토큰/비용 도넛 차트, 모델 통계 표), 요청별 로그, 단기 간격 캐시 이상 감지, 원클릭 오류 복사, 할당량 추정, 공식 API 요금 새로고침을 포함합니다.
+- **로컬 사용량 및 요청 대시보드**: 데스크톱과 `agy` CLI 사용량을 통합한 `Agy Kit` 사이드바 페이지를 추가합니다. 사용량 개요(53주 히트맵, 토큰/비용 도넛 차트, 모델 통계 표), 요청별 로그, 단기 간격 캐시 이상 감지, 원클릭 오류 복사, 할당량 추정, 공식 API 요금 새로고침을 포함합니다.
 - **컴팩트 레이아웃 및 실시간 단계 업데이트**: 클라이언트 글꼴 크기는 유지하면서 줄 간격과 블록 여백을 조정합니다. 다단계 도구 실행 중 짧은 진행 상황을 보고하고, 완료 후 상단 소요 시간 헤더로 접어 정리합니다.
 - **대화 분기 및 인라인 편집**: 모든 응답 또는 대화 메뉴에서 전체 기록(서브에이전트를 사용한 대화 포함)을 유지한 채 새 채팅으로 분기하거나, Antigravity 기본 입력창을 사용해 보낸 메시지를 제자리에서 편집하고 다시 생성할 수 있습니다.
 - **다중 계정 전환 (기본 꺼짐)**: Windows 자격 증명 관리자, macOS 키체인 또는 Linux Secret Service를 사용해 평문 토큰 저장 없이 여러 Google 계정을 격리 보관합니다. 사이드바에서 5시간/주간 할당량을 확인하고 전환하며, 할당량 소진 시 자동 전환을 선택적으로 켤 수 있습니다.
@@ -126,13 +126,13 @@
 
 Antigravity 또는 다른 로컬 코딩 에이전트에 다음 프롬프트를 보내세요:
 
-> https://github.com/WhiteBr1ck/agy-powertools 에서 Agy Powertools를 설치해 주세요. 먼저 README_EN.md와 docs/INSTALL_AGENT.md를 읽고, 로컬 Node.js 또는 Antigravity 내장 런타임으로 프로젝트의 통합 설치 스크립트를 실행해 주세요. 다른 플러그인, 계정 설정, 대화 기록은 그대로 유지하고 실행 중인 클라이언트를 강제 종료하지 마세요. 설치 후 버전을 확인하고 클라이언트 재시작이 필요한지 알려주세요.
+> https://github.com/EEMEEMMEEx/agy-kit 에서 Agy Kit를 설치해 주세요. 먼저 README_EN.md와 docs/INSTALL_AGENT.md를 읽고, 로컬 Node.js 또는 Antigravity 내장 런타임으로 프로젝트의 통합 설치 스크립트를 실행해 주세요. 다른 플러그인, 계정 설정, 대화 기록은 그대로 유지하고 실행 중인 클라이언트를 강제 종료하지 마세요. 설치 후 버전을 확인하고 클라이언트 재시작이 필요한지 알려주세요.
 
 자세한 내용은 [에이전트 설치 가이드](./INSTALL_AGENT.md)를 참고하세요.
 
 ### 방법 2: 명령줄 설치
 
-[Releases](https://github.com/WhiteBr1ck/agy-powertools/releases)에서 최신 ZIP을 다운로드해 압축을 풀거나 저장소를 클론한 뒤 아래 명령을 실행하세요:
+[Releases](https://github.com/EEMEEMMEEx/agy-kit/releases)에서 최신 ZIP을 다운로드해 압축을 풀거나 저장소를 클론한 뒤 아래 명령을 실행하세요:
 
 ```powershell
 # Windows (PowerShell)
@@ -144,18 +144,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 sh ./install.sh
 ```
 
-다시 설치해도 저장된 설정이 유지되며 Antigravity를 강제 종료하지 않습니다. 현재 작업을 마친 뒤 Antigravity를 다시 시작하면 왼쪽 사이드바에 **Powertools**가 표시됩니다. macOS에서는 중복 `.app` 런처를 만들지 않으며, 원본 `Antigravity.app`을 열면 필요 시 디버그 플래그를 붙여 자동으로 한 번 다시 시작합니다(반복 실행 방지 내장, 설정 또는 플러그인 -> Powertools에서 언제든 수동 재시작으로 전환 가능).
+다시 설치해도 저장된 설정이 유지되며 Antigravity를 강제 종료하지 않습니다. 현재 작업을 마친 뒤 Antigravity를 다시 시작하면 왼쪽 사이드바에 **Agy Kit**가 표시됩니다. macOS에서는 중복 `.app` 런처를 만들지 않으며, 원본 `Antigravity.app`을 열면 필요 시 디버그 플래그를 붙여 자동으로 한 번 다시 시작합니다(반복 실행 방지 내장, 설정 또는 플러그인 -> Agy Kit에서 언제든 수동 재시작으로 전환 가능).
 
 ### 업데이트 및 제거
 
-- **앱 내 업데이트**: **Powertools -> 설정 -> 정보 -> 업데이트 확인**으로 이동해 **업데이트 설치**를 클릭합니다. 패키지는 SHA-256으로 검증되며, 시작에 실패하면 이전 버전으로 자동 복원됩니다.
+- **앱 내 업데이트**: **Agy Kit -> 설정 -> 정보 -> 업데이트 확인**으로 이동해 **업데이트 설치**를 클릭합니다. 패키지는 SHA-256으로 검증되며, 시작에 실패하면 이전 버전으로 자동 복원됩니다.
 - **제거**: `powershell -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1`(Windows) 또는 `sh ./uninstall.sh`(macOS / Linux / WSL2)를 실행합니다. 설정을 유지하려면 `--keep-settings` 옵션을 추가하세요. 기본 대화 기록, 계정, 다른 플러그인은 건드리지 않습니다.
 
 ---
 
 ## 설정
 
-모든 설정은 **Powertools -> 설정**에서 즉시 적용되며 자동 저장됩니다(하단에 **기본값 복원** 버튼이 있습니다).
+모든 설정은 **Agy Kit -> 설정**에서 즉시 적용되며 자동 저장됩니다(하단에 **기본값 복원** 버튼이 있습니다).
 
 <details>
 <summary><strong>모든 설정, 환경 변수 및 경로 펼치기</strong></summary>
@@ -164,7 +164,7 @@ sh ./install.sh
 
 | 설정 | 기본값 | 설명 |
 | --- | --- | --- |
-| Powertools 사용 | 켜짐 | 전체 스위치로, 저장된 설정을 유지한 채 모든 UI 확장을 일시 중지할 수 있습니다 |
+| Agy Kit 사용 | 켜짐 | 전체 스위치로, 저장된 설정을 유지한 채 모든 UI 확장을 일시 중지할 수 있습니다 |
 | 언어 | OS 로케일 | 9개 인터페이스 언어 중 하나를 선택합니다 |
 | 로컬 글꼴 및 굵기 | 클라이언트 기본값 | 현지화 이름 또는 패밀리 이름으로 검색해 적용합니다. 굵기는 별도 설정할 수 있으며 재설정 시 둘 다 기본값으로 복원됩니다. 내장 터미널은 클라이언트 글꼴을 유지합니다 |
 | 컴팩트 레이아웃 | 켜짐 | 클라이언트 글꼴 크기를 유지하면서 줄 높이(`1.4`), 블록 간격, 도구 행 높이를 줄입니다 |
@@ -187,7 +187,7 @@ sh ./install.sh
 | 속도 및 통계 | 켜짐 | 속도 다이얼을 표시하고 클릭 시 세션 통계 및 추정 비용을 엽니다 |
 | 작업 진행 | 켜짐 | 체크리스트 진행률, 실시간 단계 및 단계별 소요 시간을 접기 가능한 개요 섹션에 표시합니다 |
 | 개요에 할당량 표시 | 꺼짐 | 5시간 및 주간 잔여 할당량을 접기 가능한 개요 섹션에 표시합니다 |
-| 제목 표시줄 빠른 개요 | 꺼짐 | 오른쪽 상단 제목 표시줄에 Powertools 트리거를 추가해 현재 대화 위에서 6개 탭 팝오버를 엽니다 |
+| 제목 표시줄 빠른 개요 | 꺼짐 | 오른쪽 상단 제목 표시줄에 Agy Kit 트리거를 추가해 현재 대화 위에서 6개 탭 팝오버를 엽니다 |
 | 입력창 할당량 헤일로 | 꺼짐 | 입력창 카드 둘레에 잔여 할당량을 시계 방향으로 표시합니다(에메랄드, 호박색, 빨강) |
 | 할당량 헤일로 주기 | `자동 (낮은 항목)` | 헤일로 활성화 시 `자동 (낮은 항목)`, `주간 한도`, `5시간 한도` 중 선택합니다 |
 | 작업 중 입력창 테두리 빔 | 꺼짐 | 작업 중 입력창 둘레에 부드러운 테두리 빔을 애니메이션으로 표시합니다(유휴 시 비용 0, 할당량 헤일로와 자연스럽게 전환, 6가지 팔레트 및 실시간 미리보기) |
@@ -227,8 +227,8 @@ sh ./install.sh
 ### v2.19.15
 
 **긴급 호환성 및 버그 수정**
-- `compat` Antigravity v2.38.0 사이드바 `group/plugin-row` 래퍼에 대응해 Powertools와 실행 중 그룹을 세로로 정렬 (#338, #341, #360, PR #340 / #355).
-- `sidecar` 일시 중지 카드에 Powertools 다시 활성화 버튼을 추가해 재시작 복구 교착 해결 (#351).
+- `compat` Antigravity v2.38.0 사이드바 `group/plugin-row` 래퍼에 대응해 Agy Kit와 실행 중 그룹을 세로로 정렬 (#338, #341, #360, PR #340 / #355).
+- `sidecar` 일시 중지 카드에 Agy Kit 다시 활성화 버튼을 추가해 재시작 복구 교착 해결 (#351).
 - `accounts` Windows 자격 증명 `Marshal.Copy`를 `AgyWinCred` C# 클래스로 이동해 Electron Node 계정 추가 실패 수정 (#369).
 - `lifecycle` 덮어쓰기 설치 도중 재실행된 구 sidecar를 중지하고 시작 시 `bootBundle` 스냅샷을 고정.
 - `composer` 기본 제안이나 `@` 멘션 메뉴가 보일 때 의도 예측 오버레이와 `Tab`을 양보하도록 수정 (#366).
@@ -363,7 +363,7 @@ sh ./install.sh
 - `progress` 「작업 진행」 아래에 「3D 상태 구체 표시」(`progressOrb`) 하위 토글을 추가하여 레이아웃 이동 없이 3D 구체 캔버스를 비활성화하고 애니메이션 루프를 깔끔하게 중지 (#205, @lkw0831 감사)
 
 **버그 수정**
-- `updates` Powertools 비-TUN 프록시와 환경 변수 프록시가 모두 설정되지 않은 경우 OS 시스템 프록시(Windows/macOS/Linux)로 자동 폴백하며, 시스템 프록시에 연결할 수 없을 때는 직접 연결로 자동 폴백 (#203, @notsoabstract 감사)
+- `updates` Agy Kit 비-TUN 프록시와 환경 변수 프록시가 모두 설정되지 않은 경우 OS 시스템 프록시(Windows/macOS/Linux)로 자동 폴백하며, 시스템 프록시에 연결할 수 없을 때는 직접 연결로 자동 폴백 (#203, @notsoabstract 감사)
 - `sidebar` 150ms 이내에 커서를 벗어나거나 행이 아닌 대상 위로 이동할 때 사이드바 호버 응답 미리보기 카드가 열린 채 멈추는 문제를 수정하고, 포인터 이동 경계 가드와 고아 카드 정리를 추가 (#207, @Hibioru421 감사)
 - `sidebar` 「기본 4점 스피너 숨기기」가 모니터링 그룹 스피너와 실행 중인 하위 작업/서브에이전트 행의 스피너를 숨기지 못하던 문제를 수정 (#202, @foreverchen9 감사)
 - `host` 실시간 주입에 `bundleHash` 콘텐츠 지문 검증을 추가하여 동일 버전 덮어쓰기 설치 시 재시작 없이 UI를 즉시 핫 리로드
@@ -379,7 +379,7 @@ sh ./install.sh
 
 **버그 수정**
 - `update` 버전 간 패키지 검증(`crossVersion`)을 분리하고「다운로드 중...」상태에서 멈추는 대신 업데이트 오류를 직접 표시하며, `update-worker.log` 및 워커 비정상 종료 시 빠른 실패 처리와 다운로드 배너 닫기 버튼을 추가 (#177, #193, #197 / PR #191, `@jakero` 감사)
-- `subagent` 오른쪽 Powertools 서브에이전트 개요와 도킹 사이드바를 현재 활성 대화로 엄격히 제한(빈 세션 전환 시 자동 숨김, 대화별 상태 복원 및 인라인「현재 / 전체」전환 지원)하고, 동시 상위 세션 귀속 판별을 강화하며, 사용자 말풍선 모서리 잘림과 Flex 가로 넘침을 수정하고「인용」및「웹 검색」에 인라인 SVG 아이콘을 적용
+- `subagent` 오른쪽 Agy Kit 서브에이전트 개요와 도킹 사이드바를 현재 활성 대화로 엄격히 제한(빈 세션 전환 시 자동 숨김, 대화별 상태 복원 및 인라인「현재 / 전체」전환 지원)하고, 동시 상위 세션 귀속 판별을 강화하며, 사용자 말풍선 모서리 잘림과 Flex 가로 넘침을 수정하고「인용」및「웹 검색」에 인라인 SVG 아이콘을 적용
 - `subagent` Windows npm 전역 `codex.exe` 심(shim) 감지를 수정하고 Store MSIX ACL 안내를 추가(#176 / PR #186, `@GavinYeow123` 감사), 하드코딩된 `maxTokens` 상한을 제거하고 빈 추론 보호를 적용(PR #178, `@csszyft` 감사), Gemini `thoughtSignature`와 네이티브 `functionCall.id`를 명시적 `syntheticId` 태그와 함께 보존(#181 / PR #194, `@BigApple12138` 감사), 그리고 직접 `http://` 사용자 지정 AI 제공자 엔드포인트를 허용 (#201)
 - `ssh` & `translate` `lib/native-client.js`에서 누락된 `reconnectSshWindow` 내보내기(#170 / PR #171, `@qimengdunjia` 감사), `lib/translator.mjs`의 `useCache`/`kind: 'title'`, 그리고 Sidecar 설정 동기화를 복원 (PR #175, `@everlst` 감사)
 - `accounts` Windows 재시작 보안을 강화(Junction/재분석 지점 검사, 영수증 검증, `runSwitchExclusive` 뮤텍스, Win32 `1168` 오류 구분)하고 VBScript 없이 계정 전환 재시작 후에도 미전송 입력창 초안을 보존 (#188 / PR #189, `@csszyft` 감사)
@@ -411,8 +411,8 @@ sh ./install.sh
 - `sidebar` 호버 응답 미리보기의 DOM 감시 범위를 좁혀 전체 `document.body` 하위 트리 감시와 불필요한 레이아웃 재계산을 방지
 
 ### v2.18.0
-- **서브에이전트 (Powertools) (Beta, 기본 꺼짐)**: 공식 MCP(`agy-powertools_external`)와 점진적 Skill을 통해 로컬 저장소의 읽기/쓰기, 테스트, 리뷰 작업을 로컬 OpenAI Codex(독립 `codex` CLI 및 Windows Store / macOS `Codex Desktop` 내장 바이너리를 자동 감지하고 대소문자 그대로의 동적 모델 목록과 모델별 추론 강도 지원) 또는 4대 프로토콜 사용자 지정 제공자 모델로 위임하며, `PreInvocation` 훅 오버헤드가 전혀 없습니다.
-- **네이티브 도킹 사이드 창, 탭 및 전체 화면 작업 공간**: 개요 패널에 컨텍스트 링과 정확한 모델명 배지를 갖춘 `32px` 단일 줄 `서브에이전트 (Powertools)` 섹션을 추가했습니다. 클릭하면 기본 보조 창 탭 표시줄에 통합된 도킹 보기로 열거나 독립 전체 화면 작업 공간으로 확장할 수 있으며, 기본 Markdown, 접이식 블록, 사용자 말풍선을 재사용해 사고 과정, 도구 호출, `+X -Y` 파일 변경량, 컨텍스트/속도 팝오버, 후속 멀티턴 대화 및 복사 가능한 Codex 터미널 이어받기 명령을 표시합니다.
+- **서브에이전트 (Agy Kit) (Beta, 기본 꺼짐)**: 공식 MCP(`agy-powertools_external`)와 점진적 Skill을 통해 로컬 저장소의 읽기/쓰기, 테스트, 리뷰 작업을 로컬 OpenAI Codex(독립 `codex` CLI 및 Windows Store / macOS `Codex Desktop` 내장 바이너리를 자동 감지하고 대소문자 그대로의 동적 모델 목록과 모델별 추론 강도 지원) 또는 4대 프로토콜 사용자 지정 제공자 모델로 위임하며, `PreInvocation` 훅 오버헤드가 전혀 없습니다.
+- **네이티브 도킹 사이드 창, 탭 및 전체 화면 작업 공간**: 개요 패널에 컨텍스트 링과 정확한 모델명 배지를 갖춘 `32px` 단일 줄 `서브에이전트 (Agy Kit)` 섹션을 추가했습니다. 클릭하면 기본 보조 창 탭 표시줄에 통합된 도킹 보기로 열거나 독립 전체 화면 작업 공간으로 확장할 수 있으며, 기본 Markdown, 접이식 블록, 사용자 말풍선을 재사용해 사고 과정, 도구 호출, `+X -Y` 파일 변경량, 컨텍스트/속도 팝오버, 후속 멀티턴 대화 및 복사 가능한 Codex 터미널 이어받기 명령을 표시합니다.
 - **Direct-API 작업 공간 도구 엔진 및 4대 프로토콜 네이티브 웹 검색**: Direct-API 서브에이전트에서 줄 번호 포함 파일 읽기, glob/grep 검색, LCS 기반 정확한 줄 diff 집계, 단일 턴 내 읽기 전용 도구 병렬 실행, 단계별 원자적 세션 영속 저장을 지원하며, OpenAI, OpenAI Responses, Anthropic, Gemini 4대 프로토콜의 네이티브 웹 검색(미지원 시 자동 폴백 캐싱)을 제공합니다.
 
 ### v2.17.3
@@ -437,7 +437,7 @@ sh ./install.sh
 
 ### v2.17.1
 - **입력창 할당량 표시기에 5시간 한도와 주간 한도를 동시에 보여주는 동심 이중 링 지원 (closes #136, PR #137 아이디어 반영, `@CryingCamel` 감사)**: **설정 -> 통계 및 채팅 -> 할당량 기간**에 `5시간 + 주간` 옵션을 추가해 두 한도를 단일 통합 버튼과 `17x17` Apple 스타일 동심 이중 링 SVG로 통합했습니다 (바깥 링 = 5시간 한도, 안쪽 링 = 주간 한도. 각 링과 `94% / 77%` 수치가 독립적인 시맨틱 색상으로 표시되며 클릭 시 단일 **계정 할당량** 팝오버를 엽니다. 단일 풀 모델에서는 자동으로 단일 링으로 전환되며 **차분한 회색**, **아이콘만 표시** 및 좁은 창 반응형 모드를 모두 지원합니다).
-- **서브에이전트 통계 활성화 시 중첩 서브에이전트 펼치기 버튼이 사라지는 문제 수정 및 호버 전체 제목 툴팁 추가 (closes #132, PR #134 참고, `@PIGzyj233` 감사)**: 개요 패널 서브에이전트 행의 `32px` 단일 줄 콤팩트 레이아웃을 유지하면서 중첩 부모 행에 React 안전 인라인 펼치기 프록시 버튼(`expand_more` 폴백 및 실시간 하위 개수 감지 포함)을 마운트하고, 모든 서브에이전트 제목에 Powertools 테마 연동 호버 툴팁을 연결해 마우스를 올리면 왼쪽으로 잘리지 않은 전체 제목을 표시합니다.
+- **서브에이전트 통계 활성화 시 중첩 서브에이전트 펼치기 버튼이 사라지는 문제 수정 및 호버 전체 제목 툴팁 추가 (closes #132, PR #134 참고, `@PIGzyj233` 감사)**: 개요 패널 서브에이전트 행의 `32px` 단일 줄 콤팩트 레이아웃을 유지하면서 중첩 부모 행에 React 안전 인라인 펼치기 프록시 버튼(`expand_more` 폴백 및 실시간 하위 개수 감지 포함)을 마운트하고, 모든 서브에이전트 제목에 Agy Kit 테마 연동 호버 툴팁을 연결해 마우스를 올리면 왼쪽으로 잘리지 않은 전체 제목을 표시합니다.
 - **작업 중 입력창 테두리 빔 및 사이드바 실행 중 테두리 빔에 연속 속도 조절 슬라이더 추가 (closes #127)**: **모션 및 사이드바**에서 두 빔 각각에 `0.25x - 2.0x` 연속 속도 슬라이더를 추가했습니다 (기본값 `1.0x`, 단계 `0.05x`, 설정 내보내기 및 가져오기 호환, WebGL 위상 초기화 없이 실시간 부드러운 속도 조절 및 설정 미리보기 동기화 지원).
 - **12시간 캐시보다 새로운 릴리스가 출시될 때 앱 내 업데이터가 무한 재시도 교착 상태에 빠지는 문제 수정 (closes #124)**: 백엔드의 `update.install`이 구조화된 `VERSION_CHANGED` 메타데이터를 반환하면서 `update-check.json`을 즉시 갱신하도록 수정해 **정보** 페이지, 우측 하단 알림 배너 및 보조 창이 자동으로 최신 버전에 동기화되며 설치 실패 시 **다시 확인** 버튼을 제공합니다.
 - **macOS 원스텝 직접 실행 무응답 및 콜드 스타트 자동 재시작 시 로그인 해제 문제 수정 (closes #126, closes #128, PR #129 통합, `@statertly-pixel` 감사)**:
@@ -474,7 +474,7 @@ sh ./install.sh
 ### v2.16.12
 - **카테고리별 설정 UI 전면 개편 및 실시간 통합 검색 추가**: 설정 화면을 상단 5개 세그먼트 카테고리(일반, 빔 및 사이드바, 통계 및 채팅, 계정 및 프록시, 시스템)로 재구성하고 오른쪽에 카테고리 간 실시간 검색 상자를 배치했습니다. 4개의 종속 토글(점 4개 스피너 숨기기, 할당량 헤일로 주기, 소요 시간 클릭으로 도구 펼치기, 드롭한 프로젝트 자동 고정)을 상위 드로어 안으로 정리하고, 페이지 내에서 바로 전환 가능한 중복 보기 행 3개를 제거(저장값은 유지)했으며, 내보내기 / 가져오기 / 기본값 복원을 한 줄로 통합하고 설명을 간결하게 다듬은 뒤 '정보' 카드를 하단에 고정했습니다.
 - **사이드바 실행 중 테두리 빔에 '내부 펄스'와 '외부 펄스' 스타일 추가**: 1px 초박형 애니메이션 윤곽선과 서로소 주기로 비동기 호흡 및 이동하는 3개의 빛무리, 다색 팔레트의 연속 색상 흐름, 잘림을 방지한 콤팩트 외부 광선, 전환 시 흔들림 없는 고정 미리보기 크기, 9개 언어 완전 현지화 및 라이트/다크 대비 조정을 적용했으며 기본 스타일은 '하단 스윕'을 유지합니다.
-- **macOS 원스텝 직접 실행 하이브리드 방식 추가 (closes #87, closes #101, PR #105 통합, `@puyialeng233-spec` 감사)**: 실시간 설정을 공유하는 직접 실행 엔진 [launch-macos.mjs](../scripts/launch-macos.mjs)와 macOS 전용 설정 제어(실행 앱 만들기 / Finder에서 보기 / 실행 앱 삭제 / 실행 명령 복사)를 추가했습니다. 필요 시 `~/Applications`에 경량 `LSUIElement` 앱 `Antigravity (Powertools).app`을 생성하며, 원본 `.icns` 아이콘 자동 동기화와 `lsregister -f/-u` 캐시 갱신 및 깔끔한 제거를 지원합니다.
+- **macOS 원스텝 직접 실행 하이브리드 방식 추가 (closes #87, closes #101, PR #105 통합, `@puyialeng233-spec` 감사)**: 실시간 설정을 공유하는 직접 실행 엔진 [launch-macos.mjs](../scripts/launch-macos.mjs)와 macOS 전용 설정 제어(실행 앱 만들기 / Finder에서 보기 / 실행 앱 삭제 / 실행 명령 복사)를 추가했습니다. 필요 시 `~/Applications`에 경량 `LSUIElement` 앱 `Antigravity (Agy Kit).app`을 생성하며, 원본 `.icns` 아이콘 자동 동기화와 `lsregister -f/-u` 캐시 갱신 및 깔끔한 제거를 지원합니다.
 - **토큰 표시 단위, 경량 위안화(CNY) 통화 표시 및 시간 단위 소요 시간 올림 추가**:
   - **토큰 표시 단위**를 추가해 개요, 요청, 컨텍스트 창, 세션 통계, 서브에이전트, 턴 하단 전반에서 국제 표준 `K / M / B`(10억 이상 `B` 올림), 간체 중국어 `万 / 亿`, 번체 중국어 `萬 / 億` 중 선택할 수 있습니다.
   - 외부 네트워크 의존성 없는 **표시 통화**(`USD $` / `CNY ¥`)를 추가했으며, 기본 기준 환율 `7.2`와 사용자 지정 환율 입력을 통해 모든 비용 보기와 요금 탭에 일괄 반영됩니다.
@@ -557,5 +557,5 @@ sh ./install.sh
 ## 라이선스 및 링크
 
 - **라이선스**: [MIT License](../LICENSE) (사용자 지정 날짜 범위 달력은 `react-day-picker` 및 `date-fns` 기반의 HextaUI를 수정해 사용합니다. 자세한 내용은 [lib/vendor/NOTICE.txt](../lib/vendor/NOTICE.txt) 참고)
-- **이슈 제보**: [GitHub Issues](https://github.com/WhiteBr1ck/agy-powertools/issues) (OS, Antigravity 버전, 플러그인 버전을 함께 기재해 주세요)
+- **이슈 제보**: [GitHub Issues](https://github.com/EEMEEMMEEx/agy-kit/issues) (OS, Antigravity 버전, 플러그인 버전을 함께 기재해 주세요)
 - **커뮤니티**: [LINUX DO](https://linux.do/)

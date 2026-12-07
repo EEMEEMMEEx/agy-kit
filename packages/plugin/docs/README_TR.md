@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Powertools Logo" />
-  <h1>Agy Powertools</h1>
+  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Kit Logo" />
+  <h1>Agy Kit</h1>
   <p><strong>Antigravity 2.0 için yerel geliştirme eklentisi</strong></p>
   <p>Çok dilli arayüz, bağlam ve kullanım istatistikleri, kompakt düzen, sohbet dallandırma ve düzenleme, çoklu hesap geçişi, TUN'suz proxy, SSH ve WSL2 desteği</p>
   <!-- plugin-badges:start -->
   <p>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
-    <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
+    <a href="https://github.com/EEMEEMMEEx/agy-kit/releases"><img src="https://img.shields.io/github/v/release/EEMEEMMEEx/agy-kit?label=Release&color=2563eb" height="20" alt="Release" /></a>
+    <a href="https://github.com/EEMEEMMEEx/agy-kit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/EEMEEMMEEx/agy-kit/ci.yml?label=CI" height="20" alt="CI" /></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/github/license/EEMEEMMEEx/agy-kit?label=License&color=16a34a" height="20" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Antigravity-2.35.0-0f172a" height="20" alt="Antigravity 2.35.0" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
@@ -24,7 +24,7 @@
 </div>
 
 <p align="center">
-  <img src="./images/hero-workspace.png" alt="Agy Powertools çalışma alanı" width="100%" />
+  <img src="./images/hero-workspace.png" alt="Agy Kit çalışma alanı" width="100%" />
 </p>
 
 > Yerel hata ayıklama arayüzü üzerinden Antigravity 2.0'a bağlanır ve yerel SQLite ile JSONL oturum dosyalarını salt okunur biçimde okur. İstemci kurulum dosyalarını değiştirmez ve harici web sayfaları açmaz.
@@ -98,9 +98,9 @@
 <a id="ozellikler"></a>
 ## Özellikler
 
-- **Çok dilli arayüz (12 dil)**: Sohbet metinlerine ve kod bloklarına dokunmadan Powertools panellerini, yaygın Antigravity menülerini, izin pencerelerini, ayarları ve Swarm iframe'lerini yerelleştirir.
+- **Çok dilli arayüz (12 dil)**: Sohbet metinlerine ve kod bloklarına dokunmadan Agy Kit panellerini, yaygın Antigravity menülerini, izin pencerelerini, ayarları ve Swarm iframe'lerini yerelleştirir.
 - **Bağlam ve hız telemetrisi**: Yazım kutusunun yanına alt ajan istatistikleri dahil bağlam kullanım halkası (önbellek yeniden kullanımı, sıkıştırma sayısı, Orchestrator planlayıcı/yürütücü çubukları) ve hız göstergesi (`tok/s`, TTFT, model/araç süresi ve tahmini oturum maliyeti) ekler.
-- **Yerel kullanım ve istek panosu**: Masaüstü ve `agy` CLI kullanımını birleştiren `Powertools` kenar çubuğu sayfası ekler; 53 haftalık ısı haritası, token/maliyet grafikleri, istek günlüğü, önbellek anomalisi bayrakları, tek tıkla hata kopyalama, kota tahminleri ve resmi API fiyat yenileme sunar.
+- **Yerel kullanım ve istek panosu**: Masaüstü ve `agy` CLI kullanımını birleştiren `Agy Kit` kenar çubuğu sayfası ekler; 53 haftalık ısı haritası, token/maliyet grafikleri, istek günlüğü, önbellek anomalisi bayrakları, tek tıkla hata kopyalama, kota tahminleri ve resmi API fiyat yenileme sunar.
 - **Kompakt düzen ve canlı aşama güncellemeleri**: İstemci yazı tipi boyutunu korurken satır yüksekliğini ve blok boşluklarını sıkılaştırır; çok adımlı araç çalışmalarında kısa ilerleme güncellemeleri gösterir ve tamamlandığında üst süre başlığında toplar.
 - **Sohbet dallandırma ve yerinde düzenleme**: Herhangi bir yanıttan veya sohbet menüsünden tam geçmişi koruyarak yeni sohbet çatallayın (alt ajan çağıranlar dahil) ya da gönderilen mesajları Antigravity'nin yerel düzenleyicisiyle yerinde düzenleyin.
 - **Çoklu hesap geçişi (varsayılan kapalı)**: Düz metin token saklamadan birden fazla Google hesabını izole tutmak için Windows Credential Manager, macOS Keychain veya Linux Secret Service kullanır; kenar çubuğundan 5 saatlik/haftalık kotaları görüntüleyip geçiş yapmanızı sağlar.
@@ -129,13 +129,13 @@
 
 Antigravity'ye veya yerel bir kodlama ajanına şu istemi gönderin:
 
-> Please install Agy Powertools from https://github.com/WhiteBr1ck/agy-powertools . Read README_EN.md and docs/INSTALL_AGENT.md first, and run the unified installer provided by the project using local Node.js or Antigravity's bundled runtime. Keep all other plugins, account settings, and chat history intact, and do not force-close the running client. Verify the installed version afterward and remind me if a client restart is needed.
+> Please install Agy Kit from https://github.com/EEMEEMMEEx/agy-kit . Read README_EN.md and docs/INSTALL_AGENT.md first, and run the unified installer provided by the project using local Node.js or Antigravity's bundled runtime. Keep all other plugins, account settings, and chat history intact, and do not force-close the running client. Verify the installed version afterward and remind me if a client restart is needed.
 
 Ayrıntılar için [Ajan kurulum rehberi](INSTALL_AGENT.md) dosyasına bakın.
 
 ### Seçenek 2: Komut Satırı
 
-[Releases](https://github.com/WhiteBr1ck/agy-powertools/releases) sayfasından en son ZIP paketini indirip çıkartın (veya bu repoyu klonlayın) ve çalıştırın:
+[Releases](https://github.com/EEMEEMMEEx/agy-kit/releases) sayfasından en son ZIP paketini indirip çıkartın (veya bu repoyu klonlayın) ve çalıştırın:
 
 ```powershell
 # Windows (PowerShell)
@@ -147,11 +147,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 sh ./install.sh
 ```
 
-Yeniden kurulum kayıtlı ayarlarınızı korur ve çalışan Antigravity penceresini zorla kapatmaz. Mevcut göreviniz bittiğinde Antigravity'yi yeniden başlatın; sol kenar çubuğunda **Powertools** görünecektir.
+Yeniden kurulum kayıtlı ayarlarınızı korur ve çalışan Antigravity penceresini zorla kapatmaz. Mevcut göreviniz bittiğinde Antigravity'yi yeniden başlatın; sol kenar çubuğunda **Agy Kit** görünecektir.
 
 ### Güncelleme ve Kaldırma
 
-- **Uygulama içi güncelleme**: **Powertools -> Ayarlar -> Hakkında -> Güncellemeleri denetle** yolunu izleyin ve **Güncellemeyi yükle** düğmesine tıklayın. Paketler SHA-256 ile doğrulanır ve başlatma başarısız olursa otomatik geri alınır.
+- **Uygulama içi güncelleme**: **Agy Kit -> Ayarlar -> Hakkında -> Güncellemeleri denetle** yolunu izleyin ve **Güncellemeyi yükle** düğmesine tıklayın. Paketler SHA-256 ile doğrulanır ve başlatma başarısız olursa otomatik geri alınır.
 - **Kaldırma**: `powershell -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1` (Windows) veya `sh ./uninstall.sh` (macOS / Linux / WSL2) çalıştırın. Tercihlerinizi korumak için `--keep-settings` ekleyin. Yerel sohbet geçmişi, hesaplar ve diğer eklentiler etkilenmez.
 
 ---
@@ -159,7 +159,7 @@ Yeniden kurulum kayıtlı ayarlarınızı korur ve çalışan Antigravity pencer
 <a id="yapilandirma"></a>
 ## Yapılandırma
 
-Her ayar **Powertools -> Ayarlar** altında canlı olarak uygulanır ve otomatik kaydedilir (**Varsayılanları geri yükle** alt kısımda yer alır).
+Her ayar **Agy Kit -> Ayarlar** altında canlı olarak uygulanır ve otomatik kaydedilir (**Varsayılanları geri yükle** alt kısımda yer alır).
 
 <details>
 <summary><strong>Tüm ayarları, ortam değişkenlerini ve yolları genişlet</strong></summary>
@@ -168,7 +168,7 @@ Her ayar **Powertools -> Ayarlar** altında canlı olarak uygulanır ve otomatik
 
 | Ayar | Varsayılan | Açıklama |
 | --- | --- | --- |
-| Powertools'u Etkinleştir | Açık | Ana anahtar; kayıtlı ayarları koruyarak tüm arayüz geliştirmelerini duraklatır |
+| Agy Kit'u Etkinleştir | Açık | Ana anahtar; kayıtlı ayarları koruyarak tüm arayüz geliştirmelerini duraklatır |
 | Dil | `简体中文` | `Türkçe` dahil 12 arayüz dilinden birini seçin |
 | Yerel yazı tipi ve kalınlık | İstemci varsayılanı | Aile veya yerelleştirilmiş ada göre arayıp uygulayın; kalınlık bağımsız ayarlanır |
 | Kompakt düzen | Açık | İstemci yazı tipi boyutunu koruyarak satır yüksekliğini (`1.4`) ve blok boşluklarını daraltır |
@@ -218,8 +218,8 @@ Her ayar **Powertools -> Ayarlar** altında canlı olarak uygulanır ve otomatik
 ### v2.19.15
 
 **Acil uyumluluk ve hata düzeltmeleri**
-- `compat` Antigravity v2.38.0 yatay `group/plugin-row` sarmalayıcısına uyum sağlandı; Powertools ve Çalışan grubu yeniden dikey sıralanır (#338, #341, #360, PR #340 / #355).
-- `sidecar` Duraklatma kartına Powertools’u yeniden etkinleştirme düğmesi eklenerek yeniden başlatma kilitlenmesi giderildi (#351).
+- `compat` Antigravity v2.38.0 yatay `group/plugin-row` sarmalayıcısına uyum sağlandı; Agy Kit ve Çalışan grubu yeniden dikey sıralanır (#338, #341, #360, PR #340 / #355).
+- `sidecar` Duraklatma kartına Agy Kit’u yeniden etkinleştirme düğmesi eklenerek yeniden başlatma kilitlenmesi giderildi (#351).
 - `accounts` Windows kimlik bilgisi `Marshal.Copy` işlemi `AgyWinCred` C# sınıfına taşınarak Electron Node hesap ekleme hatası düzeltildi (#369).
 - `lifecycle` Kurulum sırasında yeniden başlayan eski sidecar durdurulur ve `bootBundle` başlangıçta dondurulur.
 - `composer` Yerel öneriler veya `@` menüsü görünürken niyet tahmini katmanı ve `Tab` geri çekilir (#366).
@@ -354,7 +354,7 @@ Her ayar **Powertools -> Ayarlar** altında canlı olarak uygulanır ve otomatik
 - `progress` "Görev ilerlemesi" altına, düzen kaymasına yol açmadan 3D küre tuvalini devre dışı bırakıp animasyon döngüsünü temiz biçimde durduran "3D durum küresini göster" (`progressOrb`) alt anahtarı eklendi (#205, teşekkürler @lkw0831)
 
 **Hata Düzeltmeleri**
-- `updates` Powertools TUN'suz proxy ve ortam değişkeni proxy'leri ayarlanmadığında işletim sistemi proxy'sine (Windows/macOS/Linux) otomatik geri dönüş, sistem proxy'sine ulaşılamadığında ise doğrudan bağlantıya otomatik geçiş sağlandı (#203, teşekkürler @notsoabstract)
+- `updates` Agy Kit TUN'suz proxy ve ortam değişkeni proxy'leri ayarlanmadığında işletim sistemi proxy'sine (Windows/macOS/Linux) otomatik geri dönüş, sistem proxy'sine ulaşılamadığında ise doğrudan bağlantıya otomatik geçiş sağlandı (#203, teşekkürler @notsoabstract)
 - `sidebar` 150ms içinde ayrılma veya satır dışı hedeflere geçiş sırasında kenar çubuğu üzerine gelince yanıt önizleme kartlarının açık takılı kalması düzeltildi; işaretçi hareketi sınır korumaları ve sahipsiz kart temizliği eklendi (#207, teşekkürler @Hibioru421)
 - `sidebar` "Yerel dört nokta döndürücüyü gizle" seçeneğinin izleme grubu döndürücüsü ile etkin alt görev ve alt ajan satırı döndürücülerini gizleyememesi düzeltildi (#202, teşekkürler @foreverchen9)
 - `host` Aynı sürümün üzerine yazarak yapılan kurulumların yeniden başlatma gerekmeden arayüzü anında yeniden yüklemesi için canlı enjeksiyona `bundleHash` içerik parmak izi eklendi
@@ -370,7 +370,7 @@ Her ayar **Powertools -> Ayarlar** altında canlı olarak uygulanır ve otomatik
 
 **Hata Düzeltmeleri**
 - `update` Sürümler arası paket doğrulaması (`crossVersion`) ayrıştırıldı, "İndiriliyor..." durumunda takılı kalmak yerine güncelleme hatalarının doğrudan gösterilmesi sağlandı, `update-worker.log` ile ölü çalışan hızlı hata tespiti eklendi ve indirme güncelleme şeridine kapatma düğmesi yerleştirildi (#177, #193, #197 / PR #191, teşekkürler `@jakero`)
-- `subagent` Sağdaki Powertools alt ajan genel bakışı ve sabitlenmiş yan panel kesin biçimde etkin sohbete kapsamlandırıldı (boş oturum geçişlerinde otomatik gizleme, sohbet başına geri yükleme ve satır içi "Mevcut / Tümü" geçişiyle), eşzamanlı üst oturum ilişkilendirmesi güçlendirildi, kullanıcı balonu köşe kırpılması ile flex yatay taşması düzeltildi ve "Alıntıla" ile "Web Araması" için satır içi SVG simgeleri kullanıldı
+- `subagent` Sağdaki Agy Kit alt ajan genel bakışı ve sabitlenmiş yan panel kesin biçimde etkin sohbete kapsamlandırıldı (boş oturum geçişlerinde otomatik gizleme, sohbet başına geri yükleme ve satır içi "Mevcut / Tümü" geçişiyle), eşzamanlı üst oturum ilişkilendirmesi güçlendirildi, kullanıcı balonu köşe kırpılması ile flex yatay taşması düzeltildi ve "Alıntıla" ile "Web Araması" için satır içi SVG simgeleri kullanıldı
 - `subagent` Windows npm genel `codex.exe` shim algılaması Store MSIX ACL ipucuyla düzeltildi (#176 / PR #186, teşekkürler `@GavinYeow123`), sabit kodlanmış `maxTokens` üst sınırları boş akıl yürütme korumasıyla kaldırıldı (PR #178, teşekkürler `@csszyft`), Gemini `thoughtSignature` ile yerel `functionCall.id` alanları açık `syntheticId` etiketiyle korundu (#181 / PR #194, teşekkürler `@BigApple12138`) ve doğrudan `http://` özel AI sağlayıcı uç noktalarına izin verildi (#201)
 - `ssh` & `translate` `lib/native-client.js` içindeki eksik `reconnectSshWindow` dışa aktarımı (#170 / PR #171, teşekkürler `@qimengdunjia`), `lib/translator.mjs` içindeki `useCache`/`kind: 'title'` ve Sidecar ayar senkronizasyonu geri yüklendi (PR #175, teşekkürler `@everlst`)
 - `accounts` Windows yeniden başlatma güvenliği güçlendirildi (Junction/reparse-point denetimleri, makbuz doğrulaması, `runSwitchExclusive` kilidi, Win32 `1168` ayrımı) ve hesap değiştirme yeniden başlatmalarında gönderilmemiş giriş kutusu taslakları VBScript olmadan korundu (#188 / PR #189, teşekkürler `@csszyft`)
@@ -402,8 +402,8 @@ Her ayar **Powertools -> Ayarlar** altında canlı olarak uygulanır ve otomatik
 - `sidebar` Üzerine gelince yanıt önizlemesi için tüm `document.body` alt ağacı yerine daraltılmış DOM gözlem kapsamı kullanıldı
 
 ### v2.18.0
-- **Alt Ajanlar (Powertools) (Beta, varsayılan kapalı)**: Yerel depo okuma/yazma, test ve inceleme görevlerini resmi MCP (`agy-powertools_external`) ve aşamalı Skill üzerinden yerel OpenAI Codex'e (bağımsız `codex` CLI ile Windows Store / macOS `Codex Desktop` gömülü ikililerini otomatik algılar; büyük/küçük harfi koruyan dinamik model keşfi ve model başına akıl yürütme düzeyi sunar) veya 4 protokollü özel sağlayıcılara devreder; sıfır `PreInvocation` kanca yüküyle çalışır.
-- **Yerel sabitlenebilir yan panel, sekmeler ve tam ekran çalışma alanı**: Genel Bakış'a bağlam halkaları ve tam model etiketleriyle kompakt `32px` tek satırlık `Alt Ajanlar (Powertools)` bölümü ekler; tıklandığında yerel yardımcı panel sekme çubuğuyla bütünleşik sabitlenmiş görünümü açar veya düşünme süreci, araç çağrıları, `+X -Y` dosya farkları, bağlam/hız açılır pencereleri, çok turlu devam mesajları ve kopyalanabilir Codex terminal devam komutları için yerel Markdown, daraltılabilir bloklar ve kullanıcı balonlarını yeniden kullanan tam ekran çalışma alanına genişler.
+- **Alt Ajanlar (Agy Kit) (Beta, varsayılan kapalı)**: Yerel depo okuma/yazma, test ve inceleme görevlerini resmi MCP (`agy-powertools_external`) ve aşamalı Skill üzerinden yerel OpenAI Codex'e (bağımsız `codex` CLI ile Windows Store / macOS `Codex Desktop` gömülü ikililerini otomatik algılar; büyük/küçük harfi koruyan dinamik model keşfi ve model başına akıl yürütme düzeyi sunar) veya 4 protokollü özel sağlayıcılara devreder; sıfır `PreInvocation` kanca yüküyle çalışır.
+- **Yerel sabitlenebilir yan panel, sekmeler ve tam ekran çalışma alanı**: Genel Bakış'a bağlam halkaları ve tam model etiketleriyle kompakt `32px` tek satırlık `Alt Ajanlar (Agy Kit)` bölümü ekler; tıklandığında yerel yardımcı panel sekme çubuğuyla bütünleşik sabitlenmiş görünümü açar veya düşünme süreci, araç çağrıları, `+X -Y` dosya farkları, bağlam/hız açılır pencereleri, çok turlu devam mesajları ve kopyalanabilir Codex terminal devam komutları için yerel Markdown, daraltılabilir bloklar ve kullanıcı balonlarını yeniden kullanan tam ekran çalışma alanına genişler.
 - **Gelişmiş Direct-API çalışma alanı araçları ve sağlayıcıya özgü yerel web araması**: Direct-API alt ajanları satır numaralı okuma, glob/grep araması, LCS tabanlı kesin satır farkı sayımı, salt okunur araçların paralel çalıştırılması, adım başına atomik oturum kalıcılığı ve OpenAI, OpenAI Responses, Anthropic ile Gemini genelinde otomatik yedek önbellekli yerel web araması sunar.
 
 ### v2.17.3
@@ -428,7 +428,7 @@ Her ayar **Powertools -> Ayarlar** altında canlı olarak uygulanır ve otomatik
 
 ### v2.17.1
 - **5 saatlik ve haftalık sınırları eşzamanlı gösteren birleşik eşmerkezli çift halkalı yazım kutusu kota göstergesi (closes #136, PR #137 fikrinden yararlanılarak, teşekkürler `@CryingCamel`)**: **Ayarlar -> İstatistikler ve Sohbet -> Kota penceresi** altına `5s + Haftalık` seçeneğini ekler; her iki sınırı tek bir düğmede Apple tarzı `17x17` eşmerkezli çift halkalı SVG ile birleştirir (dış halka = 5 saatlik, iç halka = haftalık; bağımsız anlamsal renklendirmeli halkalar ve `94% / 77%` etiketleri tek bir **Hesap kotası** penceresini açar; tek havuzlu modellerde otomatik olarak tek halkaya döner ve **Soluk gri**, **Yalnızca simge** ve dar duyarlı modlara uyum sağlar).
-- **Tek satırlı Genel Bakış satırlarında iç içe alt ajan genişletme düğmesinin korunması ve üzerine gelince tam başlık ipuçları (closes #132, PR #134 referansıyla, teşekkürler `@PIGzyj233`)**: Genel Bakış'taki alt ajan satırlarını kompakt tek satır (`32px`) olarak korur, iç içe üst satırlara React uyumlu satır içi genişletme vekil düğmesi ekler (`expand_more` yedeği ve canlı alt öğe sayısı takibiyle) ve kesilmiş tam adları göstermek için tüm alt ajan başlıklarına tema uyumlu Powertools araç ipuçları bağlar.
+- **Tek satırlı Genel Bakış satırlarında iç içe alt ajan genişletme düğmesinin korunması ve üzerine gelince tam başlık ipuçları (closes #132, PR #134 referansıyla, teşekkürler `@PIGzyj233`)**: Genel Bakış'taki alt ajan satırlarını kompakt tek satır (`32px`) olarak korur, iç içe üst satırlara React uyumlu satır içi genişletme vekil düğmesi ekler (`expand_more` yedeği ve canlı alt öğe sayısı takibiyle) ve kesilmiş tam adları göstermek için tüm alt ajan başlıklarına tema uyumlu Agy Kit araç ipuçları bağlar.
 - **Çalışan Yazım Kutusu Kenar Işını ve Kenar Çubuğu Çalışma Kenar Işını için kesintisiz hız kaydırıcıları (closes #127)**: **Animasyon ve Kenar Çubuğu** altına her iki efekt için `0.25x - 2.0x` kesintisiz hız kaydırıcıları ekler (varsayılan `1.0x`, `0.05x` adım, ayar dışa/içe aktarmada taşınabilir); WebGL fazını sıfırlamadan gerçek zamanlı akıcı ayar ve Ayarlar'da senkronize önizleme sunar.
 - **Yeni sürüm 12 saatlik önbelleği geçtiğinde uygulama içi güncelleyicinin sonsuz yeniden deneme kilidinin giderilmesi (closes #124)**: Arka uçta `update-check.json` dosyasını anında yenileyerek yapılandırılmış `VERSION_CHANGED` üst verisi döndürür; Hakkında, kayan güncelleme bildirimi ve Yardımcı Panel otomatik olarak en yeni sürüme senkronize olur ve kurulum hatasında **Tekrar denetle** düğmesi sunar.
 - **macOS doğrudan başlatıcısının yanıt vermemesi ve soğuk başlangıçta otomatik yeniden başlatmada oturum kapanması sorunlarının giderilmesi (closes #126, closes #128, PR #129 dahil edilerek, teşekkürler `@statertly-pixel`)**:
@@ -452,5 +452,5 @@ Tam sürüm geçmişi için [README_EN.md](../README_EN.md#changelog) sayfasına
 ## Lisans ve Bağlantılar
 
 - **Lisans**: [MIT License](../LICENSE) (`react-day-picker` ve `date-fns` kullanan özel HextaUI tarih aralığı seçici için bkz. [lib/vendor/NOTICE.txt](../lib/vendor/NOTICE.txt))
-- **Hata Bildirimi**: [GitHub Issues](https://github.com/WhiteBr1ck/agy-powertools/issues) (lütfen işletim sistemini, Antigravity sürümünü ve eklenti sürümünü belirtin)
+- **Hata Bildirimi**: [GitHub Issues](https://github.com/EEMEEMMEEx/agy-kit/issues) (lütfen işletim sistemini, Antigravity sürümünü ve eklenti sürümünü belirtin)
 - **Topluluk**: [LINUX DO](https://linux.do/)

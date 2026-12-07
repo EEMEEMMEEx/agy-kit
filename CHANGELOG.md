@@ -2,6 +2,18 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.11.2] - 2026-12-08
+
+### Fixed
+- **Dark-Mode Native Dropdowns** (`packages/patcher/src/customPreload.ts`, `packages/gateway/dashboard/dashboard.css`, `packages/plugin/lib/sidecar-ui.mjs`): native `<select>`, `<option>`, and `<optgroup>` popups now use `color-scheme: dark` with explicit dark backgrounds and high-contrast text, including the Add custom model Provider dropdown, dashboard selects, and sidecar model selectors. Light dashboard theme keeps its own light popup colors.
+- **Full Rebrand and Updater Repoint** (`packages/plugin`, docs): all user-facing Powertools/Agy Powertools strings now read Agy Kit / agy-kit; About and sidecar versions bind to the agy-kit root version; project link, release assets, localized release notes, badges, and auto-update endpoints now use `https://github.com/EEMEEMMEEx/agy-kit`. Legacy migration paths, plugin IDs, hooks, and DOM contracts remain unchanged for compatibility.
+
+## [1.11.1] - 2026-12-07
+
+### Fixed
+- **Windows Installer Parameter Binding** (`install.ps1`): disabled positional binding on `-Mode` (`[CmdletBinding(PositionalBinding=$false)]`) so flags such as `.\install.ps1 --all` and `--uninstall` pass through cleanly without triggering `ValidateSet` validation errors, while preserving `-Mode Install|Uninstall`, positional `Install|Uninstall`, and `AGY_KIT_MODE` / `AGY_KIT_ARGS` piped usage; also prefers `npm.cmd` on Windows.
+- **Patcher Production Runtime Dependencies** (`packages/patcher/package.json`, `package-lock.json`): moved `@electron/asar` and `typescript` (imported at runtime by `scripts/deploy.mjs` and `scripts/runtime-patch.mjs`) from `devDependencies` to `dependencies` so clean `npm ci --omit=dev` installs resolve all patcher runtime modules without `ERR_MODULE_NOT_FOUND`.
+
 ## [1.11.0] - 2026-12-07
 
 ### Added

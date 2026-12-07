@@ -322,10 +322,10 @@ test('Issue #168 launcher.windowsDirect* RPCs forward options and work with real
       onStatus() {},
       parseSessionData: id => ({ conversationId: id, contextWindow: { usedTokens: 0, maxTokens: 1000, models: [] }, telemetry: {}, turns: [], requests: [], errors: [], progress: { status: 'complete', tasks: [] } }),
       windowsLauncher: {
-        inspect(opts) { calls.push(['inspect', opts]); return { supported: true, exists: false, optIn: false, shortcutPath: join(fakeHome, 'Desktop', 'Antigravity (Powertools).lnk') }; },
-        create(opts) { calls.push(['create', opts]); return { ok: true, supported: true, created: true, exists: true, optIn: true, shortcutPath: join(fakeHome, 'Desktop', 'Antigravity (Powertools).lnk') }; },
-        reveal(opts) { calls.push(['reveal', opts]); return { ok: true, supported: true, revealed: true, exists: true, shortcutPath: join(fakeHome, 'Desktop', 'Antigravity (Powertools).lnk') }; },
-        remove(opts) { calls.push(['remove', opts]); return { ok: true, supported: true, removed: true, exists: false, optIn: false, shortcutPath: join(fakeHome, 'Desktop', 'Antigravity (Powertools).lnk') }; }
+        inspect(opts) { calls.push(['inspect', opts]); return { supported: true, exists: false, optIn: false, shortcutPath: join(fakeHome, 'Desktop', 'Antigravity (Agy Kit).lnk') }; },
+        create(opts) { calls.push(['create', opts]); return { ok: true, supported: true, created: true, exists: true, optIn: true, shortcutPath: join(fakeHome, 'Desktop', 'Antigravity (Agy Kit).lnk') }; },
+        reveal(opts) { calls.push(['reveal', opts]); return { ok: true, supported: true, revealed: true, exists: true, shortcutPath: join(fakeHome, 'Desktop', 'Antigravity (Agy Kit).lnk') }; },
+        remove(opts) { calls.push(['remove', opts]); return { ok: true, supported: true, removed: true, exists: false, optIn: false, shortcutPath: join(fakeHome, 'Desktop', 'Antigravity (Agy Kit).lnk') }; }
       },
       discover: async () => ['sampleNativeName'],
       connect: async () => mock2.client

@@ -55,20 +55,20 @@ import { getLocalePack, SUPPORTED_LANGUAGES } from './locales/index.mjs';
 export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
   const initialLang = SUPPORTED_LANGUAGES.includes(language) ? language : 'zh-CN';
   const zhTwCopy = {
-    upgradeTitle: toZhTw('需要重启 Antigravity 以启用 Powertools 插件'),
+    upgradeTitle: toZhTw('需要重启 Antigravity 以启用 Agy Kit 插件'),
     upgradeDesc: toZhTw('当前客户端未开启本地调试端口（首次安装、客户端升级或从无参数快捷方式启动时会出现）。后台已尝试自动修复常用快捷方式，点击下方按钮可带参数重启；若无法自动重启，请完全退出客户端后从快捷方式或终端手动启动。'),
     compatTitlePrefix: toZhTw('检测到 Antigravity '),
     compatTitleSuffix: toZhTw(' 与当前插件暂不兼容'),
     compatTitleFallback: toZhTw('检测到 Antigravity 升级导致当前插件暂不兼容'),
-    compatDesc: toZhTw('客户端升级后部分原生界面组件发生变化，左侧栏 Powertools 入口暂时无法挂载。无需手动重装，可直接在此处检查并一键更新到适配版本。'),
-    activeTitle: toZhTw('Powertools 运行正常'),
-    activeDesc: toZhTw('原生输入框圆环、紧凑排版、原位消息编辑与左侧栏 Powertools 面板均已启用。'),
-    disabledTitle: toZhTw('Powertools 当前已暂停'),
-    disabledDesc: '重新啟用後即可恢復 Powertools 功能。',
-    reenable: '重新啟用 Powertools',
-    reenableFailed: '無法重新啟用 Powertools，請重試。',
+    compatDesc: toZhTw('客户端升级后部分原生界面组件发生变化，左侧栏 Agy Kit 入口暂时无法挂载。无需手动重装，可直接在此处检查并一键更新到适配版本。'),
+    activeTitle: toZhTw('Agy Kit 运行正常'),
+    activeDesc: toZhTw('原生输入框圆环、紧凑排版、原位消息编辑与左侧栏 Agy Kit 面板均已启用。'),
+    disabledTitle: toZhTw('Agy Kit 当前已暂停'),
+    disabledDesc: '重新啟用後即可恢復 Agy Kit 功能。',
+    reenable: '重新啟用 Agy Kit',
+    reenableFailed: '無法重新啟用 Agy Kit，請重試。',
     sshTitle: toZhTw('当前处于 SSH 远端模式'),
-    sshDesc: toZhTw('远端主机上没有本地 Antigravity 桌面调试接口，远端服务无法直接接管本地客户端界面。请在本地桌面端安装 Powertools，开启本地客户端后即可自动增强远程 SSH 窗口并实时同步远端会话统计。'),
+    sshDesc: toZhTw('远端主机上没有本地 Antigravity 桌面调试接口，远端服务无法直接接管本地客户端界面。请在本地桌面端安装 Agy Kit，开启本地客户端后即可自动增强远程 SSH 窗口并实时同步远端会话统计。'),
     relaunch: toZhTw('立即重启启用'),
     relaunchProxy: toZhTw('带代理重启启用'),
     proxyPendingDesc: toZhTw('已开启免 TUN 本地代理但当前窗口尚未生效，点击下方按钮可带完整代理参数重启 Antigravity。'),
@@ -111,12 +111,21 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Powertools</title>
+  <title>Agy Kit</title>
   <script src="/preload.js"></script>
   <style>
     :root {
       color-scheme: light dark;
     }
+    /* Native dropdown popups ignore the closed control's translucent dark
+       background on Windows/Electron; force a dark, high-contrast popup. */
+    select, select option, select optgroup {
+      color-scheme: dark;
+      background-color: #0f172a;
+      color: #f1f5f9;
+    }
+    select optgroup { color: #94a3b8; }
+    select option:checked, select option:hover { background-color: #164e63; color: #f1f5f9; }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body {
@@ -249,7 +258,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
 </head>
 <body>
   <section class="card" id="root">
-    <div class="badge"><span class="dot" id="dot"></span><span id="state-text">Agy Powertools ${version}</span></div>
+    <div class="badge"><span class="dot" id="dot"></span><span id="state-text">Agy Kit ${version}</span></div>
     <h1 id="title"></h1>
     <p id="desc"></p>
     <label class="toggle-row" id="mac-auto-relaunch-row" hidden>
@@ -442,18 +451,18 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
 
       const copy = {
         'zh-CN': {
-          upgradeTitle: '需要重启 Antigravity 以启用 Powertools 插件',
+          upgradeTitle: '需要重启 Antigravity 以启用 Agy Kit 插件',
           upgradeDesc: '当前客户端未开启本地调试端口（首次安装、客户端升级或从无参数快捷方式启动时会出现）。后台已尝试自动修复常用快捷方式，点击下方按钮可带参数重启；若无法自动重启，请完全退出客户端后从快捷方式或终端手动启动。',
           compatTitle: ver => ver ? ('检测到 Antigravity ' + ver + ' 与当前插件暂不兼容') : '检测到 Antigravity 升级导致当前插件暂不兼容',
-          compatDesc: '客户端升级后部分原生界面组件发生变化，左侧栏 Powertools 入口暂时无法挂载。无需手动重装，可直接在此处检查并一键更新到适配版本。',
-          activeTitle: 'Powertools 运行正常',
-          activeDesc: '原生输入框圆环、紧凑排版、原位消息编辑与左侧栏 Powertools 面板均已启用。',
-          disabledTitle: 'Powertools 当前已暂停',
-          disabledDesc: '重新启用后即可恢复 Powertools 功能。',
-          reenable: '重新启用 Powertools',
-          reenableFailed: '无法重新启用 Powertools，请重试。',
+          compatDesc: '客户端升级后部分原生界面组件发生变化，左侧栏 Agy Kit 入口暂时无法挂载。无需手动重装，可直接在此处检查并一键更新到适配版本。',
+          activeTitle: 'Agy Kit 运行正常',
+          activeDesc: '原生输入框圆环、紧凑排版、原位消息编辑与左侧栏 Agy Kit 面板均已启用。',
+          disabledTitle: 'Agy Kit 当前已暂停',
+          disabledDesc: '重新启用后即可恢复 Agy Kit 功能。',
+          reenable: '重新启用 Agy Kit',
+          reenableFailed: '无法重新启用 Agy Kit，请重试。',
           sshTitle: '当前处于 SSH 远端模式',
-          sshDesc: '远端主机上没有本地 Antigravity 桌面调试接口，远端服务无法直接接管本地客户端界面。请在本地桌面端安装 Powertools，开启本地客户端后即可自动增强远程 SSH 窗口并实时同步远端会话统计。',
+          sshDesc: '远端主机上没有本地 Antigravity 桌面调试接口，远端服务无法直接接管本地客户端界面。请在本地桌面端安装 Agy Kit，开启本地客户端后即可自动增强远程 SSH 窗口并实时同步远端会话统计。',
           relaunch: '立即重启启用',
           relaunchProxy: '带代理重启启用',
           proxyPendingDesc: '已开启免 TUN 本地代理但当前窗口尚未生效，点击下方按钮可带完整代理参数重启 Antigravity。',
@@ -499,18 +508,18 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
           };
         })(),
         en: {
-          upgradeTitle: 'Restart Antigravity to enable Powertools',
+          upgradeTitle: 'Restart Antigravity to enable Agy Kit',
           upgradeDesc: 'Antigravity was launched without its local debugging port (common after a fresh install, client update, or launching from an unpatched shortcut). Click below to relaunch with debugging enabled, or quit Antigravity completely and reopen it from your shortcut or terminal.',
           compatTitle: ver => ver ? ('Antigravity ' + ver + ' is not compatible with this plugin version') : 'Antigravity update broke plugin compatibility',
-          compatDesc: 'Native UI bindings changed after the client update, so the sidebar Powertools page is temporarily unavailable. Check and install a compatible update directly from here without reinstalling manually.',
-          activeTitle: 'Powertools is active',
-          activeDesc: 'Context ring, compact layout, in-place message editing, and the sidebar Powertools dashboard are running.',
-          disabledTitle: 'Powertools is paused',
-          disabledDesc: 'Re-enable Powertools to restore its features.',
-          reenable: 'Re-enable Powertools',
-          reenableFailed: 'Could not re-enable Powertools. Try again.',
+          compatDesc: 'Native UI bindings changed after the client update, so the sidebar Agy Kit page is temporarily unavailable. Check and install a compatible update directly from here without reinstalling manually.',
+          activeTitle: 'Agy Kit is active',
+          activeDesc: 'Context ring, compact layout, in-place message editing, and the sidebar Agy Kit dashboard are running.',
+          disabledTitle: 'Agy Kit is paused',
+          disabledDesc: 'Re-enable Agy Kit to restore its features.',
+          reenable: 'Re-enable Agy Kit',
+          reenableFailed: 'Could not re-enable Agy Kit. Try again.',
           sshTitle: 'Running in SSH Remote mode',
-          sshDesc: 'No local Antigravity desktop debugging interface is available on the remote SSH host. Install Powertools on your local desktop to automatically enhance SSH windows and sync remote session telemetry over OpenSSH.',
+          sshDesc: 'No local Antigravity desktop debugging interface is available on the remote SSH host. Install Agy Kit on your local desktop to automatically enhance SSH windows and sync remote session telemetry over OpenSSH.',
           relaunch: 'Restart to Enable',
           relaunchProxy: 'Restart with Proxy',
           proxyPendingDesc: 'Local non-TUN proxy is enabled but not active in this window yet. Click below to relaunch Antigravity with proxy applied.',
@@ -793,7 +802,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
         document.documentElement.lang = currentLang;
         if (typeof data.version === 'string' && data.version && data.version !== currentVersion) {
           currentVersion = data.version;
-          if (stateText) stateText.textContent = 'Agy Powertools ' + currentVersion;
+          if (stateText) stateText.textContent = 'Agy Kit ' + currentVersion;
           if (availableUpdate && availableUpdate.version && isVersionAtLeast(currentVersion, availableUpdate.version)) {
             availableUpdate = null;
           }
@@ -920,7 +929,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
 
       copyDiagBtn.addEventListener('click', async () => {
         if (!lastCompatError) return;
-        const text = 'Agy Powertools ' + currentVersion + (lastClientVersion ? ' | Antigravity ' + lastClientVersion : '') + '\\n' + lastCompatError;
+        const text = 'Agy Kit ' + currentVersion + (lastClientVersion ? ' | Antigravity ' + lastClientVersion : '') + '\\n' + lastCompatError;
         try {
           await navigator.clipboard.writeText(text);
           copyDiagBtn.textContent = copy[currentLang].copiedDiag;

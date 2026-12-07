@@ -1156,7 +1156,7 @@ test('createAiProvidersStore.resolveModelAsync resolves API-key providers, rejec
 // 3. lib/translator.mjs tests
 // ============================================================================
 
-test('mapTargetLang maps all 13 Powertools languages accurately for Google and Edge', () => {
+test('mapTargetLang maps all 13 Agy Kit languages accurately for Google and Edge', () => {
   assert.deepEqual(TRANSLATE_ENGINES, ['free', 'ai']);
   assert.deepEqual(mapTargetLang('zh-CN'), { lang: 'zh-CN', google: 'zh-CN', edge: 'zh-Hans', label: 'Simplified Chinese' });
   assert.deepEqual(mapTargetLang('zh-TW'), { lang: 'zh-TW', google: 'zh-TW', edge: 'zh-Hant', label: 'Traditional Chinese' });

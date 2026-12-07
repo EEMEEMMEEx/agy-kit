@@ -1,11 +1,11 @@
 {
   "name": "agy-powertools",
-  "version": "2.19.15",
+  "version": "1.11.2",
   "private": true,
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/WhiteBr1ck/agy-powertools.git"
+    "url": "https://github.com/EEMEEMMEEx/agy-kit.git"
   },
   "type": "module",
   "engines": {

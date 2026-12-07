@@ -1092,7 +1092,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
       try {
         const currentSettings = settings.get();
         const updateChannel = currentSettings?.updateChannel === 'beta' ? 'beta' : 'stable';
-        if(!currentSettings.enabled&&!['i18n.pack','customCss.get','customCss.set','settings.get','settings.set','settings.reset','settings.export','settings.import','update.check','update.autoCheck','update.dismiss','update.install','update.status','update.localizeNotes'].includes(request.method))throw new Error('Powertools 已关闭');
+        if(!currentSettings.enabled&&!['i18n.pack','customCss.get','customCss.set','settings.get','settings.set','settings.reset','settings.export','settings.import','update.check','update.autoCheck','update.dismiss','update.install','update.status','update.localizeNotes'].includes(request.method))throw new Error('Agy Kit 已关闭');
         if (request.method === 'state') {
           const sshHost = await resolveHost();
           if (!sshHost && client.sshKind === 'ssh') throw new Error('正在识别 SSH 远端主机，请稍候重试');

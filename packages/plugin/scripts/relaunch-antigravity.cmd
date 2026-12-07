@@ -1,6 +1,6 @@
 @echo off
 setlocal DisableDelayedExpansion
-title Agy Powertools - Restarting Antigravity
+title Agy Kit - Restarting Antigravity
 echo Restarting Antigravity...
 set "WORKER=%~dp0relaunch-worker.mjs"
 set "JOB=%~1"

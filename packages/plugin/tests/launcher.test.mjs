@@ -59,7 +59,7 @@ test('Linux desktop launcher override patches and restores cleanly in sandbox', 
     assert.equal(created.updated.length, 1);
     assert.equal(created.macApp, undefined);
     assert.equal(created.iconConfigured, undefined);
-    assert.equal(existsSync(join(home, 'Applications', 'Antigravity (Powertools).app')), false);
+    assert.equal(existsSync(join(home, 'Applications', 'Antigravity (Agy Kit).app')), false);
     assert.match(readFileSync(userFile, 'utf8'), /Exec=\/opt\/Antigravity\/antigravity --remote-debugging-port=0 %U/);
 
     const restored = restoreLaunchers({ home, dataDir, platform: 'linux', sandbox: true });
@@ -83,7 +83,7 @@ test('macOS removes legacy duplicate launcher app, auto-relaunches with circuit 
   const root = mkdtempSync(join(tmpdir(), 'agy-launcher-mac-'));
   try {
     const home = join(root, 'home'), dataDir = join(root, 'data');
-    const legacyApp = join(home, 'Applications', 'Antigravity (Powertools).app');
+    const legacyApp = join(home, 'Applications', 'Antigravity (Agy Kit).app');
     mkdirSync(join(legacyApp, 'Contents', 'MacOS'), { recursive: true });
     writeFileSync(join(legacyApp, 'Contents', 'MacOS', 'launcher'), '#!/bin/sh\n', 'utf8');
     writeFileSync(join(legacyApp, 'Contents', 'Info.plist'), `<key>CFBundleIdentifier</key><string>${MAC_DIRECT_LAUNCHER_BUNDLE_ID}</string>`);
@@ -560,20 +560,20 @@ test('Sidecar Aux Pane Web UI serves post-update prompt copy, enforces token aut
     }),
     onRelaunch: async () => { relaunched++; return { scheduled: true }; },
     onSetSettings: async patch => { savedMacAuto = Boolean(patch.macAutoRelaunch); return { macAutoRelaunch: savedMacAuto }; },
-    onCheckUpdate: async () => { checked++; return { status: 'available', version: '2.13.1', canInstall: true, releaseUrl: 'https://github.com/WhiteBr1ck/agy-powertools/releases/tag/v2.13.1' }; },
+    onCheckUpdate: async () => { checked++; return { status: 'available', version: '2.13.1', canInstall: true, releaseUrl: 'https://github.com/EEMEEMMEEx/agy-kit/releases/tag/v2.13.1' }; },
     onInstallUpdate: async ({ version }) => { installedVer = version; return { status: 'preparing', version }; },
     onUpdateStatus: async () => ({ status: installedVer ? 'installing' : 'idle', version: installedVer })
   });
   try {
     const html = renderAuxPaneHtml({ version: '2.13.0', language: 'zh-CN' });
-    assert.ok(html.includes('需要重启 Antigravity 以启用 Powertools 插件'));
+    assert.ok(html.includes('需要重启 Antigravity 以启用 Agy Kit 插件'));
     assert.ok(html.includes('复制启动命令'));
     assert.ok(html.includes('检查插件更新'));
     assert.ok(html.includes('复制诊断信息'));
     assert.ok(html.includes('id="mac-auto-relaunch-row"'));
     assert.ok(html.includes('id="mac-auto-relaunch-toggle"'));
     assert.ok(html.includes("data.platform === 'darwin'"));
-    assert.ok(!html.includes('Antigravity (Powertools).app'));
+    assert.ok(!html.includes('Antigravity (Agy Kit).app'));
     assert.ok(html.includes('[hidden] { display: none !important; }'));
     assert.equal(html.includes('\u00b7'), false);
     const inlineScript = html.match(/<script>\s*([\s\S]*?)<\/script>/)?.[1];
@@ -1648,7 +1648,7 @@ test('shouldAutoRelaunchProxy handles unmanaged external proxy conflicts, ready 
     const env = { ANTIGRAVITY_LS_ADDRESS: '127.0.0.1:59001' };
 
     // Issue #93: external OS proxy conflict (config-changed + runtimeProxyManaged: false) triggers auto-relaunch,
-    // whereas managed Powertools config-changed (runtimeProxyManaged: true or omitted) does not
+    // whereas managed Agy Kit config-changed (runtimeProxyManaged: true or omitted) does not
     assert.equal(shouldAutoRelaunchProxy({
       dataDir, platform: 'win32', env, enabled: true, proxyEnabled: true, proxyUrl: 'http://127.0.0.1:7897',
       runtimeProxyReason: 'config-changed', runtimeProxyManaged: false, now: 5_000_000
@@ -1917,7 +1917,7 @@ test('scripts/launch-macos.mjs builds live-config plans, scrubs env, uses open -
     assert.throws(() => buildMacDirectLaunchPlan({ platform: 'linux', home, dataDir, sourceApp: app }), /requires macOS/);
     assert.throws(() => buildMacDirectLaunchPlan({ platform: 'darwin', home, dataDir, resolveApp: () => '' }), /not found/);
     assert.throws(
-      () => buildMacDirectLaunchPlan({ platform: 'darwin', home, dataDir, resolveApp: () => join(home, 'Applications', 'Antigravity (Powertools).app') }),
+      () => buildMacDirectLaunchPlan({ platform: 'darwin', home, dataDir, resolveApp: () => join(home, 'Applications', 'Antigravity (Agy Kit).app') }),
       /not found/
     );
     assert.throws(
@@ -2016,7 +2016,7 @@ test('macOS opt-in direct launcher .app API creates, inspects, reveals, preserve
     writeFileSync(stateFile, JSON.stringify({ shortcuts: ['keep-me'], desktopEntries: [], customFlag: 42 }), 'utf8');
 
     const expectedAppPath = macDirectLauncherPath({ home });
-    assert.equal(expectedAppPath, join(home, 'Applications', 'Antigravity (Powertools).app'));
+    assert.equal(expectedAppPath, join(home, 'Applications', 'Antigravity (Agy Kit).app'));
 
     const before = inspectMacDirectLauncher({ home, dataDir, platform: 'darwin', sandbox: true, env: {}, execPath: '' });
     assert.equal(before.supported, true);
@@ -2050,8 +2050,8 @@ test('macOS opt-in direct launcher .app API creates, inspects, reveals, preserve
     const plist = readFileSync(join(expectedAppPath, 'Contents', 'Info.plist'), 'utf8');
     assert.ok(plist.includes('<key>CFBundleExecutable</key>\n  <string>launcher</string>'));
     assert.ok(plist.includes(`<string>${MAC_DIRECT_LAUNCHER_BUNDLE_ID}</string>`));
-    assert.ok(plist.includes('<key>CFBundleName</key>\n  <string>Antigravity (Powertools)</string>'));
-    assert.ok(plist.includes('<key>CFBundleDisplayName</key>\n  <string>Antigravity (Powertools)</string>'));
+    assert.ok(plist.includes('<key>CFBundleName</key>\n  <string>Antigravity (Agy Kit)</string>'));
+    assert.ok(plist.includes('<key>CFBundleDisplayName</key>\n  <string>Antigravity (Agy Kit)</string>'));
     assert.ok(plist.includes('<key>CFBundlePackageType</key>\n  <string>APPL</string>'));
     assert.ok(plist.includes('<key>CFBundleIconFile</key>\n  <string>icon</string>'));
     assert.ok(plist.includes('<key>LSUIElement</key>\n  <true/>'));

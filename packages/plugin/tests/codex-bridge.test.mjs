@@ -927,7 +927,7 @@ test('buildCodexResumeCommand and buildCodexChildEnv behave safely', async () =>
   assert.equal(scrubbed.NO_COLOR, '1');
 });
 
-test('Codex child proxy env prefers explicit values, then Powertools settings, then the cached system proxy', async () => {
+test('Codex child proxy env prefers explicit values, then Agy Kit settings, then the cached system proxy', async () => {
   const tmp = makeTempDir();
   try {
     const settingsDir = join(tmp.dir, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools');

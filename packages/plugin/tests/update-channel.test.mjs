@@ -52,7 +52,7 @@ test('stable skips previews and only upgrades a beta installation once stable ca
 });
 
 test('beta chooses the highest valid published version with its own notes and verified asset', async () => {
-  const name = 'agy-powertools-v2.20.0-beta.10.bundle.gz';
+  const name = 'agy-kit-v2.20.0-beta.10.bundle.gz';
   const list = [
     { tag_name: 'v9.0.0', draft: true }, { tag_name: 'v8.0.0-01' }, null,
     { tag_name: 'v2.20.0-beta.10', prerelease: true, body: 'preview notes',
@@ -152,7 +152,7 @@ test('native host uses the saved channel for startup, manual checks, localizatio
     urls.push(url);
     if (url.endsWith('/releases?per_page=10')) return Response.json([{ tag_name: 'v' + beta, prerelease: true }]);
     if (url.endsWith('/releases/latest')) return Response.json({ tag_name: 'v' + stable });
-    if (url.endsWith('/v' + beta + '/docs/README_FR.md')) return new Response('### v' + beta + '\nNotes FR');
+    if (url.endsWith('/v' + beta + '/packages/plugin/docs/README_FR.md')) return new Response('### v' + beta + '\nNotes FR');
     assert.fail(url);
   });
   let receive, reply, installChannel;

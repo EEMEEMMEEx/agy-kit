@@ -17,7 +17,7 @@ export function optionalComponentSetting(path) {
     ? name.startsWith(component) : name === component)?.[1];
 }
 export const sha256=bytes=>createHash('sha256').update(bytes).digest('hex');
-export const releaseName=version=>`${PACKAGE_ID}-v${version}.bundle.gz`;
+export const releaseName=version=>`agy-kit-v${version}.bundle.gz`;
 const versionPattern=/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const coreRequired=['package.json','plugin.json','sidecars/inspector/sidecar.json'];
 const required=['package.json','plugin.json','hooks.json','mcp_config.json','project.json','lib/atomic-fs.mjs','lib/native-host.mjs','lib/native-ui.js','lib/lifecycle.mjs','lib/proxy-detect.mjs','lib/usage-sync.mjs','lib/ai-provider.mjs','lib/ai-providers-store.mjs','lib/codex-bridge.mjs','lib/external-agent.mjs','lib/worker-process.mjs','lib/model-context.mjs','lib/external-compaction.mjs','lib/relaunch-worker.mjs','lib/mac-switch-worker.mjs','lib/translator.mjs','lib/conversation-title-translator.mjs','lib/intent-predictor.mjs','lib/native-beta-ai.js','lib/native-auto-allow.mjs','lib/ssh-account.mjs','lib/ssh-accounts-store.mjs','lib/locales/vi.mjs','lib/locales/pt-BR.mjs','lib/locales/tr.mjs','lib/locales/th.mjs','scripts/update-worker.mjs','scripts/relaunch-worker.mjs','scripts/launch-macos.mjs','scripts/launch-windows.mjs','scripts/sync.mjs','scripts/external-agent-mcp.mjs','sidecars/inspector/sidecar.json','sidecars/inspector/main.mjs'];

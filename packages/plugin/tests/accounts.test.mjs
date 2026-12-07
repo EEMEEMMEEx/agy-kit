@@ -1714,7 +1714,7 @@ test('QuickPopover reuses full panels across all 6 tabs with lazy loading, badge
   const trigger = ui.find(tree, 'agy-titlebar-quick-trigger');
   assert.ok(trigger);
   assert.equal(ui.find(tree, 'agy-quick-trigger-badge')?.props?.['data-tone'], 'warning');
-  assert.equal(trigger.props['aria-label'], 'Powertools 快捷概览（低额度：Claude/GPT 5h 18%）');
+  assert.equal(trigger.props['aria-label'], 'Agy Kit 快捷概览（低额度：Claude/GPT 5h 18%）');
   const tipNode = ui.find(tree, 'agy-quick-trigger-tooltip');
   assert.ok(tipNode);
   const tipRows = ui.findAll(tipNode, n => n.props?.className === 'pt-qp-tip-row');
@@ -1786,7 +1786,7 @@ test('QuickPopover reuses full panels across all 6 tabs with lazy loading, badge
   assert.equal(healthyUi.find(healthyTree, 'agy-quick-trigger-badge'), null);
   assert.equal(healthyUi.find(healthyTree, 'agy-quick-alert-callout'), null);
   assert.equal(healthyUi.find(healthyTree, 'agy-quick-trigger-tooltip'), null);
-  assert.equal(healthyUi.find(healthyTree, 'agy-titlebar-quick-trigger')?.props?.['aria-label'], 'Powertools 快捷概览');
+  assert.equal(healthyUi.find(healthyTree, 'agy-titlebar-quick-trigger')?.props?.['aria-label'], 'Agy Kit 快捷概览');
 
   // Open -> lazy loads once; all 6 full native components render cleanly with zero middle dots
   trigger.props.onClick();
@@ -2285,7 +2285,7 @@ test('Sidebar badge, QuickPopover info dot, and About toggles reflect discovered
       updateNotice: {
         status: 'available',
         version: '2.17.0',
-        releaseUrl: 'https://github.com/WhiteBr1ck/agy-powertools/releases/tag/v2.17.0',
+        releaseUrl: 'https://github.com/EEMEEMMEEx/agy-kit/releases/tag/v2.17.0',
         notes: '## 中文说明\n- **新功能**：自动检查更新',
         canInstall: true,
         dismissedVersion: ''
@@ -4078,10 +4078,10 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   ui.find(modal, 'agy-provider-close').props.onClick();
   tree = ui.renderSettings();
 
-  // 2. Minimal 3-control Subagents (Powertools) Settings section
+  // 2. Minimal 3-control Subagents (Agy Kit) Settings section
   const subRow = ui.find(tree, 'agy-setting-row-externalSubagents');
   assert.ok(subRow, 'Main externalSubagents toggle row must exist');
-  assert.ok(ui.collectText(subRow).includes('子智能体 (Powertools)'));
+  assert.ok(ui.collectText(subRow).includes('子智能体 (Agy Kit)'));
   assert.equal(ui.collectText(ui.find(subRow, 'agy-inline-beta-tag')).trim(), '(Beta)');
   assert.equal(ui.find(tree, 'agy-setting-row-externalSubagentsOptions'), null, 'Drawer hidden when externalSubagents is false');
 
@@ -4177,7 +4177,7 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   flushEffects();
   assert.ok(ovTree);
   assert.equal(ovTree.props['data-testid'], 'agy-external-overview-panel');
-  assert.ok(ui.collectText(ovTree).includes('子智能体 (Powertools)'));
+  assert.ok(ui.collectText(ovTree).includes('子智能体 (Agy Kit)'));
   assert.ok(intervals.some(i => i.ms === 2000), 'Polls every 2000ms while any subagent is running');
 
   // Shows first 6 rows + "显示其余 2 个子智能体" overflow button (8 total = 1 active + 7 recent)
@@ -4338,7 +4338,7 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   assert.ok(ui.collectText(toggleBtnFs).includes('停靠侧栏'));
   toggleBtnFs.props.onClick();
   wsTree = ui.renderPage();
-  assert.ok(ui.find(wsTree, 'agy-management-page'), 'Dock/exit fallback returns to regular Powertools tabs when no dockExternalSubagent hook exists');
+  assert.ok(ui.find(wsTree, 'agy-management-page'), 'Dock/exit fallback returns to regular Agy Kit tabs when no dockExternalSubagent hook exists');
 
   assert.equal(/[\u00b7\u2022\u2027\u30fb]/.test(ui.collectText(wsTree)), false);
 
@@ -4353,7 +4353,7 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   assert.match(panelsSrc, /\.pt-provider-modal\{max-width:520px/);
 });
 
-test('Powertools Subagents Context Ring, Context/Speed popovers, Codex terminal resume copy, and dynamic Codex catalog + per-model effort UI', async () => {
+test('Agy Kit Subagents Context Ring, Context/Speed popovers, Codex terminal resume copy, and dynamic Codex catalog + per-model effort UI', async () => {
   const changes = [];
   const clipboardWrites = [];
   const listCalls = [];
@@ -5379,7 +5379,7 @@ test('PR #166 autoAllow, PR #172 sidebarRunningGroupKeepUnread, PR #175 betaSide
   assert.equal(createCalls, 1);
   assert.ok(ui.find(tree, 'agy-win-launcher-reveal'));
   assert.ok(ui.find(tree, 'agy-win-launcher-remove'));
-  assert.ok(ui.collectText(ui.find(tree, 'agy-win-launcher-feedback')).includes('Antigravity (Powertools).lnk'));
+  assert.ok(ui.collectText(ui.find(tree, 'agy-win-launcher-feedback')).includes('Antigravity (Agy Kit).lnk'));
   ui.find(tree, 'agy-win-launcher-reveal').props.onClick();
   await new Promise(r => setImmediate(r));
   assert.equal(revealCalls, 1);
@@ -5632,7 +5632,7 @@ test('OverviewExternalWorkers, DockedSubagentPane, and Settings isolate subagent
   assert.ok(ui.find(fsSide, 'agy-subws-side-row-sub_c1'));
   assert.ok(ui.find(fsSide, 'agy-subws-side-row-sub_legacy'));
 
-  // 6. Settings -> Subagents (Powertools) exposes "查看全部" entry opening fullscreen subagents view
+  // 6. Settings -> Subagents (Agy Kit) exposes "查看全部" entry opening fullscreen subagents view
   let settingsTree = ui.renderSettings();
   ui.find(settingsTree, 'agy-settings-cat-beta').props.onClick();
   settingsTree = ui.renderSettings();

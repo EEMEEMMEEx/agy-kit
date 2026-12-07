@@ -145,7 +145,7 @@ const streamStallMessages = [
   'Possible stall',
   'Stream stall',
   'Stream stall events',
-  'No new output or step progress detected for over 90s; may be long thinking or an upstream stream drop. Powertools never auto-cancels native requests; stop and retry manually if needed.',
+  'No new output or step progress detected for over 90s; may be long thinking or an upstream stream drop. Agy Kit never auto-cancels native requests; stop and retry manually if needed.',
   'Upstream stream connection dropped or hit the 10m idle timeout'
 ];
 const streamStallTranslations = {
@@ -155,7 +155,7 @@ const streamStallTranslations = {
     'Blocage possible',
     'Flux interrompu',
     'Interruptions de flux',
-    'Aucune nouvelle sortie ni etape detectee depuis plus de 90 s ; reflexion longue ou coupure du flux amont. Powertools n interrompt jamais les requetes natives ; arretez et reessayez manuellement si besoin.',
+    'Aucune nouvelle sortie ni etape detectee depuis plus de 90 s ; reflexion longue ou coupure du flux amont. Agy Kit n interrompt jamais les requetes natives ; arretez et reessayez manuellement si besoin.',
     'La connexion de flux amont a ete coupee ou a atteint le delai d inactivite de 10 min'
   ],
   ja: [
@@ -164,7 +164,7 @@ const streamStallTranslations = {
     '中断の可能性',
     'ストリーム中断',
     'ストリーム中断回数',
-    '90 秒以上新しい出力やステップの進行が検出されていません。長い思考中または上流ストリーム切断の可能性があります。Powertools はネイティブ処理を自動中断しないため、必要に応じて手動で停止して再試行してください。',
+    '90 秒以上新しい出力やステップの進行が検出されていません。長い思考中または上流ストリーム切断の可能性があります。Agy Kit はネイティブ処理を自動中断しないため、必要に応じて手動で停止して再試行してください。',
     '上流ストリーム接続が予期せず切断されたか、10 分のアイドルタイムアウトに達しました'
   ],
   ko: [
@@ -173,7 +173,7 @@ const streamStallTranslations = {
     '중단 의심',
     '스트림 중단',
     '스트림 중단 횟수',
-    '90초 이상 새 출력이나 단계 진행이 감지되지 않았습니다. 긴 추론 중이거나 상위 스트림 끊김일 수 있습니다. Powertools는 네이티브 요청을 자동 취소하지 않으므로 필요 시 수동으로 중지 후 다시 시도하세요.',
+    '90초 이상 새 출력이나 단계 진행이 감지되지 않았습니다. 긴 추론 중이거나 상위 스트림 끊김일 수 있습니다. Agy Kit는 네이티브 요청을 자동 취소하지 않으므로 필요 시 수동으로 중지 후 다시 시도하세요.',
     '상위 스트림 연결이 예기치 않게 끊겼거나 10분 유휴 시간 초과에 도달했습니다'
   ],
   de: [
@@ -182,7 +182,7 @@ const streamStallTranslations = {
     'Moeglicher Abbruch',
     'Stream-Abbruch',
     'Stream-Abbrueche',
-    'Seit ueber 90 s keine neue Ausgabe oder Schrittfolge erkannt; moeglicherweise langes Denken oder ein abgebrochener Upstream-Stream. Powertools bricht native Anfragen nie automatisch ab; bei Bedarf manuell stoppen und erneut senden.',
+    'Seit ueber 90 s keine neue Ausgabe oder Schrittfolge erkannt; moeglicherweise langes Denken oder ein abgebrochener Upstream-Stream. Agy Kit bricht native Anfragen nie automatisch ab; bei Bedarf manuell stoppen und erneut senden.',
     'Upstream-Stream-Verbindung unterbrochen oder 10-Minuten-Leerlauflimit erreicht'
   ],
   es: [
@@ -191,7 +191,7 @@ const streamStallTranslations = {
     'Posible corte',
     'Corte de flujo',
     'Cortes de flujo',
-    'No se detecta nueva salida ni avance de pasos desde hace mas de 90 s; puede ser pensamiento largo o un corte del flujo superior. Powertools nunca cancela solicitudes nativas automaticamente; detenga y reintente manualmente si lo necesita.',
+    'No se detecta nueva salida ni avance de pasos desde hace mas de 90 s; puede ser pensamiento largo o un corte del flujo superior. Agy Kit nunca cancela solicitudes nativas automaticamente; detenga y reintente manualmente si lo necesita.',
     'La conexion de flujo superior se corto inesperadamente o alcanzo el limite de inactividad de 10 min'
   ],
   ru: [
@@ -200,7 +200,7 @@ const streamStallTranslations = {
     'Возможный обрыв',
     'Обрыв потока',
     'Обрывы потока',
-    'Более 90 с нет нового вывода или шагов; возможно долгое размышление или обрыв внешнего потока. Powertools никогда не отменяет нативные запросы автоматически; при необходимости остановите и повторите вручную.',
+    'Более 90 с нет нового вывода или шагов; возможно долгое размышление или обрыв внешнего потока. Agy Kit никогда не отменяет нативные запросы автоматически; при необходимости остановите и повторите вручную.',
     'Внешнее потоковое соединение прервалось или достигло 10-минутного таймаута простоя'
   ],
   vi: [
@@ -209,7 +209,7 @@ const streamStallTranslations = {
     'Nghi dut luong',
     'Dut luong',
     'So lan dut luong',
-    'Hon 90 giay khong co dau ra hoac buoc moi; co the dang suy luan lau hoac dut luong proxy. Powertools khong tu dong huy yeu cau goc; hay dung va thu lai thu cong neu can.',
+    'Hon 90 giay khong co dau ra hoac buoc moi; co the dang suy luan lau hoac dut luong proxy. Agy Kit khong tu dong huy yeu cau goc; hay dung va thu lai thu cong neu can.',
     'Ket noi luong nguon bi ngat dot ngot hoac cham gioi han cho 10 phut'
   ],
   'pt-BR': [
@@ -218,7 +218,7 @@ const streamStallTranslations = {
     'Possivel queda',
     'Queda de fluxo',
     'Quedas de fluxo',
-    'Nenhuma nova saida ou etapa detectada ha mais de 90 s; pode ser raciocinio longo ou queda do fluxo. O Powertools nunca cancela requisicoes nativas automaticamente; pare e tente novamente manualmente se precisar.',
+    'Nenhuma nova saida ou etapa detectada ha mais de 90 s; pode ser raciocinio longo ou queda do fluxo. O Agy Kit nunca cancela requisicoes nativas automaticamente; pare e tente novamente manualmente se precisar.',
     'Conexao de fluxo interrompida inesperadamente ou atingiu o limite ocioso de 10 min'
   ],
   tr: [
@@ -227,7 +227,7 @@ const streamStallTranslations = {
     'Olasi kesinti',
     'Akis kesintisi',
     'Akis kesintileri',
-    '90 saniyeden uzun suredir yeni cikti veya adim algilanmadi; uzun dusunme veya ust akis kopmasi olabilir. Powertools yerel istekleri asla otomatik iptal etmez; gerekirse elle durdurup yeniden deneyin.',
+    '90 saniyeden uzun suredir yeni cikti veya adim algilanmadi; uzun dusunme veya ust akis kopmasi olabilir. Agy Kit yerel istekleri asla otomatik iptal etmez; gerekirse elle durdurup yeniden deneyin.',
     'Ust akis baglantisi beklenmedik sekilde koptu veya 10 dakikalik bos kalma suresine ulasti'
   ],
   th: [
@@ -236,7 +236,7 @@ const streamStallTranslations = {
     'อาจสตรีมค้าง',
     'สตรีมขาดช่วง',
     'จำนวนครั้งที่สตรีมขาดช่วง',
-    'ไม่พบข้อความหรือขั้นตอนใหม่เกิน 90 วินาที อาจกำลังคิดนานหรือสตรีมต้นทางหลุด Powertools จะไม่ยกเลิกคำขอเดิมโดยอัตโนมัติ หากจำเป็นให้หยุดและลองใหม่ด้วยตนเอง',
+    'ไม่พบข้อความหรือขั้นตอนใหม่เกิน 90 วินาที อาจกำลังคิดนานหรือสตรีมต้นทางหลุด Agy Kit จะไม่ยกเลิกคำขอเดิมโดยอัตโนมัติ หากจำเป็นให้หยุดและลองใหม่ด้วยตนเอง',
     'การเชื่อมต่อสตรีมต้นทางหลุดกะทันหันหรือครบเวลาว่าง 10 นาที'
   ]
 };
@@ -441,16 +441,16 @@ const accountVerifyPatterns = {
   ]
 };
 const bundledRulesTranslations = {
-  fr: ['Règles de conversation intégrées', 'Gérez les règles intégrées de Powertools. Redémarrez Antigravity et ouvrez une nouvelle conversation pour appliquer les modifications.'],
-  ja: ['組み込みの会話ルール', 'Powertools の組み込みルールを切り替えます。変更を適用するには Antigravity を再起動し、新しい会話を開いてください。'],
-  ko: ['기본 제공 대화 규칙', 'Powertools에서 기본 제공하는 규칙을 켜거나 끕니다. 변경 사항을 적용하려면 Antigravity를 다시 시작하고 새 대화를 여세요.'],
-  de: ['Integrierte Gesprächsregeln', 'Steuere die integrierten Regeln von Powertools. Starte Antigravity neu und öffne ein neues Gespräch, um Änderungen anzuwenden.'],
-  es: ['Reglas de conversación incluidas', 'Controla las reglas incluidas en Powertools. Reinicia Antigravity y abre una conversación nueva para aplicar los cambios.'],
-  ru: ['Встроенные правила бесед', 'Управляйте встроенными правилами Powertools. Чтобы применить изменения, перезапустите Antigravity и откройте новую беседу.'],
-  vi: ['Quy tắc hội thoại tích hợp', 'Bật hoặc tắt các quy tắc tích hợp của Powertools. Khởi động lại Antigravity và mở cuộc trò chuyện mới để áp dụng thay đổi.'],
-  'pt-BR': ['Regras de conversa integradas', 'Ative ou desative as regras integradas do Powertools. Reinicie o Antigravity e abra uma nova conversa para aplicar as alterações.'],
-  tr: ['Yerleşik sohbet kuralları', 'Powertools ile gelen kuralları açın veya kapatın. Değişiklikleri uygulamak için Antigravity’yi yeniden başlatın ve yeni bir sohbet açın.'],
-  th: ['กฎการสนทนาในตัว', 'เปิดหรือปิดกฎในตัวของ Powertools เริ่ม Antigravity ใหม่และเปิดการสนทนาใหม่เพื่อใช้การเปลี่ยนแปลง']
+  fr: ['Règles de conversation intégrées', 'Gérez les règles intégrées de Agy Kit. Redémarrez Antigravity et ouvrez une nouvelle conversation pour appliquer les modifications.'],
+  ja: ['組み込みの会話ルール', 'Agy Kit の組み込みルールを切り替えます。変更を適用するには Antigravity を再起動し、新しい会話を開いてください。'],
+  ko: ['기본 제공 대화 규칙', 'Agy Kit에서 기본 제공하는 규칙을 켜거나 끕니다. 변경 사항을 적용하려면 Antigravity를 다시 시작하고 새 대화를 여세요.'],
+  de: ['Integrierte Gesprächsregeln', 'Steuere die integrierten Regeln von Agy Kit. Starte Antigravity neu und öffne ein neues Gespräch, um Änderungen anzuwenden.'],
+  es: ['Reglas de conversación incluidas', 'Controla las reglas incluidas en Agy Kit. Reinicia Antigravity y abre una conversación nueva para aplicar los cambios.'],
+  ru: ['Встроенные правила бесед', 'Управляйте встроенными правилами Agy Kit. Чтобы применить изменения, перезапустите Antigravity и откройте новую беседу.'],
+  vi: ['Quy tắc hội thoại tích hợp', 'Bật hoặc tắt các quy tắc tích hợp của Agy Kit. Khởi động lại Antigravity và mở cuộc trò chuyện mới để áp dụng thay đổi.'],
+  'pt-BR': ['Regras de conversa integradas', 'Ative ou desative as regras integradas do Agy Kit. Reinicie o Antigravity e abra uma nova conversa para aplicar as alterações.'],
+  tr: ['Yerleşik sohbet kuralları', 'Agy Kit ile gelen kuralları açın veya kapatın. Değişiklikleri uygulamak için Antigravity’yi yeniden başlatın ve yeni bir sohbet açın.'],
+  th: ['กฎการสนทนาในตัว', 'เปิดหรือปิดกฎในตัวของ Agy Kit เริ่ม Antigravity ใหม่และเปิดการสนทนาใหม่เพื่อใช้การเปลี่ยนแปลง']
 };
 
 const externalWorkerMessages = [
@@ -704,7 +704,7 @@ const packs = Object.fromEntries(Object.entries({ fr, ja, ko, de, es, ru, vi, 'p
     'Show remaining 5-hour and weekly quota for local Codex in Overview.': codexQuotaTranslations[language][1],
     ...Object.fromEntries(externalWorkerMessages.map((key, index) => [key, externalWorkerTranslations[language][index]])),
     'Bundled conversation rules': bundledRulesTranslations[language][0],
-    'Control the bundled Powertools rules. Restart Antigravity and open a new conversation to apply changes.': bundledRulesTranslations[language][1],
+    'Control the bundled Agy Kit rules. Restart Antigravity and open a new conversation to apply changes.': bundledRulesTranslations[language][1],
     ...Object.fromEntries(accountSwitchMessages.map((key, index) => [key, accountSwitchTranslations[language][index]])),
     ...Object.fromEntries(accountVerifyMessages.map((key, index) => [key, accountVerifyTranslations[language][index]])),
     ...Object.fromEntries(streamStallMessages.map((key, index) => [key, streamStallTranslations[language][index]])),

@@ -271,7 +271,7 @@ test('classifyApprovalOptionText distinguishes once, session, global/permanent, 
 });
 
 test('autoAllow approves multi-option permission prompts in Turbo mode with scope once or session', async () => {
-  // Tailwind pt-2 on card MUST NOT be falsely excluded as Powertools .pt-* UI.
+  // Tailwind pt-2 on card MUST NOT be falsely excluded as Agy Kit .pt-* UI.
   const domOnce = buildConversationDom({ cardClasses: ['pt-2', 'pt-px'] });
   const approvedOnce = [];
   const acOnce = new AbortController();
@@ -471,7 +471,7 @@ test('autoAllow supports compact inline Allow / Deny bars only inside recognizab
   assert.equal(findApprovalCards(makeDocument(makeElement('body', { children: [analyticsDialog] }))).length, 0);
 });
 
-test('autoAllow strictly refuses ask_question polls, delete/uninstall/close/sign-out modals, code blocks, and Powertools UI', () => {
+test('autoAllow strictly refuses ask_question polls, delete/uninstall/close/sign-out modals, code blocks, and Agy Kit UI', () => {
   // 1. Normal ask_question poll.
   const pollDom = buildConversationDom({
     promptTitle: 'Which scope should be default?',
@@ -555,7 +555,7 @@ test('autoAllow strictly refuses ask_question polls, delete/uninstall/close/sign
     assert.equal(findApprovalCards(makeDocument(makeElement('body', { children: [v] }))).length, 0);
   }
 
-  // 5. Powertools UI roots, attributes, agy-* testids, and .pt-* classes -> REFUSED.
+  // 5. Agy Kit UI roots, attributes, agy-* testids, and .pt-* classes -> REFUSED.
   const powertoolsMarkers = [
     el => el.setAttribute('data-agy-powertools-root', 'panel'),
     el => el.setAttribute('data-agy-management-page', ''),

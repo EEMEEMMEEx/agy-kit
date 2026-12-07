@@ -665,7 +665,7 @@ export function buildAgentSyncPrompt({ syncDir = '', sshHosts = [], privacyMode 
   const cleanDir = typeof syncDir === 'string' ? syncDir.trim() : '';
   const cleanHosts = Array.isArray(sshHosts) ? sshHosts.filter(Boolean) : parseSyncSshHosts(String(sshHosts || ''));
   const parts = [
-    'Configure Agy Powertools multi-device usage sync on this machine.',
+    'Configure Agy Kit multi-device usage sync on this machine.',
     'First read ~/.gemini/config/plugins/agy-powertools/docs/SYNC_AGENT.md (or docs/SYNC_AGENT.md in the repo).',
     'Then run ~/.gemini/config/plugins/agy-powertools/scripts/sync.mjs init --enable'
   ];

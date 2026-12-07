@@ -12,6 +12,14 @@ function definition(name: string, next: string): string {
   return html.slice(start, end);
 }
 
+test('native selects use a dark color-scheme and explicit high-contrast popup colors', () => {
+  const css = fs.readFileSync(new URL('../dashboard/dashboard.css', import.meta.url), 'utf8');
+  assert.match(css, /:root:not\(\[data-theme="light"\]\) \{ color-scheme: dark; \}/);
+  assert.match(css, /select, select option, select optgroup \{[\s\S]*?color-scheme: dark;[\s\S]*?background-color: #111115;[\s\S]*?color: #f1f5f9;/);
+  assert.match(css, /select optgroup \{ color: #94a3b8; \}/);
+  assert.match(css, /\[data-theme="light"\] select[\s\S]*?color-scheme: light;/);
+});
+
 function fixture() {
   const dom = new JSDOM('<body><input id="customModelAlias"><div id="customModelProvider"><div class="psel-wrap"><select><option value="openrouter">OpenRouter</option></select></div></div><div id="customModelResolved"></div><div id="existingModel"></div></body>', { url: 'http://localhost/', runScripts: 'outside-only' });
   const w = dom.window as any;

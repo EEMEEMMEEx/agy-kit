@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Powertools Logo" />
-  <h1>Agy Powertools</h1>
+  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Kit Logo" />
+  <h1>Agy Kit</h1>
   <p><strong>Antigravity 2.0 原生增強外掛</strong></p>
   <p>繁體中文介面、上下文與用量統計、緊湊排版、會話分支與編輯、多帳號切換、免 TUN 代理、SSH 與 WSL2 支援</p>
   <!-- plugin-badges:start -->
   <p>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
-    <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
+    <a href="https://github.com/EEMEEMMEEx/agy-kit/releases"><img src="https://img.shields.io/github/v/release/EEMEEMMEEx/agy-kit?label=Release&color=2563eb" height="20" alt="Release" /></a>
+    <a href="https://github.com/EEMEEMMEEx/agy-kit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/EEMEEMMEEx/agy-kit/ci.yml?label=CI" height="20" alt="CI" /></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/github/license/EEMEEMMEEx/agy-kit?label=License&color=16a34a" height="20" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Antigravity-2.35.0-0f172a" height="20" alt="Antigravity 2.35.0" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
@@ -24,7 +24,7 @@
 </div>
 
 <p align="center">
-  <img src="./images/hero-workspace.png" alt="Agy Powertools 使用介面" width="100%" />
+  <img src="./images/hero-workspace.png" alt="Agy Kit 使用介面" width="100%" />
 </p>
 
 > 透過本機除錯介面掛載於 Antigravity 2.0 內部，以唯讀方式解析本機 SQLite 與 JSONL 會話檔案，不修改用戶端安裝檔案，也不開啟外部網頁。
@@ -98,7 +98,7 @@
 
 - **九種介面語言**：翻譯 Antigravity 常用側邊欄、選單、權限彈窗、模型說明、設定頁與 Swarm 面板，不改動聊天正文與程式碼區塊。
 - **上下文與速度統計**：在輸入框旁檢視上下文視窗佔用（含快取複用、壓縮次數與 Orchestrator 規劃/執行分模型進度）以及生成速度（`tok/s`、首字延遲、模型/工具耗時與本會話參考費用），支援子智能體統計。
-- **本機用量與請求看板**：左側邊欄新增 `Powertools` 頁面，合併統計桌面端與 `agy` CLI 用量，包含用量概覽（熱力圖、模型分布、參考費用）、請求記錄、短間隔快取異常標紅、錯誤一鍵複製、配額估算與官方參考單價更新。
+- **本機用量與請求看板**：左側邊欄新增 `Agy Kit` 頁面，合併統計桌面端與 `agy` CLI 用量，包含用量概覽（熱力圖、模型分布、參考費用）、請求記錄、短間隔快取異常標紅、錯誤一鍵複製、配額估算與官方參考單價更新。
 - **緊湊排版與階段回報**：保留用戶端字體大小，收緊正文行高與段落間距；Agent 連續呼叫工具時先簡要回報進度，整輪完成後自動收合進頂部耗時列。
 - **會話分支與訊息編輯**：可從任意歷史回覆或會話選單建立分支新會話（完整保留歷史，支援含子智能體的會話）；點擊已傳送訊息旁的編輯按鈕即可於原位修改並重新傳送。
 - **多帳號切換（預設關閉）**：透過 Windows 認證管理員、macOS 鑰匙圈或 Linux Secret Service 在本機隔離多個 Google 帳號，不儲存明文權杖；側邊欄底部可直接檢視額度與切換帳號，支援耗盡自動切號。
@@ -126,13 +126,13 @@
 
 將下面這段指令直接傳送給 Antigravity 或其他可執行本機指令的 Agent：
 
-> 請幫我安裝 Agy Powertools：https://github.com/WhiteBr1ck/agy-powertools 。先閱讀 README 與 docs/INSTALL_AGENT.md，使用專案提供的統一安裝程式，優先使用本機 Node.js 或 Antigravity 內建執行環境。保留其他外掛、帳號設定與聊天記錄，不要強制關閉目前用戶端。安裝後確認版本並回報結果；若需要重啟請於最後提醒我。
+> 請幫我安裝 Agy Kit：https://github.com/EEMEEMMEEx/agy-kit 。先閱讀 README 與 docs/INSTALL_AGENT.md，使用專案提供的統一安裝程式，優先使用本機 Node.js 或 Antigravity 內建執行環境。保留其他外掛、帳號設定與聊天記錄，不要強制關閉目前用戶端。安裝後確認版本並回報結果；若需要重啟請於最後提醒我。
 
 詳細步驟請見 [Agent 安裝指南](./INSTALL_AGENT.md)。
 
 ### 方式二：命令列安裝
 
-從 [Releases](https://github.com/WhiteBr1ck/agy-powertools/releases) 下載最新 ZIP 並解壓縮（或 clone 本儲存庫），於專案目錄執行：
+從 [Releases](https://github.com/EEMEEMMEEx/agy-kit/releases) 下載最新 ZIP 並解壓縮（或 clone 本儲存庫），於專案目錄執行：
 
 ```powershell
 # Windows (PowerShell)
@@ -144,18 +144,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 sh ./install.sh
 ```
 
-覆蓋安裝會保留既有設定，不會強制關閉用戶端。完成目前任務後重啟 Antigravity，左側邊欄出現 **Powertools** 即可使用。macOS 無須建立第二個 `.app` 圖示，正常開啟原版 Antigravity 時若未偵測到除錯連接埠，外掛會自動帶參數重啟一次生效（內建防迴圈保護，亦可於設定或右側「外掛 -> Powertools」關閉自動重啟並改為手動點擊重啟）。
+覆蓋安裝會保留既有設定，不會強制關閉用戶端。完成目前任務後重啟 Antigravity，左側邊欄出現 **Agy Kit** 即可使用。macOS 無須建立第二個 `.app` 圖示，正常開啟原版 Antigravity 時若未偵測到除錯連接埠，外掛會自動帶參數重啟一次生效（內建防迴圈保護，亦可於設定或右側「外掛 -> Agy Kit」關閉自動重啟並改為手動點擊重啟）。
 
 ### 更新與解除安裝
 
-- **應用內更新**：開啟 **Powertools -> 設定 -> 關於 -> 檢查更新**，點擊 **立即更新** 自動完成 SHA-256 校驗與替換，啟動失敗會自動回滾舊版。
+- **應用內更新**：開啟 **Agy Kit -> 設定 -> 關於 -> 檢查更新**，點擊 **立即更新** 自動完成 SHA-256 校驗與替換，啟動失敗會自動回滾舊版。
 - **解除安裝**：執行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1`（Windows）或 `sh ./uninstall.sh`（macOS / Linux / WSL2）。於指令末尾加上 `--keep-settings` 可保留個人設定。解除安裝不會影響原有聊天記錄、帳號與其他外掛。
 
 ---
 
 ## 設定說明
 
-所有選項皆在 **Powertools -> 設定** 中即時生效並自動儲存（頁面底部支援恢復預設設定）。
+所有選項皆在 **Agy Kit -> 設定** 中即時生效並自動儲存（頁面底部支援恢復預設設定）。
 
 <details>
 <summary><strong>展開檢視全部設定項、環境變數與資料目錄</strong></summary>
@@ -164,7 +164,7 @@ sh ./install.sh
 
 | 設定項 | 預設值 | 說明 |
 | --- | --- | --- |
-| 啟用 Powertools | 開啟 | 外掛總開關；關閉後暫停所有介面增強，保留已儲存設定 |
+| 啟用 Agy Kit | 開啟 | 外掛總開關；關閉後暫停所有介面增強，保留已儲存設定 |
 | 語言 | `简体中文` | 可選擇九種介面語言 |
 | 本機字體與字重 | 跟隨用戶端 | 依中文名稱或字體族名稱搜尋，選取後立即生效。字重可獨立設定，恢復預設會同時清除兩項設定。內建終端機沿用用戶端字體 |
 | 緊湊排版 | 開啟 | 收緊行高至 `1.4`、段落間距與工具列高，字體大小跟隨用戶端設定 |
@@ -187,7 +187,7 @@ sh ./install.sh
 | 速度與統計 | 開啟 | 顯示生成速度儀表，點擊檢視會話統計與參考費用 |
 | 任務進度 | 開啟 | 在右側概覽顯示可折疊的任務清單、執行階段與步驟耗時 |
 | 概覽顯示帳號額度 | 關閉 | 在右側概覽底部以可折疊區塊顯示各模型組的 5 小時與週剩餘額度 |
-| 標題列快捷概覽 | 關閉 | 開啟後在視窗右上角標題列顯示 Powertools 快捷浮動視窗入口，無須離開目前會話即可檢視與管理全部面板 |
+| 標題列快捷概覽 | 關閉 | 開啟後在視窗右上角標題列顯示 Agy Kit 快捷浮動視窗入口，無須離開目前會話即可檢視與管理全部面板 |
 | 輸入框額度光環 | 關閉 | 沿輸入框外框順時針顯示目前所選模型的剩餘額度（青綠 / 琥珀 / 紅） |
 | 光環額度週期 | `自動（較低項）` | 開啟光環後可選 `自動（較低項）`、`週限額` 或 `5 小時限額` |
 | 工作時輸入框流光 | 關閉 | Agent 執行時沿輸入框邊框平滑旋轉流光（閒置淡出零佔用）；與額度光環同時開啟時自動無縫切換，內建 6 套色板與「試用預覽」按鈕 |
@@ -227,8 +227,8 @@ sh ./install.sh
 ### v2.19.15
 
 **緊急相容性與問題修復**
-- `compat` 適配 Antigravity v2.38.0 側欄外掛列容器（`group/plugin-row`），恢復 Powertools 導覽入口與「進行中」監控分組縱向排列（#338、#341、#360，PR #340 / #355）。
-- `sidecar` 在暫停狀態卡片新增「重新啟用 Powertools」按鈕，解決暫停後無除錯連接埠冷啟動的恢復死鎖（#351）。
+- `compat` 適配 Antigravity v2.38.0 側欄外掛列容器（`group/plugin-row`），恢復 Agy Kit 導覽入口與「進行中」監控分組縱向排列（#338、#341、#360，PR #340 / #355）。
+- `sidecar` 在暫停狀態卡片新增「重新啟用 Agy Kit」按鈕，解決暫停後無除錯連接埠冷啟動的恢復死鎖（#351）。
 - `accounts` 將 Windows 憑證寫入與複製的 `Marshal.Copy` 移入 `AgyWinCred` C# 類別，修復 Electron Node 宿主下新增帳號靜默失敗（#369）。
 - `lifecycle` 修復原地覆蓋安裝時中途重啟舊 sidecar 導致的宿主/介面版本錯位，並在啟動時凍結 `bootBundle` 記憶體快照。
 - `composer` 修復意圖預測推薦語與原生提示或 `@` 提及清單重疊的問題（#366）。
@@ -363,7 +363,7 @@ sh ./install.sh
 - `progress` 於「任務進度」下方新增「顯示 3D 狀態球」（`progressOrb`）子開關，關閉後可停用 3D 狀態球畫布並妥善停止動畫迴圈，同時不造成版面位移（#205，感謝 @lkw0831）
 
 **問題修正**
-- `updates` 當 Powertools 免 TUN 代理與環境變數代理皆未設定時，自動回退至作業系統代理（Windows/macOS/Linux），並於系統代理無法連線時自動回退為直連（#203，感謝 @notsoabstract）
+- `updates` 當 Agy Kit 免 TUN 代理與環境變數代理皆未設定時，自動回退至作業系統代理（Windows/macOS/Linux），並於系統代理無法連線時自動回退為直連（#203，感謝 @notsoabstract）
 - `sidebar` 修正側邊欄懸停回覆預覽卡片於 150ms 內移出或游標移往非列目標時卡住未關閉的問題，新增指標移動邊界防護與孤立卡片清理機制（#207，感謝 @Hibioru421）
 - `sidebar` 修正「隱藏原生四圓點旋轉動畫」未能隱藏監控分組旋轉圖示與進行中子任務/子智能體列旋轉圖示的問題（#202，感謝 @foreverchen9）
 - `host` 為即時注入加入 `bundleHash` 內容指紋，使同版本覆寫安裝無須重啟即可立即熱重載介面
@@ -379,7 +379,7 @@ sh ./install.sh
 
 **問題修正**
 - `update` 解耦跨版本更新套件校驗（`crossVersion`），發生錯誤時直接呈現錯誤詳情而非停在「正在下載...」，新增 `update-worker.log` 與 Worker 異常終止快速失敗機制，並為下載中更新橫幅新增關閉按鈕（#177、#193、#197 / PR #191，感謝 `@jakero`）
-- `subagent` 將右側 Powertools 子智能體概覽與停靠側欄嚴格限定於目前活動會話（切換至空會話時自動隱藏，並支援依會話恢復與內嵌「目前 / 全部」切換），強化併發父會話歸屬判定，修正使用者氣泡圓角裁切與 Flex 橫向溢位，並將「引用」與「網路搜尋」改用內嵌 SVG 圖示
+- `subagent` 將右側 Agy Kit 子智能體概覽與停靠側欄嚴格限定於目前活動會話（切換至空會話時自動隱藏，並支援依會話恢復與內嵌「目前 / 全部」切換），強化併發父會話歸屬判定，修正使用者氣泡圓角裁切與 Flex 橫向溢位，並將「引用」與「網路搜尋」改用內嵌 SVG 圖示
 - `subagent` 修正 Windows npm 全域 `codex.exe` 墊片偵測並補上 Store MSIX ACL 權限提示（#176 / PR #186，感謝 `@GavinYeow123`）；移除硬編碼 `maxTokens` 上限並加入空思考保護（PR #178，感謝 `@csszyft`）；保留 Gemini `thoughtSignature` 與原生 `functionCall.id` 並顯式標記 `syntheticId`（#181 / PR #194，感謝 `@BigApple12138`）；允許直連 `http://` 自訂 AI 供應商端點（#201）
 - `ssh` & `translate` 還原 `lib/native-client.js` 中遺失的 `reconnectSshWindow` 匯出（#170 / PR #171，感謝 `@qimengdunjia`）、`lib/translator.mjs` 中的 `useCache`/`kind: 'title'` 支援，以及 Sidecar 設定同步（PR #175，感謝 `@everlst`）
 - `accounts` 強化 Windows 重啟安全性（Junction/重解析點檢查、回執驗證、`runSwitchExclusive` 互斥鎖與 Win32 `1168` 錯誤區分），並在無須 VBScript 的情況下跨帳號切換重啟保留未傳送的輸入框草稿（#188 / PR #189，感謝 `@csszyft`）
@@ -411,8 +411,8 @@ sh ./install.sh
 - `sidebar` 收窄懸停回覆預覽時的 DOM 觀察範圍，避免監聽全頁節點與重複觸發版面計算
 
 ### v2.18.0
-- **子智能體 (Powertools)（Beta，預設關閉）**：透過官方 MCP（`agy-powertools_external`）與漸進式 Skill，將本機程式碼庫的讀寫、測試與審查任務委派給本機 OpenAI Codex（自動偵測獨立 `codex` CLI 與 Windows Store / macOS `Codex Desktop` 內建二進位檔，依原始大小寫動態取得模型目錄與單一模型推理強度）或四協定自訂供應商模型；零 `PreInvocation` Hook，不增加一般對話的額外 Token 消耗。
-- **原生停靠側欄、分頁與全螢幕工作區**：右側概覽新增 `32px` 單列 `子智能體 (Powertools)` 清單（含上下文圓環與精確模型名稱）；點擊即可於原生輔助分欄停靠檢視並融入原生分頁列，或展開為獨立全螢幕工作區，複用原生 Markdown、折疊區塊與使用者氣泡呈現思考過程、工具呼叫、`+X -Y` 檔案變更、上下文與速度浮動視窗、底部多輪續聊，以及可複製的 Codex 終端機接管指令。
+- **子智能體 (Agy Kit)（Beta，預設關閉）**：透過官方 MCP（`agy-powertools_external`）與漸進式 Skill，將本機程式碼庫的讀寫、測試與審查任務委派給本機 OpenAI Codex（自動偵測獨立 `codex` CLI 與 Windows Store / macOS `Codex Desktop` 內建二進位檔，依原始大小寫動態取得模型目錄與單一模型推理強度）或四協定自訂供應商模型；零 `PreInvocation` Hook，不增加一般對話的額外 Token 消耗。
+- **原生停靠側欄、分頁與全螢幕工作區**：右側概覽新增 `32px` 單列 `子智能體 (Agy Kit)` 清單（含上下文圓環與精確模型名稱）；點擊即可於原生輔助分欄停靠檢視並融入原生分頁列，或展開為獨立全螢幕工作區，複用原生 Markdown、折疊區塊與使用者氣泡呈現思考過程、工具呼叫、`+X -Y` 檔案變更、上下文與速度浮動視窗、底部多輪續聊，以及可複製的 Codex 終端機接管指令。
 - **工作區工具引擎與四協定原生網路搜尋**：直連 API 供應商子智能體支援行號讀取、glob/grep 全域搜尋、LCS 精確行差異統計、單輪唯讀工具並行執行、逐步驟原子持久化會話狀態，以及 OpenAI / OpenAI Responses / Anthropic / Gemini 四協定原生網路搜尋（不支援時自動降級並快取）。
 
 ### v2.17.3
@@ -474,7 +474,7 @@ sh ./install.sh
 ### v2.16.12
 - **全新分層設定介面與即時跨組搜尋**：將設定頁重構為 5 個頂部分段分類（一般與外觀、流光與側邊欄、統計與增強、帳號與網路、系統與維護）並配備右側即時跨組搜尋框；將 4 項從屬開關（四圓點隱藏、光環週期、點擊耗時展開工具、拖入置頂）收進對應父開關抽屜，移除 3 個在頁面內可直接切換的重複偏好列，將匯出/匯入/恢復預設整合為單列並精簡文案，「關於」與更新卡片常駐底部。
 - **側邊欄執行中會話流光新增「內發光脈衝」與「外光暈脈衝」動效**：採用 1px 極細彩邊與 3 團互質週期非同步呼吸漂移光斑、多彩配色板連續色相流動以及緊湊防裁切外光暈，統一預覽框尺寸消除切換跳動，完整適配九種語言與淺深色主題，保留「底部掃光」預設樣式。
-- **新增 macOS 一次直啟混合方案（closes #87，closes #101，整合 PR #105，感謝 `@puyialeng233-spec`）**：新增共用即時設定直啟引擎 [launch-macos.mjs](../scripts/launch-macos.mjs) 與設定頁僅限 macOS 顯示的「建立啟動圖示 / 在 Finder 中顯示 / 刪除啟動圖示 / 複製直啟指令」，按需在 `~/Applications` 產生 `LSUIElement` 輕量化 `Antigravity (Powertools).app`（自動同步原版 `.icns` 圖示與 `lsregister -f/-u` 快取重新整理，解除安裝零殘留）。
+- **新增 macOS 一次直啟混合方案（closes #87，closes #101，整合 PR #105，感謝 `@puyialeng233-spec`）**：新增共用即時設定直啟引擎 [launch-macos.mjs](../scripts/launch-macos.mjs) 與設定頁僅限 macOS 顯示的「建立啟動圖示 / 在 Finder 中顯示 / 刪除啟動圖示 / 複製直啟指令」，按需在 `~/Applications` 產生 `LSUIElement` 輕量化 `Antigravity (Agy Kit).app`（自動同步原版 `.icns` 圖示與 `lsregister -f/-u` 快取重新整理，解除安裝零殘留）。
 - **新增 Token 計數單位、極簡人民幣計價與小時級時長進位**：
   - 「統計與增強」新增 **Token 計數單位**（國際通用 `K / M / B` 現已對超過 10 億進位為 `B`，可選簡中計數 `万 / 亿` 與繁中 `萬 / 億`）；
   - 新增 **費用顯示幣別**（美元 `$` / 人民幣 `¥`，零外部網路相依、內建參考匯率 `7.2` 並支援於抽屜內手動自訂匯率，全域聯動概覽、請求表、價格頁、會話統計與每輪底列）；
@@ -554,5 +554,5 @@ sh ./install.sh
 ## 授權與連結
 
 - **開源授權**：[MIT License](../LICENSE)（日期範圍日曆互動改編自 HextaUI，基於 `react-day-picker` 與 `date-fns`，授權聲明見 [lib/vendor/NOTICE.txt](../lib/vendor/NOTICE.txt)）
-- **問題回報**：[GitHub Issues](https://github.com/WhiteBr1ck/agy-powertools/issues)（提交時請附上作業系統、Antigravity 版本與外掛版本）
+- **問題回報**：[GitHub Issues](https://github.com/EEMEEMMEEx/agy-kit/issues)（提交時請附上作業系統、Antigravity 版本與外掛版本）
 - **社群連結**：[LINUX DO](https://linux.do/)

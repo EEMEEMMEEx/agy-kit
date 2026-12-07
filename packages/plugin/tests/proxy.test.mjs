@@ -118,7 +118,7 @@ test('inspectProxyRuntime classifies disabled, not-applied, active, config-chang
   assert.equal(externalSame.mismatch, true);
   assert.equal(externalSame.managedByPowertools, false);
 
-  // External OS proxy conflicting with configured Powertools proxy reports 'config-changed' with managedByPowertools: false (Issue #93)
+  // External OS proxy conflicting with configured Agy Kit proxy reports 'config-changed' with managedByPowertools: false (Issue #93)
   const externalConflict = inspectProxyRuntime(
     { proxyEnabled: true, proxyUrl: 'http://127.0.0.1:7897', proxyBypass: DEFAULT_PROXY_BYPASS, proxyForceHttp1: false },
     { HTTPS_PROXY: 'http://127.0.0.1:7890' }
@@ -145,7 +145,7 @@ test('inspectProxyRuntime classifies disabled, not-applied, active, config-chang
   assert.equal(changed.reason, 'config-changed');
   assert.equal(changed.mismatch, true);
 
-  // User turns proxy off while current window is still running Powertools proxy
+  // User turns proxy off while current window is still running Agy Kit proxy
   const needsDisable = inspectProxyRuntime(
     { proxyEnabled: false, proxyUrl: 'http://127.0.0.1:7897', proxyBypass: DEFAULT_PROXY_BYPASS, proxyForceHttp1: false },
     { HTTPS_PROXY: 'http://127.0.0.1:7897', AGY_POWERTOOLS_PROXY_SPEC: spec.specKey }

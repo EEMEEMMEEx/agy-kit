@@ -2131,7 +2131,7 @@ test('Inline activity translation translates steps/focus/loading/summaries, pres
   const externalTipSpan = h('span', {
     className: 'truncate',
     title: 'Checking telemetry hooks',
-    'data-pt-tip': 'Native Powertools Tip',
+    'data-pt-tip': 'Native Agy Kit Tip',
     'data-pt-tip-place': 'left'
   }, 'Checking telemetry hooks');
 
@@ -2235,7 +2235,7 @@ test('Inline activity translation translates steps/focus/loading/summaries, pres
 
   // Hardening 2: external data-pt-tip preserved untouched!
   assert.equal(externalTipSpan.textContent, '正在检查遥测钩子');
-  assert.equal(externalTipSpan.getAttribute('data-pt-tip'), 'Native Powertools Tip');
+  assert.equal(externalTipSpan.getAttribute('data-pt-tip'), 'Native Agy Kit Tip');
   assert.equal(externalTipSpan.getAttribute('data-pt-tip-place'), 'left');
 
   // Switch display mode to bilingual: tooltip shows translated + original without extra RPCs
@@ -2310,7 +2310,7 @@ test('Inline activity translation translates steps/focus/loading/summaries, pres
   assert.equal(loadingEl.hasAttribute('data-pt-tip'), false);
   assert.equal(i18nSpan.getAttribute('title'), '已本地化提示');
   assert.equal(i18nSpan.getAttribute('data-agy-original-title'), 'Inspecting database schema');
-  assert.equal(externalTipSpan.getAttribute('data-pt-tip'), 'Native Powertools Tip');
+  assert.equal(externalTipSpan.getAttribute('data-pt-tip'), 'Native Agy Kit Tip');
 
   // Re-enable in AI mode with 18 items to verify Hardening 5 (batch concurrency === 1) + dispose() abort & full cleanup
   const aiItems = [];
@@ -2370,6 +2370,6 @@ test('Inline activity translation translates steps/focus/loading/summaries, pres
   assert.equal(document.querySelector('[data-agy-inline-translate]'), null);
   assert.equal(i18nSpan.getAttribute('title'), '已本地化提示');
   assert.equal(i18nSpan.getAttribute('data-agy-original-title'), 'Inspecting database schema');
-  assert.equal(externalTipSpan.getAttribute('data-pt-tip'), 'Native Powertools Tip');
+  assert.equal(externalTipSpan.getAttribute('data-pt-tip'), 'Native Agy Kit Tip');
   assert.equal(timers.pendingCount(), 0);
 });

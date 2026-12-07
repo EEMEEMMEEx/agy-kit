@@ -15,6 +15,6 @@ body:
     id: solution
     attributes:
       label: 期望方案
-      description: 你希望 Agy Powertools 提供什么样的功能或配置项？
+      description: 你希望 Agy Kit 提供什么样的功能或配置项？
     validations:
       required: true

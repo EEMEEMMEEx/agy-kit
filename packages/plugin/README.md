@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="assets/logo.svg" width="72" height="72" alt="Agy Powertools Logo" />
-  <h1>Agy Powertools</h1>
+  <img src="assets/logo.svg" width="72" height="72" alt="Agy Kit Logo" />
+  <h1>Agy Kit</h1>
   <p><strong>Antigravity 2.0 原生增强插件</strong></p>
   <p>13 种界面语言、上下文与用量统计、紧凑排版、会话分支与编辑、多账号切换、免 TUN 代理、多设备同步、SSH 与 WSL2 支持</p>
   <!-- plugin-badges:start -->
   <p>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
+    <a href="https://github.com/EEMEEMMEEx/agy-kit/releases"><img src="https://img.shields.io/github/v/release/EEMEEMMEEx/agy-kit?label=Release&color=2563eb" height="20" alt="Release" /></a>
+    <a href="https://github.com/EEMEEMMEEx/agy-kit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/EEMEEMMEEx/agy-kit/ci.yml?label=CI" height="20" alt="CI" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/EEMEEMMEEx/agy-kit?label=License&color=16a34a" height="20" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Antigravity-2.35.x-0f172a" height="20" alt="Antigravity 2.35.x" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
@@ -24,7 +24,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/hero-workspace.png" alt="Agy Powertools 使用界面" width="100%" />
+  <img src="docs/images/hero-workspace.png" alt="Agy Kit 使用界面" width="100%" />
 </p>
 
 > 通过本机调试接口挂载在 Antigravity 2.0 内部，只读解析本地 SQLite 和 JSONL 会话记录，不修改客户端安装文件，也不打开外部网页。
@@ -107,13 +107,13 @@
 
 - **13 种界面语言**：支持简/繁中文、英、法、日、韩、德、西、俄、越、巴西葡语、土耳其语与泰语，翻译侧栏、菜单、权限弹窗、设置页与 Swarm 面板，不改动聊天正文和代码块，支持 `custom-i18n.json` 自定义词典热重载。
 - **上下文、速度与双环额度**：在输入框旁查看上下文占用（含分类拆解、本步缓存复用、压缩次数与 Orchestrator 分模型进度）、速度码表（含近期吞吐折线图、首字延迟与会话参考费用）以及可选的 `5 小时 + 周限额` 同心双环指示器；支持静谧灰与仅图标样式。
-- **本地用量看板与多设备同步**：左侧栏新增 `Powertools` 页面（支持标题栏快捷浮窗直接打开），合并桌面端与 `agy` CLI 用量，包含 53 周热力图、压缩请求计价、短间隔缓存异常标红、报错复制、16 种主流币种实时汇率与 `万/亿` 单位；可选通过共享目录或 SSH 汇总多设备统计（不同步聊天正文）。
+- **本地用量看板与多设备同步**：左侧栏新增 `Agy Kit` 页面（支持标题栏快捷浮窗直接打开），合并桌面端与 `agy` CLI 用量，包含 53 周热力图、压缩请求计价、短间隔缓存异常标红、报错复制、16 种主流币种实时汇率与 `万/亿` 单位；可选通过共享目录或 SSH 汇总多设备统计（不同步聊天正文）。
 - **紧凑排版、阶段汇报与全文检索**：保留客户端字号，收紧行高与间距；Agent 调工具时简短汇报进度，完成后自动折进顶部用时栏；增强原生放大镜搜索，同步检索历史对话正文、代码块与终端命令并跳转对应轮次。
 - **会话分支、原位编辑与输入效率**：可从任意历史回答或菜单无损分支出新会话（支持含子智能体的会话）；点击已发消息直接在原位用原生输入框修改重发；支持粘贴长文本自动转 `.txt` 附件（默认关闭）、拖入超过 20 MB 文件自动转原生引用、拖拽文件夹创建项目，以及文件右键「打开方式 >」（含 `#L:C` 行号跳转）。
 - **右侧概览增强与未读提醒**：右侧概览实时解析原生步骤清单，展示 3D 粒子球、20 点阵进度条、可折叠账号额度与单行子智能体统计，支持窄窗口固定图钉；后台对话完成时在窗口标题显示未读计数。
 - **多账号切换与免 TUN 代理（均默认关闭）**：基于 Windows 凭据管理器、macOS 钥匙串或 Linux Secret Service 本地隔离并切换多个 Google 账号（支持耗尽自动切号）；独立代理无需全局 TUN，内置一键自动检测、连通性测试与强制 HTTP/1.1。
 - **SSH 远程与 WSL2 支持**：桌面端连 `SSH` 远端窗口时直接读取远端会话与用量统计，不需要在服务器装插件；Windows + WSL2 模式下自动处理跨系统 CDP 连接（兼容 NAT 和 Mirrored）、凭据隔离与重启。
-- **实验性 AI 高级功能（默认关闭）**：在设置页「高级功能」中提供**子智能体 (Powertools)**（通过官方 MCP 将本地代码库任务委派给本机 OpenAI Codex 或自定义供应商模型，支持按当前会话隔离、划词引用追问、原生折叠工具组、四协议 SSE 流式输出、自动上下文压缩、停靠侧栏与全屏工作区及四协议原生联网搜索）、思维过程翻译（内置免登录免费翻译或自定义 AI 模型、双语对照、可选同步翻译步骤摘要）、新会话标题自动翻译、输入框 `Tab` 意图预测，以及兼容 OpenAI / OpenAI Responses / Anthropic / Gemini 四协议（支持直连 `http://` 与 `https://`）的自定义供应商管理。
+- **实验性 AI 高级功能（默认关闭）**：在设置页「高级功能」中提供**子智能体 (Agy Kit)**（通过官方 MCP 将本地代码库任务委派给本机 OpenAI Codex 或自定义供应商模型，支持按当前会话隔离、划词引用追问、原生折叠工具组、四协议 SSE 流式输出、自动上下文压缩、停靠侧栏与全屏工作区及四协议原生联网搜索）、思维过程翻译（内置免登录免费翻译或自定义 AI 模型、双语对照、可选同步翻译步骤摘要）、新会话标题自动翻译、输入框 `Tab` 意图预测，以及兼容 OpenAI / OpenAI Responses / Anthropic / Gemini 四协议（支持直连 `http://` 与 `https://`）的自定义供应商管理。
 
 ---
 
@@ -140,13 +140,13 @@
 
 把下面这段话直接发给 Antigravity 或其他可执行本地命令的 Agent：
 
-> 请帮我安装 Agy Powertools：https://github.com/WhiteBr1ck/agy-powertools 。先阅读 README 和 docs/INSTALL_AGENT.md，使用项目提供的统一安装器，优先使用已有 Node.js 或 Antigravity 自带运行环境。保留其他插件、账户设置和聊天记录，不要强制退出当前客户端。安装后核对版本并告诉我结果；需要重启时最后提醒我。
+> 请帮我安装 Agy Kit：https://github.com/EEMEEMMEEx/agy-kit 。先阅读 README 和 docs/INSTALL_AGENT.md，使用项目提供的统一安装器，优先使用已有 Node.js 或 Antigravity 自带运行环境。保留其他插件、账户设置和聊天记录，不要强制退出当前客户端。安装后核对版本并告诉我结果；需要重启时最后提醒我。
 
 详细步骤见 [Agent 安装指南](docs/INSTALL_AGENT.md)。
 
 ### 方式二：命令行安装
 
-从 [Releases](https://github.com/WhiteBr1ck/agy-powertools/releases) 下载最新 ZIP 解压（或克隆本仓库），在项目目录运行：
+从 [Releases](https://github.com/EEMEEMMEEx/agy-kit/releases) 下载最新 ZIP 解压（或克隆本仓库），在项目目录运行：
 
 ```powershell
 # Windows (PowerShell)
@@ -158,27 +158,27 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 sh ./install.sh
 ```
 
-覆盖安装会保留已有设置，不会强制关闭客户端。完成当前任务后重启 Antigravity，左侧栏出现 **Powertools** 即可使用。macOS 正常打开原版 Antigravity 时若未检测到调试端口，插件会自动带参数重启一次生效（亦可在设置页生成 `~/Applications` 一次直启图标或改为手动重启）。
+覆盖安装会保留已有设置，不会强制关闭客户端。完成当前任务后重启 Antigravity，左侧栏出现 **Agy Kit** 即可使用。macOS 正常打开原版 Antigravity 时若未检测到调试端口，插件会自动带参数重启一次生效（亦可在设置页生成 `~/Applications` 一次直启图标或改为手动重启）。
 
 ### 更新与卸载
 
 > [!IMPORTANT]
-> **v2.17.3 及更早版本升级提示**：由于 `v2.18.0+` 新增了顶层 `mcp_config.json`，旧版本内置校验器会拦截应用内热更新。请直接复制下方提示词发给 Agent 执行一次覆盖升级（保留全部设置、账号与聊天记录，详见 [#193](https://github.com/WhiteBr1ck/agy-powertools/issues/193)），`v2.19.1+` 已彻底修复跨版本热更新校验与悬浮弹窗关闭体验：
+> **v2.17.3 及更早版本升级提示**：由于 `v2.18.0+` 新增了顶层 `mcp_config.json`，旧版本内置校验器会拦截应用内热更新。请直接复制下方提示词发给 Agent 执行一次覆盖升级（保留全部设置、账号与聊天记录，详见 [#193](https://github.com/EEMEEMMEEx/agy-kit/issues/193)），`v2.19.1+` 已彻底修复跨版本热更新校验与悬浮弹窗关闭体验：
 >
 > ```text
-> 请帮我覆盖升级 Agy Powertools 到最新版本：https://github.com/WhiteBr1ck/agy-powertools 。先阅读 README 和 docs/INSTALL_AGENT.md，使用项目统一安装器覆盖安装，保留已有设置、多账号和聊天记录，不要强制退出当前客户端；安装后核对版本号并提醒我重启。
+> 请帮我覆盖升级 Agy Kit 到最新版本：https://github.com/EEMEEMMEEx/agy-kit 。先阅读 README 和 docs/INSTALL_AGENT.md，使用项目统一安装器覆盖安装，保留已有设置、多账号和聊天记录，不要强制退出当前客户端；安装后核对版本号并提醒我重启。
 > ```
 >
 > 如需手动升级，也可运行上方 `install.ps1` / `install.sh` 完成覆盖安装。
 
-- **应用内更新**：打开 **Powertools -> 设置 -> 关于 -> 检查更新**，点击 **立即更新** 完成 SHA-256 校验与替换，启动失败会自动回滚旧版。
+- **应用内更新**：打开 **Agy Kit -> 设置 -> 关于 -> 检查更新**，点击 **立即更新** 完成 SHA-256 校验与替换，启动失败会自动回滚旧版。
 - **卸载**：运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1`（Windows）或 `sh ./uninstall.sh`（macOS / Linux / WSL2）。末尾加 `--keep-settings` 可保留个人配置。卸载不会影响原有聊天记录、账号和其他插件。
 
 ---
 
 ## 配置说明
 
-所有选项都在 **Powertools -> 设置** 的 6 个分类页签中实时生效并支持跨组搜索（底部支持配置导出、导入与恢复默认）。
+所有选项都在 **Agy Kit -> 设置** 的 6 个分类页签中实时生效并支持跨组搜索（底部支持配置导出、导入与恢复默认）。
 
 <details>
 <summary><strong>展开查看全部设置项、环境变量与数据目录</strong></summary>
@@ -187,13 +187,13 @@ sh ./install.sh
 
 | 配置项 | 默认值 | 说明 |
 | --- | --- | --- |
-| 启用 Powertools | 开启 | 插件总开关；关闭后暂停所有界面增强，保留已保存设置 |
+| 启用 Agy Kit | 开启 | 插件总开关；关闭后暂停所有界面增强，保留已保存设置 |
 | 语言 | 跟随系统 | 支持 13 种界面语言（简/繁中、英、法、日、韩、德、西、俄、越、葡、土、泰） |
 | 本地字体与字重 | 跟随客户端 | 按本地名或字体族搜索并设置界面与代码字体及字重，内置终端保持默认 |
 | 紧凑排版 | 开启 | 收紧行高至 `1.4`、段落间距与工具行高，字号跟随客户端设置 |
 | 用户消息气泡着色 | 关闭 | 为用户消息添加底色和细边框，支持强调色、5 套预设、自定义颜色与 `10%-100%` 混合强度 |
 | 自定义样式 (CSS) | 关闭 | 持久化保存为本地 `custom.css`，更新插件不覆盖，支持热重载与一键复制 AI 定制提示词 |
-| 标题栏快捷概览 | 关闭 | 在窗口右上角标题栏显示 Powertools 快捷浮窗入口，无需离开当前会话 |
+| 标题栏快捷概览 | 关闭 | 在窗口右上角标题栏显示 Agy Kit 快捷浮窗入口，无需离开当前会话 |
 
 ### 动效与侧栏
 
@@ -247,7 +247,7 @@ sh ./install.sh
 | 思维过程翻译 | 关闭 | 翻译思考过程折叠块，支持内置免费翻译或自定义 AI 模型、仅译文/双语对照及同步翻译步骤摘要 |
 | 新会话标题自动翻译 | 关闭 | 自动翻译后续新建会话的外语标题并直接重命名，不改动历史与手改标题 |
 | 输入框意图预测 | 关闭 | 空闲且主输入框为空时在行内显示下一步续写提示，按 `Tab` 填入（需配置自定义 AI 模型） |
-| 子智能体 (Powertools) | 关闭 | 通过官方 MCP 将本地代码库任务委派给本机 OpenAI Codex 或自定义供应商模型，支持按会话隔离、划词引用、折叠工具组、四协议 SSE 流式与自动上下文压缩 |
+| 子智能体 (Agy Kit) | 关闭 | 通过官方 MCP 将本地代码库任务委派给本机 OpenAI Codex 或自定义供应商模型，支持按会话隔离、划词引用、折叠工具组、四协议 SSE 流式与自动上下文压缩 |
 | 自定义供应商与模型分配 | - | 支持 OpenAI / OpenAI Responses / Anthropic / Gemini 四协议（兼容 `http://` 与 `https://`），分别指定翻译、预测与子智能体模型 |
 
 ### 环境变量与文件路径
@@ -266,9 +266,9 @@ sh ./install.sh
 
 ## 社区伴生扩展
 
-下列扩展由社区作者在独立仓库维护和发布，不包含在 Powertools 官方发行包内。它们通过约定边界（如以 `data-agy-ext-root` 标记自身注入节点）与 Powertools 协同运行；安装方式、兼容范围与问题反馈请以对应仓库说明为准，使用第三方扩展前请自行评估代码与风险。
+下列扩展由社区作者在独立仓库维护和发布，不包含在 Agy Kit 官方发行包内。它们通过约定边界（如以 `data-agy-ext-root` 标记自身注入节点）与 Agy Kit 协同运行；安装方式、兼容范围与问题反馈请以对应仓库说明为准，使用第三方扩展前请自行评估代码与风险。
 
-- **[agy-supplier-models](https://github.com/holoiallo/agy-supplier-models)**（作者 [`@holoiallo`](https://github.com/holoiallo)，[Releases](https://github.com/holoiallo/agy-supplier-models/releases)）：独立安装的伴生插件，复用 Powertools 自定义供应商配置，将第三方模型接入原生模型选择器，用于在主对话中直连、调用工具及与原生模型混用。
+- **[agy-supplier-models](https://github.com/holoiallo/agy-supplier-models)**（作者 [`@holoiallo`](https://github.com/holoiallo)，[Releases](https://github.com/holoiallo/agy-supplier-models/releases)）：独立安装的伴生插件，复用 Agy Kit 自定义供应商配置，将第三方模型接入原生模型选择器，用于在主对话中直连、调用工具及与原生模型混用。
 
 ---
 
@@ -277,8 +277,8 @@ sh ./install.sh
 ### v2.19.15
 
 **紧急兼容与问题修复**
-- `compat` 适配 Antigravity v2.38.0 侧栏插件行容器（`group/plugin-row`），恢复 Powertools 导航入口与「进行中」监控分组纵向排布（#338、#341、#360，PR #340 / #355）。
-- `sidecar` 在暂停状态卡片新增「重新启用 Powertools」按钮，解决暂停后无调试端口冷启动的恢复死锁（#351）。
+- `compat` 适配 Antigravity v2.38.0 侧栏插件行容器（`group/plugin-row`），恢复 Agy Kit 导航入口与「进行中」监控分组纵向排布（#338、#341、#360，PR #340 / #355）。
+- `sidecar` 在暂停状态卡片新增「重新启用 Agy Kit」按钮，解决暂停后无调试端口冷启动的恢复死锁（#351）。
 - `accounts` 将 Windows 凭据写入与复制的 `Marshal.Copy` 移入 `AgyWinCred` C# 类，修复 Electron Node 宿主下添加账号静默失败（#369）。
 - `lifecycle` 修复原地覆盖安装时中途复活旧 sidecar 导致的宿主/界面版本错位，并在启动时冻结 `bootBundle` 内存快照。
 - `composer` 修复意图预测推荐语与原生提示或 `@` 提及列表重叠的问题（#366）。
@@ -465,8 +465,8 @@ sh ./install.sh
 - `sidebar` 收窄悬停回复预览时的 DOM 观察范围，避免监听全页节点与重复触发布局计算
 
 ### v2.18.0
-- **子智能体 (Powertools)（Beta，默认关闭）**：通过官方 MCP（`agy-powertools_external`）与渐进式 Skill 将本地代码库读写、测试与审查委派给本机 OpenAI Codex（自动探测独立 `codex` CLI 与 Windows Store / macOS `Codex Desktop` 内置二进制，按原始大小写动态拉取模型目录与单模型推理强度）或四协议自定义供应商模型；零 `PreInvocation` Hook，不增加常规对话额外 Token。
-- **原生停靠侧栏、标签页与全屏工作区**：右侧概览新增 32px 单行 `子智能体 (Powertools)` 列表（带上下文圆环与精确模型名）；点击即可在原生辅助分栏中停靠查看并融入原生标签栏，或展开独立全屏工作区，复用原生 Markdown、折叠块与用户气泡展示思考过程、工具调用、`+X -Y` 文件变更、上下文圆环弹窗、生成速度、底部多轮续聊以及 Codex 终端接管命令复制。
+- **子智能体 (Agy Kit)（Beta，默认关闭）**：通过官方 MCP（`agy-powertools_external`）与渐进式 Skill 将本地代码库读写、测试与审查委派给本机 OpenAI Codex（自动探测独立 `codex` CLI 与 Windows Store / macOS `Codex Desktop` 内置二进制，按原始大小写动态拉取模型目录与单模型推理强度）或四协议自定义供应商模型；零 `PreInvocation` Hook，不增加常规对话额外 Token。
+- **原生停靠侧栏、标签页与全屏工作区**：右侧概览新增 32px 单行 `子智能体 (Agy Kit)` 列表（带上下文圆环与精确模型名）；点击即可在原生辅助分栏中停靠查看并融入原生标签栏，或展开独立全屏工作区，复用原生 Markdown、折叠块与用户气泡展示思考过程、工具调用、`+X -Y` 文件变更、上下文圆环弹窗、生成速度、底部多轮续聊以及 Codex 终端接管命令复制。
 - **工作区工具引擎与四协议原生联网搜索**：直连供应商子智能体支持行号读取、全局搜索、LCS 精确 diff 统计、单轮只读并行执行，以及 OpenAI / OpenAI Responses / Anthropic / Gemini 四协议原生联网搜索（不支持时自动降级缓存），会话状态按步原子持久化。
 
 ### v2.17.3
@@ -514,5 +514,5 @@ sh ./install.sh
 ## 协议与链接
 
 - **开源协议**：[MIT License](LICENSE)
-- **问题反馈**：[GitHub Issues](https://github.com/WhiteBr1ck/agy-powertools/issues)（提交时请附上操作系统、Antigravity 版本和插件版本）
+- **问题反馈**：[GitHub Issues](https://github.com/EEMEEMMEEx/agy-kit/issues)（提交时请附上操作系统、Antigravity 版本和插件版本）
 - **友情链接**：[LINUX DO](https://linux.do/) - 新的理想型社区

@@ -305,7 +305,7 @@ test('Traditional Chinese (zh-TW) uses Taiwan IT terminology, converts UI string
   assert.equal(formatResetCountdown(7200000, 0, 'zh-TW'), '2 小時後重置');
   const html=renderAuxPaneHtml({version:'2.13.1',language:'zh-TW'});
   assert.match(html,/<html lang="zh-TW">/);
-  assert.ok(html.includes('需要重啟 Antigravity 以啟用 Powertools 外掛'));
+  assert.ok(html.includes('需要重啟 Antigravity 以啟用 Agy Kit 外掛'));
   assert.ok(html.includes('檢查外掛更新'));
   // Ensure settings store accepts zh-TW
   const dir=mkdtempSync(join(tmpdir(),'agy-lang-tw-'));
@@ -656,7 +656,7 @@ test('paused recovery label is localized across all supported languages', () => 
   for (const language of SUPPORTED_LANGUAGES) {
     const pack = getLocalePack(language);
     const html = renderAuxPaneHtml({ language });
-    const action = pack?.sidecar.reenable ?? { 'zh-CN': '重新启用 Powertools', 'zh-TW': '重新啟用 Powertools', en: 'Re-enable Powertools' }[language];
+    const action = pack?.sidecar.reenable ?? { 'zh-CN': '重新启用 Agy Kit', 'zh-TW': '重新啟用 Agy Kit', en: 'Re-enable Agy Kit' }[language];
     assert.ok(action && html.includes(action), language);
     assert.doesNotMatch(action, /[\u00b7\u2022\u2027\u30fb]/u);
   }
@@ -1414,7 +1414,7 @@ test('Proxy auto-detect and long-paste attachment strings localize across all 13
   }
 });
 
-test('v2.18.0 Powertools Subagents and Full-Screen Workspace strings localize cleanly across all 12 languages without forbidden dots', () => {
+test('v2.18.0 Agy Kit Subagents and Full-Screen Workspace strings localize cleanly across all 12 languages without forbidden dots', () => {
   const source = readFileSync('lib/native-i18n.js', 'utf8');
   const doc = { nodeType: 9, createTreeWalker: () => ({ nextNode: () => null }), querySelectorAll: () => [] };
   const ctx = vm.createContext({
@@ -1428,7 +1428,7 @@ test('v2.18.0 Powertools Subagents and Full-Screen Workspace strings localize cl
   const forbiddenDot = /[\u00b7\u2022\u2027\u30fb]/u;
 
   const pairs = [
-    ['子智能体 (Powertools)', '子智能體 (Powertools)', 'Subagents (Powertools)'],
+    ['子智能体 (Agy Kit)', '子智能體 (Agy Kit)', 'Subagents (Agy Kit)'],
     ['开启后允许通过官方 MCP 将本地代码库读写、测试与审查任务委派给本机 Codex 或自定义供应商模型，默认关闭。', '開啟後允許透過官方 MCP 將本機程式碼庫讀寫、測試與審查任務委派給本機 Codex 或自訂供應商模型，預設關閉。', 'Allow delegating local repository read/write, test, and review tasks to local Codex or custom provider models via official MCP; disabled by default.'],
     ['执行模型', '執行模型', 'Execution model'],
     ['工作区权限', '工作區權限', 'Workspace permission'],
@@ -1546,14 +1546,14 @@ test('Wave 5 (v2.18.1 / PR #162/#166/#167/#168/#171/#172/#175) UI strings and dy
     ['当前远端账号 5 小时或周限额用尽时，自动切换到剩余额度最充足的已启用远端账号并重连 SSH 窗口', '目前遠端帳號 5 小時或週限額用盡時，自動切換到剩餘額度最充足的已啟用遠端帳號並重連 SSH 視窗', 'Auto-switch to the best enabled remote account and reconnect this SSH window when quota runs out'],
     ['远端账号凭证已切换，请重连 SSH 窗口', '遠端帳號憑證已切換，請重連 SSH 視窗', 'Remote account switched; reconnect required'],
     ['请重新连接或重开当前 SSH 窗口使新账号生效。', '請重新連接或重開目前 SSH 視窗使新帳號生效。', 'Please reconnect or reopen this SSH window for the new account to take effect.'],
-    ['已在桌面创建 Antigravity (Powertools).lnk，双击即可直接启动并应用当前代理配置。', '已在桌面建立 Antigravity (Powertools).lnk，雙擊即可直接啟動並應用目前代理配置。', 'Created Antigravity (Powertools).lnk on your Desktop. Double-click to launch directly with your proxy settings.'],
+    ['已在桌面创建 Antigravity (Agy Kit).lnk，双击即可直接启动并应用当前代理配置。', '已在桌面建立 Antigravity (Agy Kit).lnk，雙擊即可直接啟動並應用目前代理配置。', 'Created Antigravity (Agy Kit).lnk on your Desktop. Double-click to launch directly with your proxy settings.'],
     ['创建桌面快捷方式失败，请确认已安装 Antigravity 与 Node.js。', '建立桌面捷徑失敗，請確認已安裝 Antigravity 與 Node.js。', 'Failed to create desktop shortcut. Ensure Antigravity and Node.js are installed.'],
-    ['已删除桌面快捷方式 Antigravity (Powertools).lnk。', '已刪除桌面捷徑 Antigravity (Powertools).lnk。', 'Deleted desktop shortcut Antigravity (Powertools).lnk.'],
+    ['已删除桌面快捷方式 Antigravity (Agy Kit).lnk。', '已刪除桌面捷徑 Antigravity (Agy Kit).lnk。', 'Deleted desktop shortcut Antigravity (Agy Kit).lnk.'],
     ['删除桌面快捷方式失败。', '刪除桌面捷徑失敗。', 'Failed to delete desktop shortcut.'],
     ['无法在文件资源管理器中定位快捷方式。', '無法在檔案總管中定位捷徑。', 'Could not reveal shortcut in File Explorer.'],
     ['已复制直启命令，可用于终端或自定义快捷方式。', '已複製直啟命令，可用於終端或自訂捷徑。', 'Launch command copied for Terminal or custom shortcuts.'],
     ['Windows 一次直启快捷方式', 'Windows 一次直啟捷徑', 'Windows direct-launch shortcut'],
-    ['在桌面创建 Antigravity (Powertools).lnk，双击一次直启并直接带入独立代理与调试端口，避免无 TUN 冷启动后再重启。', '在桌面建立 Antigravity (Powertools).lnk，雙擊一次直啟並直接帶入獨立代理與除錯端口，避免無 TUN 冷啟動後再重啟。', 'Create Antigravity (Powertools).lnk on your Desktop to launch directly with application proxy and debug flags in one step, avoiding a cold-start relaunch without TUN.'],
+    ['在桌面创建 Antigravity (Agy Kit).lnk，双击一次直启并直接带入独立代理与调试端口，避免无 TUN 冷启动后再重启。', '在桌面建立 Antigravity (Agy Kit).lnk，雙擊一次直啟並直接帶入獨立代理與除錯端口，避免無 TUN 冷啟動後再重啟。', 'Create Antigravity (Agy Kit).lnk on your Desktop to launch directly with application proxy and debug flags in one step, avoiding a cold-start relaunch without TUN.'],
     ['创建桌面快捷方式', '建立桌面捷徑', 'Create desktop shortcut'],
     ['在资源管理器中显示', '在檔案總管中顯示', 'Show in Explorer'],
     ['删除快捷方式', '刪除捷徑', 'Delete shortcut'],
@@ -1577,7 +1577,7 @@ test('Wave 5 (v2.18.1 / PR #162/#166/#167/#168/#171/#172/#175) UI strings and dy
 
   const dynamicSamples = [
     ['展开全部 12 个项目', '展開全部 12 個專案', 'Show all 12 projects', ['12']],
-    ['切换会停止远端 prod-box 上共享这份凭据的 language_server，其他共享凭据的 SSH 窗口也可能中断。凭据更新后会尝试重连当前窗口，聊天记录会保留。', '切換會停止遠端 prod-box 上共享這份憑證的 language_server，其他共享憑證的 SSH 視窗也可能中斷。憑證更新後會嘗試重連目前視窗，聊天記錄會保留。', 'Switching stops language servers that share this credential on prod-box and can interrupt their SSH windows. After updating the credential, Powertools will try to reconnect this window. Chats are preserved.', ['prod-box']],
+    ['切换会停止远端 prod-box 上共享这份凭据的 language_server，其他共享凭据的 SSH 窗口也可能中断。凭据更新后会尝试重连当前窗口，聊天记录会保留。', '切換會停止遠端 prod-box 上共享這份憑證的 language_server，其他共享憑證的 SSH 視窗也可能中斷。憑證更新後會嘗試重連目前視窗，聊天記錄會保留。', 'Switching stops language servers that share this credential on prod-box and can interrupt their SSH windows. After updating the credential, Agy Kit will try to reconnect this window. Chats are preserved.', ['prod-box']],
     ['将先在本机系统凭据管理器中加密备份远端主机（prod-box）当前账号的登录状态，随后拉起 Antigravity 官方 Google 登录流程。登录完成后会重启远端 language_server 并重连当前 SSH 窗口生效，与本机账号完全隔离。', '將先在本機系統憑證管理器中加密備份遠端主機（prod-box）目前帳號的登入狀態，隨後拉起 Antigravity 官方 Google 登入流程。登入完成後會重啟遠端 language_server 並重連目前 SSH 視窗生效，與本機帳號完全隔離。', 'Your current remote credential for prod-box will be backed up encrypted in your local OS keyring first, then Antigravity will open the official Google sign-in flow. Afterward, the remote language_server restarts and this SSH window reconnects cleanly, isolated from local accounts.', ['prod-box']],
     ['远端凭据已切换至 alice@example.com，请重新连接或重开当前 SSH 窗口生效', '遠端憑證已切換至 alice@example.com，請重新連接或重開目前 SSH 視窗生效', 'Remote credentials switched to alice@example.com. Please reconnect or reopen this SSH window to apply.', ['alice@example.com']],
     ['远端凭据已切换至 alice@example.com，正在重连 SSH 窗口生效', '遠端憑證已切換至 alice@example.com，正在重連 SSH 視窗生效', 'Remote credentials switched to alice@example.com. Reconnecting SSH window.', ['alice@example.com']],
@@ -1671,9 +1671,9 @@ test('PR #187 Custom CSS editor and recovery hint localize cleanly across all 12
       '/* Example: hide the sidebar row hover archive button (kept in the more menu) */\n.agy-row-actions [data-testid="conversation-archive-button"] {\n  display: none !important;\n}'
     ],
     [
-      '恢复提示：请勿隐藏 [data-agy-management-page]。若规则意外隐藏了设置页，可清空或删除 Powertools 数据目录中的 custom.css，或通过 Sidecar 关闭恢复。',
-      '恢復提示：請勿隱藏 [data-agy-management-page]。若規則意外隱藏了設定頁，可清空或刪除 Powertools 資料目錄中的 custom.css，或透過 Sidecar 關閉恢復。',
-      'Recovery tip: avoid hiding [data-agy-management-page]. If a rule hides Settings, clear or delete custom.css in the Powertools data folder, or disable via Sidecar.'
+      '恢复提示：请勿隐藏 [data-agy-management-page]。若规则意外隐藏了设置页，可清空或删除 Agy Kit 数据目录中的 custom.css，或通过 Sidecar 关闭恢复。',
+      '恢復提示：請勿隱藏 [data-agy-management-page]。若規則意外隱藏了設定頁，可清空或刪除 Agy Kit 資料目錄中的 custom.css，或透過 Sidecar 關閉恢復。',
+      'Recovery tip: avoid hiding [data-agy-management-page]. If a rule hides Settings, clear or delete custom.css in the Agy Kit data folder, or disable via Sidecar.'
     ]
   ];
 
@@ -1723,7 +1723,7 @@ test('Beta Settings tab group headings localize cleanly across all 12 languages 
     ['思维过程翻译', 'Thinking translation'],
     ['新会话标题自动翻译', 'Auto-translate new conversation titles'],
     ['输入框意图预测', 'Composer intent prediction'],
-    ['子智能体 (Powertools)', 'Subagents (Powertools)']
+    ['子智能体 (Agy Kit)', 'Subagents (Agy Kit)']
   ];
 
   for (const [zh, tw, en] of groupPairs) {
@@ -2181,7 +2181,7 @@ test('Codex service tier selector strings localize cleanly across all 13 languag
 test('bundled conversation rules label and restart note are localized in every custom language', () => {
   const keys = [
     'Bundled conversation rules',
-    'Control the bundled Powertools rules. Restart Antigravity and open a new conversation to apply changes.'
+    'Control the bundled Agy Kit rules. Restart Antigravity and open a new conversation to apply changes.'
   ];
   for (const language of packLanguages) {
     const pack = getLocalePack(language);

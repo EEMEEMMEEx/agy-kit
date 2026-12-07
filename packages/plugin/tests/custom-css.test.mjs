@@ -177,14 +177,14 @@ test('local options toggles (customCssEnabled / enabled) take effect immediately
     assert.equal(document.getElementById(id)?.textContent, '.a { color: red; }', 'Re-enabling customCssEnabled must immediately re-apply style');
     assert.equal(ctx.__agyCustomCssAppliedActive, true);
 
-    // 4. Host pushes explicit active=true again, then user disables Powertools master toggle locally
+    // 4. Host pushes explicit active=true again, then user disables Agy Kit master toggle locally
     ctx.__agyApplyCustomCss('.a { color: blue; }', true, 3);
     assert.equal(document.getElementById(id)?.textContent, '.a { color: blue; }');
     await env().change({ enabled: false });
-    assert.equal(document.getElementById(id), undefined, 'Disabling Powertools master switch must immediately remove style');
+    assert.equal(document.getElementById(id), undefined, 'Disabling Agy Kit master switch must immediately remove style');
     assert.equal(ctx.__agyCustomCssAppliedActive, false);
 
-    // 5. Re-enabling Powertools restores style immediately
+    // 5. Re-enabling Agy Kit restores style immediately
     await env().change({ enabled: true });
     assert.equal(document.getElementById(id)?.textContent, '.a { color: blue; }');
     assert.equal(ctx.__agyCustomCssAppliedActive, true);
@@ -596,7 +596,7 @@ test('native-host customCss.get/set RPCs work even when disabled and hot-reload 
       return JSON.parse(m[1]);
     };
 
-    // 1. Even with Powertools disabled, customCss.get and customCss.set work so users can recover from broken CSS
+    // 1. Even with Agy Kit disabled, customCss.get and customCss.set work so users can recover from broken CSS
     const initReply = await invokeRpc(1, { method: 'customCss.get' });
     assert.equal(initReply.ok, true);
     assert.equal(initReply.css, '');
@@ -636,7 +636,7 @@ test('native-host customCss.get/set RPCs work even when disabled and hot-reload 
     assert.equal(hubEvals.slice(offHubBefore).some(e => e.includes(JSON.stringify(ruleOff))), false, 'Disabled state must skip 4s custom.css disk polling');
     assert.equal(swarmEvals.slice(offSwarmBefore).some(e => e.includes(JSON.stringify(ruleOff))), false);
 
-    // 3. Enabling Powertools + customCssEnabled immediately applies current disk CSS and enables 4s hot-reload polling
+    // 3. Enabling Agy Kit + customCssEnabled immediately applies current disk CSS and enables 4s hot-reload polling
     const enableHubBefore = hubEvals.length;
     const enableSwarmBefore = swarmEvals.length;
     await invokeRpc(30, { method: 'settings.set', settings: { enabled: true, customCssEnabled: true } });

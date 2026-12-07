@@ -5,7 +5,7 @@ description: Delegate local-codebase coding, refactoring, debugging, testing, or
 
 # External Subagent Delegation (Zero-Hook MCP)
 
-Use this skill to delegate local-codebase subtasks or second-opinion reviews directly to the user's configured Direct-API custom provider model or Native OpenAI Codex engine (`子智能体 (Powertools)`) through `call_mcp_tool` on server `agy-powertools_external`. No PreInvocation hooks or wrapper subagents are required.
+Use this skill to delegate local-codebase subtasks or second-opinion reviews directly to the user's configured Direct-API custom provider model or Native OpenAI Codex engine (`子智能体 (Agy Kit)`) through `call_mcp_tool` on server `agy-powertools_external`. No PreInvocation hooks or wrapper subagents are required.
 
 ## 1. When to Delegate vs Keep on Parent Agent
 
@@ -48,7 +48,7 @@ Antigravity enforces a hard 3-minute (`180s`) deadline per MCP tool call. To pre
 - **Fast tasks (< `waitMs`)**: complete and return `{ ok: true, status: "completed", text, touchedFiles, ... }` in a single tool call with zero extra round trips.
 - **Long tasks (> `waitMs`)**: cleanly yield `{ ok: true, status: "running", stillRunning: true, sessionId, phase, step, durationMs, contextWindow, usage, touchedFiles, resumeCommand, message }` without aborting the running worker.
 - **Continue waiting with `waitOnly: true`**: whenever a call returns `stillRunning: true`, call `external_worker_run({ sessionId, waitOnly: true })` to wait for the next slice or retrieve the final result. Add `waitMs: 0` to check status immediately.
-- **Never re-send the prompt or treat `stillRunning: true` as a failure**: re-sending the prompt is unnecessary because the worker is still making progress in the background. You can also inspect live running workers anytime via `external_list_workers`, or explicitly stop a worker from the Powertools UI Stop button.
+- **Never re-send the prompt or treat `stillRunning: true` as a failure**: re-sending the prompt is unnecessary because the worker is still making progress in the background. You can also inspect live running workers anytime via `external_list_workers`, or explicitly stop a worker from the Agy Kit UI Stop button.
 
 ## 5. Parallel Tasks and Multi-Turn Follow-Ups
 
@@ -58,6 +58,6 @@ Antigravity enforces a hard 3-minute (`180s`) deadline per MCP tool call. To pre
 
 ## 6. Permission Ceiling and Disabled State
 
-- External subagents run only when enabled in Powertools Settings (`externalSubagents: true`). When turned off, `external_ask` and `external_worker_run` return `{ ok: false, code: "disabled", error: "Powertools external subagents are disabled in Settings." }`.
+- External subagents run only when enabled in Agy Kit Settings (`externalSubagents: true`). When turned off, `external_ask` and `external_worker_run` return `{ ok: false, code: "disabled", error: "Agy Kit external subagents are disabled in Settings." }`.
 - Request the minimum permission needed. A local Codex worker starts with `full-access` only if Settings allows it and the call explicitly requests `permission: "full-access"`. With that ceiling, omitted permission defaults to `workspace-write`. Codex uses `danger-full-access` for explicitly granted full access and applies the current ceiling on resume. Direct API workers reject `full-access`.
 - Pass `parentConversationId` when you know the owning Antigravity conversation ID, especially if several conversations are running in the same workspace. Leave it unset when unknown. If ownership is ambiguous, the worker appears under Unattributed.

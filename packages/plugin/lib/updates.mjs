@@ -58,7 +58,7 @@ export function createUpdateFetcher({
 
 export function projectInfo(){
   let config={};try{config=JSON.parse(readFileSync(new URL('../project.json',import.meta.url),'utf8'))||{};}catch{}
-  return {name:typeof config.name==='string'&&config.name.trim()?config.name.trim().slice(0,80):'Agy Powertools',
+  return {name:typeof config.name==='string'&&config.name.trim()?config.name.trim().slice(0,80):'Agy Kit',
     githubUrl:typeof config.githubUrl==='string'?config.githubUrl:'',subscriptionUrl:typeof config.subscriptionUrl==='string'?config.subscriptionUrl:''};
 }
 
@@ -104,16 +104,16 @@ const isSafeSemverTag=ver=>typeof ver==='string'&&ver.length<=64&&/^\d/.test(ver
 // Release bundles use the package manifest version format, which excludes build metadata.
 export const isPackageVersion=ver=>typeof ver==='string'&&/^\d/.test(ver)&&!ver.includes('+')&&Boolean(parseVersion(ver));
 const RELEASE_GUIDE_BY_LANG=Object.freeze({
-  'zh-TW':'docs/README_ZH_TW.md',
-  fr:'docs/README_FR.md',
-  ja:'docs/README_JA.md',
-  ko:'docs/README_KO.md',
-  de:'docs/README_DE.md',
-  es:'docs/README_ES.md',
-  ru:'docs/README_RU.md',
-  vi:'docs/README_VI.md',
-  'pt-BR':'docs/README_PT_BR.md',
-  tr:'docs/README_TR.md'
+  'zh-TW':'packages/plugin/docs/README_ZH_TW.md',
+  fr:'packages/plugin/docs/README_FR.md',
+  ja:'packages/plugin/docs/README_JA.md',
+  ko:'packages/plugin/docs/README_KO.md',
+  de:'packages/plugin/docs/README_DE.md',
+  es:'packages/plugin/docs/README_ES.md',
+  ru:'packages/plugin/docs/README_RU.md',
+  vi:'packages/plugin/docs/README_VI.md',
+  'pt-BR':'packages/plugin/docs/README_PT_BR.md',
+  tr:'packages/plugin/docs/README_TR.md'
 });
 const isTransientStatus=s=>s===403||s===408||s===429||s>=500;
 const drainBody=res=>Promise.resolve(res?.body?.cancel?.()).catch(()=>{});
@@ -177,7 +177,7 @@ export async function fetchLocalizedReleaseNotes({version,language,project=proje
   const url=`https://raw.githubusercontent.com/${repo.owner}/${repo.repo}/v${encodeURIComponent(cleanVer)}/${guidePath}`;
   const doFetch=fetcher||createUpdateFetcher({home});
   try{
-    const res=await doFetch(url,{headers:{'User-Agent':'agy-powertools'},signal:AbortSignal.timeout(timeoutMs),timeoutMs,redirect:'error'});
+    const res=await doFetch(url,{headers:{'User-Agent':'agy-kit'},signal:AbortSignal.timeout(timeoutMs),timeoutMs,redirect:'error'});
     if(!res?.ok){await drainBody(res);return '';}
     if(res.url){
       const finalUrl=new URL(res.url);
@@ -313,7 +313,7 @@ async function probeAssetAvailable({assetUrl,headers,remainingMs,doFetch,repo}){
 
 async function checkForUpdatesViaWeb({repo,currentVersion,doFetch,remainingMs}){
   const latestUrl=`https://github.com/${repo.owner}/${repo.repo}/releases/latest`;
-  const headers={'User-Agent':'agy-powertools/'+currentVersion};
+  const headers={'User-Agent':'agy-kit/'+currentVersion};
   const headBudget=remainingMs();
   if(headBudget<=0)return null;
   const headRes=await doFetch(latestUrl,{method:'HEAD',headers,signal:AbortSignal.timeout(headBudget),timeoutMs:headBudget,redirect:'manual'});
@@ -336,7 +336,7 @@ async function checkForUpdatesViaWeb({repo,currentVersion,doFetch,remainingMs}){
   const version=tag.replace(/^v/,'');
   const releaseUrl=`https://github.com/${repo.owner}/${repo.repo}/releases/tag/${encodeURIComponent(tag)}`;
   if(comparison<=0)return {status:'current',currentVersion,version,releaseUrl,notes:'',canInstall:false,asset:undefined};
-  const packageName=`agy-powertools-v${version}.bundle.gz`;
+  const packageName=`agy-kit-v${version}.bundle.gz`;
   const base=`https://github.com/${repo.owner}/${repo.repo}/releases/download/${encodeURIComponent(tag)}/`;
   const assetUrl=base+encodeURIComponent(packageName),checksumUrl=base+encodeURIComponent(packageName+'.sha256');
   const checksumRes=await fetchChecksumText({checksumUrl,headers,remainingMs,doFetch,repo});
@@ -371,7 +371,7 @@ export async function checkForUpdates({currentVersion,project=projectInfo(),home
   };
   const apiUrl=`https://api.github.com/repos/${repo.owner}/${repo.repo}/releases`+(channel==='beta'?'?per_page=10':'/latest');
   const response=await doFetch(apiUrl,{
-    headers:{Accept:'application/vnd.github+json','User-Agent':'agy-powertools/'+currentVersion},signal:AbortSignal.timeout(API_CHECK_TIMEOUT_MS),timeoutMs:API_CHECK_TIMEOUT_MS,redirect:'error'
+    headers:{Accept:'application/vnd.github+json','User-Agent':'agy-kit/'+currentVersion},signal:AbortSignal.timeout(API_CHECK_TIMEOUT_MS),timeoutMs:API_CHECK_TIMEOUT_MS,redirect:'error'
   });
   if(response.redirected||(response.url&&response.url!==apiUrl)){await drainBody(response);throw new Error('更新检查跳转地址无效');}
   if(response.status===404){await drainBody(response);return {...baseResult,status:'no-release'};}
@@ -399,7 +399,7 @@ export async function checkForUpdates({currentVersion,project=projectInfo(),home
   const comparison=compareVersions(release?.tag_name,currentVersion);
   if(comparison===null||release.draft||(channel==='stable'&&(release.prerelease||parseVersion(release.tag_name)[4])))return {...baseResult,status:'unsupported-release'};
   const version=release.tag_name.replace(/^v/,'');
-  const packageName=`agy-powertools-v${version}.bundle.gz`,assets=Array.isArray(release.assets)?release.assets:[];
+  const packageName=`agy-kit-v${version}.bundle.gz`,assets=Array.isArray(release.assets)?release.assets:[];
   const asset=assets.find(item=>item?.name===packageName&&item.state==='uploaded'),checksum=assets.find(item=>item?.name===packageName+'.sha256'&&item.state==='uploaded');
   const base=`https://github.com/${repo.owner}/${repo.repo}/releases/download/${encodeURIComponent(release.tag_name)}/`;
   const digest=asset?.digest?.match?.(/^sha256:([a-f0-9]{64})$/i)?.[1]?.toLowerCase();

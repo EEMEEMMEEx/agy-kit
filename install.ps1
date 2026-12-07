@@ -1,15 +1,30 @@
+[CmdletBinding(PositionalBinding=$false)]
 param(
   [ValidateSet('Install','Uninstall')][string]$Mode='Install',
-  [Parameter(ValueFromRemainingArguments=$true)][string[]]$Arguments
+  [Parameter(ValueFromRemainingArguments=$true)][string[]]$Arguments=@()
 )
 $ErrorActionPreference = 'Stop'
 
 $isPiped = [string]::IsNullOrWhiteSpace($PSScriptRoot)
-if ($env:AGY_KIT_MODE -and ($env:AGY_KIT_MODE -eq 'Install' -or $env:AGY_KIT_MODE -eq 'Uninstall')) {
-  $Mode = $env:AGY_KIT_MODE
-}
-if ((-not $Arguments -or $Arguments.Count -eq 0) -and $env:AGY_KIT_ARGS) {
+$modeExplicit = $PSBoundParameters.ContainsKey('Mode')
+if (-not $Arguments) { $Arguments = @() }
+
+if ($Arguments.Count -eq 0 -and $env:AGY_KIT_ARGS) {
   $Arguments = @($env:AGY_KIT_ARGS -split '\s+' | Where-Object { $_ -ne '' })
+}
+if (-not $modeExplicit -and $Arguments.Count -gt 0) {
+  if ($Arguments[0] -eq 'Install' -or $Arguments[0] -eq 'Uninstall') {
+    $Mode = if ($Arguments[0] -eq 'Uninstall') { 'Uninstall' } else { 'Install' }
+    $modeExplicit = $true
+    $Arguments = @($Arguments | Select-Object -Skip 1)
+  } elseif ($Arguments[0] -eq '--uninstall') {
+    $Mode = 'Uninstall'
+    $modeExplicit = $true
+    $Arguments = @($Arguments | Select-Object -Skip 1)
+  }
+}
+if (-not $modeExplicit -and $env:AGY_KIT_MODE -and ($env:AGY_KIT_MODE -eq 'Install' -or $env:AGY_KIT_MODE -eq 'Uninstall')) {
+  $Mode = if ($env:AGY_KIT_MODE -eq 'Uninstall') { 'Uninstall' } else { 'Install' }
 }
 
 function Fail-Installer([string]$Message) {
@@ -120,7 +135,10 @@ if ($localCli -and (Test-Path -LiteralPath $localCli -PathType Leaf)) {
     New-Item -ItemType Directory -Path (Split-Path -Parent $installDir) -Force | Out-Null
     Move-Item -LiteralPath $payloadDir -Destination $installDir
 
-    $npmCmd = Get-Command npm -ErrorAction SilentlyContinue | Select-Object -First 1
+    $npmCmd = Get-Command npm.cmd -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $npmCmd) {
+      $npmCmd = Get-Command npm -ErrorAction SilentlyContinue | Select-Object -First 1
+    }
     if ($npmCmd -and -not (Test-Path -LiteralPath (Join-Path $installDir 'node_modules'))) {
       Write-Host "[agy-kit] Installing production dependencies into $installDir ..."
       Push-Location $installDir

@@ -1,5 +1,5 @@
 (() => {
-  const version = '2.19.15';
+  const version = '1.11.2';
   const bundleHash = typeof globalThis.__agyBundleHash === 'string' ? globalThis.__agyBundleHash : '';
   if (globalThis.__agyPowertools?.version === version && (!bundleHash || globalThis.__agyPowertools?.bundleHash === bundleHash)) return;
   globalThis.__agyPowertools?.dispose();
@@ -319,7 +319,7 @@
       constructor(props){super(props);this.state={failed:false};}
       static getDerivedStateFromError(){return{failed:true};}
       componentDidCatch(error){renderError=error?.message||String(error||'');try{console.error('[agy-powertools] render error:',error);}catch{}}
-      render(){return this.state.failed?(this.props.page?h('div',{role:'alert',className:'p-6 text-muted-foreground'},uiText('Powertools 需要更新','Powertools needs an update')):null):this.props.children;}
+      render(){return this.state.failed?(this.props.page?h('div',{role:'alert',className:'p-6 text-muted-foreground'},uiText('Agy Kit 需要更新','Agy Kit needs an update')):null):this.props.children;}
     }:null;
     const signalController = new AbortController();
     const autoAllowLog = [];
@@ -3448,7 +3448,7 @@
             stopUpdateInstallPoll();
             if (st?.status === 'completed') {
               notify?.({
-                title: uiText('Powertools 更新完成', 'Powertools updated'),
+                title: uiText('Agy Kit 更新完成', 'Agy Kit updated'),
                 message: uiText(`已热更新至 v${targetVersion}，无需重启客户端`, `Updated to v${targetVersion} with no restart needed`),
                 tag: 'agy-auto-update'
               });
@@ -3594,10 +3594,10 @@
       dot.setAttribute('style', `width:7px;height:7px;border-radius:9999px;flex:none;background:${dotColor}`);
       const titleSpan = document.createElement('span');
       titleSpan.textContent = instStatus === 'completed'
-        ? uiText('Powertools 更新完成', 'Powertools updated')
+        ? uiText('Agy Kit 更新完成', 'Agy Kit updated')
         : updateNotice?.clientUpgraded
           ? uiText('发现客户端适配更新', 'Compatibility update available')
-          : uiText('发现 Powertools 新版本', 'Powertools update available');
+          : uiText('发现 Agy Kit 新版本', 'Agy Kit update available');
       titleWrap.append(dot, titleSpan);
 
       const verPill = document.createElement('span');

@@ -195,7 +195,7 @@ function shortHash(buffer) {
 }
 
 const WIN32_POLICY_REASON = 'constrained-language';
-const WIN32_POLICY_ERROR = 'Windows PowerShell 受限语言模式（ConstrainedLanguage）或应用控制策略阻止了凭据库所需的操作。请联系系统管理员，确认组织是否允许 Powertools 使用 Windows 凭据管理器和 DPAPI。';
+const WIN32_POLICY_ERROR = 'Windows PowerShell 受限语言模式（ConstrainedLanguage）或应用控制策略阻止了凭据库所需的操作。请联系系统管理员，确认组织是否允许 Agy Kit 使用 Windows 凭据管理器和 DPAPI。';
 const WIN32_DPAPI_ERROR = 'Windows DPAPI credential envelope operation failed';
 const WIN32_POLICY_ERROR_ID = '(?:CannotDefineNewType|CannotDefineNewTypeConstrainedLanguage|MethodInvocationNotSupportedInConstrainedLanguage|PropertySetterNotSupportedInConstrainedLanguage)';
 const WIN32_POLICY_STDERR_RE = new RegExp(
@@ -547,7 +547,7 @@ if ($op -eq 'has' -or $op -eq 'inspect') {
     $next.Flags = 0
     $next.Type = 1
     $next.TargetName = $dst
-    $next.Comment = if ($dst.StartsWith('agy-powertools-secret:')) { 'Agy Powertools secret' } elseif ($dst.Contains(':ssh:')) { 'Agy Powertools SSH account backup' } else { 'Agy Powertools WSL account backup' }
+    $next.Comment = if ($dst.StartsWith('agy-powertools-secret:')) { 'Agy Kit secret' } elseif ($dst.Contains(':ssh:')) { 'Agy Kit SSH account backup' } else { 'Agy Kit WSL account backup' }
     $next.CredentialBlobSize = [uint32]$size
     $next.CredentialBlob = $blobCopy
     $next.Persist = 2
@@ -1310,7 +1310,7 @@ export function createCredentialVault({
       buf.fill(0);
       return { ok: false, error: 'credential changed since inspection' };
     }
-    const writeRes = runSpawn('secret-tool', ['store', '--label=Agy Powertools', 'service', dst.service, 'username', dst.account], {
+    const writeRes = runSpawn('secret-tool', ['store', '--label=Agy Kit', 'service', dst.service, 'username', dst.account], {
       input: buf,
       stdio: ['pipe', 'ignore', 'pipe'],
       timeout: 8000
@@ -1548,7 +1548,7 @@ export function createCredentialVault({
       };
     }
     const buf = Buffer.from(value, 'utf8');
-    const res = runSpawn('secret-tool', ['store', '--label=Agy Powertools', 'service', service, 'username', account], {
+    const res = runSpawn('secret-tool', ['store', '--label=Agy Kit', 'service', service, 'username', account], {
       input: buf,
       stdio: ['pipe', 'ignore', 'pipe'],
       timeout: 8000
@@ -1724,7 +1724,7 @@ export function createCredentialVault({
           ...(refreshHash ? { refreshHash } : {})
         };
       }
-      const writeRes = runSpawn('secret-tool', ['store', '--label=Agy Powertools', 'service', service, 'username', account], {
+      const writeRes = runSpawn('secret-tool', ['store', '--label=Agy Kit', 'service', service, 'username', account], {
         input: buf,
         stdio: ['pipe', 'ignore', 'pipe'],
         timeout: 8000

@@ -103,7 +103,7 @@ const ABORT_POLL_MS = 250;
 const DEFAULT_SKIP_DIRS = new Set(['.git', 'node_modules']);
 const READ_ONLY_TOOL_NAMES = new Set(['list_dir', 'glob_files', 'search_files', 'read_file']);
 
-const DISABLED_ERROR_MESSAGE = 'Powertools external subagents are disabled in Settings.';
+const DISABLED_ERROR_MESSAGE = 'Agy Kit external subagents are disabled in Settings.';
 
 const EXEC_SECRET_KEY_RE = /(?:^|_)(?:API_KEY|SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE_KEY|CREDENTIAL|AUTH)(?:$|_)|^(?:OPENAI|ANTHROPIC|GEMINI|GOOGLE_API|AWS|AZURE|GITHUB|GH|NPM|PYPI|STRIPE|SLACK|DISCORD|TELEGRAM|DATABASE_URL|REDIS_URL|MONGO)/i;
 

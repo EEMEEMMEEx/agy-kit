@@ -255,7 +255,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const style = element('style');
     style.id = 'agy-manager-style';
     style.textContent = `
-      #agy-custom-models-section,#agy-modal-overlay{--kit-bg:#0a0e17;--kit-surface:rgba(255,255,255,0.035);--kit-surface2:rgba(255,255,255,0.07);--kit-border:rgba(212,175,55,0.16);--kit-border-strong:rgba(212,175,55,0.3);--kit-text:#f1f5f9;--kit-muted:#94a3b8;--kit-accent:#22d3ee;--kit-success:#10b981;--kit-danger:#f87171;font:13px/1.5 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--kit-text);box-sizing:border-box;font-variant-numeric:tabular-nums}
+      #agy-custom-models-section,#agy-modal-overlay{--kit-bg:#0a0e17;--kit-surface:rgba(255,255,255,0.035);--kit-surface2:rgba(255,255,255,0.07);--kit-border:rgba(212,175,55,0.16);--kit-border-strong:rgba(212,175,55,0.3);--kit-text:#f1f5f9;--kit-muted:#94a3b8;--kit-accent:#22d3ee;--kit-success:#10b981;--kit-danger:#f87171;color-scheme:dark;font:13px/1.5 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--kit-text);box-sizing:border-box;font-variant-numeric:tabular-nums}
       #agy-custom-models-section *,#agy-modal-overlay *{box-sizing:border-box}
       #agy-custom-models-section [hidden],#agy-modal-overlay [hidden]{display:none!important}
       #agy-custom-models-section{margin:24px 0;padding:20px;border:1px solid var(--kit-border);border-radius:14px;background:var(--kit-bg);min-width:0;box-shadow:0 8px 32px rgba(0,0,0,0.35)}
@@ -276,6 +276,10 @@ window.addEventListener('DOMContentLoaded', () => {
       .agy-status{color:var(--kit-success);font-size:12px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}.agy-status:empty{display:none}.agy-error{color:var(--kit-danger)}
       .agy-field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;min-width:0;color:var(--kit-muted)}
       #agy-custom-models-section input,#agy-modal-overlay input,#agy-modal-overlay select,#agy-modal-overlay textarea{font:inherit;width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--kit-border-strong);border-radius:7px;color:#fafafa;padding:8px 10px;min-width:0;transition:border-color 150ms ease}
+      #agy-custom-models-section select,#agy-modal-overlay select{color-scheme:dark;background-color:#16161d;color:#fafafa}
+      #agy-custom-models-section option,#agy-modal-overlay option{color-scheme:dark;background-color:#16161d;color:#fafafa}
+      #agy-custom-models-section optgroup,#agy-modal-overlay optgroup{color-scheme:dark;background-color:#111119;color:#94a3b8}
+      #agy-custom-models-section option:checked,#agy-modal-overlay option:checked{background-color:#164e63;color:#fafafa}
       #agy-custom-models-section input:focus,#agy-modal-overlay input:focus,#agy-modal-overlay select:focus,#agy-modal-overlay textarea:focus{border-color:var(--kit-accent)}
       #agy-modal-overlay textarea{font-family:ui-monospace,monospace;resize:vertical}#agy-modal-overlay input[type=checkbox]{width:auto;accent-color:var(--kit-accent)}
       #agy-modal-overlay{position:fixed;inset:0;z-index:999999;background:rgba(5,5,7,0.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px}

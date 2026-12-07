@@ -61,6 +61,26 @@
   --shadowLg: 0 16px 40px rgba(15,23,42,0.14);
 }
 
+/* Native select popups are rendered by the OS on Windows/Electron. Force a
+   dark color-scheme plus explicit popup colors so options stay legible. */
+:root:not([data-theme="light"]) { color-scheme: dark; }
+[data-theme="light"] { color-scheme: light; }
+select, select option, select optgroup {
+  color-scheme: dark;
+  background-color: #111115;
+  color: #f1f5f9;
+}
+select optgroup { color: #94a3b8; }
+select option:checked, select option:hover { background-color: #164e63; color: #f1f5f9; }
+[data-theme="light"] select,
+[data-theme="light"] select option,
+[data-theme="light"] select optgroup {
+  color-scheme: light;
+  background-color: #ffffff;
+  color: #0f172a;
+}
+[data-theme="light"] select optgroup { color: #475569; }
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

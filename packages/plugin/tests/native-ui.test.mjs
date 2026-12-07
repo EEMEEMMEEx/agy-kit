@@ -407,7 +407,7 @@ test('renderRoot does not repeatedly call insertBefore when before equals existi
   p.context.__agyPowertools.dispose();
 });
 
-test('Powertools sidebar entry repositions after /customizations once /customizations mounts later', () => {
+test('Agy Kit sidebar entry repositions after /customizations once /customizations mounts later', () => {
   const p = page(true);
   const children = [];
   const syncSiblings = () => {
@@ -450,7 +450,7 @@ test('Powertools sidebar entry repositions after /customizations once /customiza
   assert.equal(children.length, 2);
   assert.equal(children[1].dataset.agyPowertoolsRoot, 'management');
 
-  // Now native React mounts Automations and Customizations after Powertools
+  // Now native React mounts Automations and Customizations after Agy Kit
   const automations = { id: 'auto', isConnected: true, parentElement: navContainer, nextSibling: null };
   custLink = { id: 'cust', isConnected: true, parentElement: navContainer, nextSibling: null };
   children.push(automations, custLink);
@@ -469,7 +469,7 @@ test('Powertools sidebar entry repositions after /customizations once /customiza
   assert.equal(children.find(c => c.dataset?.agyPowertoolsRoot === 'management')?.isConnected, false);
 });
 
-test('Powertools sidebar entry and running group mount into sidebar-navigation-items when /customizations is wrapped in a plugin row (Issue #338)', () => {
+test('Agy Kit sidebar entry and running group mount into sidebar-navigation-items when /customizations is wrapped in a plugin row (Issue #338)', () => {
   const p = page(true);
   const children = [];
   const rowChildren = [];
@@ -2897,8 +2897,8 @@ test('auto-check update banner shows one-click update/dismiss and optional autoI
   let runningIds = ['busy-conv-1'];
   let remoteReply = {
     status: 'available',
-    version: '2.98.0',
-    releaseUrl: 'https://github.com/WhiteBr1ck/agy-powertools/releases/tag/v2.98.0',
+    version: '1.98.0',
+    releaseUrl: 'https://github.com/EEMEEMMEEx/agy-kit/releases/tag/v1.98.0',
     notes: '## 中文说明\n- **体验优化**：新增低频自动查更新与轻量提醒',
     canInstall: true,
     dismissedVersion: '',
@@ -2967,7 +2967,7 @@ test('auto-check update banner shows one-click update/dismiss and optional autoI
       else if (msg.method === 'update.autoCheck') ctx.__agyPowertoolsReceive(msg.id, { ...remoteReply });
       else if (msg.method === 'update.dismiss') { remoteReply.dismissedVersion = msg.version; ctx.__agyPowertoolsReceive(msg.id, { ...remoteReply }); }
       else if (msg.method === 'update.install') ctx.__agyPowertoolsReceive(msg.id, { status: 'preparing', version: msg.version });
-      else if (msg.method === 'update.status') ctx.__agyPowertoolsReceive(msg.id, { status: 'completed', version: '2.98.0' });
+      else if (msg.method === 'update.status') ctx.__agyPowertoolsReceive(msg.id, { status: 'completed', version: '1.98.0' });
       else ctx.__agyPowertoolsReceive(msg.id, {});
     },
     MutationObserver: class { observe() {} disconnect() {} },
@@ -3004,11 +3004,11 @@ test('auto-check update banner shows one-click update/dismiss and optional autoI
   // Clicking dismiss persists update.dismiss and removes banner
   for (const fn of dismissBtn.listeners.get('click') || []) fn();
   await new Promise(r => setImmediate(r));
-  assert.equal(calls.some(c => c.method === 'update.dismiss' && c.version === '2.98.0'), true);
+  assert.equal(calls.some(c => c.method === 'update.dismiss' && c.version === '1.98.0'), true);
   assert.equal(banner.isConnected, false);
 
   // New version arrives + autoInstallUpdates enabled -> waits while runningIds non-empty, then auto-installs once idle
-  remoteReply = { ...remoteReply, version: '2.99.0', dismissedVersion: '' };
+  remoteReply = { ...remoteReply, version: '1.99.0', dismissedVersion: '' };
   await capturedEnv.change({ autoInstallUpdates: true });
   await capturedEnv.checkForUpdateNotice({ force: true });
   assert.equal(calls.some(c => c.method === 'update.install'), false, 'must wait while a turn is running');
@@ -3018,7 +3018,7 @@ test('auto-check update banner shows one-click update/dismiss and optional autoI
   mainPoll.fn();
   await new Promise(r => setImmediate(r));
   await new Promise(r => setImmediate(r));
-  assert.equal(calls.some(c => c.method === 'update.install' && c.version === '2.99.0'), true);
+  assert.equal(calls.some(c => c.method === 'update.install' && c.version === '1.99.0'), true);
 
   ctx.__agyPowertools.dispose();
 });
@@ -4492,7 +4492,7 @@ test('overview native title tooltips preserve original English key across langua
   detachableRow.setAttribute('title', 'Background Tasks');
   const freshRow = makeEl('div');
   freshRow.setAttribute('title', 'Overview');
-  // Bug 2 fixture: untouched element hovered while Powertools is disabled
+  // Bug 2 fixture: untouched element hovered while Agy Kit is disabled
   const disabledRow = makeEl('div');
   disabledRow.setAttribute('title', 'Side Questions');
   // P2 #5 fixture: Overview rows named Folders / Preview must NOT be mistranslated on hover via tAttr
@@ -4615,7 +4615,7 @@ test('overview native title tooltips preserve original English key across langua
   // Re-marking isConnected=true after pruning proves detachableRow was already deleted from promotedNativeTitles
   detachableRow.isConnected = true;
 
-  // Bug 2 check: disabling Powertools restores all connected promoted titles immediately and stops promoting new hovers
+  // Bug 2 check: disabling Agy Kit restores all connected promoted titles immediately and stops promoting new hovers
   await env.change({ enabled: false });
   assert.equal(preTranslatedRow.getAttribute('title'), 'Modified Files');
   assert.equal(preTranslatedRow.hasAttribute('data-pt-tip'), false);
@@ -4771,9 +4771,9 @@ test('About panel surfaces update.install error message when request rejects (Is
     t: s => s,
     version: '2.16.10',
     defaults: { enabled: true, language: 'en' },
-    project: { name: 'Agy Powertools', githubUrl: 'https://github.com/whitzard0421/agy-powertools', subscriptionUrl: '' },
+    project: { name: 'Agy Kit', githubUrl: 'https://github.com/EEMEEMMEEx/agy-kit', subscriptionUrl: '' },
     options: () => ({ enabled: true, language: 'en' }),
-    updateNotice: () => ({ status: 'available', version: '2.16.11', canInstall: true, releaseUrl: 'https://github.com/whitzard0421/agy-powertools/releases/tag/v2.16.11' }),
+    updateNotice: () => ({ status: 'available', version: '2.16.11', canInstall: true, releaseUrl: 'https://github.com/EEMEEMMEEx/agy-kit/releases/tag/v2.16.11' }),
     updateInstallState: () => ({ status: 'idle' }),
     consumeExpandUpdateNotes: () => false,
     consumeScrollToAbout: () => false,
@@ -5238,7 +5238,7 @@ test('PR #102 & macOS direct-launch RPCs: native-host guards quota attribution a
       accountsStore: fakeAccounts,
       macLauncher: {
         inspect: opts => { macCalls.push({ fn: 'inspect', opts }); return { supported: true, exists: false, cliCommand: 'node launch' }; },
-        create: opts => { macCalls.push({ fn: 'create', opts }); return { ok: true, exists: true, appPath: '/Users/demo/Applications/Antigravity (Powertools).app' }; },
+        create: opts => { macCalls.push({ fn: 'create', opts }); return { ok: true, exists: true, appPath: '/Users/demo/Applications/Antigravity (Agy Kit).app' }; },
         remove: opts => { macCalls.push({ fn: 'remove', opts }); return { ok: true, removed: true, exists: false }; },
         reveal: opts => { macCalls.push({ fn: 'reveal', opts }); return { ok: true, revealed: true }; }
       },
@@ -5407,7 +5407,7 @@ test('Settings macDirectLauncher row renders only on macOS, toggles Create vs Re
       version: '2.16.11',
       platform,
       defaults: { enabled: true, language },
-      project: { name: 'Agy Powertools', githubUrl: '', subscriptionUrl: '' },
+      project: { name: 'Agy Kit', githubUrl: '', subscriptionUrl: '' },
       options: () => ({ enabled: true, language, macAutoRelaunch: true }),
       state: () => ({ contextWindow: { maxTokens: 1000000 } }),
       settingsError: () => '',
@@ -7624,7 +7624,7 @@ test('Settings Advanced 6th category tab renders inline Beta tags, dropdowns, cu
   assert.match(collectText(findById(tree, 'agy-setting-row-betaThinkingTranslate')), /思维过程翻译.*\(Beta\)/);
   assert.match(collectText(findById(tree, 'agy-setting-row-betaSidebarTitleTranslate')), /新会话标题自动翻译.*\(Beta\)/);
   assert.match(collectText(findById(tree, 'agy-setting-row-betaComposerPredict')), /输入框意图预测.*\(Beta\)/);
-  assert.match(collectText(findById(tree, 'agy-setting-row-externalSubagents')), /子智能体 \(Powertools\).*\(Beta\)/);
+  assert.match(collectText(findById(tree, 'agy-setting-row-externalSubagents')), /子智能体 \(Agy Kit\).*\(Beta\)/);
   assert.match(collectText(findById(tree, 'agy-setting-row-betaComposerPredict')), /空闲且输入框为空时在行内显示续写建议，按 Tab 采纳；需在下方配置自定义 AI 模型。/);
   assert.ok(findById(tree, 'agy-ai-providers-section'));
   assert.ok(findById(tree, 'agy-ai-provider-add'));
@@ -7928,7 +7928,7 @@ test('MultiDeviceSyncSection skips loadSyncStatus while disabled, loads on deman
     version: '2.17.2',
     platform: 'win32',
     defaults: { enabled: true, language: 'fr' },
-    project: { name: 'Agy Powertools', githubUrl: '', subscriptionUrl: '' },
+    project: { name: 'Agy Kit', githubUrl: '', subscriptionUrl: '' },
     options: () => opts,
     dashboard: () => dashboardData,
     state: () => ({ contextWindow: { maxTokens: 1000000 } }),
@@ -11707,7 +11707,7 @@ test('Issue #205: progressOrb sub-toggle nests under Task Progress in Settings a
     t: s => s,
     version: '2.19.2',
     defaults: opts,
-    project: { name: 'Agy Powertools', githubUrl: 'https://github.com/whitzard0421/agy-powertools', subscriptionUrl: '' },
+    project: { name: 'Agy Kit', githubUrl: 'https://github.com/EEMEEMMEEx/agy-kit', subscriptionUrl: '' },
     options: () => opts,
     settingsError: () => '',
     state: () => sampleState,
@@ -12210,7 +12210,7 @@ test('Overview model statistics table displays Avg TTFT column after Cost with b
     version: '2.19.5',
     platform: 'linux',
     defaults: { enabled: true, language: 'en' },
-    project: { name: 'Agy Powertools', githubUrl: '', subscriptionUrl: '' },
+    project: { name: 'Agy Kit', githubUrl: '', subscriptionUrl: '' },
     options: () => ({ enabled: true, language: lang, overviewRange: 'today' }),
     dashboard: () => dashboardData,
     state: () => null,

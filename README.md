@@ -4,7 +4,7 @@
 
 # agy-kit
 
-Unified Antigravity toolkit consolidating **agy-powertools** (native Antigravity plugin, sidecar UI, CDP telemetry, session branching) and **antigravity-add-model** (Electron `app.asar` patcher, local proxy, optional model gateway, IDE/MCP integration) under one CLI, one design system, and one release pipeline.
+Unified Antigravity toolkit providing a native plugin UI, authenticated control-center sidecar, CDP telemetry, session branching, an Electron `app.asar` patcher, a local proxy, and an optional model gateway under one CLI, one design system, and one release pipeline. It replaces the legacy **agy-powertools** and **antigravity-add-model** projects.
 
 ## Requirements
 
@@ -20,7 +20,7 @@ Downloads the latest verified GitHub Release archive, validates `SHA256SUMS.txt`
 ```powershell
 irm https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.ps1 | iex
 # Pin version or pass arguments:
-$env:AGY_KIT_VERSION='v1.6.0'; $env:AGY_KIT_ARGS='--all'; irm https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.ps1 | iex
+$env:AGY_KIT_VERSION='v1.11.2'; $env:AGY_KIT_ARGS='--all'; irm https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.ps1 | iex
 # Uninstall:
 $env:AGY_KIT_MODE='Uninstall'; irm https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.ps1 | iex
 ```
@@ -29,7 +29,7 @@ $env:AGY_KIT_MODE='Uninstall'; irm https://raw.githubusercontent.com/EEMEEMMEEx/
 ```sh
 curl -fsSL https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.sh | sh
 # Pin version or pass arguments:
-AGY_KIT_VERSION=v1.6.0 curl -fsSL https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.sh | sh -s -- --all
+AGY_KIT_VERSION=v1.11.2 curl -fsSL https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.sh | sh -s -- --all
 # Uninstall:
 curl -fsSL https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.sh | sh -s -- --uninstall --all
 ```

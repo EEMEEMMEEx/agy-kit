@@ -18,6 +18,25 @@ test('release version sync passes across owned workspace manifests', () => {
   assert.deepEqual(res.mismatches, []);
 });
 
+test('plugin About version and update endpoint resolve from the agy-kit repository', () => {
+  const rootDir = getRootDir();
+  const read = (rel) => fs.readFileSync(path.join(rootDir, rel), 'utf8');
+  const version = JSON.parse(read('package.json')).version;
+  const pluginPkg = JSON.parse(read('packages/plugin/package.json'));
+  const pluginJson = JSON.parse(read('packages/plugin/plugin.json'));
+  const project = JSON.parse(read('packages/plugin/project.json'));
+  const sidecar = JSON.parse(read('packages/plugin/sidecars/inspector/sidecar.json'));
+
+  assert.equal(pluginPkg.version, version);
+  assert.equal(pluginJson.version, version);
+  assert.equal(pluginJson.displayName, 'Agy Kit');
+  assert.equal(project.name, 'Agy Kit');
+  assert.equal(project.githubUrl, 'https://github.com/EEMEEMMEEx/agy-kit');
+  assert.equal(sidecar.env.AGY_POWERTOOLS_VERSION, version);
+  assert.match(read('packages/plugin/lib/native-ui.js'), new RegExp(`const version = '${version}';`));
+  assert.match(read('packages/plugin/lib/native-client.js'), new RegExp(`const version='${version}';`));
+});
+
 test('buildReleaseManifest writes valid checksums for installers and CLI', () => {
   const tmpOut = path.join(os.tmpdir(), `agy-kit-manifest-${process.pid}.json`);
   const { outPath, manifest } = buildReleaseManifest(undefined, tmpOut);
@@ -85,5 +104,61 @@ test('one-liner installers pass syntax checks and enforce SHA-256 verification',
     );
   } else {
     execFileSync('sh', ['-n', path.join(rootDir, 'install.sh')], { stdio: 'pipe' });
+  }
+});
+
+test('patcher runtime dependencies (@electron/asar, typescript) are declared for production installs', () => {
+  const rootDir = getRootDir();
+  const patcherPkg = JSON.parse(
+    fs.readFileSync(path.join(rootDir, 'packages', 'patcher', 'package.json'), 'utf8'),
+  );
+  const lockfile = JSON.parse(fs.readFileSync(path.join(rootDir, 'package-lock.json'), 'utf8'));
+
+  for (const dep of ['@electron/asar', 'typescript']) {
+    assert.ok(patcherPkg.dependencies?.[dep], `${dep} must be in packages/patcher dependencies`);
+    assert.equal(patcherPkg.devDependencies?.[dep], undefined, `${dep} must not remain in devDependencies`);
+    const lockEntry =
+      lockfile.packages?.[`packages/patcher/node_modules/${dep}`] ?? lockfile.packages?.[`node_modules/${dep}`];
+    assert.ok(lockEntry, `${dep} must exist in root package-lock.json`);
+    assert.notEqual(lockEntry.dev, true, `${dep} must not be marked dev-only in package-lock.json`);
+  }
+});
+
+test('install.ps1 handles CLI flags without colliding with Mode ValidateSet', { skip: process.platform !== 'win32' }, () => {
+  const rootDir = getRootDir();
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-kit-ps1-'));
+  try {
+    fs.copyFileSync(path.join(rootDir, 'install.ps1'), path.join(tmpDir, 'install.ps1'));
+    const stubCliDir = path.join(tmpDir, 'packages', 'cli', 'bin');
+    fs.mkdirSync(stubCliDir, { recursive: true });
+    fs.writeFileSync(
+      path.join(stubCliDir, 'agy-kit.mjs'),
+      'process.stdout.write(JSON.stringify(process.argv.slice(2)));\n',
+    );
+
+    const runPs1 = (command) =>
+      JSON.parse(
+        execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', command], {
+          cwd: tmpDir,
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'pipe'],
+        }).trim(),
+      );
+
+    assert.deepEqual(runPs1('.\\install.ps1 --all'), ['install', '--all']);
+    assert.deepEqual(runPs1('.\\install.ps1 --plugin --patch'), ['install', '--plugin', '--patch']);
+    assert.deepEqual(runPs1('.\\install.ps1 -Mode Uninstall --all'), ['uninstall', '--all']);
+    assert.deepEqual(runPs1('.\\install.ps1 Uninstall --all'), ['uninstall', '--all']);
+    assert.deepEqual(runPs1('.\\install.ps1 --uninstall --all'), ['uninstall', '--all']);
+
+    assert.throws(() => {
+      execFileSync(
+        'powershell',
+        ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', '.\\install.ps1 -Mode Invalid --all'],
+        { cwd: tmpDir, stdio: 'pipe' },
+      );
+    });
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });

@@ -377,6 +377,17 @@ describe('custom model settings in the preserved vendor preload', () => {
     expect(f.document.getElementById('agy-modal-overlay')).toBeNull();
   });
 
+  it('renders native selects with dark color-scheme and high-contrast option popups', async () => {
+    const f = await fixture();
+    await f.click('Add model');
+    const css = f.document.getElementById('agy-manager-style')!.textContent || '';
+    expect(css).toMatch(/#agy-custom-models-section,#agy-modal-overlay\{[^}]*color-scheme:dark/);
+    expect(css).toMatch(/#agy-modal-overlay select\{color-scheme:dark;background-color:#16161d;color:#fafafa\}/);
+    expect(css).toMatch(/#agy-modal-overlay option\{color-scheme:dark;background-color:#16161d;color:#fafafa\}/);
+    expect(css).toMatch(/#agy-modal-overlay optgroup\{color-scheme:dark;background-color:#111119;color:#94a3b8\}/);
+    expect(f.document.getElementById('agy-provider')?.tagName).toBe('SELECT');
+  });
+
   it('explains when a model has no available native picker identity', async () => {
     const f = await fixture(undefined, [{ ...model, nativePickerAvailable: false }]);
     expect(f.document.getElementById('agy-custom-models-content')!.textContent).toContain(

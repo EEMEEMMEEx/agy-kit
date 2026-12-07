@@ -1700,7 +1700,7 @@ test('Issue #289: executionState tags /btw side questions separately from real s
 });
 
 
-test('auto-commit sends bypass Powertools overrides and stay out of conversation activity', async () => {
+test('auto-commit sends bypass Agy Kit overrides and stay out of conversation activity', async () => {
   const calls = [];
   const nativeResult = Promise.resolve('sent');
   const base = Object.freeze({ checkpointConfig: { maxTokenLimit: 42 } });

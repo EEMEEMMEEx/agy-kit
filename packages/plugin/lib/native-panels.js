@@ -1037,7 +1037,7 @@
     }
     function Tabs({value,onChange,items,testId}){
       const indicatorRef=useTabIndicator(value);
-      return h('nav',{ref:indicatorRef,className:'agy-pill pt-tabs','aria-label':'Powertools','data-testid':testId},
+      return h('nav',{ref:indicatorRef,className:'agy-pill pt-tabs','aria-label':'Agy Kit','data-testid':testId},
         ...items.map(([key,label],index)=>h('button',{
           key,type:'button',className:'agy-pill pt-tab',
           'aria-current':value===key?'page':undefined,
@@ -1526,7 +1526,7 @@
       const retryTip=typeof p.retryError==='string'?p.retryError.trim():'';
       const titleTip=retryTip&&retryTip!==String(headline||'').trim()?retryTip:undefined;
       const stallSubText=isStallSuspected?`${text('疑似静默断流','Possible stream stall')} (${formatClock(liveSilentMs)})`:'';
-      const stallTip=isStallSuspected?text('超过 90 秒未检测到新输出或步骤推进，可能是长思考或上游代理静默断流；插件不会自动中断原生请求，可按需手动停止重试。','No new output or step progress detected for over 90s; may be long thinking or an upstream stream drop. Powertools never auto-cancels native requests; stop and retry manually if needed.'):'';
+      const stallTip=isStallSuspected?text('超过 90 秒未检测到新输出或步骤推进，可能是长思考或上游代理静默断流；插件不会自动中断原生请求，可按需手动停止重试。','No new output or step progress detected for over 90s; may be long thinking or an upstream stream drop. Agy Kit never auto-cancels native requests; stop and retry manually if needed.'):'';
       const subText=status==='running'&&p.phase==='retrying'&&retryReason?retryReason:stallSubText;
       const subTip=status==='running'&&p.phase==='retrying'&&retryReason?(p.retryError||subText):(stallTip||subText);
       const shortLive=p.phase==='waiting'?text('等待确认','Approval'):p.phase==='retrying'?text('重试中','Retrying'):isStallSuspected?text('疑似断流','Possible stall'):p.phase==='subagent'?text('子智能体','Subagent'):p.phase==='background'?text('后台任务','Background'):stateLabel;
@@ -2191,7 +2191,7 @@
       return renderOverviewSection({
         testId:'agy-external-overview-panel',
         toggleTestId:'agy-external-overview-toggle',
-        title:text('子智能体 (Powertools)','Subagents (Powertools)'),
+        title:text('子智能体 (Agy Kit)','Subagents (Agy Kit)'),
         badge:String(items.length),
         badgeTone:hasRunning?'active':undefined,
         open,
@@ -2937,7 +2937,7 @@
       const turns=Array.isArray(session?.turns)?session.turns:[];
       const isLoadingDetail=!selectedDetail&&Boolean(selectedSummary)&&turns.length===0;
       const modelLabel=subagentModelLabel(session);
-      const roleTitle=String(session?.role||'').trim()||modelLabel||text('子智能体 (Powertools)','Subagents (Powertools)');
+      const roleTitle=String(session?.role||'').trim()||modelLabel||text('子智能体 (Agy Kit)','Subagents (Agy Kit)');
       const effortLabel=typeof session?.reasoningEffort==='string'?session.reasoningEffort.trim():'';
       const serviceTierLabel=codexServiceTierToken(session?.serviceTier);
       const resumeCmd=typeof session?.resumeCommand==='string'?session.resumeCommand.trim():'';
@@ -3690,7 +3690,7 @@
           matched=mergeExternalWorkerItems(globalSeed.active,globalSeed.recent).find(w=>String(w?.sessionId||'')===targetSid)||null;
         }
       }
-      const title=String(meta.role||matched?.role||matched?.model||text('子智能体 (Powertools)','Subagents (Powertools)')).trim();
+      const title=String(meta.role||matched?.role||matched?.model||text('子智能体 (Agy Kit)','Subagents (Agy Kit)')).trim();
       const status=String(matched?.status||(!hasLiveScope&&meta.status)||'completed');
       const closeLabel=text('关闭面板','Close pane');
       return h('div',{
@@ -4767,7 +4767,7 @@
             :text(`即将从 ${display(active)} 切换到 ${display(target)}。`,`Switch from ${display(active)} to ${display(target)}.`)),
           runningTurn&&h('div',{className:'pt-acct-warn-box','data-testid':'agy-switch-running-warning'},icon('warning',16,{style:{flexShrink:0,marginTop:2,color:'var(--warning)'}}),h('span',null,text('当前或后台仍有会话正在执行，切换账号会中断进行中的生成。建议等待完成或先停止后再切换。','An active or background conversation is still running. Switching accounts will interrupt in-progress generation.'))),
           h('div',{className:'pt-muted',style:{lineHeight:1.5}},isRemoteSsh
-            ?text(`切换会停止远端 ${hostLabel} 上共享这份凭据的 language_server，其他共享凭据的 SSH 窗口也可能中断。凭据更新后会尝试重连当前窗口，聊天记录会保留。`,`Switching stops language servers that share this credential on ${hostLabel} and can interrupt their SSH windows. After updating the credential, Powertools will try to reconnect this window. Chats are preserved.`)
+            ?text(`切换会停止远端 ${hostLabel} 上共享这份凭据的 language_server，其他共享凭据的 SSH 窗口也可能中断。凭据更新后会尝试重连当前窗口，聊天记录会保留。`,`Switching stops language servers that share this credential on ${hostLabel} and can interrupt their SSH windows. After updating the credential, Agy Kit will try to reconnect this window. Chats are preserved.`)
             :text('切换账号会写入目标账号的本地系统凭据并自动重启 Antigravity 生效，本地历史聊天记录会自动保留。','Switching updates the local system credential and automatically relaunches Antigravity while preserving local chats.')),
           error&&h('div',{role:'alert',className:'text-error',style:{fontSize:12}},error),
           h('div',{style:{display:'flex',justifyContent:'flex-end',gap:8,paddingTop:4}},
@@ -5238,7 +5238,7 @@
       const channel=opts.updateChannel==='beta'?'beta':'stable';
       const notice=env.updateNotice?.()||null;
       const noticeForChannel=notice&&(!notice.channel||notice.channel===channel)?notice:null;
-      const project=env.project||{name:'Agy Powertools'},[busy,setBusy]=R.useState(false),[result,setResult]=R.useState(()=>noticeForChannel?.status==='available'?noticeForChannel:null),[resultChannel,setResultChannel]=R.useState(channel),[installState,setInstallState]=R.useState(()=>env.updateInstallState?.()||{status:'idle'}),[refreshHint,setRefreshHint]=R.useState('');
+      const project=env.project||{name:'Agy Kit'},[busy,setBusy]=R.useState(false),[result,setResult]=R.useState(()=>noticeForChannel?.status==='available'?noticeForChannel:null),[resultChannel,setResultChannel]=R.useState(channel),[installState,setInstallState]=R.useState(()=>env.updateInstallState?.()||{status:'idle'}),[refreshHint,setRefreshHint]=R.useState('');
       const [notesExpanded]=R.useState(()=>Boolean(env.consumeExpandUpdateNotes?.()));
       const [localizedMap,setLocalizedMap]=R.useState({});
       const resultForChannel=result&&result.status!=='idle'&&resultChannel===channel&&(!result.channel||result.channel===channel)?result:null;
@@ -5811,7 +5811,7 @@
       };
       const buildPromptText=()=>{
         const parts=[
-          'Configure Agy Powertools multi-device usage sync on this machine.',
+          'Configure Agy Kit multi-device usage sync on this machine.',
           'First read ~/.gemini/config/plugins/agy-powertools/docs/SYNC_AGENT.md (or docs/SYNC_AGENT.md in the repo).',
           'Then run ~/.gemini/config/plugins/agy-powertools/scripts/sync.mjs init --enable'
         ];
@@ -6077,7 +6077,7 @@
         const targetPath=cssPath||'~/.gemini/antigravity/plugin_data/agy-powertools/custom.css';
         if(lang!=='zh-CN'&&lang!=='zh-TW'){
           return [
-            'Help me customize my Antigravity UI by editing the Agy Powertools custom CSS file.',
+            'Help me customize my Antigravity UI by editing the Agy Kit custom CSS file.',
             `Target file (preserved across plugin updates, hot-reloads automatically within ~4s without restart, max 256 KB): ${targetPath}`,
             'Reference guide (stable DOM selectors & recipes): ~/.gemini/config/plugins/agy-powertools/docs/CUSTOM_CSS_AGENT.md',
             'Common stable selectors:',
@@ -6085,13 +6085,13 @@
             '- Model selector menu: [data-testid="model-selector-panel"]',
             '- Composer card: .surface-composer-card',
             '- User message bubble: [data-testid="user-input-step"]',
-            '- Powertools dashboard: [data-agy-management-page]',
+            '- Agy Kit dashboard: [data-agy-management-page]',
             'Please read the existing custom.css first, keep my existing rules intact unless requested otherwise, add concise commented CSS, and verify it does not break Settings or core controls.',
             'My UI customization request:'
           ].join('\n');
         }
         const zhPrompt=[
-          '请帮我通过编辑 Agy Powertools 的自定义样式文件来调整 Antigravity 界面。',
+          '请帮我通过编辑 Agy Kit 的自定义样式文件来调整 Antigravity 界面。',
           `目标文件（更新插件不会被覆盖，保存后约 4 秒内自动热生效、无需重启，上限 256 KB）：${targetPath}`,
           '选择器速查与参考文档：~/.gemini/config/plugins/agy-powertools/docs/CUSTOM_CSS_AGENT.md',
           '常用稳定 DOM 选择器参考：',
@@ -6099,7 +6099,7 @@
           '- 模型选择菜单：[data-testid="model-selector-panel"]',
           '- 对话输入框卡片：.surface-composer-card',
           '- 用户消息气泡：[data-testid="user-input-step"]',
-          '- Powertools 管理页：[data-agy-management-page]',
+          '- Agy Kit 管理页：[data-agy-management-page]',
           '请先读取现有的 custom.css，保留我已有规则，按需求补充简洁带注释的 CSS，注意不要遮挡设置页或核心交互按钮。',
           '我的界面调整需求是：'
         ].join('\n');
@@ -6164,7 +6164,7 @@
               h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:saving||overLimit||!dirty,'data-testid':'agy-custom-css-save',onClick:()=>{void handleSave(draft);}},saving?text('保存中…','Saving…'):cssEnabled&&options.enabled!==false?text('保存并应用','Save & apply'):text('保存','Save')))),
           feedback&&h('div',{role:feedback.tone==='error'?'alert':'status',className:'pt-muted',style:feedback.tone==='error'?{color:'var(--error)'}:undefined,'data-testid':'agy-custom-css-feedback'},feedback.text),
           h('div',{className:'pt-css-hint','data-testid':'agy-custom-css-safety-hint'},
-            text('恢复提示：请勿隐藏 [data-agy-management-page]。若规则意外隐藏了设置页，可清空或删除 Powertools 数据目录中的 custom.css，或通过 Sidecar 关闭恢复。','Recovery tip: avoid hiding [data-agy-management-page]. If a rule hides Settings, clear or delete custom.css in the Powertools data folder, or disable via Sidecar.')))
+            text('恢复提示：请勿隐藏 [data-agy-management-page]。若规则意外隐藏了设置页，可清空或删除 Agy Kit 数据目录中的 custom.css，或通过 Sidecar 关闭恢复。','Recovery tip: avoid hiding [data-agy-management-page]. If a rule hides Settings, clear or delete custom.css in the Agy Kit data folder, or disable via Sidecar.')))
       ];
     }
     function MacDirectLauncherSetting(){
@@ -6181,7 +6181,7 @@
         setBusy('create');setFeedback(null);
         try{
           await env.createMacDirectLauncher();
-          setFeedback({tone:'ok',text:text('已创建 ~/Applications/Antigravity (Powertools).app，现在可从 Spotlight 或 Launchpad 一次直启。','Created ~/Applications/Antigravity (Powertools).app. Launch directly from Spotlight or Launchpad.')});
+          setFeedback({tone:'ok',text:text('已创建 ~/Applications/Antigravity (Agy Kit).app，现在可从 Spotlight 或 Launchpad 一次直启。','Created ~/Applications/Antigravity (Agy Kit).app. Launch directly from Spotlight or Launchpad.')});
         }catch(error){
           setFeedback({tone:'error',text:error?.message||text('创建启动图标失败，请确认已安装 Antigravity.app。','Failed to create launcher app. Ensure Antigravity.app is installed.')});
         }finally{setBusy('');}
@@ -6191,7 +6191,7 @@
         setBusy('remove');setFeedback(null);
         try{
           await env.removeMacDirectLauncher();
-          setFeedback({tone:'ok',text:text('已删除 ~/Applications/Antigravity (Powertools).app。','Deleted ~/Applications/Antigravity (Powertools).app.')});
+          setFeedback({tone:'ok',text:text('已删除 ~/Applications/Antigravity (Agy Kit).app。','Deleted ~/Applications/Antigravity (Agy Kit).app.')});
         }catch(error){
           setFeedback({tone:'error',text:error?.message||text('删除启动图标失败。','Failed to delete launcher app.')});
         }finally{setBusy('');}
@@ -6228,7 +6228,7 @@
       },feedback.text):null;
       return h(UP,{
         label:text('macOS 一次直启图标','macOS direct-launch app'),
-        description:text('在 ~/Applications 生成直启图标，从 Spotlight/Launchpad 一次直启（固定到 Dock 运行时会出现第二个原版图标，删除即可移除）。','Create ~/Applications/Antigravity (Powertools).app to launch from Spotlight or Launchpad in one step (Dock pinning shows a second running icon; delete to remove cleanly).'),
+        description:text('在 ~/Applications 生成直启图标，从 Spotlight/Launchpad 一次直启（固定到 Dock 运行时会出现第二个原版图标，删除即可移除）。','Create ~/Applications/Antigravity (Agy Kit).app to launch from Spotlight or Launchpad in one step (Dock pinning shows a second running icon; delete to remove cleanly).'),
         'data-testid':'agy-setting-row-macDirectLauncher',
         extraContent:feedbackEl,
         rightElement:h('div',{style:{display:'inline-flex',alignItems:'center',gap:6,flexWrap:'wrap',justifyContent:'flex-end'}},
@@ -6272,7 +6272,7 @@
         setBusy('create');setFeedback(null);
         try{
           await env.createWindowsDirectLauncher();
-          setFeedback({tone:'ok',text:text('已在桌面创建 Antigravity (Powertools).lnk，双击即可直接启动并应用当前代理配置。','Created Antigravity (Powertools).lnk on your Desktop. Double-click to launch directly with your proxy settings.')});
+          setFeedback({tone:'ok',text:text('已在桌面创建 Antigravity (Agy Kit).lnk，双击即可直接启动并应用当前代理配置。','Created Antigravity (Agy Kit).lnk on your Desktop. Double-click to launch directly with your proxy settings.')});
         }catch(error){
           setFeedback({tone:'error',text:error?.message||text('创建桌面快捷方式失败，请确认已安装 Antigravity 与 Node.js。','Failed to create desktop shortcut. Ensure Antigravity and Node.js are installed.')});
         }finally{setBusy('');}
@@ -6282,7 +6282,7 @@
         setBusy('remove');setFeedback(null);
         try{
           await env.removeWindowsDirectLauncher();
-          setFeedback({tone:'ok',text:text('已删除桌面快捷方式 Antigravity (Powertools).lnk。','Deleted desktop shortcut Antigravity (Powertools).lnk.')});
+          setFeedback({tone:'ok',text:text('已删除桌面快捷方式 Antigravity (Agy Kit).lnk。','Deleted desktop shortcut Antigravity (Agy Kit).lnk.')});
         }catch(error){
           setFeedback({tone:'error',text:error?.message||text('删除桌面快捷方式失败。','Failed to delete desktop shortcut.')});
         }finally{setBusy('');}
@@ -6319,7 +6319,7 @@
       },feedback.text):null;
       return h(UP,{
         label:text('Windows 一次直启快捷方式','Windows direct-launch shortcut'),
-        description:text('在桌面创建 Antigravity (Powertools).lnk，双击一次直启并直接带入独立代理与调试端口，避免无 TUN 冷启动后再重启。','Create Antigravity (Powertools).lnk on your Desktop to launch directly with application proxy and debug flags in one step, avoiding a cold-start relaunch without TUN.'),
+        description:text('在桌面创建 Antigravity (Agy Kit).lnk，双击一次直启并直接带入独立代理与调试端口，避免无 TUN 冷启动后再重启。','Create Antigravity (Agy Kit).lnk on your Desktop to launch directly with application proxy and debug flags in one step, avoiding a cold-start relaunch without TUN.'),
         'data-testid':'agy-setting-row-windowsDirectLauncher',
         extraContent:feedbackEl,
         rightElement:h('div',{style:{display:'inline-flex',alignItems:'center',gap:6,flexWrap:'wrap',justifyContent:'flex-end'}},
@@ -7264,7 +7264,7 @@
                 selected&&h('span',{className:'pt-perm-check','aria-hidden':true},icon('check',15)));
             })))));
 
-      const sectionLabel=text('子智能体 (Powertools)','Subagents (Powertools)');
+      const sectionLabel=text('子智能体 (Agy Kit)','Subagents (Agy Kit)');
       const sectionDesc=text('开启后允许通过官方 MCP 将本地代码库读写、测试与审查任务委派给本机 Codex 或自定义供应商模型，默认关闭。','Allow delegating local repository read/write, test, and review tasks to local Codex or custom provider models via official MCP; disabled by default.');
 
       return h(R.Fragment,null,
@@ -7512,7 +7512,7 @@
           rightEl));
       const codexQuotaLabel=text('显示本机 Codex 额度','Show local Codex quota');
       const codexQuotaDescription=text('在概览中显示本机 Codex 的 5 小时与周剩余额度。','Show remaining 5-hour and weekly quota for local Codex in Overview.');
-      const enabledRow=toggle('enabled',text('启用 Powertools','Enable Powertools'),text('关闭后暂停所有增强，保留当前设置。','Turn off enhancements and keep your settings.'));
+      const enabledRow=toggle('enabled',text('启用 Agy Kit','Enable Agy Kit'),text('关闭后暂停所有增强，保留当前设置。','Turn off enhancements and keep your settings.'));
       if(!options.enabled){
         return h('div',{className:'pt-stack'},
           env.settingsError()&&h('div',{role:'alert'},env.settingsError()),
@@ -7736,13 +7736,13 @@
           items:[
             {
               id:'enabled',
-              search:[text('启用 Powertools','Enable Powertools'),text('关闭后暂停所有增强，保留当前设置。','Turn off enhancements and keep your settings.'),'Enable Powertools','powertools','enable','disable','启用','开关'],
+              search:[text('启用 Agy Kit','Enable Agy Kit'),text('关闭后暂停所有增强，保留当前设置。','Turn off enhancements and keep your settings.'),'Enable Agy Kit','powertools','enable','disable','启用','开关'],
               render:()=>[enabledRow]
             },
             {
               id:'language',
-              search:[t('语言'),text('切换插件面板与客户端常用原生菜单的显示语言。','Switch display language for Powertools and common native UI menus.'),'Language','language','locale','i18n','语言','中文','英文'],
-              render:()=>[h(UP,{key:'language',label:t('语言'),description:text('切换插件面板与客户端常用原生菜单的显示语言。','Switch display language for Powertools and common native UI menus.'),'data-testid':'agy-setting-row-language',rightElement:h(Select,{value:options.language,onChange:language=>{void env.change({language});},label:'语言',testId:'agy-language-select',items:Object.entries(globalThis.__agyLanguages || {'zh-CN':'简体中文','zh-TW':'繁體中文',en:'English'})})})]
+              search:[t('语言'),text('切换插件面板与客户端常用原生菜单的显示语言。','Switch display language for Agy Kit and common native UI menus.'),'Language','language','locale','i18n','语言','中文','英文'],
+              render:()=>[h(UP,{key:'language',label:t('语言'),description:text('切换插件面板与客户端常用原生菜单的显示语言。','Switch display language for Agy Kit and common native UI menus.'),'data-testid':'agy-setting-row-language',rightElement:h(Select,{value:options.language,onChange:language=>{void env.change({language});},label:'语言',testId:'agy-language-select',items:Object.entries(globalThis.__agyLanguages || {'zh-CN':'简体中文','zh-TW':'繁體中文',en:'English'})})})]
             },
             {
               id:'customFont',
@@ -7769,9 +7769,9 @@
             },
             {
               id:'titlebarQuickPanel',
-              search:[text('标题栏快捷概览','Titlebar quick overview'),text('在右上角标题栏显示 Powertools 快捷入口，无需离开当前会话即可查看与管理。','Show a Powertools quick-overview button in the top-right titlebar without leaving your chat.'),text('快捷入口状态圆点提醒','Titlebar status dot alerts'),text('恢复提醒','Restore alerts'),'Titlebar quick overview','titlebar','quick','popover','alert','标题栏','快捷概览','浮窗','提醒'],
+              search:[text('标题栏快捷概览','Titlebar quick overview'),text('在右上角标题栏显示 Agy Kit 快捷入口，无需离开当前会话即可查看与管理。','Show a Agy Kit quick-overview button in the top-right titlebar without leaving your chat.'),text('快捷入口状态圆点提醒','Titlebar status dot alerts'),text('恢复提醒','Restore alerts'),'Titlebar quick overview','titlebar','quick','popover','alert','标题栏','快捷概览','浮窗','提醒'],
               render:()=>[
-                toggle('titlebarQuickPanel',text('标题栏快捷概览','Titlebar quick overview'),text('在右上角标题栏显示 Powertools 快捷入口，无需离开当前会话即可查看与管理。','Show a Powertools quick-overview button in the top-right titlebar without leaving your chat.')),
+                toggle('titlebarQuickPanel',text('标题栏快捷概览','Titlebar quick overview'),text('在右上角标题栏显示 Agy Kit 快捷入口，无需离开当前会话即可查看与管理。','Show a Agy Kit quick-overview button in the top-right titlebar without leaving your chat.')),
                 options.titlebarQuickPanel&&quickBadgeMuted&&subDrawer('quickBadgeMuted','agy-setting-row-quickBadgeMuted',text('快捷入口状态圆点提醒','Titlebar status dot alerts'),text('已设为不再提醒，低额度或代理待重启时不再显示圆点与浮卡提示。','Muted. Status dot and first-time alert callout are hidden for low quota or pending proxy.'),h(Uy,{variant:'secondary',size:'sm',type:'button','data-testid':'agy-quick-badge-unmute',onClick:()=>{setQuickBadgeMuted(false);setQuickBadgeAck('');}},text('恢复提醒','Restore alerts')))
               ]
             }
@@ -8029,8 +8029,8 @@
             },
             {
               id:'bundledRules',
-              search:[text('内置会话规则','Bundled conversation rules'),text('控制 Powertools 内置规则。重启 Antigravity 后打开新会话以应用更改。','Control the bundled Powertools rules. Restart Antigravity and open a new conversation to apply changes.'),'Bundled conversation rules','rules','AGENTS.md','restart','规则','会话','内置','重启'],
-              render:()=>[toggle('bundledRules',text('内置会话规则','Bundled conversation rules'),text('控制 Powertools 内置规则。重启 Antigravity 后打开新会话以应用更改。','Control the bundled Powertools rules. Restart Antigravity and open a new conversation to apply changes.'))]
+              search:[text('内置会话规则','Bundled conversation rules'),text('控制 Agy Kit 内置规则。重启 Antigravity 后打开新会话以应用更改。','Control the bundled Agy Kit rules. Restart Antigravity and open a new conversation to apply changes.'),'Bundled conversation rules','rules','AGENTS.md','restart','规则','会话','内置','重启'],
+              render:()=>[toggle('bundledRules',text('内置会话规则','Bundled conversation rules'),text('控制 Agy Kit 内置规则。重启 Antigravity 后打开新会话以应用更改。','Control the bundled Agy Kit rules. Restart Antigravity and open a new conversation to apply changes.'))]
             },
             {
               id:'responseBranch',
@@ -8171,7 +8171,7 @@
             },
             {
               id:'macDirectLauncher',
-              search:[text('macOS 一次直启图标','macOS direct-launch app'),text('在 ~/Applications 生成直启图标，从 Spotlight/Launchpad 一次直启（固定到 Dock 运行时会出现第二个原版图标，删除即可移除）。','Create ~/Applications/Antigravity (Powertools).app to launch from Spotlight or Launchpad in one step (Dock pinning shows a second running icon; delete to remove cleanly).'),'macOS direct-launch app','mac','macos','launcher','spotlight','launchpad','dock','icon','直启','图标','启动器'],
+              search:[text('macOS 一次直启图标','macOS direct-launch app'),text('在 ~/Applications 生成直启图标，从 Spotlight/Launchpad 一次直启（固定到 Dock 运行时会出现第二个原版图标，删除即可移除）。','Create ~/Applications/Antigravity (Agy Kit).app to launch from Spotlight or Launchpad in one step (Dock pinning shows a second running icon; delete to remove cleanly).'),'macOS direct-launch app','mac','macos','launcher','spotlight','launchpad','dock','icon','直启','图标','启动器'],
               render:()=>[h(MacDirectLauncherSetting,{key:'macDirectLauncher'})]
             }
           ]
@@ -8351,7 +8351,7 @@
             },
             {
               id:'externalSubagents',
-              search:[text('高级功能','Advanced'),text('辅助与代理','Assistance & agents'),text('子智能体 (Powertools)','Subagents (Powertools)'),text('执行模型','Execution model'),text('推理强度','Reasoning effort'),text('速度档位','Service tier'),text('本机 Codex','Local Codex'),text('工作区权限','Workspace permission'),'Advanced','高级功能','高级','beta','Beta','mcp','codex','subagent','subagents','external','worker','powertools','reasoning','effort','service_tier','serviceTier','tier','priority','fast','flex','ultrafast','agents','assistance','辅助','代理','子智能体','执行模型','推理强度','速度档位','服务档位','极速','工作区权限'],
+              search:[text('高级功能','Advanced'),text('辅助与代理','Assistance & agents'),text('子智能体 (Agy Kit)','Subagents (Agy Kit)'),text('执行模型','Execution model'),text('推理强度','Reasoning effort'),text('速度档位','Service tier'),text('本机 Codex','Local Codex'),text('工作区权限','Workspace permission'),'Advanced','高级功能','高级','beta','Beta','mcp','codex','subagent','subagents','external','worker','powertools','reasoning','effort','service_tier','serviceTier','tier','priority','fast','flex','ultrafast','agents','assistance','辅助','代理','子智能体','执行模型','推理强度','速度档位','服务档位','极速','工作区权限'],
               render:()=>[h(ExternalSubagentsSection,{key:'betaExternalSubagents',options,providersRev,withBetaBadge})]
             }
           ]
@@ -8562,7 +8562,7 @@
       const dashboard=env.dashboard();
       return h('div',{ref:pageRef,className:'pt-page','data-agy-management-page':'','data-testid':'agy-management-page','data-page-tab':enabled?tab:'settings','data-sticky-filter':hasStickyFilter?'true':undefined},
         h('div',{ref:headerWrapRef,className:'pt-header-wrap','data-testid':'agy-management-header'},
-          h('header',{className:'pt-header'},h('h1',null,h('span',{className:'pt-heading-icon','aria-hidden':true},icon('tune',18)),'Powertools'),enabled&&h('div',{className:'pt-toolbar'},
+          h('header',{className:'pt-header'},h('h1',null,h('span',{className:'pt-heading-icon','aria-hidden':true},icon('tune',18)),'Agy Kit'),enabled&&h('div',{className:'pt-toolbar'},
             h(Tabs,{value:tab,onChange:handleTabChange,testId:'agy-page-tabs',items:pageTabs}),
             h(Refresh,{onClick:()=>{void load(true);},busy,testId:'agy-refresh-dashboard'})))),
         h('div',{ref:contentRef,className:'pt-content'},
@@ -8623,7 +8623,7 @@
         },15000);
         return()=>clearInterval(timer);
       },[open]);
-      const triggerLabel=text('Powertools 快捷概览','Powertools quick overview');
+      const triggerLabel=text('Agy Kit 快捷概览','Agy Kit quick overview');
       const H=helpers();
       const readFrac=b=>{const raw=b?.remaining?.case==='remainingFraction'?b.remaining.value:b?.remainingFraction;return typeof raw==='number'&&Number.isFinite(raw)?Math.max(0,Math.min(1,raw)):null;};
       const groupShort=g=>H?.quotaGroupMeta?.(g)?.compactName||(/argon/i.test(g?.displayName||'')?'Argon':/claude|gpt/i.test(g?.displayName||'')?'Claude/GPT':/gemini/i.test(g?.displayName||'')?'Gemini':(g?.displayName||'-'));
@@ -8892,7 +8892,7 @@
           h('div',{className:'pt-qp-head'},
             h('div',{className:'pt-qp-brand'},
               icon('tune',16,{style:{flexShrink:0,color:'var(--primary)'}}),
-              h('span',{className:'pt-qp-title'},'Powertools')),
+              h('span',{className:'pt-qp-title'},'Agy Kit')),
             h('nav',{ref:quickIndicator,className:'pt-qp-tabs','aria-label':triggerLabel,'data-testid':'agy-quick-tabs'},
               ...tabItems.map(([key,label],index)=>h('button',{
                 key,type:'button',className:'pt-qp-tab','aria-current':tab===key?'page':undefined,'data-testid':`agy-quick-tab-${key}`,
@@ -8924,7 +8924,7 @@
         calloutPos?.caretRight!=null&&h('span',{className:'pt-qp-alert-caret','aria-hidden':true,style:{right:calloutPos.caretRight}}),
         h('div',{className:'pt-qp-alert-head'},
           h('span',{className:'pt-qp-tip-dot','data-tone':triggerBadgeTone,'aria-hidden':true}),
-          h('span',null,text('Powertools 状态提醒','Powertools status alert'))),
+          h('span',null,text('Agy Kit 状态提醒','Agy Kit status alert'))),
         h('div',{className:'pt-qp-alert-list'},
           ...badgeReasons.map((r,idx)=>h('div',{key:idx,className:'pt-qp-tip-row','data-tone':r.tone},
             h('span',{className:'pt-qp-tip-dot','data-tone':r.tone,'aria-hidden':true}),
@@ -8957,7 +8957,7 @@
         if(typeof env.openUpdateSettings==='function')env.openUpdateSettings();
         else env.openManagementTab?.('settings');
       };
-      return h('a',{href:'/powertools','data-testid':'agy-management-trigger','aria-current':location.pathname==='/powertools'?'page':undefined,className:`flex w-full items-center justify-start h-8 min-w-0 gap-1.5 px-2 py-1 rounded-lg text-secondary-foreground hover:bg-sidebar-muted transition-colors duration-150 ${location.pathname==='/powertools'?'bg-sidebar-muted text-foreground font-medium':''}`,onClick:event=>{if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();void env.adapter.router().navigate({to:'/powertools'});}}},icon('tune'),h('span',{className:'truncate'},'Powertools'),hasUpdate&&h('span',{role:'button',tabIndex:0,className:'pt-sidebar-update-pill','data-testid':'agy-sidebar-update-badge','data-pt-tip':text(`发现新版本 v${upd.version}，点击前往更新`,`Update v${upd.version} available. Click to open updates.`),onClick:jumpToUpdate,onKeyDown:event=>{if(event.key==='Enter'||event.key===' ')jumpToUpdate(event);}},text('新版','New')));
+      return h('a',{href:'/powertools','data-testid':'agy-management-trigger','aria-current':location.pathname==='/powertools'?'page':undefined,className:`flex w-full items-center justify-start h-8 min-w-0 gap-1.5 px-2 py-1 rounded-lg text-secondary-foreground hover:bg-sidebar-muted transition-colors duration-150 ${location.pathname==='/powertools'?'bg-sidebar-muted text-foreground font-medium':''}`,onClick:event=>{if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();void env.adapter.router().navigate({to:'/powertools'});}}},icon('tune'),h('span',{className:'truncate'},'Agy Kit'),hasUpdate&&h('span',{role:'button',tabIndex:0,className:'pt-sidebar-update-pill','data-testid':'agy-sidebar-update-badge','data-pt-tip':text(`发现新版本 v${upd.version}，点击前往更新`,`Update v${upd.version} available. Click to open updates.`),onClick:jumpToUpdate,onKeyDown:event=>{if(event.key==='Enter'||event.key===' ')jumpToUpdate(event);}},text('新版','New')));
     }
     return{Page,Overview,EventTable,Sidebar,AccountSwitcher,QuickPopover,Quotas,Pricing,Settings,Progress,ProgressOrb,resolveProgressOrbMode,OverviewQuota,OverviewExternalWorkers,SubagentWorkspaceView,AuxSubagentTab,DockedSubagentPane,NativeSubagentMarkdown,NativeMarkdownBoundary,Outline,About,dispose(){externalStatusByScope.clear();externalClearStateByScope.clear();externalDetailCache.clear();externalDetailReqSeq.clear();externalClearHistory.length=0;externalStatusListeners.clear();style.remove();}};
   };

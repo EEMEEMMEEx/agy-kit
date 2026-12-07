@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Powertools Logo" />
-  <h1>Agy Powertools</h1>
+  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Kit Logo" />
+  <h1>Agy Kit</h1>
   <p><strong>Plugin nativo de aprimoramento para o Antigravity 2.0</strong></p>
   <p>Interface multilíngue, estatísticas de contexto e uso, layout compacto, ramificação e edição de sessões, troca entre múltiplas contas, proxy sem TUN e suporte a SSH e WSL2</p>
   <!-- plugin-badges:start -->
   <p>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
-    <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
+    <a href="https://github.com/EEMEEMMEEx/agy-kit/releases"><img src="https://img.shields.io/github/v/release/EEMEEMMEEx/agy-kit?label=Release&color=2563eb" height="20" alt="Release" /></a>
+    <a href="https://github.com/EEMEEMMEEx/agy-kit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/EEMEEMMEEx/agy-kit/ci.yml?label=CI" height="20" alt="CI" /></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/github/license/EEMEEMMEEx/agy-kit?label=License&color=16a34a" height="20" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Antigravity-2.35.0-0f172a" height="20" alt="Antigravity 2.35.0" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
@@ -24,7 +24,7 @@
 </div>
 
 <p align="center">
-  <img src="./images/hero-workspace.png" alt="Espaço de trabalho do Agy Powertools" width="100%" />
+  <img src="./images/hero-workspace.png" alt="Espaço de trabalho do Agy Kit" width="100%" />
 </p>
 
 > Conecta-se ao Antigravity 2.0 pela interface local de depuração e lê os arquivos locais de sessão SQLite e JSONL em modo somente leitura. Não modifica os arquivos de instalação do cliente nem abre páginas web externas.
@@ -96,9 +96,9 @@
 
 ## Recursos
 
-- **Interface multilíngue**: Traduz painéis do Powertools, menus nativos comuns do Antigravity, caixas de permissão, configurações e iframes de Swarm sem alterar mensagens do chat ou blocos de código.
+- **Interface multilíngue**: Traduz painéis do Agy Kit, menus nativos comuns do Antigravity, caixas de permissão, configurações e iframes de Swarm sem alterar mensagens do chat ou blocos de código.
 - **Telemetria de contexto e velocidade**: Adiciona junto ao editor um anel de uso de contexto (com reaproveitamento de cache, contador de compactações e barras de planejador/executor do Orchestrator) e um indicador de velocidade (`tok/s`, TTFT, tempo de modelo vs. ferramentas e custo estimado da sessão), incluindo estatísticas de subagentes.
-- **Painel local de uso e solicitações**: Adiciona a página `Powertools` na barra lateral combinando o uso do cliente desktop e da CLI `agy`, com visão geral de uso (mapa de calor de 53 semanas, gráficos de tokens e custos, tabela de modelos), registro por solicitação, detecção de anomalias de cache em intervalos curtos, cópia de erros em um clique, estimativa de cotas e atualização de preços oficiais de API.
+- **Painel local de uso e solicitações**: Adiciona a página `Agy Kit` na barra lateral combinando o uso do cliente desktop e da CLI `agy`, com visão geral de uso (mapa de calor de 53 semanas, gráficos de tokens e custos, tabela de modelos), registro por solicitação, detecção de anomalias de cache em intervalos curtos, cópia de erros em um clique, estimativa de cotas e atualização de preços oficiais de API.
 - **Layout compacto e atualizações por etapa**: Mantém o tamanho de fonte do cliente enquanto ajusta espaçamento de linha e blocos; exibe resumos curtos de progresso durante execuções com várias ferramentas e os recolhe no cabeçalho de duração ao finalizar.
 - **Ramificação de sessões e edição no local**: Crie uma nova conversa ramificada a partir de qualquer resposta ou do menu da conversa preservando todo o histórico (mesmo em conversas com subagentes), ou edite uma mensagem enviada diretamente usando o editor nativo do Antigravity.
 - **Troca entre múltiplas contas (desativado por padrão)**: Usa o Gerenciador de Credenciais do Windows, o Acesso às Chaves do macOS ou o Secret Service do Linux para isolar várias contas Google sem tokens em texto simples; acompanhe cotas de 5 horas e semanais, troque pela barra lateral e habilite opcionalmente a troca automática ao esgotar a cota.
@@ -126,13 +126,13 @@
 
 Envie este prompt ao Antigravity ou a outro agente local de programação:
 
-> Instale o Agy Powertools a partir de https://github.com/WhiteBr1ck/agy-powertools . Leia primeiro README_EN.md e docs/INSTALL_AGENT.md e execute o instalador unificado do projeto usando o Node.js local ou o runtime embutido do Antigravity. Preserve todos os outros plugins, configurações de conta e histórico de conversas intactos, e não encerre à força o cliente em execução. Verifique a versão instalada ao concluir e avise se for necessário reiniciar o cliente.
+> Instale o Agy Kit a partir de https://github.com/EEMEEMMEEx/agy-kit . Leia primeiro README_EN.md e docs/INSTALL_AGENT.md e execute o instalador unificado do projeto usando o Node.js local ou o runtime embutido do Antigravity. Preserve todos os outros plugins, configurações de conta e histórico de conversas intactos, e não encerre à força o cliente em execução. Verifique a versão instalada ao concluir e avise se for necessário reiniciar o cliente.
 
 Consulte o [Guia de instalação para agentes](./INSTALL_AGENT.md) para detalhes completos.
 
 ### Opção 2: Linha de comando
 
-Baixe e extraia o arquivo ZIP mais recente em [Releases](https://github.com/WhiteBr1ck/agy-powertools/releases) (ou clone este repositório) e execute:
+Baixe e extraia o arquivo ZIP mais recente em [Releases](https://github.com/EEMEEMMEEx/agy-kit/releases) (ou clone este repositório) e execute:
 
 ```powershell
 # Windows (PowerShell)
@@ -144,18 +144,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 sh ./install.sh
 ```
 
-A reinstalação preserva suas configurações salvas e não fecha o Antigravity à força. Reinicie o Antigravity quando terminar sua tarefa atual e **Powertools** aparecerá na barra lateral esquerda. No macOS não é criado um inicializador `.app` duplicado: abrir o `Antigravity.app` original reinicia automaticamente uma vez com a flag de depuração quando necessário (com proteção contra ciclos de reinicialização e uma opção em Configurações ou em Plugins -> Powertools para alternar para reinício manual quando quiser).
+A reinstalação preserva suas configurações salvas e não fecha o Antigravity à força. Reinicie o Antigravity quando terminar sua tarefa atual e **Agy Kit** aparecerá na barra lateral esquerda. No macOS não é criado um inicializador `.app` duplicado: abrir o `Antigravity.app` original reinicia automaticamente uma vez com a flag de depuração quando necessário (com proteção contra ciclos de reinicialização e uma opção em Configurações ou em Plugins -> Agy Kit para alternar para reinício manual quando quiser).
 
 ### Atualizações e desinstalação
 
-- **Atualizações no aplicativo**: Acesse **Powertools -> Configurações -> Sobre -> Verificar atualizações** e clique em **Instalar atualização**. Os pacotes são verificados com SHA-256 e revertidos automaticamente se a inicialização falhar.
+- **Atualizações no aplicativo**: Acesse **Agy Kit -> Configurações -> Sobre -> Verificar atualizações** e clique em **Instalar atualização**. Os pacotes são verificados com SHA-256 e revertidos automaticamente se a inicialização falhar.
 - **Desinstalação**: Execute `powershell -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1` (Windows) ou `sh ./uninstall.sh` (macOS / Linux / WSL2). Adicione `--keep-settings` para manter suas preferências. O histórico nativo de conversas, as contas e os demais plugins permanecem intocados.
 
 ---
 
 ## Configuração
 
-Cada opção entra em vigor imediatamente em **Powertools -> Configurações** e é salva automaticamente (**Restaurar padrões** fica na parte inferior).
+Cada opção entra em vigor imediatamente em **Agy Kit -> Configurações** e é salva automaticamente (**Restaurar padrões** fica na parte inferior).
 
 <details>
 <summary><strong>Ver todas as configurações, variáveis de ambiente e caminhos</strong></summary>
@@ -164,7 +164,7 @@ Cada opção entra em vigor imediatamente em **Powertools -> Configurações** e
 
 | Opção | Padrão | Descrição |
 | --- | --- | --- |
-| Ativar Powertools | Ativado | Interruptor principal; pausa todas as melhorias de interface mantendo as configurações salvas |
+| Ativar Agy Kit | Ativado | Interruptor principal; pausa todas as melhorias de interface mantendo as configurações salvas |
 | Idioma | `简体中文` | Escolha um dos onze idiomas de interface |
 | Fonte local e peso | Padrão do cliente | Pesquise pelo nome localizado ou da família e clique para aplicar. O peso pode ser ajustado separadamente. Redefinir volta ambos ao padrão. O terminal integrado mantém sua fonte nativa |
 | Layout compacto | Ativado | Reduz entrelinha (`1.4`), espaçamento entre blocos e linhas de ferramentas preservando o tamanho de fonte do cliente |
@@ -187,7 +187,7 @@ Cada opção entra em vigor imediatamente em **Powertools -> Configurações** e
 | Velocidade e estatísticas | Ativado | Mostra o indicador de velocidade e abre a telemetria da sessão e o custo estimado |
 | Progresso de tarefas | Ativado | Seção recolhível na Visão geral com lista de tarefas, fase em tempo real e duração por etapa |
 | Mostrar cota na Visão geral | Desativado | Seção recolhível na Visão geral com as cotas restantes de 5 horas e semanal |
-| Resumo rápido na barra de título | Desativado | Adiciona um botão do Powertools no canto superior direito da barra de título para abrir o painel completo de 6 abas sobre o chat atual |
+| Resumo rápido na barra de título | Desativado | Adiciona um botão do Agy Kit no canto superior direito da barra de título para abrir o painel completo de 6 abas sobre o chat atual |
 | Halo de cota no editor | Desativado | Desenha a cota restante em sentido horário ao redor do cartão do editor (verde-esmeralda, âmbar ou vermelho) |
 | Janela do halo de cota | `Automático (menor)` | Escolha `Automático (menor)`, `Limite semanal` ou `Limite de 5 horas` quando o halo estiver ativado |
 | Feixe de luz na borda do editor ao trabalhar | Desativado | Anima um feixe de luz ao redor do editor enquanto trabalha (consumo zero em repouso), com transição limpa junto ao halo de cota, 6 paletas e prévia ao vivo |
@@ -227,8 +227,8 @@ Cada opção entra em vigor imediatamente em **Powertools -> Configurações** e
 ### v2.19.15
 
 **Compatibilidade urgente e correções**
-- `compat` Ajuste ao contêiner horizontal `group/plugin-row` do Antigravity v2.38.0 para empilhar Powertools e o grupo Em andamento na vertical (#338, #341, #360, PR #340 / #355).
-- `sidecar` Botão para reativar o Powertools adicionado ao cartão de pausa, corrigindo bloqueio após reiniciar (#351).
+- `compat` Ajuste ao contêiner horizontal `group/plugin-row` do Antigravity v2.38.0 para empilhar Agy Kit e o grupo Em andamento na vertical (#338, #341, #360, PR #340 / #355).
+- `sidecar` Botão para reativar o Agy Kit adicionado ao cartão de pausa, corrigindo bloqueio após reiniciar (#351).
 - `accounts` `Marshal.Copy` movido para a classe C# `AgyWinCred` para corrigir falhas silenciosas ao adicionar contas no Windows (#369).
 - `lifecycle` Encerra sidecars antigos reiniciados durante a instalação e congela o snapshot `bootBundle` na inicialização.
 - `composer` A previsão de intenção cede exibição e `Tab` quando sugestões nativas ou menus `@` estão visíveis (#366).
@@ -363,7 +363,7 @@ Cada opção entra em vigor imediatamente em **Powertools -> Configurações** e
 - `progress` Adiciona o subalternador "Mostrar esfera de status 3D" (`progressOrb`) em "Progresso de tarefas" para desativar o canvas da esfera 3D e encerrar seu loop de animação de forma limpa, sem deslocamentos de layout (#205, obrigado a @lkw0831)
 
 **Correções**
-- `updates` Recorre automaticamente ao proxy do sistema operacional (Windows/macOS/Linux) quando o proxy sem TUN do Powertools e os proxies de ambiente não estiverem definidos, com fallback automático para conexão direta caso o proxy do sistema esteja inacessível (#203, obrigado a @notsoabstract)
+- `updates` Recorre automaticamente ao proxy do sistema operacional (Windows/macOS/Linux) quando o proxy sem TUN do Agy Kit e os proxies de ambiente não estiverem definidos, com fallback automático para conexão direta caso o proxy do sistema esteja inacessível (#203, obrigado a @notsoabstract)
 - `sidebar` Corrige os cartões de prévia de resposta ao passar o mouse na barra lateral que ficavam travados abertos ao sair em até 150ms ou sobre alvos fora da linha, adicionando verificações de limites no movimento do ponteiro e limpeza de cartões órfãos (#207, obrigado a @Hibioru421)
 - `sidebar` Corrige o problema em que "Ocultar o indicador nativo de quatro pontos" não ocultava o indicador do grupo de monitoramento nem os indicadores das linhas ativas de subtarefas e subagentes (#202, obrigado a @foreverchen9)
 - `host` Adiciona impressão digital de conteúdo `bundleHash` à injeção ao vivo para que reinstalações por sobrescrita da mesma versão recarreguem a interface imediatamente sem reiniciar
@@ -379,7 +379,7 @@ Cada opção entra em vigor imediatamente em **Powertools -> Configurações** e
 
 **Correções**
 - `update` Desacopla a validação de pacotes entre versões (`crossVersion`), exibe erros de atualização em vez de travar em "Baixando...", adiciona `update-worker.log` com falha rápida quando o worker morre e inclui um botão de fechar no banner de download da atualização (#177, #193, #197 / PR #191, obrigado a `@jakero`)
-- `subagent` Limita estritamente a visão geral à direita e a barra lateral acoplada de subagentes do Powertools à conversa ativa (ocultando automaticamente ao alternar para sessões vazias, com restauração por conversa e alternador inline "Atual / Todos"), reforça a atribuição concorrente de sessão pai, corrige o recorte dos cantos dos balões do usuário e o estouro horizontal flex, e usa ícones SVG inline para "Citar" e "Pesquisa na web"
+- `subagent` Limita estritamente a visão geral à direita e a barra lateral acoplada de subagentes do Agy Kit à conversa ativa (ocultando automaticamente ao alternar para sessões vazias, com restauração por conversa e alternador inline "Atual / Todos"), reforça a atribuição concorrente de sessão pai, corrige o recorte dos cantos dos balões do usuário e o estouro horizontal flex, e usa ícones SVG inline para "Citar" e "Pesquisa na web"
 - `subagent` Corrige a detecção do shim global `codex.exe` do npm no Windows com dica de ACL da Store MSIX (#176 / PR #186, obrigado a `@GavinYeow123`), remove limites fixos de `maxTokens` com proteção contra raciocínio vazio (PR #178, obrigado a `@csszyft`), preserva `thoughtSignature` do Gemini e `functionCall.id` nativo com marcação explícita `syntheticId` (#181 / PR #194, obrigado a `@BigApple12138`), e permite endpoints `http://` diretos para provedores de IA personalizados (#201)
 - `ssh` & `translate` Restaura a exportação ausente `reconnectSshWindow` em `lib/native-client.js` (#170 / PR #171, obrigado a `@qimengdunjia`), `useCache`/`kind: 'title'` em `lib/translator.mjs` e a sincronização de configurações do Sidecar (PR #175, obrigado a `@everlst`)
 - `accounts` Reforça a segurança do reinício no Windows (verificações de Junction/reparse-point, validação de recibo, mutex `runSwitchExclusive` e distinção do código Win32 `1168`) e preserva rascunhos não enviados do campo de entrada entre reinícios de troca de conta sem VBScript (#188 / PR #189, obrigado a `@csszyft`)
@@ -411,8 +411,8 @@ Cada opção entra em vigor imediatamente em **Powertools -> Configurações** e
 - `sidebar` Restringe o escopo de observação do DOM na prévia ao passar o mouse em vez de observar toda a subárvore de `document.body`
 
 ### v2.18.0
-- **Subagentes (Powertools) (Beta, desativado por padrão)**: Delega tarefas locais de leitura/escrita, testes e revisão no repositório via MCP oficial (`agy-powertools_external`) e uma Skill progressiva para o OpenAI Codex local (detectando automaticamente a CLI independente `codex` e os binários integrados do `Codex Desktop` na Windows Store / macOS, com descoberta dinâmica de modelos preservando maiúsculas/minúsculas e esforço de raciocínio por modelo) ou para provedores personalizados de 4 protocolos, com sobrecarga zero de hooks `PreInvocation`.
-- **Painel lateral acoplado nativo, abas e espaço de trabalho em tela cheia**: Adiciona na Visão geral uma seção compacta de `32px` chamada `Subagentes (Powertools)` com anéis de contexto e selos de modelo exatos; clicar abre um painel acoplado integrado à barra de abas nativa do painel auxiliar ou expande para um espaço de trabalho em tela cheia reutilizando Markdown nativo, blocos recolhíveis e balões do usuário para raciocínio, chamadas de ferramentas, diffs de arquivos `+X -Y`, pop-ups de contexto e velocidade, mensagens de continuação e comandos copiáveis para retomar no terminal do Codex.
+- **Subagentes (Agy Kit) (Beta, desativado por padrão)**: Delega tarefas locais de leitura/escrita, testes e revisão no repositório via MCP oficial (`agy-powertools_external`) e uma Skill progressiva para o OpenAI Codex local (detectando automaticamente a CLI independente `codex` e os binários integrados do `Codex Desktop` na Windows Store / macOS, com descoberta dinâmica de modelos preservando maiúsculas/minúsculas e esforço de raciocínio por modelo) ou para provedores personalizados de 4 protocolos, com sobrecarga zero de hooks `PreInvocation`.
+- **Painel lateral acoplado nativo, abas e espaço de trabalho em tela cheia**: Adiciona na Visão geral uma seção compacta de `32px` chamada `Subagentes (Agy Kit)` com anéis de contexto e selos de modelo exatos; clicar abre um painel acoplado integrado à barra de abas nativa do painel auxiliar ou expande para um espaço de trabalho em tela cheia reutilizando Markdown nativo, blocos recolhíveis e balões do usuário para raciocínio, chamadas de ferramentas, diffs de arquivos `+X -Y`, pop-ups de contexto e velocidade, mensagens de continuação e comandos copiáveis para retomar no terminal do Codex.
 - **Ferramentas de workspace Direct-API aprimoradas e pesquisa na web nativa por provedor**: Subagentes Direct-API contam com leitura numerada por linha, busca glob/grep, contagem de diff linha a linha com LCS, execução paralela de ferramentas somente leitura, persistência atômica de sessão a cada etapa e pesquisa na web nativa em OpenAI, OpenAI Responses, Anthropic e Gemini com cache automático de fallback.
 
 ### v2.17.3
@@ -437,7 +437,7 @@ Cada opção entra em vigor imediatamente em **Powertools -> Configurações** e
 
 ### v2.17.1
 - **Indicador de cota no editor com anel duplo concêntrico unificado para exibir simultaneamente os limites de 5 horas e semanal (closes #136, incorpora conceito da PR #137, obrigado a `@CryingCamel`)**: Adiciona `5h + Semanal` em **Configurações -> Estatísticas e chat -> Janela de cota**, reunindo ambos os limites em um único botão com um SVG concêntrico de anel duplo `17x17` no estilo Apple (anel externo = limite de 5 h, anel interno = limite semanal; anéis e valores `94% / 77%` com coloração semântica independente abrindo uma única janela **Cota da conta**; adapta-se automaticamente a um único anel em modelos de pool único e respeita **Cinza discreto**, **Somente ícones** e modo responsivo estreito).
-- **Preservação do botão de expansão de subagentes aninhados nas linhas compactas da Visão geral com tooltips de título completo ao passar o cursor (closes #132, baseado na PR #134, obrigado a `@PIGzyj233`)**: Mantém o layout compacto em linha única (`32px`) para subagentes na Visão geral, monta um botão proxy de expansão seguro para React nas linhas pai aninhadas (com fallback `expand_more` e observação em tempo real da contagem de filhos) e anexa tooltips adaptativos ao tema do Powertools a todos os títulos de subagentes para exibir o nome completo sem cortes para a esquerda ao passar o cursor.
+- **Preservação do botão de expansão de subagentes aninhados nas linhas compactas da Visão geral com tooltips de título completo ao passar o cursor (closes #132, baseado na PR #134, obrigado a `@PIGzyj233`)**: Mantém o layout compacto em linha única (`32px`) para subagentes na Visão geral, monta um botão proxy de expansão seguro para React nas linhas pai aninhadas (com fallback `expand_more` e observação em tempo real da contagem de filhos) e anexa tooltips adaptativos ao tema do Agy Kit a todos os títulos de subagentes para exibir o nome completo sem cortes para a esquerda ao passar o cursor.
 - **Controles deslizantes contínuos de velocidade para a Faixa de luz na borda do campo de mensagem durante a geração e o Feixe de luz na borda das conversas em execução na barra lateral (closes #127)**: Adiciona em **Movimento e barra lateral** controles deslizantes contínuos de `0.25x - 2.0x` para ambos os efeitos (padrão `1.0x`, passo de `0.05x`, portáveis na exportação e importação de configurações), com ajuste suave em tempo real sem reiniciar a fase WebGL e prévia sincronizada em Configurações.
 - **Correção do loop infinito de novas tentativas no atualizador integrado quando uma nova versão substitui o cache de 12 h (closes #124)**: Retorna metadados estruturados `VERSION_CHANGED` em `update.install` no backend e atualiza `update-check.json` imediatamente; **Sobre**, o aviso flutuante de atualização e o painel auxiliar sincronizam automaticamente para a versão mais recente e exibem o botão **Verificar novamente** em caso de falha na instalação.
 - **Correção do inicializador direto do macOS sem resposta e da desconexão de conta no reinício automático em partida a frio (closes #126, closes #128, integra PR #129, obrigado a `@statertly-pixel`)**:
@@ -469,12 +469,12 @@ Cada opção entra em vigor imediatamente em **Powertools -> Configurações** e
 - **Conversão para CNY migrada para taxas de câmbio ao vivo silenciosas e automáticas (fallback fixo `6.7`, sem campo manual)**: Adiciona `createExchangeRateStore` em [pricing.mjs](../lib/pricing.mjs) para buscar em segundo plano taxas públicas gratuitas de USD para CNY via `createProxyFetcher()` (`open.er-api.com` com fallback em `api.frankfurter.app`, cache local de 24 h e fallback silencioso `6.7` offline), removendo o campo de taxa manual e o aviso de referência em Configurações e Preços.
 - **Correção da ausência da telemetria no rodapé do turno e do botão de ramificação `...` no Antigravity 2.35.2 (closes #111)**: Introduz `findResponseActionRow()` percorrendo contêineres ancestrais além de `[data-turn-content]` / `worked-for-collapsible`, desembrulhando wrappers de tooltip de botão único e aplicando detecção escalonada por atributos, ligaduras de ícones, tooltips vinculados e metadados de React fiber, restaurando também o cache `responseDoneCache`.
 - **Preservação da largura do pop-up Resumo rápido usando o espaço livre à esquerda em janelas estreitas (closes #110, integra PR #109, obrigado a `@qimengdunjia`)**: Substitui a redução fixa `64vw` de `.pt-qp-pop` pela variável dinâmica `--pt-qp-max-w` para manter o layout amplo de duas colunas em janelas `960px-1468px`, limpando o atributo ao fechar, desativar ou desmontar.
-- **Inclusão da localização em vietnamita (`vi`) e `docs/README_VI.md` (integra PR #112, obrigado a `@nhattuan612`)**: Expande o Powertools com paridade completa de `uiEntries`, alinhamento de expressões regulares entre `Worked for` / `Đã xử lý` e links para `Tiếng Việt` nos arquivos README.
+- **Inclusão da localização em vietnamita (`vi`) e `docs/README_VI.md` (integra PR #112, obrigado a `@nhattuan612`)**: Expande o Agy Kit com paridade completa de `uiEntries`, alinhamento de expressões regulares entre `Worked for` / `Đã xử lý` e links para `Tiếng Việt` nos arquivos README.
 
 ### v2.16.12
 - **Interface de Configurações reorganizada por categorias com pesquisa global ao vivo**: Reorganiza Configurações em 5 categorias segmentadas no topo junto com um campo de pesquisa global ao vivo; aninha 4 opções secundárias (ocultar indicador de quatro pontos, janela do halo de cota, clicar na duração para expandir ferramentas, fixar projetos arrastados) nos seus cartões principais, remove 3 linhas duplicadas mantendo a persistência, unifica Exportar / Importar / Redefinir em uma linha limpa, enxuga descrições e mantém Sobre visível na base.
 - **Novos estilos «Pulsação interna» e «Pulsação externa» para o feixe luminoso ativo da barra lateral**: Adiciona uma borda animada ultrafina de 1 px com 3 pontos de luz que respiram e se deslocam assincronamente em períodos coprimos, fluxo contínuo de matiz para paletas multicoloridas, brilho externo compacto sem cortes, tamanho estável na prévia sem saltos e ajuste de contraste em tema claro/escuro, mantendo «Varredura na borda inferior» como padrão.
-- **Inicialização direta híbrida em um passo no macOS (closes #87, closes #101, integra PR #105, obrigado a `@puyialeng233-spec`)**: Traz o motor compartilhado de inicialização com configuração ao vivo [launch-macos.mjs](../scripts/launch-macos.mjs) e controles exclusivos do macOS em Configurações (Criar app de inicialização / Mostrar no Finder / Remover app de inicialização e Copiar comando de inicialização) para gerenciar sob demanda um bundle leve `LSUIElement` em `~/Applications/Antigravity (Powertools).app` com sincronização automática do ícone `.icns` e limpeza via `lsregister -f/-u`.
+- **Inicialização direta híbrida em um passo no macOS (closes #87, closes #101, integra PR #105, obrigado a `@puyialeng233-spec`)**: Traz o motor compartilhado de inicialização com configuração ao vivo [launch-macos.mjs](../scripts/launch-macos.mjs) e controles exclusivos do macOS em Configurações (Criar app de inicialização / Mostrar no Finder / Remover app de inicialização e Copiar comando de inicialização) para gerenciar sob demanda um bundle leve `LSUIElement` em `~/Applications/Antigravity (Agy Kit).app` com sincronização automática do ícone `.icns` e limpeza via `lsregister -f/-u`.
 - **Unidade de tokens, exibição leve em CNY e formatação de duração em horas**:
   - Adiciona **Unidade de tokens** (`K / M / B` internacional com virada para `B` a partir de um bilhão, ou chinês simplificado `万 / 亿` e chinês tradicional `萬 / 億`) na Visão geral, Solicitações, Janela de contexto, Estatísticas da sessão, Subagentes e Rodapé do turno;
   - Adiciona **Moeda de exibição** (`USD $` / `CNY ¥`) sem dependências externas de rede em todas as visões de custo e Preços;
@@ -546,5 +546,5 @@ Para ver o histórico completo de versões anteriores, consulte o [registro comp
 ## Licença e links
 
 - **Licença**: [MIT License](../LICENSE) (calendário de intervalo de datas adaptado de HextaUI com `react-day-picker` e `date-fns`; consulte [lib/vendor/NOTICE.txt](../lib/vendor/NOTICE.txt))
-- **Problemas**: [GitHub Issues](https://github.com/WhiteBr1ck/agy-powertools/issues) (informe sistema operacional, versão do Antigravity e versão do plugin)
+- **Problemas**: [GitHub Issues](https://github.com/EEMEEMMEEx/agy-kit/issues) (informe sistema operacional, versão do Antigravity e versão do plugin)
 - **Comunidade**: [LINUX DO](https://linux.do/)

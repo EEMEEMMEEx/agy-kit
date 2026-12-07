@@ -204,13 +204,13 @@ function windowsShortcutCandidates({ home, env, sandbox, runPowerShell }) {
   return files;
 }
 
-export const WINDOWS_DIRECT_LAUNCHER_NAME = 'Antigravity (Powertools).lnk';
+export const WINDOWS_DIRECT_LAUNCHER_NAME = 'Antigravity (Agy Kit).lnk';
 export const WINDOWS_DIRECT_LAUNCHER_MARKER = 'agy-powertools-direct-launcher';
-const WINDOWS_DIRECT_LAUNCHER_DESCRIPTION = `Antigravity (Powertools) Direct Launcher [${WINDOWS_DIRECT_LAUNCHER_MARKER}]`;
+const WINDOWS_DIRECT_LAUNCHER_DESCRIPTION = `Antigravity (Agy Kit) Direct Launcher [${WINDOWS_DIRECT_LAUNCHER_MARKER}]`;
 
-export const MAC_DIRECT_LAUNCHER_NAME = 'Antigravity (Powertools).app';
-export const MAC_DIRECT_LAUNCHER_BUNDLE_ID = 'com.whitebr1ck.agy-powertools.launcher';
-const MAC_DIRECT_LAUNCHER_DISPLAY_NAME = 'Antigravity (Powertools)';
+export const MAC_DIRECT_LAUNCHER_NAME = 'Antigravity (Agy Kit).app';
+export const MAC_DIRECT_LAUNCHER_BUNDLE_ID = 'com.eemeemmeex.agy-kit.launcher';
+const MAC_DIRECT_LAUNCHER_DISPLAY_NAME = 'Antigravity (Agy Kit)';
 const MAC_DIRECT_LAUNCHER_MARKER = '.agy-powertools-launcher';
 const MAC_LSREGISTER_PATH = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister';
 const MAC_MDIMPORT_PATH = '/usr/bin/mdimport';
@@ -254,7 +254,8 @@ function isOwnedMacDirectLauncher(appPath) {
   try {
     if (existsSync(plistPath)) {
       const plist = readFileSync(plistPath, 'utf8');
-      if (/<key>\s*CFBundleIdentifier\s*<\/key>\s*<string>\s*com\.whitebr1ck\.agy-powertools\.launcher\s*<\/string>/.test(plist)) {
+      // Accept the previous bundle id as well so upgrades still remove legacy wrappers.
+      if (/<key>\s*CFBundleIdentifier\s*<\/key>\s*<string>\s*(?:com\.eemeemmeex\.agy-kit\.launcher|com\.whitebr1ck\.agy-powertools\.launcher)\s*<\/string>/.test(plist)) {
         return true;
       }
     }
@@ -650,7 +651,7 @@ export function removeMacDirectLauncher({
       throw new Error('Refusing to remove symlinked launcher app.');
     }
     if (!isOwnedMacDirectLauncher(appPath)) {
-      throw new Error('Refusing to remove unrecognized app bundle (missing Powertools bundle identifier/marker).');
+      throw new Error('Refusing to remove unrecognized app bundle (missing Agy Kit bundle identifier/marker).');
     }
     runMacSystemTool(MAC_LSREGISTER_PATH, ['-u', appPath], { runCommand, sandbox });
     rmSync(appPath, { recursive: true, force: true });
@@ -1173,7 +1174,7 @@ export function removeWindowsDirectLauncher({
       throw new Error('Refusing to remove symlinked launcher shortcut.');
     }
     if (!isOwnedWindowsDirectLauncher(shortcutPath)) {
-      throw new Error('Refusing to remove unrecognized shortcut (missing Powertools direct launcher marker).');
+      throw new Error('Refusing to remove unrecognized shortcut (missing Agy Kit direct launcher marker).');
     }
     unlinkSync(shortcutPath);
     removed = true;
@@ -1421,7 +1422,7 @@ export function configureLaunchers({
       return { updated, removedLegacyMacApps: [], preservedMacDirectLauncher, iconRefreshed };
     }
 
-    // No longer auto-create a duplicate "Antigravity (Powertools).app" wrapper on macOS unless opted in;
+    // No longer auto-create a duplicate "Antigravity (Agy Kit).app" wrapper on macOS unless opted in;
     // clean up any legacy wrapper app left over from older plugin versions.
     const legacyTargets = [...new Set([...(Array.isArray(state.macApps) ? state.macApps : []), optInApp])];
     const removedLegacyMacApps = [];
@@ -2245,7 +2246,7 @@ export function maybePromptPostUpdateRelaunch({
 
   const entries = getLocalePack(language);
   const text = (zh,en) => language === 'zh-CN' ? zh : language === 'zh-TW' ? toZhTw(zh) : entries?.uiEntries[en] || entries?.entries[en] || en;
-  const message = [text('检测到 Antigravity 已升级，请重启以重新启用 Powertools 插件。','Antigravity was updated. Restart to re-enable the Powertools plugin?'),
+  const message = [text('检测到 Antigravity 已升级，请重启以重新启用 Agy Kit 插件。','Antigravity was updated. Restart to re-enable the Agy Kit plugin?'),
     text('是否现在立即重启客户端？（当前会话记录会自动保留）','Your open conversations will be preserved.')].join('\n\n');
 
   const wslMode = isWslEnvironment({ platform, env });
@@ -2255,7 +2256,7 @@ export function maybePromptPostUpdateRelaunch({
       : { ...env, AGY_PROMPT_TEXT: message };
     const child = spawn('powershell.exe', [
       '-NoProfile', '-NonInteractive', '-Command',
-      `$ws = New-Object -ComObject WScript.Shell; $ans = $ws.Popup($env:AGY_PROMPT_TEXT, 0, 'Agy Powertools', 65 + 4096); if ($ans -eq 1) { exit 10 } else { exit 0 }`
+      `$ws = New-Object -ComObject WScript.Shell; $ans = $ws.Popup($env:AGY_PROMPT_TEXT, 0, 'Agy Kit', 65 + 4096); if ($ans -eq 1) { exit 10 } else { exit 0 }`
     ], { windowsHide: true, stdio: 'ignore', env: promptEnv });
     child.on('exit', code => {
       if (code === 10) {
@@ -2269,7 +2270,7 @@ export function maybePromptPostUpdateRelaunch({
   if (platform === 'darwin') {
     const btnLater = text('稍后','Later');
     const btnNow = text('立即重启','Restart Now');
-    const script = `display dialog ${JSON.stringify(message)} with title "Agy Powertools" buttons {${JSON.stringify(btnLater)}, ${JSON.stringify(btnNow)}} default button ${JSON.stringify(btnNow)}`;
+    const script = `display dialog ${JSON.stringify(message)} with title "Agy Kit" buttons {${JSON.stringify(btnLater)}, ${JSON.stringify(btnNow)}} default button ${JSON.stringify(btnNow)}`;
     const child = spawn('osascript', ['-e', script], { stdio: ['ignore', 'pipe', 'ignore'] });
     let out = '';
     child.stdout?.on('data', chunk => { out += chunk; });

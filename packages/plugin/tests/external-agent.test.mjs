@@ -2367,7 +2367,7 @@ test('createExternalAgentMcpServer handles timeout decoupling, request cancellat
     assert.equal(longPollRes.payload.status, 'completed');
     assert.equal(longPollRes.payload.text, 'Cross-process finished after poll.');
 
-    // Explicit Powertools UI abortWorker still terminates an in-process background worker cleanly
+    // Explicit Agy Kit UI abortWorker still terminates an in-process background worker cleanly
     const abortStart = await callDiskTool('external_worker_run', { prompt: 'ABORT_ME', cwd: ws, waitMs: 60 });
     assert.equal(abortStart.payload.stillRunning, true);
     const abortSid = abortStart.payload.sessionId;

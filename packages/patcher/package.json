@@ -48,14 +48,15 @@
     "test:integration": "node scripts/integration-smoke.mjs"
   },
   "dependencies": {
+    "@electron/asar": "4.3.4",
     "@modelcontextprotocol/sdk": "1.32.2",
     "chrome-devtools-mcp": "^1.12.0",
     "electron-log": "^5.4.3",
     "electron-updater": "^6.8.11",
-    "shell-env": "^4.0.3"
+    "shell-env": "^4.0.3",
+    "typescript": "^6.0.3"
   },
   "devDependencies": {
-    "@electron/asar": "4.3.4",
     "@types/node": "^25.9.1",
     "@typescript-eslint/eslint-plugin": "^8.44.1",
     "@typescript-eslint/parser": "^8.44.1",
@@ -63,7 +64,6 @@
     "eslint-config-prettier": "^10.1.8",
     "jsdom": "^29.1.1",
     "prettier": "^3.6.2",
-    "typescript": "^6.0.3",
     "vitest": "^4.1.12"
   }
 }

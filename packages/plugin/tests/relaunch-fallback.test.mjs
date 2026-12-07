@@ -227,7 +227,7 @@ function createSidecarDomSandbox(html, { fetchImpl, clock = Date }) {
   return { elements, timeouts, intervals };
 }
 
-test('Paused sidecar card can re-enable Powertools and reveal restart without a debug connection', async t => {
+test('Paused sidecar card can re-enable Agy Kit and reveal restart without a debug connection', async t => {
   let enabled = false;
   const patches = [];
   const port = await new Promise((resolve, reject) => {
@@ -262,10 +262,10 @@ test('Paused sidecar card can re-enable Powertools and reveal restart without a 
   await intervals.find(interval => interval.ms === 3000).fn();
   const reenable = elements.get('reenable-btn');
   const restart = elements.get('relaunch-btn');
-  assert.equal(elements.get('title').textContent, 'Powertools is paused');
+  assert.equal(elements.get('title').textContent, 'Agy Kit is paused');
   assert.equal(elements.get('primary-actions').hidden, false);
   assert.equal(reenable.hidden, false);
-  assert.equal(reenable.textContent, 'Re-enable Powertools');
+  assert.equal(reenable.textContent, 'Re-enable Agy Kit');
   assert.equal(restart.hidden, true);
 
   await reenable.trigger('click');
@@ -897,7 +897,7 @@ test('Issue #100: Aux Pane resets update progress on installing -> idle, updates
     status: 'available',
     version: '2.18.1',
     canInstall: true,
-    releaseUrl: 'https://github.com/WhiteBr1ck/agy-powertools/releases/tag/v2.18.1',
+    releaseUrl: 'https://github.com/EEMEEMMEEx/agy-kit/releases/tag/v2.18.1',
     notes: 'Fix Aux Pane stuck progress'
   };
   const sb = createSidecarDomSandbox(renderAuxPaneHtml({ version: '2.18.0', language: 'zh-CN' }), {
@@ -950,7 +950,7 @@ test('Issue #100: Aux Pane resets update progress on installing -> idle, updates
   };
   await statusPoll.fn();
 
-  assert.equal(stateText.textContent, 'Agy Powertools 2.18.1', 'Version badge must reflect new sidecar version');
+  assert.equal(stateText.textContent, 'Agy Kit 2.18.1', 'Version badge must reflect new sidecar version');
   assert.equal(updatePoll.cleared, true, '900ms update poll timer must stop on installing -> idle');
   assert.equal(checkBtn.disabled, false, 'Check update button must re-enable after installing -> idle');
   assert.equal(installBtn.hidden, true, 'Stale install button must hide once on latest version');
@@ -1013,7 +1013,7 @@ test('Issue #100: Aux Pane resets update progress on installing -> idle, updates
   assert.equal(sb2.elements.get('install-update-btn').hidden, true);
   assert.equal(sb2.elements.get('update-feedback').hidden, true);
   assert.equal(sb2.elements.get('update-feedback').textContent, '');
-  assert.equal(sb2.elements.get('state-text').textContent, 'Agy Powertools 2.18.2');
+  assert.equal(sb2.elements.get('state-text').textContent, 'Agy Kit 2.18.2');
 });
 
 test('PR #106: Aux Pane guards submitting phase, out-of-order status/progress polls, non-active POST replies, and retry failure timestamps', async () => {
@@ -1144,7 +1144,7 @@ test('Issue #124: Aux Pane adopts latest release or re-checks on VERSION_CHANGED
     status: 'available',
     version: '2.21.0',
     canInstall: true,
-    releaseUrl: 'https://github.com/WhiteBr1ck/agy-powertools/releases/tag/v2.21.0',
+    releaseUrl: 'https://github.com/EEMEEMMEEx/agy-kit/releases/tag/v2.21.0',
     notes: 'Fresh release notes'
   };
   const sbDirect = createSidecarDomSandbox(renderAuxPaneHtml({ version: '2.19.0', language: 'zh-CN' }), {

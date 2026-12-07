@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="assets/logo.svg" width="72" height="72" alt="Agy Powertools Logo" />
-  <h1>Agy Powertools</h1>
+  <img src="assets/logo.svg" width="72" height="72" alt="Agy Kit Logo" />
+  <h1>Agy Kit</h1>
   <p><strong>Native enhancement plugin for Antigravity 2.0</strong></p>
   <p>13 UI languages, context &amp; usage stats, compact layout, session branching &amp; editing, multi-account switching, no-TUN proxy, multi-device sync, SSH &amp; WSL2 support</p>
   <!-- plugin-badges:start -->
   <p>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
+    <a href="https://github.com/EEMEEMMEEx/agy-kit/releases"><img src="https://img.shields.io/github/v/release/EEMEEMMEEx/agy-kit?label=Release&color=2563eb" height="20" alt="Release" /></a>
+    <a href="https://github.com/EEMEEMMEEx/agy-kit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/EEMEEMMEEx/agy-kit/ci.yml?label=CI" height="20" alt="CI" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/EEMEEMMEEx/agy-kit?label=License&color=16a34a" height="20" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Antigravity-2.35.x-0f172a" height="20" alt="Antigravity 2.35.x" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
@@ -24,7 +24,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/images/hero-workspace.png" alt="Agy Powertools workspace" width="100%" />
+  <img src="docs/images/hero-workspace.png" alt="Agy Kit workspace" width="100%" />
 </p>
 
 > Attaches to Antigravity 2.0 over the local debugging interface and reads local SQLite and JSONL session files in read-only mode. It does not patch client installation files or open external web pages.
@@ -107,13 +107,13 @@
 
 - **13 UI languages**: Supports Simplified/Traditional Chinese, English, French, Japanese, Korean, German, Spanish, Russian, Vietnamese, Brazilian Portuguese, Turkish, and Thai across menus, dialogs, settings, and Swarm panels while leaving chat text and code blocks untouched; supports hot-reloading `custom-i18n.json`.
 - **Context, speed, and dual-ring quota**: Adds a context usage ring (category breakdown, step cache reuse, compaction count, and Orchestrator per-model bars), a speed dial (14-request throughput sparkline, TTFT, and estimated session cost), and an optional concentric `5h + Weekly` quota indicator next to the composer, with muted-gray and icon-only styles.
-- **Local usage dashboard and multi-device sync**: Adds a `Powertools` sidebar page (and optional titlebar quick popover) combining Desktop and `agy` CLI usage, with a 53-week heatmap, compaction accounting, short-interval cache drop flags, one-click error copy, 16 global display currencies with live exchange rates, and optional shared-folder or SSH multi-device aggregation (never syncing chat bodies).
+- **Local usage dashboard and multi-device sync**: Adds a `Agy Kit` sidebar page (and optional titlebar quick popover) combining Desktop and `agy` CLI usage, with a 53-week heatmap, compaction accounting, short-interval cache drop flags, one-click error copy, 16 global display currencies with live exchange rates, and optional shared-folder or SSH multi-device aggregation (never syncing chat bodies).
 - **Compact layout, stage updates, and full-text search**: Tightens line height and spacing while keeping your client font size; reports short progress updates during multi-step tool runs and folds them into the top duration header when finished; extends the native search picker to match message bodies, code blocks, and commands.
 - **Session branching, inline editing, and input helpers**: Fork a new chat from any reply or menu with full history preserved (including subagent sessions); edit sent messages in place via the native composer; supports auto-attaching long pasted text as `.txt` (off by default), converting >20 MB drops to native file mentions, folder-drop project creation, and a dynamic file context menu with **Open with >** (`#L:C` jump).
 - **Overview progress and taskbar unread badges**: Parses native step checklists in Overview with a 3D particle orb, 20-dot progress bar, collapsible quotas, narrow-window pinning, and single-line subagent stats; shows `(N)` unread counts in the window title when background chats finish.
 - **Multi-account switching and no-TUN proxy (off by default)**: Isolates multiple Google accounts locally via Windows Credential Manager, macOS Keychain, or Linux Secret Service (with optional auto-switch on depletion); routes only Antigravity through HTTP/SOCKS5 with one-click proxy auto-detection, connectivity testing, and Force HTTP/1.1.
 - **SSH remote and WSL2 support**: Reads remote session and dashboard telemetry in desktop `SSH` windows over local OpenSSH without installing anything on the server; handles Windows + WSL2 cross-system CDP bridging (NAT and Mirrored), credential isolation, and relaunches.
-- **Experimental AI features (off by default)**: Includes **Subagents (Powertools)** (delegate local repository tasks via official MCP to local OpenAI Codex or custom provider models with per-conversation scoping, selection Quote chips, native collapsible tool groups, 4-protocol SSE streaming, automatic context compaction, docked side pane, full-screen workspace, and provider-native web search), Thinking translation (built-in login-free translation or custom AI streaming, bilingual view, optional step summary translation), auto-translate new conversation titles, composer `Tab` intent prediction, and multi-protocol custom providers (OpenAI, OpenAI Responses, Anthropic, Gemini over `http://` or `https://`).
+- **Experimental AI features (off by default)**: Includes **Subagents (Agy Kit)** (delegate local repository tasks via official MCP to local OpenAI Codex or custom provider models with per-conversation scoping, selection Quote chips, native collapsible tool groups, 4-protocol SSE streaming, automatic context compaction, docked side pane, full-screen workspace, and provider-native web search), Thinking translation (built-in login-free translation or custom AI streaming, bilingual view, optional step summary translation), auto-translate new conversation titles, composer `Tab` intent prediction, and multi-protocol custom providers (OpenAI, OpenAI Responses, Anthropic, Gemini over `http://` or `https://`).
 
 ---
 
@@ -140,13 +140,13 @@
 
 Send this prompt to Antigravity or another local coding agent:
 
-> Please install Agy Powertools from https://github.com/WhiteBr1ck/agy-powertools . Read README_EN.md and docs/INSTALL_AGENT.md first, and run the unified installer provided by the project using local Node.js or Antigravity's bundled runtime. Keep all other plugins, account settings, and chat history intact, and do not force-close the running client. Verify the installed version afterward and remind me if a client restart is needed.
+> Please install Agy Kit from https://github.com/EEMEEMMEEx/agy-kit . Read README_EN.md and docs/INSTALL_AGENT.md first, and run the unified installer provided by the project using local Node.js or Antigravity's bundled runtime. Keep all other plugins, account settings, and chat history intact, and do not force-close the running client. Verify the installed version afterward and remind me if a client restart is needed.
 
 See [Agent installation guide](docs/INSTALL_AGENT.md) for details.
 
 ### Option 2: Command line
 
-Download and extract the latest ZIP from [Releases](https://github.com/WhiteBr1ck/agy-powertools/releases) (or clone this repository), then run:
+Download and extract the latest ZIP from [Releases](https://github.com/EEMEEMMEEx/agy-kit/releases) (or clone this repository), then run:
 
 ```powershell
 # Windows (PowerShell)
@@ -158,27 +158,27 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 sh ./install.sh
 ```
 
-Reinstalling keeps your saved settings and does not force-close Antigravity. Restart Antigravity once you finish your current task; **Powertools** will appear in the left sidebar. On macOS, opening the original `Antigravity.app` automatically relaunches once with the debug flag when needed (or create a direct-launch app in `~/Applications` from Settings).
+Reinstalling keeps your saved settings and does not force-close Antigravity. Restart Antigravity once you finish your current task; **Agy Kit** will appear in the left sidebar. On macOS, opening the original `Antigravity.app` automatically relaunches once with the debug flag when needed (or create a direct-launch app in `~/Applications` from Settings).
 
 ### Updates and uninstall
 
 > [!IMPORTANT]
-> **Upgrading from v2.17.3 or earlier**: Because `v2.18.0+` introduced a top-level `mcp_config.json`, older local updaters reject in-app hot updates. Copy and send the prompt below to your Agent for a one-time overwrite upgrade (keeps all settings, accounts, and chat history; see [#193](https://github.com/WhiteBr1ck/agy-powertools/issues/193)). Cross-version validation and banner dismissal are permanently fixed in `v2.19.1+`:
+> **Upgrading from v2.17.3 or earlier**: Because `v2.18.0+` introduced a top-level `mcp_config.json`, older local updaters reject in-app hot updates. Copy and send the prompt below to your Agent for a one-time overwrite upgrade (keeps all settings, accounts, and chat history; see [#193](https://github.com/EEMEEMMEEx/agy-kit/issues/193)). Cross-version validation and banner dismissal are permanently fixed in `v2.19.1+`:
 >
 > ```text
-> Please overwrite-upgrade Agy Powertools to the latest version from https://github.com/WhiteBr1ck/agy-powertools . Read README_EN.md and docs/INSTALL_AGENT.md first, run the unified installer without force-closing Antigravity, preserve all existing settings, accounts, and chats, verify the installed version, and remind me to restart.
+> Please overwrite-upgrade Agy Kit to the latest version from https://github.com/EEMEEMMEEx/agy-kit . Read README_EN.md and docs/INSTALL_AGENT.md first, run the unified installer without force-closing Antigravity, preserve all existing settings, accounts, and chats, verify the installed version, and remind me to restart.
 > ```
 >
 > Prefer a manual upgrade? Run `install.ps1` / `install.sh` above to overwrite-install once.
 
-- **In-app updates**: Go to **Powertools -> Settings -> About -> Check for updates** and click **Install update**. Packages are SHA-256 verified and roll back automatically if startup fails.
+- **In-app updates**: Go to **Agy Kit -> Settings -> About -> Check for updates** and click **Install update**. Packages are SHA-256 verified and roll back automatically if startup fails.
 - **Uninstall**: Run `powershell -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1` (Windows) or `sh ./uninstall.sh` (macOS / Linux / WSL2). Append `--keep-settings` to keep your preferences. Native chat history, accounts, and other plugins are untouched.
 
 ---
 
 ## Configuration
 
-Every option applies live across the 6 categorized tabs in **Powertools -> Settings** with cross-category search, JSON export/import, and restore defaults.
+Every option applies live across the 6 categorized tabs in **Agy Kit -> Settings** with cross-category search, JSON export/import, and restore defaults.
 
 <details>
 <summary><strong>Expand all settings, environment variables, and paths</strong></summary>
@@ -187,7 +187,7 @@ Every option applies live across the 6 categorized tabs in **Powertools -> Setti
 
 | Setting | Default | Description |
 | --- | --- | --- |
-| Enable Powertools | On | Master switch; pauses all UI enhancements while keeping saved settings |
+| Enable Agy Kit | On | Master switch; pauses all UI enhancements while keeping saved settings |
 | Language | System locale | Choose from 13 interface languages |
 | Local font and weight | Client defaults | Search local fonts and set independent font weight (built-in terminal keeps client font) |
 | Compact layout | On | Tightens line height (`1.4`), block spacing, and tool rows while keeping client font size |
@@ -247,7 +247,7 @@ Every option applies live across the 6 categorized tabs in **Powertools -> Setti
 | Thinking translation | Off | Translates thinking blocks via built-in free engine or custom AI model (translated-only or bilingual, optional step summary translation) |
 | Auto-translate new conversation titles | Off | Translates auto-generated non-target-language titles of new conversations without touching history or user edits |
 | Composer intent prediction | Off | Shows inline `Tab` follow-up suggestions in idle empty composers (requires a custom AI model) |
-| Subagents (Powertools) | Off | Delegates local repository tasks via official MCP to local OpenAI Codex or custom providers with per-session isolation, selection quote chips, collapsible tool groups, 4-protocol SSE streaming, and auto-compaction |
+| Subagents (Agy Kit) | Off | Delegates local repository tasks via official MCP to local OpenAI Codex or custom providers with per-session isolation, selection quote chips, collapsible tool groups, 4-protocol SSE streaming, and auto-compaction |
 | Custom providers & model selection | - | Manage OpenAI, OpenAI Responses, Anthropic, and Gemini providers (`http://` and `https://`) and assign models per task |
 
 ### Environment variables & paths
@@ -266,9 +266,9 @@ Every option applies live across the 6 categorized tabs in **Powertools -> Setti
 
 ## Community Extensions
 
-The extensions listed below are maintained and distributed independently by community authors and are not bundled with official Powertools releases. They coexist with Powertools through documented boundaries (such as marking injected DOM roots with `data-agy-ext-root`); installation, compatibility, and issue tracking belong to each project's repository. Review third-party code and risks before installing.
+The extensions listed below are maintained and distributed independently by community authors and are not bundled with official Agy Kit releases. They coexist with Agy Kit through documented boundaries (such as marking injected DOM roots with `data-agy-ext-root`); installation, compatibility, and issue tracking belong to each project's repository. Review third-party code and risks before installing.
 
-- **[agy-supplier-models](https://github.com/holoiallo/agy-supplier-models)** (by [`@holoiallo`](https://github.com/holoiallo), [Releases](https://github.com/holoiallo/agy-supplier-models/releases)): Standalone companion plugin that reuses Powertools custom provider configurations to surface third-party models in the native model selector for direct main-chat use, tool calling, and mixed-model workflows.
+- **[agy-supplier-models](https://github.com/holoiallo/agy-supplier-models)** (by [`@holoiallo`](https://github.com/holoiallo), [Releases](https://github.com/holoiallo/agy-supplier-models/releases)): Standalone companion plugin that reuses Agy Kit custom provider configurations to surface third-party models in the native model selector for direct main-chat use, tool calling, and mixed-model workflows.
 
 ---
 
@@ -277,8 +277,8 @@ The extensions listed below are maintained and distributed independently by comm
 ### v2.19.15
 
 **Urgent Compatibility & Bug Fixes**
-- `compat` Resolve Antigravity v2.38.0 horizontal `group/plugin-row` sidebar wrapper so the Powertools entry and Running group stack vertically (#338, #341, #360, PR #340 / #355).
-- `sidecar` Add a **Re-enable Powertools** button on the paused Sidecar card to fix restart recovery deadlock (#351).
+- `compat` Resolve Antigravity v2.38.0 horizontal `group/plugin-row` sidebar wrapper so the Agy Kit entry and Running group stack vertically (#338, #341, #360, PR #340 / #355).
+- `sidecar` Add a **Re-enable Agy Kit** button on the paused Sidecar card to fix restart recovery deadlock (#351).
 - `accounts` Move Windows credential `Marshal.Copy` inside the `AgyWinCred` C# helper to fix silent add-account failures under Electron Node (#369).
 - `lifecycle` Stop any stale sidecar respawned mid-install before re-enabling and freeze the `bootBundle` snapshot at boot.
 - `composer` Yield intent prediction overlay and `Tab` when native suggestions or `@` mention menus are visible (#366).
@@ -413,7 +413,7 @@ The extensions listed below are maintained and distributed independently by comm
 - `progress` Add a `Show 3D status orb` (`progressOrb`) sub-toggle under Task Progress to unmount the 3D particle orb canvas and stop its animation loop cleanly without layout shifts (#205, thanks @lkw0831)
 
 **Bug Fixes**
-- `updates` Automatically fall back to the OS system proxy (Windows/macOS/Linux) for update checks and downloads when Powertools No-TUN proxy and env proxies are unset, falling back to direct connections if the system proxy is unreachable (#203, thanks @notsoabstract)
+- `updates` Automatically fall back to the OS system proxy (Windows/macOS/Linux) for update checks and downloads when Agy Kit No-TUN proxy and env proxies are unset, falling back to direct connections if the system proxy is unreachable (#203, thanks @notsoabstract)
 - `sidebar` Fix sidebar hover reply preview cards getting stuck open when leaving within 150ms or across non-row targets, adding pointer-move bounds guards and orphan cleanup (#207, thanks @Hibioru421)
 - `sidebar` Fix `Hide native 4-dot spinner` failing to hide the monitoring group spinner and active subtask/subagent row spinners (#202, thanks @foreverchen9)
 - `host` Add `bundleHash` content fingerprinting to live injection so same-version overwrite installs hot-reload the UI immediately without restarting
@@ -429,7 +429,7 @@ The extensions listed below are maintained and distributed independently by comm
 
 **Bug Fixes**
 - `update` Decouple cross-version package validation (`crossVersion`), surface update errors instead of hanging on "Downloading...", add `update-worker.log` and dead-worker fast-fail, and add a close button to the downloading banner (#177 / #193 / #197 / PR #191, thanks `@jakero`)
-- `subagent` Strictly scope right-hand Powertools subagents and docked pane per active conversation (auto-hiding on empty sessions with per-chat restore and Current/All toggle), harden concurrent parent attribution, fix user bubble corner clipping and flex horizontal overflow, and render inline SVG Quote and Web Search icons
+- `subagent` Strictly scope right-hand Agy Kit subagents and docked pane per active conversation (auto-hiding on empty sessions with per-chat restore and Current/All toggle), harden concurrent parent attribution, fix user bubble corner clipping and flex horizontal overflow, and render inline SVG Quote and Web Search icons
 - `subagent` Fix Windows npm global `codex.exe` shim detection with Store MSIX ACL hints (#176 / PR #186, thanks `@GavinYeow123`), remove hardcoded `maxTokens` caps with empty-reasoning guards (PR #178, thanks `@csszyft`), preserve Gemini `thoughtSignature` and native `functionCall.id` with explicit `syntheticId` tagging (#181 / PR #194, thanks `@BigApple12138`), and allow direct `http://` custom provider endpoints (#201)
 - `ssh` / `translate` Restore missing `reconnectSshWindow` export (#170 / PR #171, thanks `@qimengdunjia`), translator `useCache`/`kind: 'title'` options, and sidecar settings sync plus `paths.home` propagation (PR #175, thanks `@everlst`)
 - `accounts` Harden Windows account-switch relaunches (Junction/reparse-point blocking, receipt validation, `runSwitchExclusive` mutex, Win32 `1168` error handling) and preserve unsent composer drafts across relaunches without VBScript (#188 / PR #189, thanks `@csszyft`)
@@ -465,8 +465,8 @@ The extensions listed below are maintained and distributed independently by comm
 - `sidebar` Scope hover preview observation narrowly instead of observing the full `document.body` subtree
 
 ### v2.18.0
-- **Subagents (Powertools) (Beta, off by default)**: Delegates local repository read/write, test, and review tasks via official MCP (`agy-powertools_external`) and a progressive Skill to local OpenAI Codex (auto-detecting standalone `codex` CLI and Windows Store / macOS `Codex Desktop` binaries with exact-case dynamic model discovery and per-model reasoning effort) or 4-protocol custom providers, with zero `PreInvocation` hook overhead.
-- **Native docked side pane, tabs, and full-screen workspace**: Adds a compact 32px `Subagents (Powertools)` section in Overview with context rings and exact model pills; clicking opens a docked pane integrated with the native aux-pane tab bar or expands to a full-screen workspace reusing native Markdown, collapsibles, and user bubbles for thinking, tool calls, `+X -Y` file diffs, context/speed popovers, follow-up messaging, and copyable Codex terminal resume commands.
+- **Subagents (Agy Kit) (Beta, off by default)**: Delegates local repository read/write, test, and review tasks via official MCP (`agy-powertools_external`) and a progressive Skill to local OpenAI Codex (auto-detecting standalone `codex` CLI and Windows Store / macOS `Codex Desktop` binaries with exact-case dynamic model discovery and per-model reasoning effort) or 4-protocol custom providers, with zero `PreInvocation` hook overhead.
+- **Native docked side pane, tabs, and full-screen workspace**: Adds a compact 32px `Subagents (Agy Kit)` section in Overview with context rings and exact model pills; clicking opens a docked pane integrated with the native aux-pane tab bar or expands to a full-screen workspace reusing native Markdown, collapsibles, and user bubbles for thinking, tool calls, `+X -Y` file diffs, context/speed popovers, follow-up messaging, and copyable Codex terminal resume commands.
 - **Upgraded Direct-API workspace tools & provider-native web search**: Direct-API subagents feature line-numbered reads, glob/grep search, LCS line-diff accounting, parallel read-only tool calls, atomic per-step session persistence, and provider-native web search across OpenAI, OpenAI Responses, Anthropic, and Gemini with automatic fallback caching.
 
 ### v2.17.3
@@ -514,5 +514,5 @@ The extensions listed below are maintained and distributed independently by comm
 ## License & Links
 
 - **License**: [MIT License](LICENSE) (custom date-range calendar adapted from HextaUI using `react-day-picker` and `date-fns`; see [lib/vendor/NOTICE.txt](lib/vendor/NOTICE.txt))
-- **Issues**: [GitHub Issues](https://github.com/WhiteBr1ck/agy-powertools/issues) (please include OS, Antigravity version, and plugin version)
+- **Issues**: [GitHub Issues](https://github.com/EEMEEMMEEx/agy-kit/issues) (please include OS, Antigravity version, and plugin version)
 - **Community**: [LINUX DO](https://linux.do/)

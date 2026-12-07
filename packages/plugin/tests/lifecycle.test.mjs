@@ -1010,7 +1010,7 @@ test('native-host update.status reads resolvedHome and returns ok:false for fail
     assert.equal(lastReply?.cached, true);
     assert.deepEqual(remoteUrls, [], 'update.autoCheck must not block on remote localized guide fetch');
 
-    // 4. update.localizeNotes remains callable even when Powertools is disabled
+    // 4. update.localizeNotes remains callable even when Agy Kit is disabled
     writeFileSync(join(s.paths.data, 'settings.json'), JSON.stringify({ enabled: false, language: 'en' }));
     lastReply = null;
     await receiveEvent({

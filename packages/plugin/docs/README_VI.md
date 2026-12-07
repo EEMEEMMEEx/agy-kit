@@ -1,13 +1,13 @@
 <div align="center">
-  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Powertools Logo" />
-  <h1>Agy Powertools</h1>
+  <img src="../assets/logo.svg" width="72" height="72" alt="Agy Kit Logo" />
+  <h1>Agy Kit</h1>
   <p><strong>Plugin mở rộng giao diện nguyên bản cho Antigravity 2.0</strong></p>
   <p>Giao diện đa ngôn ngữ, thống kê Context &amp; mức sử dụng, bố cục gọn, phân nhánh &amp; sửa tin nhắn, chuyển đổi nhiều tài khoản, Proxy không cần TUN, hỗ trợ SSH &amp; WSL2</p>
   <!-- plugin-badges:start -->
   <p>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
-    <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
-    <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
+    <a href="https://github.com/EEMEEMMEEx/agy-kit/releases"><img src="https://img.shields.io/github/v/release/EEMEEMMEEx/agy-kit?label=Release&color=2563eb" height="20" alt="Release" /></a>
+    <a href="https://github.com/EEMEEMMEEx/agy-kit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/EEMEEMMEEx/agy-kit/ci.yml?label=CI" height="20" alt="CI" /></a>
+    <a href="../LICENSE"><img src="https://img.shields.io/github/license/EEMEEMMEEx/agy-kit?label=License&color=16a34a" height="20" alt="MIT License" /></a>
     <img src="https://img.shields.io/badge/Antigravity-2.35.0-0f172a" height="20" alt="Antigravity 2.35.0" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
@@ -24,7 +24,7 @@
 </div>
 
 <p align="center">
-  <img src="./images/hero-workspace.png" alt="Giao diện làm việc Agy Powertools" width="100%" />
+  <img src="./images/hero-workspace.png" alt="Giao diện làm việc Agy Kit" width="100%" />
 </p>
 
 > Gắn vào Antigravity 2.0 qua giao diện debug cục bộ và chỉ đọc các tệp session SQLite và JSONL cục bộ ở chế độ chỉ đọc. Plugin không sửa đổi tệp cài đặt của ứng dụng và không mở trang web bên ngoài.
@@ -98,9 +98,9 @@
 <a id="tinh-nang"></a>
 ## Tính năng
 
-- **Giao diện đa ngôn ngữ (10 ngôn ngữ)**: Việt hóa (và 9 ngôn ngữ khác) cho các bảng Powertools, menu thường dùng của Antigravity, hộp thoại cấp quyền, cài đặt và iframe Swarm, giữ nguyên nội dung chat và khối code.
+- **Giao diện đa ngôn ngữ (10 ngôn ngữ)**: Việt hóa (và 9 ngôn ngữ khác) cho các bảng Agy Kit, menu thường dùng của Antigravity, hộp thoại cấp quyền, cài đặt và iframe Swarm, giữ nguyên nội dung chat và khối code.
 - **Đo lường Context và tốc độ**: Thêm vòng tròn sử dụng Context (kèm tỷ lệ tái sử dụng Cache, số lần nén và thanh planner/executor của Orchestrator) cùng đồng hồ tốc độ (`tok/s`, TTFT, thời gian model vs tool, chi phí phiên ước tính) ngay cạnh khung nhập, bao gồm cả thống kê Subagent.
-- **Dashboard sử dụng và log Request cục bộ**: Thêm trang `Powertools` ở thanh bên kết hợp dữ liệu Desktop và `agy` CLI, gồm tổng quan sử dụng (biểu đồ nhiệt 53 tuần, biểu đồ tròn Token/chi phí, bảng model), nhật ký từng request, cờ bất thường Cache, nút copy lỗi 1 chạm, ước tính Quota, làm mới bảng giá API chính thức, tùy chọn đơn vị Token (`K / M / B` hoặc `Wan / Yi`) và tiền tệ hiển thị (`USD $` / `CNY ¥` tự động đồng bộ tỷ giá ngầm).
+- **Dashboard sử dụng và log Request cục bộ**: Thêm trang `Agy Kit` ở thanh bên kết hợp dữ liệu Desktop và `agy` CLI, gồm tổng quan sử dụng (biểu đồ nhiệt 53 tuần, biểu đồ tròn Token/chi phí, bảng model), nhật ký từng request, cờ bất thường Cache, nút copy lỗi 1 chạm, ước tính Quota, làm mới bảng giá API chính thức, tùy chọn đơn vị Token (`K / M / B` hoặc `Wan / Yi`) và tiền tệ hiển thị (`USD $` / `CNY ¥` tự động đồng bộ tỷ giá ngầm).
 - **Bố cục gọn và cập nhật theo giai đoạn**: Giữ nguyên cỡ chữ của ứng dụng trong khi tinh chỉnh giãn dòng và khoảng cách khối; hiển thị tiến độ ngắn gọn trong lượt chạy nhiều bước và tự gập vào tiêu đề thời gian xử lý khi hoàn tất.
 - **Phân nhánh hội thoại và sửa tin nhắn tại chỗ**: Tạo nhánh (fork) hội thoại mới từ bất kỳ phản hồi hoặc menu hội thoại nào với đầy đủ lịch sử (kể cả hội thoại có Subagent), hoặc sửa trực tiếp tin nhắn đã gửi ngay trên khung nhập nguyên bản của Antigravity.
 - **Chuyển đổi nhiều tài khoản (mặc định tắt)**: Dùng Windows Credential Manager, macOS Keychain hoặc Linux Secret Service để cô lập nhiều tài khoản Google không lưu token văn bản thuần; theo dõi Quota 5 giờ / tuần ở thanh bên và tùy chọn tự chuyển khi cạn Quota.
@@ -129,13 +129,13 @@
 
 Gửi prompt sau cho Antigravity hoặc một coding agent cục bộ khác:
 
-> Please install Agy Powertools from https://github.com/WhiteBr1ck/agy-powertools . Read README_EN.md and docs/INSTALL_AGENT.md first, and run the unified installer provided by the project using local Node.js or Antigravity's bundled runtime. Keep all other plugins, account settings, and chat history intact, and do not force-close the running client. Verify the installed version afterward and remind me if a client restart is needed.
+> Please install Agy Kit from https://github.com/EEMEEMMEEx/agy-kit . Read README_EN.md and docs/INSTALL_AGENT.md first, and run the unified installer provided by the project using local Node.js or Antigravity's bundled runtime. Keep all other plugins, account settings, and chat history intact, and do not force-close the running client. Verify the installed version afterward and remind me if a client restart is needed.
 
 Xem thêm chi tiết tại [Hướng dẫn cài đặt cho Agent](INSTALL_AGENT.md).
 
 ### Cách 2: Cài qua dòng lệnh
 
-Tải và giải nén bản ZIP mới nhất từ [Releases](https://github.com/WhiteBr1ck/agy-powertools/releases) (hoặc clone repository này), sau đó chạy:
+Tải và giải nén bản ZIP mới nhất từ [Releases](https://github.com/EEMEEMMEEx/agy-kit/releases) (hoặc clone repository này), sau đó chạy:
 
 ```powershell
 # Windows (PowerShell)
@@ -147,11 +147,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 sh ./install.sh
 ```
 
-Cài đặt lại vẫn giữ nguyên các thiết lập đã lưu và không tự đóng ép Antigravity đang chạy. Sau khi xong tác vụ hiện tại, hãy khởi động lại Antigravity; mục **Powertools** sẽ xuất hiện ở thanh bên trái. Trên macOS, mặc định plugin không tạo bản sao `.app` thừa (khi mở `Antigravity.app` gốc mà chưa có cờ debug, plugin tự động khởi chạy lại một lần kèm cờ debug); nếu muốn mở một bước từ Spotlight hoặc Launchpad, bạn có thể tùy chọn tạo ứng dụng khởi chạy nhẹ `~/Applications/Antigravity (Powertools).app` ngay trong **Cài đặt -> Hệ thống -> Khởi chạy macOS**.
+Cài đặt lại vẫn giữ nguyên các thiết lập đã lưu và không tự đóng ép Antigravity đang chạy. Sau khi xong tác vụ hiện tại, hãy khởi động lại Antigravity; mục **Agy Kit** sẽ xuất hiện ở thanh bên trái. Trên macOS, mặc định plugin không tạo bản sao `.app` thừa (khi mở `Antigravity.app` gốc mà chưa có cờ debug, plugin tự động khởi chạy lại một lần kèm cờ debug); nếu muốn mở một bước từ Spotlight hoặc Launchpad, bạn có thể tùy chọn tạo ứng dụng khởi chạy nhẹ `~/Applications/Antigravity (Agy Kit).app` ngay trong **Cài đặt -> Hệ thống -> Khởi chạy macOS**.
 
 ### Cập nhật và gỡ bỏ
 
-- **Cập nhật trong ứng dụng**: Vào **Powertools -> Cài đặt -> Giới thiệu -> Kiểm tra cập nhật** rồi nhấn **Cài đặt cập nhật**. Gói tải về được kiểm tra SHA-256 và tự động khôi phục (rollback) nếu khởi động lỗi.
+- **Cập nhật trong ứng dụng**: Vào **Agy Kit -> Cài đặt -> Giới thiệu -> Kiểm tra cập nhật** rồi nhấn **Cài đặt cập nhật**. Gói tải về được kiểm tra SHA-256 và tự động khôi phục (rollback) nếu khởi động lỗi.
 - **Gỡ cài đặt**: Chạy `powershell -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1` (Windows) hoặc `sh ./uninstall.sh` (macOS / Linux / WSL2). Thêm `--keep-settings` nếu muốn giữ lại tùy chọn đã lưu. Lịch sử chat, tài khoản và các plugin khác hoàn toàn không bị ảnh hưởng.
 
 ---
@@ -159,7 +159,7 @@ Cài đặt lại vẫn giữ nguyên các thiết lập đã lưu và không t�
 <a id="cau-hinh"></a>
 ## Cấu hình
 
-Mọi thiết lập áp dụng trực tiếp trong **Powertools -> Cài đặt** (được phân thành 5 danh mục kèm thanh tìm kiếm trực tiếp và xuất/nhập JSON) và tự động lưu (**Khôi phục mặc định** nằm trong mục **Hệ thống -> Sao lưu & đặt lại cài đặt**).
+Mọi thiết lập áp dụng trực tiếp trong **Agy Kit -> Cài đặt** (được phân thành 5 danh mục kèm thanh tìm kiếm trực tiếp và xuất/nhập JSON) và tự động lưu (**Khôi phục mặc định** nằm trong mục **Hệ thống -> Sao lưu & đặt lại cài đặt**).
 
 <details>
 <summary><strong>Mở rộng toàn bộ danh sách cài đặt, biến môi trường và đường dẫn</strong></summary>
@@ -168,7 +168,7 @@ Mọi thiết lập áp dụng trực tiếp trong **Powertools -> Cài đặt**
 
 | Thiết lập | Mặc định | Mô tả |
 | --- | --- | --- |
-| Bật Powertools | Bật | Công tắc tổng; tạm dừng mọi mở rộng giao diện mà vẫn giữ cấu hình đã lưu |
+| Bật Agy Kit | Bật | Công tắc tổng; tạm dừng mọi mở rộng giao diện mà vẫn giữ cấu hình đã lưu |
 | Ngôn ngữ | `简体中文` | Chọn một trong 10 ngôn ngữ giao diện (bao gồm `Tiếng Việt`) |
 | Phông chữ và độ đậm cục bộ | Mặc định app | Tìm theo tên bản địa hoặc họ font để áp dụng; chỉnh độ đậm riêng; đặt lại để về mặc định; Terminal vẫn dùng font riêng |
 | Bố cục gọn | Bật | Giảm chiều cao dòng (`1.4`) và khoảng cách khối/tool trong khi giữ nguyên cỡ chữ |
@@ -191,7 +191,7 @@ Mọi thiết lập áp dụng trực tiếp trong **Powertools -> Cài đặt**
 | Tốc độ & thống kê | Bật | Hiển thị đồng hồ tốc độ và mở chi tiết thống kê phiên kèm chi phí ước tính |
 | Tiến độ tác vụ | Bật | Mục thu gọn trong Overview hiển thị danh sách kiểm tra, giai đoạn hiện tại và thời lượng từng bước |
 | Hiện Quota trong Overview | Tắt | Mục thu gọn trong Overview hiển thị Quota 5 giờ và hàng tuần còn lại |
-| Mở nhanh Overview ở thanh tiêu đề | Tắt | Thêm nút Powertools ở góc trên bên phải để mở popover 6 tab ngay trên hội thoại hiện tại |
+| Mở nhanh Overview ở thanh tiêu đề | Tắt | Thêm nút Agy Kit ở góc trên bên phải để mở popover 6 tab ngay trên hội thoại hiện tại |
 | Vòng sáng Quota quanh khung nhập | Tắt | Vẽ vòng Quota còn lại theo chiều kim đồng hồ quanh khung nhập (xanh ngọc, hổ phách hoặc đỏ), kèm tùy chọn chu kỳ (`Tự động`, `Tuần`, `5 giờ`) |
 | Viền sáng chuyển động khi đang xử lý | Tắt | Chạy hiệu ứng viền sáng mượt quanh khung nhập khi đang xử lý (0% tải khi nghỉ), chuyển mượt với vòng sáng Quota, có 6 bảng màu & Xem trước |
 | Context & thống kê Subagent | Bật | Hiển thị model, mức dùng Context, Token, tỷ lệ cache hit, tốc độ và chi phí cho từng Subagent |
@@ -209,7 +209,7 @@ Mọi thiết lập áp dụng trực tiếp trong **Powertools -> Cài đặt**
 | Nhận diện lệnh SSH khi dán | Bật | Tự trích xuất `user@host:port` khi dán `ssh -p PORT user@host` vào ô SSH Host (tự loại bỏ mật khẩu đi kèm) |
 | Bật chuyển đổi nhiều tài khoản | Tắt | Cần chủ động bật kèm cảnh báo rủi ro; bộ chuyển ở thanh bên, dạng danh sách/thẻ, xem 5H/tuần và tự chuyển tài khoản |
 | Proxy cho ứng dụng (không cần TUN) | Tắt | Nhập giao thức/host/port, kiểm tra kết nối, nhắc khi cold-start và ép HTTP/1.1 |
-| Khởi chạy trực tiếp macOS | Tắt | Chỉ hiện trên macOS: tạo/hiển thị trong Finder/xóa `~/Applications/Antigravity (Powertools).app` và sao chép lệnh khởi chạy |
+| Khởi chạy trực tiếp macOS | Tắt | Chỉ hiện trên macOS: tạo/hiển thị trong Finder/xóa `~/Applications/Antigravity (Agy Kit).app` và sao chép lệnh khởi chạy |
 | Mục tiêu Context (Thử nghiệm) | `Mặc định` | Chọn `Mặc định`, `256K`, `500K` hoặc `1M` (`Mặc định` giữ nguyên thiết lập gốc) |
 
 ### Biến môi trường & đường dẫn
@@ -232,8 +232,8 @@ Mọi thiết lập áp dụng trực tiếp trong **Powertools -> Cài đặt**
 ### v2.19.15
 
 **Tương thích khẩn cấp và sửa lỗi**
-- `compat` Hỗ trợ khung bọc ngang `group/plugin-row` của Antigravity v2.38.0 để Powertools và nhóm Đang chạy xếp dọc trở lại (#338, #341, #360, PR #340 / #355).
-- `sidecar` Thêm nút bật lại Powertools ngay trên thẻ tạm dừng để tránh kẹt sau khi khởi động lại (#351).
+- `compat` Hỗ trợ khung bọc ngang `group/plugin-row` của Antigravity v2.38.0 để Agy Kit và nhóm Đang chạy xếp dọc trở lại (#338, #341, #360, PR #340 / #355).
+- `sidecar` Thêm nút bật lại Agy Kit ngay trên thẻ tạm dừng để tránh kẹt sau khi khởi động lại (#351).
 - `accounts` Đưa `Marshal.Copy` vào lớp C# `AgyWinCred` để sửa lỗi thêm tài khoản thất bại âm thầm trên Windows Electron Node (#369).
 - `lifecycle` Dừng sidecar cũ khởi chạy xen ngang khi cài đè và đóng băng bản chụp `bootBundle` lúc khởi động.
 - `composer` Nhường lớp phủ dự đoán ý định và phím `Tab` khi gợi ý gốc hoặc menu `@` đang hiển thị (#366).
@@ -368,7 +368,7 @@ Mọi thiết lập áp dụng trực tiếp trong **Powertools -> Cài đặt**
 - `progress` Bổ sung công tắc phụ "Hiển thị quả cầu trạng thái 3D" (`progressOrb`) bên dưới mục "Tiến độ tác vụ" để tắt canvas quả cầu 3D và dừng gọn vòng lặp hoạt ảnh mà không gây xô lệch bố cục (#205, cảm ơn @lkw0831)
 
 **Sửa lỗi**
-- `updates` Tự động dự phòng sang proxy hệ thống của hệ điều hành (Windows/macOS/Linux) khi proxy không cần TUN của Powertools và các biến môi trường proxy đều chưa được thiết lập, đồng thời tự động chuyển sang kết nối trực tiếp nếu không thể truy cập proxy hệ thống (#203, cảm ơn @notsoabstract)
+- `updates` Tự động dự phòng sang proxy hệ thống của hệ điều hành (Windows/macOS/Linux) khi proxy không cần TUN của Agy Kit và các biến môi trường proxy đều chưa được thiết lập, đồng thời tự động chuyển sang kết nối trực tiếp nếu không thể truy cập proxy hệ thống (#203, cảm ơn @notsoabstract)
 - `sidebar` Sửa lỗi thẻ xem trước phản hồi khi di chuột trên thanh bên bị kẹt mở khi rời chuột trong vòng 150ms hoặc di chuyển qua phần tử không phải dòng hội thoại, bổ sung lớp kiểm tra ranh giới khi di chuyển con trỏ và cơ chế dọn dẹp thẻ mồ côi (#207, cảm ơn @Hibioru421)
 - `sidebar` Sửa lỗi tùy chọn "Ẩn vòng xoay 4 chấm mặc định" không ẩn được vòng xoay của nhóm theo dõi và vòng xoay trên các dòng tác vụ con/tác nhân phụ đang chạy (#202, cảm ơn @foreverchen9)
 - `host` Bổ sung dấu vân tay nội dung `bundleHash` cho cơ chế tiêm trực tiếp để các lần cài đặt ghi đè cùng phiên bản tự nạp lại giao diện ngay lập tức mà không cần khởi động lại
@@ -384,7 +384,7 @@ Mọi thiết lập áp dụng trực tiếp trong **Powertools -> Cài đặt**
 
 **Sửa lỗi**
 - `update` Tách rời bước xác thực gói liên phiên bản (`crossVersion`), hiển thị trực tiếp lỗi cập nhật thay vì treo ở trạng thái "Đang tải xuống...", bổ sung `update-worker.log` cùng cơ chế báo lỗi nhanh khi worker dừng đột ngột và thêm nút đóng cho biểu ngữ đang tải cập nhật (#177, #193, #197 / PR #191, cảm ơn `@jakero`)
-- `subagent` Giới hạn chặt chẽ phần tổng quan tác nhân phụ Powertools bên phải và khung bên gắn cố định theo đúng hội thoại đang mở (tự động ẩn khi chuyển sang phiên trống kèm khôi phục theo từng hội thoại và nút chuyển nội tuyến "Hiện tại / Tất cả"), gia cố cơ chế gán phiên cha khi chạy song song, sửa lỗi cắt góc bong bóng người dùng và tràn ngang flex, đồng thời dùng biểu tượng SVG nội tuyến cho "Trích dẫn" và "Tìm kiếm web"
+- `subagent` Giới hạn chặt chẽ phần tổng quan tác nhân phụ Agy Kit bên phải và khung bên gắn cố định theo đúng hội thoại đang mở (tự động ẩn khi chuyển sang phiên trống kèm khôi phục theo từng hội thoại và nút chuyển nội tuyến "Hiện tại / Tất cả"), gia cố cơ chế gán phiên cha khi chạy song song, sửa lỗi cắt góc bong bóng người dùng và tràn ngang flex, đồng thời dùng biểu tượng SVG nội tuyến cho "Trích dẫn" và "Tìm kiếm web"
 - `subagent` Sửa lỗi phát hiện tệp shim `codex.exe` toàn cục của npm trên Windows kèm gợi ý ACL cho Store MSIX (#176 / PR #186, cảm ơn `@GavinYeow123`), gỡ bỏ giới hạn `maxTokens` cố định kèm lớp bảo vệ tránh suy nghĩ rỗng (PR #178, cảm ơn `@csszyft`), giữ nguyên `thoughtSignature` của Gemini và `functionCall.id` gốc với gắn thẻ `syntheticId` tường minh (#181 / PR #194, cảm ơn `@BigApple12138`), và cho phép điểm cuối `http://` trực tiếp cho nhà cung cấp AI tùy chỉnh (#201)
 - `ssh` & `translate` Khôi phục hàm xuất `reconnectSshWindow` bị thiếu trong `lib/native-client.js` (#170 / PR #171, cảm ơn `@qimengdunjia`), `useCache`/`kind: 'title'` trong `lib/translator.mjs` và đồng bộ cài đặt Sidecar (PR #175, cảm ơn `@everlst`)
 - `accounts` Gia cố bảo mật khởi chạy lại trên Windows (kiểm tra Junction/reparse-point, xác thực biên nhận, khóa loại trừ `runSwitchExclusive`, phân biệt mã lỗi Win32 `1168`) và giữ lại bản nháp chưa gửi trong ô nhập liệu qua các lần khởi chạy lại khi đổi tài khoản mà không dùng VBScript (#188 / PR #189, cảm ơn `@csszyft`)
@@ -416,8 +416,8 @@ Mọi thiết lập áp dụng trực tiếp trong **Powertools -> Cài đặt**
 - `sidebar` Thu hẹp phạm vi theo dõi DOM cho tính năng xem trước phản hồi khi di chuột thay vì quan sát toàn bộ cây con `document.body`
 
 ### v2.18.0
-- **Tác nhân phụ (Powertools) (Beta, mặc định tắt)**: Ủy quyền các tác vụ đọc/ghi mã nguồn, chạy kiểm thử và rà soát kho lưu trữ cục bộ qua MCP chính thức (`agy-powertools_external`) cùng Skill nạp dần cho OpenAI Codex cục bộ (tự động phát hiện `codex` CLI độc lập và tệp thực thi tích hợp của `Codex Desktop` trên Windows Store / macOS, tự lấy danh sách mô hình giữ nguyên chữ hoa/thường và mức độ suy luận theo từng mô hình) hoặc các nhà cung cấp tùy chỉnh 4 giao thức, với chi phí hook `PreInvocation` bằng không.
-- **Khung bên gắn cố định gốc, thẻ và không gian làm việc toàn màn hình**: Bổ sung mục `Tác nhân phụ (Powertools)` gọn một dòng `32px` trong Tổng quan kèm vòng tròn ngữ cảnh và nhãn tên mô hình chính xác; nhấp vào sẽ mở khung gắn cố định tích hợp với thanh thẻ gốc của bảng phụ trợ hoặc mở rộng thành không gian làm việc toàn màn hình, tái sử dụng Markdown gốc, khối thu gọn và bong bóng người dùng để hiển thị quá trình suy nghĩ, lệnh gọi công cụ, thay đổi tệp `+X -Y`, cửa sổ nổi ngữ cảnh và tốc độ, nhắn tiếp nhiều lượt cùng lệnh sao chép tiếp quản Codex trên terminal.
+- **Tác nhân phụ (Agy Kit) (Beta, mặc định tắt)**: Ủy quyền các tác vụ đọc/ghi mã nguồn, chạy kiểm thử và rà soát kho lưu trữ cục bộ qua MCP chính thức (`agy-powertools_external`) cùng Skill nạp dần cho OpenAI Codex cục bộ (tự động phát hiện `codex` CLI độc lập và tệp thực thi tích hợp của `Codex Desktop` trên Windows Store / macOS, tự lấy danh sách mô hình giữ nguyên chữ hoa/thường và mức độ suy luận theo từng mô hình) hoặc các nhà cung cấp tùy chỉnh 4 giao thức, với chi phí hook `PreInvocation` bằng không.
+- **Khung bên gắn cố định gốc, thẻ và không gian làm việc toàn màn hình**: Bổ sung mục `Tác nhân phụ (Agy Kit)` gọn một dòng `32px` trong Tổng quan kèm vòng tròn ngữ cảnh và nhãn tên mô hình chính xác; nhấp vào sẽ mở khung gắn cố định tích hợp với thanh thẻ gốc của bảng phụ trợ hoặc mở rộng thành không gian làm việc toàn màn hình, tái sử dụng Markdown gốc, khối thu gọn và bong bóng người dùng để hiển thị quá trình suy nghĩ, lệnh gọi công cụ, thay đổi tệp `+X -Y`, cửa sổ nổi ngữ cảnh và tốc độ, nhắn tiếp nhiều lượt cùng lệnh sao chép tiếp quản Codex trên terminal.
 - **Bộ công cụ không gian làm việc Direct-API nâng cấp và tìm kiếm web gốc theo nhà cung cấp**: Tác nhân phụ Direct-API hỗ trợ đọc tệp có số dòng, tìm kiếm glob/grep, thống kê diff chính xác theo dòng bằng LCS, chạy song song các công cụ chỉ đọc trong cùng một lượt, lưu bền vững trạng thái phiên nguyên tử theo từng bước và tìm kiếm web gốc trên OpenAI, OpenAI Responses, Anthropic và Gemini có tự động lưu đệm hạ cấp khi không hỗ trợ.
 
 ### v2.17.3
@@ -442,7 +442,7 @@ Mọi thiết lập áp dụng trực tiếp trong **Powertools -> Cài đặt**
 
 ### v2.17.1
 - **Chỉ báo hạn mức trong khung nhập hỗ trợ vòng tròn đồng tâm kép hiển thị đồng thời giới hạn 5 giờ và giới hạn tuần (closes #136, tiếp thu ý tưởng PR #137, cảm ơn `@CryingCamel`)**: Bổ sung tùy chọn `5 giờ + Tuần` trong **Cài đặt -> Thống kê & Hội thoại -> Chu kỳ hạn mức**, gộp cả hai hạn mức vào một nút thống nhất với biểu tượng SVG hai vòng đồng tâm `17x17` phong cách Apple (vòng ngoài = giới hạn 5 giờ, vòng trong = giới hạn tuần; hai vòng và cặp số `94% / 77%` tô màu ngữ nghĩa độc lập, nhấn vào mở duy nhất cửa sổ nổi **Hạn mức tài khoản**; tự động rút gọn về một vòng với mô hình một nhóm hạn mức, tương thích đầy đủ chế độ **Xám dịu**, **Chỉ hiện biểu tượng** và giao diện đáp ứng khi thu hẹp).
-- **Sửa lỗi mất nút mở rộng Subagent lồng nhau khi bật thống kê Subagent và bổ sung tooltip hiển thị trọn vẹn tiêu đề khi di chuột (closes #132, tham khảo PR #134, cảm ơn `@PIGzyj233`)**: Giữ nguyên bố cục một dòng gọn gàng (`32px`) cho các hàng Subagent trong bảng Tổng quan, gắn nút proxy mở rộng an toàn với React ngay cùng hàng cho các nút cha lồng nhau (có dự phòng `expand_more` và theo dõi số lượng nút con theo thời gian thực), đồng thời gắn tooltip theo chủ đề của Powertools lên mọi tiêu đề Subagent để hiện đầy đủ tên không bị cắt khi di chuột sang trái.
+- **Sửa lỗi mất nút mở rộng Subagent lồng nhau khi bật thống kê Subagent và bổ sung tooltip hiển thị trọn vẹn tiêu đề khi di chuột (closes #132, tham khảo PR #134, cảm ơn `@PIGzyj233`)**: Giữ nguyên bố cục một dòng gọn gàng (`32px`) cho các hàng Subagent trong bảng Tổng quan, gắn nút proxy mở rộng an toàn với React ngay cùng hàng cho các nút cha lồng nhau (có dự phòng `expand_more` và theo dõi số lượng nút con theo thời gian thực), đồng thời gắn tooltip theo chủ đề của Agy Kit lên mọi tiêu đề Subagent để hiện đầy đủ tên không bị cắt khi di chuột sang trái.
 - **Bổ sung thanh trượt điều chỉnh tốc độ liên tục cho Viền sáng chuyển động khi đang xử lý và Viền sáng cho hội thoại đang chạy ở thanh bên (closes #127)**: Thêm thanh trượt tốc độ liên tục `0.25x - 2.0x` trong **Hiệu ứng & Thanh bên** cho cả hai hiệu ứng (mặc định `1.0x`, bước nhảy `0.05x`, tương thích xuất và nhập cài đặt), hỗ trợ điều chỉnh mượt thời gian thực không làm đặt lại pha WebGL cùng bản xem trước đồng bộ trong Cài đặt.
 - **Sửa lỗi trình cập nhật tích hợp rơi vào vòng lặp thử lại vô hạn khi có bản phát hành mới thay thế bộ nhớ đệm 12 giờ (closes #124)**: Khi `update.install` phát hiện phiên bản thay đổi, backend trả về siêu dữ liệu có cấu trúc `VERSION_CHANGED` và làm mới `update-check.json` ngay lập tức; trang **Giới thiệu**, thẻ nhắc nổi ở góc dưới phải và Aux Pane tự động đồng bộ sang phiên bản mới nhất, đồng thời bổ sung nút **Kiểm tra lại** khi cài đặt thất bại.
 - **Sửa lỗi trình khởi chạy trực tiếp macOS không phản hồi và tình trạng đăng xuất khi tự động khởi động lại lúc khởi chạy lạnh (closes #126, closes #128, gộp PR #129, cảm ơn `@statertly-pixel`)**:
@@ -474,12 +474,12 @@ Mọi thiết lập áp dụng trực tiếp trong **Powertools -> Cài đặt**
 - **Chuyển đổi tiền tệ CNY sang tỷ giá thực tự động cập nhật ngầm (dự phòng cố định `6.7`, không có giao diện chỉnh tỷ giá)**: Bổ sung `createExchangeRateStore` trong [pricing.mjs](../lib/pricing.mjs) tự động lấy tỷ giá USD sang CNY công khai miễn phí qua `createProxyFetcher()` (nguồn chính `open.er-api.com`, nguồn dự phòng `api.frankfurter.app`, lưu đệm cục bộ 24 giờ, dự phòng ngầm `6.7` khi ngoại tuyến) đồng thời gỡ bỏ ô nhập tỷ giá thủ công và ghi chú tỷ giá tham khảo khỏi Cài đặt và Bảng giá.
 - **Sửa lỗi thiếu thống kê cuối mỗi lượt trả lời và nút phân nhánh `...` trên Antigravity 2.35.2 (closes #111)**: Bổ sung hàm trợ giúp chuyên trách `findResponseActionRow()` duyệt ngược các phần tử cha trong một lượt vượt qua `[data-turn-content]` / `worked-for-collapsible`, gỡ lớp bọc tooltip đơn nút và nhận diện dự phòng theo tầng qua thuộc tính, ký tự biểu tượng, tooltip liên kết và siêu dữ liệu React fiber, đồng thời khôi phục bộ nhớ đệm `responseDoneCache`.
 - **Giữ nguyên độ rộng popover Mở nhanh Overview nhờ không gian trống bên trái trên cửa sổ hẹp (closes #110, gộp PR #109, cảm ơn `@qimengdunjia`)**: Thay thế mức co cố định `64vw` của `.pt-qp-pop` bằng giá trị đo động `--pt-qp-max-w` nhằm giữ bố cục rộng hai cột trên dải kích thước cửa sổ `960px–1468px` và tự dọn dẹp thuộc tính khi đóng, tắt hoặc gỡ bỏ.
-- **Bổ sung bản địa hóa tiếng Việt (`vi`) và tài liệu `docs/README_VI.md` (gộp PR #112, cảm ơn `@nhattuan612`)**: Mở rộng Powertools lên 10 ngôn ngữ hiển thị với đủ 623 mục `uiEntries` đồng bộ từ `v2.16.12`+, chuẩn hóa khớp biểu thức chính quy `Worked for` / `Đã xử lý` và gắn liên kết chuyển ngôn ngữ `Tiếng Việt` trên toàn bộ 10 tệp README.
+- **Bổ sung bản địa hóa tiếng Việt (`vi`) và tài liệu `docs/README_VI.md` (gộp PR #112, cảm ơn `@nhattuan612`)**: Mở rộng Agy Kit lên 10 ngôn ngữ hiển thị với đủ 623 mục `uiEntries` đồng bộ từ `v2.16.12`+, chuẩn hóa khớp biểu thức chính quy `Worked for` / `Đã xử lý` và gắn liên kết chuyển ngôn ngữ `Tiếng Việt` trên toàn bộ 10 tệp README.
 
 ### v2.16.12
 - **Thiết kế lại giao diện Cài đặt theo danh mục kèm tìm kiếm trực tiếp xuyên suốt**: Tổ chức lại trang Cài đặt thành 5 danh mục phân đoạn phía trên (**Chung**, **Viền sáng & Thanh bên**, **Thống kê & Hội thoại**, **Tài khoản & Proxy**, **Hệ thống**) cùng thanh tìm kiếm trực tiếp; lồng 4 tùy chọn phụ (ẩn vòng xoay 4 chấm, chu kỳ vòng sáng Quota, nhấn thời lượng để mở rộng tool, tự động ghim dự án kéo thả) vào ngăn kéo của mục cha, loại bỏ 3 dòng cấu hình trùng lặp trong khi vẫn giữ nguyên dữ liệu đã lưu, gộp Xuất / Nhập / Đặt lại thành một hàng gọn gàng và giữ thẻ Giới thiệu luôn hiển thị ở cuối trang.
 - **Thêm 2 kiểu viền sáng thanh bên mới: Xung sáng bên trong và Hào quang bên ngoài**: Sử dụng viền động siêu mảnh 1px kết hợp 3 quầng sáng chuyển động và nhịp thở lệch pha, dải chuyển sắc mượt cho các bảng màu đa sắc, hào quang ngoài gọn gàng không bị cắt viền, khung xem trước cố định không giật layout, bản địa hóa đầy đủ và tinh chỉnh tương phản sáng/tối trong khi vẫn giữ **Quét đáy** làm mặc định.
-- **Hỗ trợ khởi chạy trực tiếp một bước trên macOS (closes #87, closes #101, gộp PR #105, cảm ơn `@puyialeng233-spec`)**: Bổ sung bộ khởi chạy cấu hình trực tiếp [launch-macos.mjs](../scripts/launch-macos.mjs) cùng các nút dành riêng cho macOS trong Cài đặt (**Tạo biểu tượng khởi chạy**, **Hiển thị trong Finder**, **Xóa biểu tượng khởi chạy**, **Sao chép lệnh khởi chạy**) quản lý gói ứng dụng nhẹ `LSUIElement` `~/Applications/Antigravity (Powertools).app` với đồng bộ biểu tượng `.icns` và dọn dẹp `lsregister -f/-u` tự động.
+- **Hỗ trợ khởi chạy trực tiếp một bước trên macOS (closes #87, closes #101, gộp PR #105, cảm ơn `@puyialeng233-spec`)**: Bổ sung bộ khởi chạy cấu hình trực tiếp [launch-macos.mjs](../scripts/launch-macos.mjs) cùng các nút dành riêng cho macOS trong Cài đặt (**Tạo biểu tượng khởi chạy**, **Hiển thị trong Finder**, **Xóa biểu tượng khởi chạy**, **Sao chép lệnh khởi chạy**) quản lý gói ứng dụng nhẹ `LSUIElement` `~/Applications/Antigravity (Agy Kit).app` với đồng bộ biểu tượng `.icns` và dọn dẹp `lsregister -f/-u` tự động.
 - **Thêm tùy chọn đơn vị Token, hiển thị tiền tệ CNY với tỷ giá tự động cập nhật ngầm và định dạng thời lượng theo giờ**:
   - Bổ sung **Đơn vị Token** (`K / M / B` quốc tế tự đổi sang `B` từ 1 tỷ trở lên, hoặc `Wan / Yi` tiếng Trung) trên Tổng quan, Yêu cầu, Cửa sổ Context, Thống kê phiên, Subagent và chân phản hồi;
   - Bổ sung **Đơn vị tiền tệ hiển thị** (`USD $` / `CNY ¥`) đồng bộ toàn bộ Tổng quan, Bảng giá, Yêu cầu, thống kê phiên và chân phản hồi, với tỷ giá USD sang CNY được tự động làm mới ngầm (lưu đệm cục bộ 24 giờ và dự phòng ngoại tuyến);
@@ -527,5 +527,5 @@ Xem toàn bộ lịch sử phiên bản đầy đủ tại [README_EN.md](../REA
 ## Giấy phép & liên kết
 
 - **Giấy phép**: [MIT License](../LICENSE) (lịch chọn khoảng ngày tùy biến từ HextaUI dùng `react-day-picker` và `date-fns`; xem [lib/vendor/NOTICE.txt](../lib/vendor/NOTICE.txt))
-- **Báo lỗi**: [GitHub Issues](https://github.com/WhiteBr1ck/agy-powertools/issues) (vui lòng ghi rõ hệ điều hành, phiên bản Antigravity và phiên bản plugin)
+- **Báo lỗi**: [GitHub Issues](https://github.com/EEMEEMMEEx/agy-kit/issues) (vui lòng ghi rõ hệ điều hành, phiên bản Antigravity và phiên bản plugin)
 - **Cộng đồng**: [LINUX DO](https://linux.do/)
