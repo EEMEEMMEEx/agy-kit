@@ -2,6 +2,12 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.12.8] - 2026-12-10
+
+### Fixed
+- **CI Gateway Typecheck Clean Checkout** (`.github/workflows/ci.yml`):
+  - Added `npm run build:shared` before `Typecheck gateway` in the `lint-and-syntax` CI job so `@agy-kit/shared/*` declaration files exist in `packages/shared/dist/types/` on clean checkouts.
+
 ## [1.12.7] - 2026-12-10
 
 ### Fixed

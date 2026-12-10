@@ -32,6 +32,8 @@ jobs:
         run: npm run release:check
       - name: Lint patcher TypeScript
         run: npm --workspace=packages/patcher run lint -- --max-warnings=0
+      - name: Build shared package
+        run: npm run build:shared
       - name: Typecheck gateway
         run: npm --workspace=packages/gateway run typecheck
       - name: Check POSIX installer syntax
