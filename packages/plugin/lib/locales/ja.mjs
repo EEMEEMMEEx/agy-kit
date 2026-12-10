@@ -2425,7 +2425,7 @@ export default {
     "Local port": "ローカルポート",
     "Auth required": "要認証",
     "Auto-attach long pasted text": "長い貼り付けテキストを自動で添付",
-    "Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local PowerTools data directory and inserted as a file reference (up to 32 MiB).": "既定でオフ。長いプレーンテキストを .txt 添付ファイルに変換します。1 MiB を超えるテキストは PowerTools のローカルデータフォルダーに保存し、ファイル参照として挿入します（最大 32 MiB）。",
+    "Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local Agy Kit data directory and inserted as a file reference (up to 32 MiB).": "既定でオフ。長いプレーンテキストを .txt 添付ファイルに変換します。1 MiB を超えるテキストは Agy Kit のローカルデータフォルダーに保存し、ファイル参照として挿入します（最大 32 MiB）。",
     "Could not attach pasted text": "貼り付けたテキストを添付できませんでした",
     "The text is still on your clipboard. Save it as a file and attach it manually.": "テキストはクリップボードに残っています。ファイルに保存して手動で添付してください。",
     "Attach the saved file manually.": "保存したファイルを手動で添付してください。",

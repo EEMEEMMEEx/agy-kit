@@ -1,5 +1,5 @@
 (() => {
-  const version = '1.11.2';
+  const version = typeof globalThis.__agyKitVersion === 'string' && globalThis.__agyKitVersion ? globalThis.__agyKitVersion : '0.0.0';
   const bundleHash = typeof globalThis.__agyBundleHash === 'string' ? globalThis.__agyBundleHash : '';
   if (globalThis.__agyPowertools?.version === version && (!bundleHash || globalThis.__agyPowertools?.bundleHash === bundleHash)) return;
   globalThis.__agyPowertools?.dispose();

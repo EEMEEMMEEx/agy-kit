@@ -51,6 +51,15 @@ function readJsonBody(req, maxBytes = 4096) {
 }
 
 import { getLocalePack, SUPPORTED_LANGUAGES } from './locales/index.mjs';
+import { AGY_KIT_TOKENS, renderDesignTokensCss } from './shared-tokens.mjs';
+
+const SIDECAR_SHARED_TOKENS_CSS = renderDesignTokensCss({
+  prefix: 'kit-shared',
+  defaultScheme: 'light',
+  selectorLight: ':root',
+  selectorDark: '@media (prefers-color-scheme: dark)',
+  includeSelectPopup: true,
+});
 
 export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
   const initialLang = SUPPORTED_LANGUAGES.includes(language) ? language : 'zh-CN';
@@ -114,6 +123,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
   <title>Agy Kit</title>
   <script src="/preload.js"></script>
   <style>
+    ${SIDECAR_SHARED_TOKENS_CSS}
     :root {
       color-scheme: light dark;
     }
@@ -121,18 +131,111 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
        background on Windows/Electron; force a dark, high-contrast popup. */
     select, select option, select optgroup {
       color-scheme: dark;
-      background-color: #0f172a;
-      color: #f1f5f9;
+      background-color: ${AGY_KIT_TOKENS.light.text};
+      color: ${AGY_KIT_TOKENS.dark.text};
     }
-    select optgroup { color: #94a3b8; }
-    select option:checked, select option:hover { background-color: #164e63; color: #f1f5f9; }
+    select optgroup { color: ${AGY_KIT_TOKENS.dark.textMuted}; }
+    select option:checked, select option:hover { background-color: ${AGY_KIT_TOKENS.dark.selectActiveBg}; color: ${AGY_KIT_TOKENS.dark.text}; }
+    /* Accessibility tokens: the panel paints its own surfaces, so it owns its
+       text colors too. Light host values by default, dark host values under
+       prefers-color-scheme. Every text pair is >=4.5:1 and every control border
+       and focus ring is >=3:1 against the surface it is painted on. */
+    :root {
+      --kit-page-bg: #fafafa;
+      --kit-page-fg: #1f2328;
+      --kit-page-muted: #4f5256;
+      --kit-page-muted: color-mix(in srgb, var(--foreground, #1f2328) 78%, var(--background, #fafafa));
+      --kit-focus: var(--foreground, #1f2328);
+      --kit-focus-panel: var(--kit-accent);
+      --kit-btn-bg: #e2e8f0;
+      --kit-panel-bg: #eff2f6;
+      --kit-panel-border: #8a7333;
+      --kit-surface: var(--kit-shared-surface);
+      --kit-surface-border: #b6bdc7;
+      --kit-text: var(--kit-shared-text-secondary);
+      --kit-strong: var(--kit-shared-text);
+      --kit-muted: var(--kit-shared-text-muted);
+      --kit-accent: #075e73;
+      --kit-accent-border: #075e73;
+      --kit-gold: #8a7333;
+      --kit-success: var(--kit-shared-success);
+      --kit-danger: var(--kit-shared-danger);
+      --kit-warn: var(--kit-shared-warning);
+      --kit-input-bg: var(--kit-shared-input-bg);
+      --kit-input-text: var(--kit-shared-text);
+      --kit-input-border: #5b6672;
+      --kit-log-bg: var(--kit-shared-input-bg);
+      --kit-log-text: var(--kit-shared-text);
+      --kit-track: #d0d5dd;
+      --kit-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --kit-panel-bg: #0d1524;
+        --kit-panel-border: #8a7333;
+        --kit-surface: #16202e;
+        --kit-surface-border: #3b4757;
+        --kit-text: #cbd5e1;
+        --kit-strong: var(--kit-shared-text);
+        --kit-muted: var(--kit-shared-text-muted);
+        --kit-accent: var(--kit-shared-accent-hover);
+        --kit-accent-border: var(--kit-shared-accent-hover);
+        --kit-gold: var(--kit-shared-gold);
+        --kit-success: var(--kit-shared-success);
+        --kit-danger: var(--kit-shared-danger);
+        --kit-warn: var(--kit-shared-warning);
+        --kit-input-bg: #0b1220;
+        --kit-input-text: var(--kit-shared-text);
+        --kit-input-border: #64748b;
+        --kit-log-bg: #080f1a;
+        --kit-log-text: #cbd5e1;
+        --kit-btn-bg: #26303f;
+        --kit-scheme: dark;
+      }
+    }
+    /* Closed selects and their native popups follow the panel palette, so the
+       control and the option list always agree in both host schemes. */
+    #agy-kit-panel select {
+      color-scheme: var(--kit-scheme);
+      background-color: var(--kit-input-bg);
+      color: var(--kit-input-text);
+    }
+    #agy-kit-panel select option, #agy-kit-panel select optgroup {
+      background-color: var(--kit-input-bg);
+      color: var(--kit-input-text);
+    }
+    /* Panel-scoped secondary buttons must not inherit the host text color: the
+       panel paints an opaque surface of its own in both host schemes. */
+    #agy-kit-panel button.secondary, #agy-kit-panel a.btn.secondary {
+      background: var(--kit-btn-bg);
+      color: var(--kit-text);
+    }
+    .kit-sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+    :where(button, a[href], input, select, textarea, [tabindex]):focus-visible {
+      outline: 2px solid var(--kit-focus);
+      outline-offset: 2px;
+    }
+    #agy-kit-panel :where(button, a[href], input, select, textarea, [tabindex]):focus-visible {
+      outline-color: var(--kit-focus-panel);
+    }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body {
       margin: 0;
       padding: 16px;
       background: var(--background, #fafafa);
-      color: var(--foreground, #1f2328);
+      color: var(--foreground, var(--kit-page-fg));
       font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .card {
@@ -150,7 +253,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
       gap: 6px;
       font-size: 12px;
       font-weight: 500;
-      color: var(--muted-foreground, #667085);
+      color: var(--kit-page-muted);
     }
     .dot {
       width: 8px;
@@ -174,7 +277,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
     p {
       margin: 0;
       font-size: 12px;
-      color: var(--muted-foreground, #667085);
+      color: var(--kit-page-muted);
       line-height: 1.55;
     }
     button, a.btn {
@@ -204,20 +307,20 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
     }
     button.secondary, a.btn.secondary {
       background: var(--secondary, rgba(127, 127, 127, 0.14));
-      color: var(--foreground, #1f2328);
+      color: var(--foreground, var(--kit-page-fg));
     }
     .cmd-box {
       font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       padding: 8px 10px;
       border-radius: 8px;
       background: var(--secondary, rgba(127, 127, 127, 0.1));
-      color: var(--foreground, #1f2328);
+      color: var(--foreground, var(--kit-page-fg));
       word-break: break-all;
       user-select: all;
     }
     .meta {
       font-size: 11px;
-      color: var(--muted-foreground, #667085);
+      color: var(--kit-page-muted);
       font-variant-numeric: tabular-nums;
       line-height: 1.5;
     }
@@ -232,8 +335,8 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
       border: 1px solid var(--border, rgba(127, 127, 127, 0.16));
     }
     .toggle-row-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-    .toggle-row-title { font-size: 12px; font-weight: 600; color: var(--foreground, #1f2328); }
-    .toggle-row-desc { font-size: 11px; line-height: 1.45; color: var(--muted-foreground, #667085); }
+    .toggle-row-title { font-size: 12px; font-weight: 600; color: var(--foreground, var(--kit-page-fg)); }
+    .toggle-row-desc { font-size: 11px; line-height: 1.45; color: var(--kit-page-muted); }
     .toggle-row input[type=checkbox] { width: 16px; height: 16px; margin-top: 2px; flex: none; accent-color: var(--primary, #2563eb); cursor: pointer; }
     .update-box {
       border-top: 1px solid var(--border, rgba(127, 127, 127, 0.18));
@@ -247,7 +350,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
       padding: 8px 10px;
       border-radius: 8px;
       background: var(--secondary, rgba(127, 127, 127, 0.08));
-      color: var(--muted-foreground, #667085);
+      color: var(--kit-page-muted);
       font: 11px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
@@ -257,7 +360,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
   </style>
 </head>
 <body>
-  <section class="card" id="root">
+  <main class="card" id="root">
     <div class="badge"><span class="dot" id="dot"></span><span id="state-text">Agy Kit ${version}</span></div>
     <h1 id="title"></h1>
     <p id="desc"></p>
@@ -284,93 +387,95 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
         <a id="download-link" class="btn secondary" target="_blank" rel="noopener noreferrer" hidden></a>
       </div>
       <div class="meta" id="update-feedback" hidden></div>
-      <pre class="update-notes" id="update-notes" hidden></pre>
+      <pre class="update-notes" id="update-notes" tabindex="0" hidden></pre>
     </div>
-    <div id="agy-kit-panel" style="margin-top:16px;padding:14px;border-radius:12px;border:1px solid rgba(212,175,55,0.22);background:rgba(10,14,23,0.72);">
+    <section id="agy-kit-panel" aria-labelledby="kit-panel-title" style="margin-top:16px;padding:14px;border-radius:12px;border:1px solid var(--kit-panel-border);background:var(--kit-panel-bg);color:var(--kit-text);">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-        <div style="display:flex;align-items:center;gap:7px;font-weight:600;font-size:13px;color:#f1f5f9;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-          <span>agy-kit Control Center</span>
+        <div style="display:flex;align-items:center;gap:7px;font-weight:600;font-size:13px;color:var(--kit-strong);">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--kit-accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+          <span id="kit-panel-title">agy-kit Control Center</span>
         </div>
         <button type="button" id="kit-refresh-btn" class="secondary" style="padding:4px 9px;font-size:11px;">Refresh</button>
       </div>
-      <div role="tablist" aria-label="agy-kit views" style="display:flex;gap:6px;margin-bottom:10px;">
-        <button type="button" id="kit-tab-status" role="tab" aria-selected="true" class="secondary" style="flex:1;padding:5px 8px;font-size:11px;border-color:rgba(34,211,238,0.45);color:#67e8f9;">Status</button>
-        <button type="button" id="kit-tab-models" role="tab" aria-selected="false" class="secondary" style="flex:1;padding:5px 8px;font-size:11px;">Models</button>
-        <button type="button" id="kit-tab-accounts" role="tab" aria-selected="false" class="secondary" style="flex:1;padding:5px 8px;font-size:11px;">Accounts</button>
+      <div id="kit-tablist" role="tablist" aria-label="agy-kit views" style="display:flex;gap:6px;margin-bottom:10px;">
+        <button type="button" id="kit-tab-status" role="tab" aria-selected="true" aria-controls="kit-view-status" class="secondary" style="flex:1;padding:5px 8px;font-size:11px;border-color:var(--kit-accent-border);color:var(--kit-accent);">Status</button>
+        <button type="button" id="kit-tab-models" role="tab" aria-selected="false" aria-controls="kit-view-models" class="secondary" style="flex:1;padding:5px 8px;font-size:11px;">Models</button>
+        <button type="button" id="kit-tab-accounts" role="tab" aria-selected="false" aria-controls="kit-view-accounts" class="secondary" style="flex:1;padding:5px 8px;font-size:11px;">Accounts</button>
       </div>
-      <div id="kit-view-status">
-        <div style="display:grid;gap:8px;font-size:12px;color:#cbd5e1;">
-          <div style="display:grid;gap:6px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
+      <div id="kit-view-status" role="tabpanel" aria-labelledby="kit-tab-status">
+        <div style="display:grid;gap:8px;font-size:12px;color:var(--kit-text);">
+          <div style="display:grid;gap:6px;padding:8px 10px;border-radius:8px;background:var(--kit-surface);border:1px solid var(--kit-surface-border);">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <span>Model Gateway</span>
-              <span id="kit-gateway-status" style="font-weight:600;color:#94a3b8;">Checking…</span>
+              <span id="kit-gateway-status" style="font-weight:600;color:var(--kit-muted);">Checking…</span>
             </div>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
               <button type="button" id="kit-gateway-start" data-kit-service="gateway" data-kit-action="start" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg>
                 <span>Start</span>
               </button>
               <button type="button" id="kit-gateway-stop" data-kit-service="gateway" data-kit-action="stop" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
                 <span>Stop</span>
               </button>
               <button type="button" id="kit-gateway-restart" data-kit-service="gateway" data-kit-action="restart" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
                 <span>Restart</span>
               </button>
             </div>
           </div>
-          <div style="display:grid;gap:6px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);">
+          <div style="display:grid;gap:6px;padding:8px 10px;border-radius:8px;background:var(--kit-surface);border:1px solid var(--kit-surface-border);">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
               <span>Local Proxy / Patcher</span>
-              <span id="kit-proxy-status" style="font-weight:600;color:#94a3b8;">Checking…</span>
+              <span id="kit-proxy-status" style="font-weight:600;color:var(--kit-muted);">Checking…</span>
             </div>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
               <button type="button" id="kit-proxy-start" data-kit-service="proxy" data-kit-action="start" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg>
                 <span>Start</span>
               </button>
               <button type="button" id="kit-proxy-stop" data-kit-service="proxy" data-kit-action="stop" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
                 <span>Stop</span>
               </button>
               <button type="button" id="kit-proxy-restart" data-kit-service="proxy" data-kit-action="restart" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
                 <span>Restart</span>
               </button>
             </div>
           </div>
         </div>
         <div id="kit-service-feedback" class="meta" style="margin-top:8px;font-size:11px;" hidden></div>
-        <div id="kit-logs-panel" style="margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(2,6,23,0.55);border:1px solid rgba(255,255,255,0.07);">
+        <div id="kit-logs-panel" style="margin-top:10px;padding:8px 10px;border-radius:8px;background:var(--kit-surface);border:1px solid var(--kit-surface-border);">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
-            <div style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:#e2e8f0;">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <div style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--kit-strong);">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--kit-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
               <span>Tail Logs</span>
             </div>
             <div style="display:flex;align-items:center;gap:4px;">
-              <button type="button" id="kit-log-src-gateway" class="secondary" style="padding:2px 7px;font-size:10px;border-color:rgba(34,211,238,0.45);color:#67e8f9;">Gateway</button>
+              <button type="button" id="kit-log-src-gateway" class="secondary" style="padding:2px 7px;font-size:10px;border-color:var(--kit-accent-border);color:var(--kit-accent);">Gateway</button>
               <button type="button" id="kit-log-src-proxy" class="secondary" style="padding:2px 7px;font-size:10px;">Proxy</button>
               <button type="button" id="kit-logs-refresh" class="secondary" aria-label="Refresh logs" style="display:inline-flex;align-items:center;padding:3px 6px;font-size:10px;">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
               </button>
             </div>
           </div>
-          <pre id="kit-logs-output" style="margin:0;padding:7px 8px;max-height:130px;overflow:auto;border-radius:6px;background:rgba(2,6,23,0.9);border:1px solid rgba(255,255,255,0.06);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;line-height:1.4;color:#cbd5e1;white-space:pre-wrap;word-break:break-word;">Loading logs…</pre>
+          <pre id="kit-logs-output" tabindex="0" aria-label="Tail logs output" style="margin:0;padding:7px 8px;max-height:130px;overflow:auto;border-radius:6px;background:var(--kit-log-bg);border:1px solid var(--kit-surface-border);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;line-height:1.4;color:var(--kit-log-text);white-space:pre-wrap;word-break:break-word;">Loading logs…</pre>
         </div>
         <div class="actions" style="margin-top:10px;">
-          <a id="kit-gateway-link" class="btn secondary" href="http://127.0.0.1:51000" target="_blank" rel="noopener noreferrer" style="border-color:rgba(34,211,238,0.4);color:#67e8f9;">Open Gateway Dashboard</a>
+          <a id="kit-gateway-link" class="btn secondary" href="http://127.0.0.1:51000" target="_blank" rel="noopener noreferrer" style="border-color:var(--kit-accent-border);color:var(--kit-accent);">Open Gateway Dashboard</a>
         </div>
       </div>
-      <div id="kit-view-models" hidden>
-        <div id="kit-models-list" style="display:grid;gap:6px;margin-bottom:10px;font-size:12px;color:#cbd5e1;"></div>
-        <form id="kit-model-form" style="display:grid;gap:7px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.07);">
+      <div id="kit-view-models" role="tabpanel" aria-labelledby="kit-tab-models" hidden>
+        <div id="kit-models-list" style="display:grid;gap:6px;margin-bottom:10px;font-size:12px;color:var(--kit-text);"></div>
+        <form id="kit-model-form" aria-labelledby="kit-model-form-title" style="display:grid;gap:7px;padding:10px;border-radius:8px;background:var(--kit-surface);border:1px solid var(--kit-surface-border);">
           <input type="hidden" id="kit-model-id" value="">
-          <div style="font-size:11px;font-weight:600;color:#e2e8f0;" id="kit-model-form-title">Add Custom Model</div>
-          <input type="text" id="kit-model-name" placeholder="Display Name (e.g. GPT-4o Custom)" required style="padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.85);color:#f1f5f9;font-size:12px;">
+          <div style="font-size:11px;font-weight:600;color:var(--kit-strong);" id="kit-model-form-title">Add Custom Model</div>
+          <label class="kit-sr-only" for="kit-model-name">Display Name</label>
+          <input type="text" id="kit-model-name" placeholder="Display Name (e.g. GPT-4o Custom)" required style="padding:6px 8px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:12px;">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
-            <select id="kit-model-provider" style="padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.85);color:#f1f5f9;font-size:12px;">
+            <label class="kit-sr-only" for="kit-model-provider">Provider</label>
+            <select id="kit-model-provider" style="padding:6px 8px;border-radius:6px;border:1px solid var(--kit-input-border);font-size:12px;">
               <option value="openai">OpenAI</option>
               <option value="anthropic">Anthropic</option>
               <option value="google">Google Gemini</option>
@@ -379,15 +484,19 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
               <option value="ollama">Ollama (Local)</option>
               <option value="custom">Custom</option>
             </select>
-            <select id="kit-model-format" style="padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.85);color:#f1f5f9;font-size:12px;">
+            <label class="kit-sr-only" for="kit-model-format">API Format</label>
+            <select id="kit-model-format" style="padding:6px 8px;border-radius:6px;border:1px solid var(--kit-input-border);font-size:12px;">
               <option value="openai">OpenAI Format</option>
               <option value="anthropic">Anthropic Format</option>
               <option value="google">Google Format</option>
             </select>
           </div>
-          <input type="text" id="kit-model-modelid" placeholder="Model ID (e.g. gpt-4o)" required style="padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.85);color:#f1f5f9;font-size:12px;">
-          <input type="url" id="kit-model-url" placeholder="API URL (https://api.openai.com/v1/chat/completions)" required style="padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.85);color:#f1f5f9;font-size:12px;">
-          <input type="password" id="kit-model-key" placeholder="API Key (optional when editing)" autocomplete="off" style="padding:6px 8px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);background:rgba(15,23,42,0.85);color:#f1f5f9;font-size:12px;">
+          <label class="kit-sr-only" for="kit-model-modelid">Model ID</label>
+          <input type="text" id="kit-model-modelid" placeholder="Model ID (e.g. gpt-4o)" required style="padding:6px 8px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:12px;">
+          <label class="kit-sr-only" for="kit-model-url">API URL</label>
+          <input type="url" id="kit-model-url" placeholder="API URL (https://api.openai.com/v1/chat/completions)" required style="padding:6px 8px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:12px;">
+          <label class="kit-sr-only" for="kit-model-key">API Key</label>
+          <input type="password" id="kit-model-key" placeholder="API Key (optional when editing)" autocomplete="off" style="padding:6px 8px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:12px;">
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="submit" id="kit-model-save-btn" style="padding:6px 10px;font-size:11px;">Save Model</button>
             <button type="button" id="kit-model-test-btn" class="secondary" style="padding:6px 10px;font-size:11px;">Test</button>
@@ -396,11 +505,11 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
           <div id="kit-model-feedback" class="meta" style="font-size:11px;" hidden></div>
         </form>
       </div>
-      <div id="kit-view-accounts" hidden>
-        <div id="kit-accounts-list" style="display:grid;gap:8px;font-size:12px;color:#cbd5e1;"></div>
+      <div id="kit-view-accounts" role="tabpanel" aria-labelledby="kit-tab-accounts" hidden>
+        <div id="kit-accounts-list" style="display:grid;gap:8px;font-size:12px;color:var(--kit-text);"></div>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
   <script>
     (() => {
       const params = new URLSearchParams(location.search);
@@ -1061,7 +1170,8 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
       let serviceActionBusy = false;
 
       let activeKitTab = 'status';
-      function switchKitTab(tab) {
+      function switchKitTab(tab, opts) {
+        const focusTab = Boolean(opts && opts.focus);
         activeKitTab = tab;
         const tabs = [
           ['status', kitTabStatus, kitViewStatus],
@@ -1072,8 +1182,9 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
           const active = key === tab;
           if (tabEl) {
             tabEl.setAttribute('aria-selected', active ? 'true' : 'false');
-            tabEl.style.borderColor = active ? 'rgba(34,211,238,0.45)' : '';
-            tabEl.style.color = active ? '#67e8f9' : '';
+            tabEl.style.borderColor = active ? 'var(--kit-accent-border)' : '';
+            tabEl.style.color = active ? 'var(--kit-accent)' : '';
+            if (active && focusTab) tabEl.focus();
           }
           if (viewEl) viewEl.hidden = !active;
         }
@@ -1083,11 +1194,28 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
       if (kitTabStatus) kitTabStatus.addEventListener('click', () => switchKitTab('status'));
       if (kitTabModels) kitTabModels.addEventListener('click', () => switchKitTab('models'));
       if (kitTabAccounts) kitTabAccounts.addEventListener('click', () => switchKitTab('accounts'));
+      const kitTabOrder = [['status', kitTabStatus], ['models', kitTabModels], ['accounts', kitTabAccounts]]
+        .filter((entry) => Boolean(entry[1]));
+      for (const [key, tabEl] of kitTabOrder) {
+        tabEl.addEventListener('keydown', (ev) => {
+          const keys = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'];
+          if (!keys.includes(ev.key)) return;
+          ev.preventDefault();
+          const index = kitTabOrder.findIndex((entry) => entry[0] === key);
+          let next = index;
+          if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') next = (index + 1) % kitTabOrder.length;
+          else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') next = (index - 1 + kitTabOrder.length) % kitTabOrder.length;
+          else if (ev.key === 'Home') next = 0;
+          else if (ev.key === 'End') next = kitTabOrder.length - 1;
+          const target = kitTabOrder[next];
+          if (target) switchKitTab(target[0], { focus: true });
+        });
+      }
 
       function showModelFeedback(msg, isError) {
         if (!kitModelFeedback) return;
         kitModelFeedback.textContent = msg;
-        kitModelFeedback.style.color = isError ? '#f87171' : '#34d399';
+        kitModelFeedback.style.color = isError ? 'var(--kit-danger)' : 'var(--kit-success)';
         kitModelFeedback.hidden = !msg;
       }
 
@@ -1108,21 +1236,21 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
         kitModelsList.textContent = '';
         if (!Array.isArray(models) || models.length === 0) {
           const empty = document.createElement('div');
-          empty.style.cssText = 'padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.02);color:#94a3b8;';
+          empty.style.cssText = 'padding:8px 10px;border-radius:8px;background:var(--kit-surface);color:var(--kit-muted);';
           empty.textContent = 'No custom models configured yet.';
           kitModelsList.appendChild(empty);
           return;
         }
         for (const m of models) {
           const row = document.createElement('div');
-          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);';
+          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:var(--kit-surface);border:1px solid var(--kit-surface-border);';
           const meta = document.createElement('div');
           meta.style.cssText = 'min-width:0;flex:1;';
           const nameEl = document.createElement('div');
-          nameEl.style.cssText = 'font-weight:600;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+          nameEl.style.cssText = 'font-weight:600;color:var(--kit-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
           nameEl.textContent = m.name;
           const subEl = document.createElement('div');
-          subEl.style.cssText = 'font-size:11px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
+          subEl.style.cssText = 'font-size:11px;color:var(--kit-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
           subEl.textContent = m.provider + ' / ' + m.modelId + (m.hasApiKey ? (' (' + m.apiKeyPreview + ')') : '');
           meta.appendChild(nameEl);
           meta.appendChild(subEl);
@@ -1171,7 +1299,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
           const delBtn = document.createElement('button');
           delBtn.type = 'button';
           delBtn.className = 'secondary';
-          delBtn.style.cssText = 'padding:3px 7px;font-size:11px;color:#fca5a5;';
+          delBtn.style.cssText = 'padding:3px 7px;font-size:11px;color:var(--kit-danger);';
           delBtn.textContent = 'Del';
           delBtn.addEventListener('click', async () => {
             try {
@@ -1273,33 +1401,33 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
         const accounts = Array.isArray(data?.accounts) ? data.accounts : [];
         if (accounts.length === 0) {
           const empty = document.createElement('div');
-          empty.style.cssText = 'padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.02);color:#94a3b8;';
+          empty.style.cssText = 'padding:8px 10px;border-radius:8px;background:var(--kit-surface);color:var(--kit-muted);';
           empty.textContent = 'No connected accounts or quota snapshots detected.';
           kitAccountsList.appendChild(empty);
           return;
         }
         for (const acc of accounts) {
           const card = document.createElement('div');
-          card.style.cssText = 'padding:8px 10px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);';
+          card.style.cssText = 'padding:8px 10px;border-radius:8px;background:var(--kit-surface);border:1px solid var(--kit-surface-border);';
           const top = document.createElement('div');
           top.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;';
           const label = document.createElement('span');
-          label.style.cssText = 'font-weight:600;color:#f1f5f9;';
+          label.style.cssText = 'font-weight:600;color:var(--kit-strong);';
           label.textContent = acc.label;
           const badge = document.createElement('span');
-          badge.style.cssText = 'font-size:11px;color:' + (acc.quotaPct >= 90 ? '#f87171' : acc.quotaPct >= 70 ? '#fbbf24' : '#34d399') + ';';
+          badge.style.cssText = 'font-size:11px;color:' + (acc.quotaPct >= 90 ? 'var(--kit-danger)' : acc.quotaPct >= 70 ? 'var(--kit-warn)' : 'var(--kit-success)') + ';';
           badge.textContent = acc.quotaPct + '% used';
           top.appendChild(label);
           top.appendChild(badge);
 
           const track = document.createElement('div');
-          track.style.cssText = 'height:5px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;';
+          track.style.cssText = 'height:5px;border-radius:999px;background:var(--kit-track);overflow:hidden;';
           const fill = document.createElement('div');
-          fill.style.cssText = 'height:100%;width:' + acc.quotaPct + '%;background:linear-gradient(90deg,#22d3ee,#d4af37);';
+          fill.style.cssText = 'height:100%;width:' + acc.quotaPct + '%;background:linear-gradient(90deg,var(--kit-accent),var(--kit-gold));';
           track.appendChild(fill);
 
           const sub = document.createElement('div');
-          sub.style.cssText = 'margin-top:4px;font-size:11px;color:#94a3b8;display:flex;justify-content:space-between;';
+          sub.style.cssText = 'margin-top:4px;font-size:11px;color:var(--kit-muted);display:flex;justify-content:space-between;';
           sub.textContent = acc.provider + ' | ' + acc.status + (acc.quotaLimit ? (' (' + acc.quotaUsed + '/' + acc.quotaLimit + ')') : '');
 
           card.appendChild(top);
@@ -1327,16 +1455,16 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
           const gw = info.gateway || {};
           const px = info.proxy || {};
           kitGatewayStatus.textContent = gw.online ? ('Online :' + (gw.port || 51000)) : ('Offline :' + (gw.port || 51000));
-          kitGatewayStatus.style.color = gw.online ? '#10b981' : '#94a3b8';
+          kitGatewayStatus.style.color = gw.online ? 'var(--kit-success)' : 'var(--kit-muted)';
           kitProxyStatus.textContent = px.online ? ('Online :' + (px.port || 50999)) : (info.patchLockActive ? 'Patching…' : ('Standby :' + (px.port || 50999)));
-          kitProxyStatus.style.color = px.online ? '#22d3ee' : (info.patchLockActive ? '#f59e0b' : '#94a3b8');
+          kitProxyStatus.style.color = px.online ? 'var(--kit-accent)' : (info.patchLockActive ? 'var(--kit-warn)' : 'var(--kit-muted)');
           if (kitGatewayLink && gw.url) kitGatewayLink.href = gw.url;
         } catch {}
       }
       function showServiceFeedback(msg, isError) {
         if (!kitServiceFeedback) return;
         kitServiceFeedback.textContent = msg;
-        kitServiceFeedback.style.color = isError ? '#f87171' : '#34d399';
+        kitServiceFeedback.style.color = isError ? 'var(--kit-danger)' : 'var(--kit-success)';
         kitServiceFeedback.hidden = !msg;
       }
 
@@ -1349,8 +1477,8 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
         for (const [key, el] of pairs) {
           if (!el) continue;
           const active = key === activeLogService;
-          el.style.borderColor = active ? 'rgba(34,211,238,0.45)' : '';
-          el.style.color = active ? '#67e8f9' : '';
+          el.style.borderColor = active ? 'var(--kit-accent-border)' : '';
+          el.style.color = active ? 'var(--kit-accent)' : '';
         }
         void loadKitLogs(activeLogService);
       }

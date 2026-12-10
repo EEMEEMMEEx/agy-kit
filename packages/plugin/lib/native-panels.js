@@ -5887,7 +5887,7 @@
             h('div',{className:'pt-proxy-field-head'},
               h('span',{className:'pt-proxy-field-label'},text('共享同步目录','Shared sync folder')),
               h('span',{className:'pt-muted'},text('OneDrive、Syncthing 或 NAS 共享目录','OneDrive, Syncthing, or NAS SMB folder'))),
-            h('input',{className:'pt-acct-input',type:'text',maxLength:512,placeholder:isWin?'\\\\nas\\agy-sync':'~/Sync/agy-powertools',value:syncDirDraft,onChange:e=>{setSyncDirDraft(e.target.value);setFeedback(null);},'data-testid':'agy-sync-dir-input'})),
+            h('input',{className:'pt-acct-input',type:'text',maxLength:512,placeholder:isWin?'\\\\nas\\agy-sync':'~/Sync/agy-kit',value:syncDirDraft,onChange:e=>{setSyncDirDraft(e.target.value);setFeedback(null);},'data-testid':'agy-sync-dir-input'})),
           h('label',{className:'pt-proxy-field'},
             h('div',{className:'pt-proxy-field-head'},
               h('span',{className:'pt-proxy-field-label'},text('远端 SSH 主机（可选）','Remote SSH hosts (optional)')),
@@ -8054,7 +8054,7 @@
             },
             {
               id:'pasteCollapse',
-              search:[text('粘贴长文本自动转为附件','Auto-attach long pasted text'),text('默认关闭。长纯文本会转为 .txt 附件。超过 1 MiB 的文本保存在 PowerTools 本地数据目录，并以文件引用插入（上限 32 MiB）。','Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local PowerTools data directory and inserted as a file reference (up to 32 MiB).'),text('触发阈值','Threshold'),text('粘贴纯文本达到该字符数时自动转为 .txt 附件。','Convert pasted plain text to a .txt attachment at or above this character count.'),'Auto-attach long pasted text','paste','collapse','attach','txt','threshold','长文本','粘贴','附件','阈值'],
+              search:[text('粘贴长文本自动转为附件','Auto-attach long pasted text'),text('默认关闭。长纯文本会转为 .txt 附件。超过 1 MiB 的文本保存在 Agy Kit 本地数据目录，并以文件引用插入（上限 32 MiB）。','Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local Agy Kit data directory and inserted as a file reference (up to 32 MiB).'),text('触发阈值','Threshold'),text('粘贴纯文本达到该字符数时自动转为 .txt 附件。','Convert pasted plain text to a .txt attachment at or above this character count.'),'Auto-attach long pasted text','paste','collapse','attach','txt','threshold','长文本','粘贴','附件','阈值'],
               render:()=>{
                 const curThreshold=Number.isFinite(Number(options.pasteCollapseThreshold))?Math.min(100000,Math.max(200,Math.round(Number(options.pasteCollapseThreshold)))):2000;
                 const presetItems=[
@@ -8067,7 +8067,7 @@
                   presetItems.push([String(curThreshold),String(curThreshold)]);
                 }
                 return [
-                  toggle('pasteCollapse',text('粘贴长文本自动转为附件','Auto-attach long pasted text'),text('默认关闭。长纯文本会转为 .txt 附件。超过 1 MiB 的文本保存在 PowerTools 本地数据目录，并以文件引用插入（上限 32 MiB）。','Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local PowerTools data directory and inserted as a file reference (up to 32 MiB).')),
+                  toggle('pasteCollapse',text('粘贴长文本自动转为附件','Auto-attach long pasted text'),text('默认关闭。长纯文本会转为 .txt 附件。超过 1 MiB 的文本保存在 Agy Kit 本地数据目录，并以文件引用插入（上限 32 MiB）。','Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local Agy Kit data directory and inserted as a file reference (up to 32 MiB).')),
                   options.pasteCollapse&&subDrawer(
                     'pasteCollapseThreshold',
                     'agy-setting-row-pasteCollapseThreshold',

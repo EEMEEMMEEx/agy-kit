@@ -296,7 +296,7 @@ Chaque réglage s'applique en temps réel dans **Agy Kit -> Paramètres** et s'e
 ### v2.19.8
 
 **Nouveautés**
-- `paste` Ajoute la prise en charge du collage de texte brut volumineux (1 à 32 Mio) : enregistre de manière asynchrone le texte brut collé de 1 à 32 Mio dans le répertoire de données local de PowerTools avec purge automatique (14 jours / 256 Mio) et l'insère comme référence de fichier, traduit dans les 13 langues d'interface (PR #265, merci @LeonMinGod)
+- `paste` Ajoute la prise en charge du collage de texte brut volumineux (1 à 32 Mio) : enregistre de manière asynchrone le texte brut collé de 1 à 32 Mio dans le répertoire de données local de Agy Kit avec purge automatique (14 jours / 256 Mio) et l'insère comme référence de fichier, traduit dans les 13 langues d'interface (PR #265, merci @LeonMinGod)
 
 **Corrections et fiabilité**
 - `composer` Filtre les requêtes auxiliaires de compactage et sans sortie des statistiques de vitesse et courbes sparkline, aligne les moyennes de fenêtre, formate les TTFT inférieurs à la seconde en `xxxms`, supprime les barres de cache obsolètes d'avant compactage, affiche un anneau d'erreur complet en cas de dépassement de capacité, aligne les indices d'échantillons de couleur, affiche `<0.1%` pour les fenêtres 1M, passe `SpeedIcon` en échelle logarithmique, indente les tokens de réflexion avec une explication en 13 langues et corrige les coordonnées de survol des SVG avec bandes de cadrage (PR #260, #261, #262, merci @GavinYeow123)

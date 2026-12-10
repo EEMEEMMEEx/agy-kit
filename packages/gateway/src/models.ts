@@ -7,6 +7,7 @@ import type { ModelCapabilities } from './model-capabilities.js';
 import type { ProviderId } from './adapter.js';
 import { BUILTIN_PROVIDERS } from './provider-catalog.js';
 import { validateCompactionEffort, type CompactionEffort } from './compaction-options.js';
+import { validateGatewayModelsMap } from '@agy-kit/shared/schema';
 
 export type RoutingMode = 'priority-chain' | 'per-model-per-provider';
 
@@ -21,33 +22,10 @@ export interface AliasCapabilities {
 }
 
 export function validateModels(value: unknown): void {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Model configuration must be an object');
+  const result = validateGatewayModelsMap(value);
+  if (!result.ok) throw new Error(result.errors[0] || 'Invalid model configuration');
   const data = value as Record<string, any>;
   if (data._compaction_reasoning_effort !== undefined) validateCompactionEffort(data._compaction_reasoning_effort);
-  if (data._routing_mode !== undefined && !['priority-chain', 'per-model-per-provider'].includes(data._routing_mode)) throw new Error('Invalid routing mode');
-  if (data._provider_models !== undefined) {
-    if (!data._provider_models || typeof data._provider_models !== 'object' || Array.isArray(data._provider_models)) throw new Error('Provider model map must be an object');
-    for (const routes of Object.values(data._provider_models)) {
-      if (!routes || typeof routes !== 'object' || Array.isArray(routes)) throw new Error('Every model needs a provider map');
-      for (const model of Object.values(routes)) {
-        if (typeof model === 'string' && model.trim()) continue;
-        if (Array.isArray(model) && model.length && model.every(v => typeof v === 'string' && v.trim())) continue;
-        throw new Error('Provider routes must contain a model name or a nonempty fallback list');
-      }
-    }
-  }
-  if (data._compaction_threshold !== undefined && (!Number.isFinite(data._compaction_threshold) || data._compaction_threshold <= 0 || data._compaction_threshold >= 1)) throw new Error('Compaction threshold must be between 0 and 1');
-  if (data._compaction_tail_turns !== undefined && (!Number.isInteger(data._compaction_tail_turns) || data._compaction_tail_turns < 1)) throw new Error('Compaction must retain at least one turn');
-  if (data._context_windows !== undefined && (!data._context_windows || typeof data._context_windows !== 'object' || Object.values(data._context_windows).some(v => !Number.isInteger(v) || (v as number) < 256))) throw new Error('Context windows must contain positive token limits (at least 256)');
-  if (data._model_capabilities !== undefined) {
-    if (!data._model_capabilities || typeof data._model_capabilities !== 'object' || Array.isArray(data._model_capabilities)) throw new Error('Model capabilities must be an alias map');
-    for (const capabilities of Object.values(data._model_capabilities) as any[]) {
-      if (!capabilities || typeof capabilities !== 'object' || Array.isArray(capabilities)) throw new Error('Model capabilities must contain objects');
-      for (const key of ['supportsVision', 'supportsThinking']) {
-        if (capabilities[key] !== undefined && typeof capabilities[key] !== 'boolean') throw new Error(`${key} must be a boolean`);
-      }
-    }
-  }
 }
 
 export interface ProviderModelMap {

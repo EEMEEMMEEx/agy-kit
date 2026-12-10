@@ -296,7 +296,7 @@ Cada opção entra em vigor imediatamente em **Agy Kit -> Configurações** e é
 ### v2.19.8
 
 **Novidades**
-- `paste` Adiciona suporte para colagem de texto simples grande (1-32 MiB): salva de forma assíncrona texto simples colado de 1-32 MiB no diretório de dados local do PowerTools com limpeza automática (14 dias / 256 MiB) e o insere como referência de arquivo nos 13 idiomas da interface (PR #265, obrigado a @LeonMinGod)
+- `paste` Adiciona suporte para colagem de texto simples grande (1-32 MiB): salva de forma assíncrona texto simples colado de 1-32 MiB no diretório de dados local do Agy Kit com limpeza automática (14 dias / 256 MiB) e o insere como referência de arquivo nos 13 idiomas da interface (PR #265, obrigado a @LeonMinGod)
 
 **Correções e confiabilidade**
 - `composer` Filtra requisições auxiliares de compactação e sem saída das estatísticas de velocidade e minigráficos, alinha médias de janela, formata TTFT abaixo de 1 segundo como `xxxms`, suprime barras de cache obsoletas anteriores à compactação, renderiza anel de erro completo ao exceder a capacidade, alinha índices de amostras de cor, exibe `<0.1%` para janelas de 1M, altera `SpeedIcon` para escala logarítmica, recua tokens de raciocínio com explicação em 13 idiomas e corrige coordenadas de hover em SVGs com letterbox (PRs #260, #261, #262, obrigado a @GavinYeow123)

@@ -86,6 +86,71 @@ test('backup export --redact masks secrets and import preserves existing local k
   }
 });
 
+test('backup export/import handles kit-custom-models.json redaction and preserves local keys', () => {
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-kit-backup-models-'));
+  try {
+    const srcHome = path.join(tmpRoot, 'src-home');
+    const dstHome = path.join(tmpRoot, 'dst-home');
+    const srcKit = kitPaths({ home: srcHome, env: {} });
+    const dstKit = kitPaths({ home: dstHome, env: {} });
+    fs.mkdirSync(srcKit.pluginDataDir, { recursive: true });
+    fs.mkdirSync(dstKit.pluginDataDir, { recursive: true });
+
+    fs.writeFileSync(
+      path.join(srcKit.pluginDataDir, 'kit-custom-models.json'),
+      JSON.stringify({
+        schema: 1,
+        models: [
+          {
+            id: 'cm_1',
+            name: 'Custom GPT',
+            provider: 'openai',
+            apiFormat: 'openai',
+            apiUrl: 'https://api.openai.com/v1/chat/completions',
+            modelId: 'gpt-4o',
+            apiKey: 'sk-source-custom-key-1111',
+            enabled: true,
+          },
+        ],
+      }),
+    );
+    fs.writeFileSync(
+      path.join(dstKit.pluginDataDir, 'kit-custom-models.json'),
+      JSON.stringify({
+        schema: 1,
+        models: [
+          {
+            id: 'cm_1',
+            name: 'Old Name',
+            provider: 'openai',
+            apiFormat: 'openai',
+            apiUrl: 'https://api.openai.com/v1/chat/completions',
+            modelId: 'gpt-4o-mini',
+            apiKey: 'sk-local-custom-key-2222',
+            enabled: true,
+          },
+        ],
+      }),
+    );
+
+    const outPath = path.join(tmpRoot, 'models-redacted.json');
+    const exp = exportBackup({ outputFile: outPath, redact: true, home: srcHome, env: {} });
+    assert.equal(exp.ok, true);
+    assert.ok(exp.included.includes('kit-custom-models.json'));
+    const rawArchive = fs.readFileSync(outPath, 'utf8');
+    assert.doesNotMatch(rawArchive, /sk-source-custom-key-1111/);
+
+    const imp = importBackup({ inputFile: outPath, home: dstHome, env: {} });
+    assert.equal(imp.ok, true);
+    const restored = JSON.parse(fs.readFileSync(path.join(dstKit.pluginDataDir, 'kit-custom-models.json'), 'utf8'));
+    assert.equal(restored.models[0].name, 'Custom GPT');
+    assert.equal(restored.models[0].modelId, 'gpt-4o');
+    assert.equal(restored.models[0].apiKey, 'sk-local-custom-key-2222');
+  } finally {
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
 test('backup export --encrypt encrypts with AES-256-GCM and rejects wrong passphrase or tampering', () => {
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-kit-backup-enc-'));
   try {

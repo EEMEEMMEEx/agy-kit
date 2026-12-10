@@ -1,5 +1,5 @@
 (() => {
-  const version='1.11.2';
+  const version=typeof globalThis.__agyKitVersion==='string'&&globalThis.__agyKitVersion?globalThis.__agyKitVersion:'0.0.0';
   const bundleHash=typeof globalThis.__agyBundleHash==='string'?globalThis.__agyBundleHash:'';
   const hookNames=globalThis.__agyNativeBindings?.names||{resolve:'sjc',segment:'Yyc',menu:'lHc'};
   if(globalThis.__agyNativeAdapter?.version===version&&(!bundleHash||globalThis.__agyNativeAdapter?.bundleHash===bundleHash)&&globalThis.__agyNativeAdapter.active)return;

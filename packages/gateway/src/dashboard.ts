@@ -3,7 +3,11 @@ import path from 'path';
 import http from 'http';
 import crypto from 'crypto';
 import { fileURLToPath } from 'url';
+import { KIT_VERSION, KIT_TAG } from '@agy-kit/shared/version';
+import { renderDesignTokensCss } from '@agy-kit/shared/tokens';
 import { config } from './config.js';
+
+const SHARED_TOKENS_CSS = `${renderDesignTokensCss()}\n`;
 import { modelResolver, validateModels } from './models.js';
 import { clearContextWindows, loadContextWindowsFromModels } from './context-windows.js';
 import { logger, logBus, getRecentLogs, clearLogBuffer, getLogStats } from './logger.js';
@@ -282,6 +286,17 @@ export function createDashboardHandler(options: { replay?: (input: Record<string
     const publicApi = new Set(['/api/health', '/api/auth/login', '/api/auth/me']);
     const publicPaths = new Set(['/login', '/login.html']);
 
+    // Serve shared design tokens CSS — public, no auth required
+    if (url.pathname === '/tokens.css' && method === 'GET') {
+      res.writeHead(200, {
+        'content-type': 'text/css; charset=utf-8',
+        'cache-control': 'public, max-age=3600',
+        'x-content-type-options': 'nosniff',
+      });
+      res.end(SHARED_TOKENS_CSS);
+      return;
+    }
+
     // Serve static dashboard files (CSS, JS, images) — public, no auth required
     const staticExts: Record<string, string> = {
       '.css': 'text/css; charset=utf-8',
@@ -402,7 +417,13 @@ export function createDashboardHandler(options: { replay?: (input: Record<string
 
     // Health endpoint (no auth required)
     if (url.pathname === '/api/health' && method === 'GET') {
-      jsonResp(res, { status: 'ok', uptime: process.uptime(), timestamp: new Date().toISOString() });
+      jsonResp(res, {
+        status: 'ok',
+        kitVersion: KIT_VERSION,
+        kitTag: KIT_TAG,
+        uptime: process.uptime(),
+        timestamp: new Date().toISOString(),
+      });
       return;
     }
 
@@ -494,6 +515,8 @@ export function createDashboardHandler(options: { replay?: (input: Record<string
       const env = readEnv();
       const stats = requestStore.getStats(true);
       jsonResp(res, {
+        kitVersion: KIT_VERSION,
+        kitTag: KIT_TAG,
         provider: config.provider,
         baseUrl: config.baseUrl,
         configured: config.isConfigured,

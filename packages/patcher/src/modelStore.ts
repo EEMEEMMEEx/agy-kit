@@ -1,8 +1,51 @@
 /** Backward-compatible model storage shared by the addon and proxy. */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { randomUUID } from 'node:crypto';
 import { validateCustomModel } from './schemaValidator';
+
+type SharedModelStoreModule = {
+  MASK_PLACEHOLDER: string;
+  isMaskedSecret: (value: unknown) => boolean;
+  redactModelRecord: <T extends Record<string, unknown>>(
+    record: T,
+    options?: { placeholder?: string; redactHeaders?: boolean; redactGoogleAccounts?: boolean },
+  ) => T;
+  toPatcherModelEntry: (record: Record<string, unknown>) => Record<string, unknown>;
+  fromPatcherModelEntry: (entry: unknown) => Record<string, unknown> | null;
+  atomicWriteFileSync: (
+    targetPath: string,
+    content: string,
+    options?: { encoding?: BufferEncoding; mode?: number },
+  ) => void;
+};
+
+function loadSharedModelStore(): SharedModelStoreModule {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
+    const shared = require('./shared') as Partial<SharedModelStoreModule>;
+    if (
+      typeof shared.MASK_PLACEHOLDER === 'string' &&
+      typeof shared.isMaskedSecret === 'function' &&
+      typeof shared.redactModelRecord === 'function' &&
+      typeof shared.toPatcherModelEntry === 'function' &&
+      typeof shared.fromPatcherModelEntry === 'function' &&
+      typeof shared.atomicWriteFileSync === 'function'
+    ) {
+      return shared as SharedModelStoreModule;
+    }
+  } catch {
+    // Fallback to workspace package below
+  }
+  // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
+  const pure = require('@agy-kit/shared/model-store');
+  // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
+  const nodeFs = require('@agy-kit/shared/node/fs');
+  return { ...pure, ...nodeFs } as SharedModelStoreModule;
+}
+
+const sharedModelStore = loadSharedModelStore();
+export const toPatcherModelEntry = sharedModelStore.toPatcherModelEntry;
+export const fromPatcherModelEntry = sharedModelStore.fromPatcherModelEntry;
 
 export interface ModelEntry {
   name: string;
@@ -95,17 +138,11 @@ export function readModelConfig(filename: string): ModelEntry[] {
 
 export function writeJsonAtomic(filename: string, value: unknown): void {
   fs.mkdirSync(path.dirname(filename), { recursive: true, mode: 0o700 });
-  const temporary = `${filename}.${randomUUID()}.tmp`;
-  try {
-    fs.writeFileSync(temporary, JSON.stringify(value, null, 2) + '\n', { encoding: 'utf8', mode: 0o600, flag: 'wx' });
-    fs.renameSync(temporary, filename);
-  } finally {
-    if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
-  }
+  sharedModelStore.atomicWriteFileSync(filename, JSON.stringify(value, null, 2) + '\n', { mode: 0o600 });
 }
 
 export function isMaskedSecret(value: unknown): boolean {
-  return typeof value === 'string' && (value === '********' || value.startsWith('***') || value.includes('...'));
+  return sharedModelStore.isMaskedSecret(value);
 }
 
 export function decodeSecret(value: string | undefined, codec: SecretCodec): string {
@@ -117,20 +154,9 @@ export function decodeSecret(value: string | undefined, codec: SecretCodec): str
 }
 
 export function redactModel(model: ModelEntry): ModelEntry {
-  const result = { ...model };
-  result.apiKey = model.apiKey && model.apiKey !== 'none' ? '********' : '';
-  if (model.customHeaders && typeof model.customHeaders === 'object') {
-    result.customHeaders = Object.fromEntries(Object.keys(model.customHeaders).map((key) => [key, '********']));
-  }
-  if (Array.isArray(model.googleAccounts)) {
-    result.googleAccounts = model.googleAccounts.map((account) => {
-      const masked = { ...account };
-      for (const field of ['accessToken', 'refreshToken', 'clientSecret'])
-        if (masked[field]) masked[field] = '********';
-      return masked;
-    });
-  }
-  return result;
+  return sharedModelStore.redactModelRecord(model, {
+    placeholder: sharedModelStore.MASK_PLACEHOLDER,
+  }) as ModelEntry;
 }
 
 /** All writes are synchronous atomic read/modify/write operations, including bulk imports. */

@@ -12,6 +12,30 @@
  */
 
 import { PROVIDERS, workersAiAccountPath } from './providers';
+
+interface SharedSchemaRuntime {
+  validateHttpUrl: (
+    value: unknown,
+    options?: { allowLocal?: boolean; allowEmbeddedCredentials?: boolean },
+  ) => { ok: boolean; code?: string | null; errors: string[]; value: string | null };
+  hasUnsafeKey: (value: unknown, options?: { recursive?: boolean }) => boolean;
+}
+
+function loadSharedSchema(): SharedSchemaRuntime {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
+    const shared = require('./shared') as Partial<SharedSchemaRuntime>;
+    if (typeof shared?.validateHttpUrl === 'function' && typeof shared?.hasUnsafeKey === 'function') {
+      return shared as SharedSchemaRuntime;
+    }
+  } catch {
+    // Fallback when running tests directly from src/ without dist/shared.js adjacent.
+  }
+  // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
+  return require('@agy-kit/shared/schema') as SharedSchemaRuntime;
+}
+
+const sharedSchema = loadSharedSchema();
 import { COMPACTION_TOKEN_RESERVE, NATIVE_DEFAULT_CHECKPOINT_THRESHOLD, detectModelCapabilities } from './proxy/modelUtils';
 
 interface ValidationResult {
@@ -110,20 +134,29 @@ export function validateCustomModel(model: unknown): ValidationResult {
   }
 
   const apiUrl = m.apiUrl as string;
-  // Validate API URL format
-  try {
-    const url = new URL(apiUrl);
-    if (!['http:', 'https:'].includes(url.protocol)) {
+  // Validate API URL format via @agy-kit/shared/schema
+  const urlCheck = sharedSchema.validateHttpUrl(apiUrl, { allowEmbeddedCredentials: false });
+  if (!urlCheck.ok) {
+    if (urlCheck.code === 'protocol') {
       return { valid: false, error: 'API URL must use http or https protocol' };
     }
-    if (url.username || url.password) {
-      return { valid: false, error: 'Use the API key or custom headers field instead of embedding credentials in the API URL' };
+    if (urlCheck.code === 'embedded-credentials') {
+      return {
+        valid: false,
+        error: 'Use the API key or custom headers field instead of embedding credentials in the API URL',
+      };
     }
+    return { valid: false, error: `Invalid API URL: ${urlCheck.errors[0] || 'invalid format'}` };
+  }
+  try {
     if (workersAiAccountPath(apiUrl, provider) && m.apiFormat !== undefined && m.apiFormat !== 'openai') {
       return { valid: false, error: 'Cloudflare Workers AI requires the OpenAI compatible API format' };
     }
   } catch (e) {
     return { valid: false, error: `Invalid API URL: ${(e as Error).message}` };
+  }
+  if (sharedSchema.hasUnsafeKey(m, { recursive: true })) {
+    return { valid: false, error: 'Model contains unsafe keys' };
   }
 
   // Validate optional fields

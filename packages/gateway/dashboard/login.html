@@ -5,19 +5,35 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Antigravity Model Gateway — Sign in</title>
   <link rel="icon" type="image/svg+xml" href="/agy-kit-logo.svg">
+  <link rel="stylesheet" href="/tokens.css">
   <style>
     *{margin:0;padding:0;box-sizing:border-box}
 
+    /* Visually hidden but present in the accessibility tree (clip-rect technique) */
+    .sr-only{
+      position:absolute;
+      width:1px;height:1px;
+      padding:0;margin:-1px;
+      overflow:hidden;
+      clip:rect(0,0,0,0);
+      clip-path:inset(50%);
+      white-space:nowrap;
+      border:0;
+    }
+
     :root{
-      --bg:#07090e;
-      --surface:rgba(255,255,255,0.03);
-      --border:rgba(212,175,55,0.16);
-      --text:#f1f5f9;
-      --text-dim:#64748b;
-      --accent:#22d3ee;
-      --accent-glow:rgba(34,211,238,0.18);
-      --error:#f87171;
-      --font:'Inter',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+      --bg:var(--kit-bg);
+      --surface:var(--kit-surface);
+      --border:var(--kit-border);
+      --text:var(--kit-text);
+      --text-dim:var(--kit-text-muted);
+      --accent:var(--kit-accent);
+      --accent-glow:var(--kit-accent-glow);
+      --ring:var(--kit-focus-ring);
+      --ring-soft:var(--kit-focus-ring-soft);
+      --submit-ink:var(--kit-submit-ink);
+      --error:var(--kit-danger);
+      --font:var(--kit-font-sans);
     }
 
     html,body{height:100%}
@@ -68,7 +84,7 @@
       animation:enter 0.6s cubic-bezier(0.16,1,0.3,1) both;
     }
     @keyframes enter{
-      from{opacity:0;transform:translateY(20px)}
+      from{transform:translateY(20px)}
       to{opacity:1;transform:translateY(0)}
     }
 
@@ -116,12 +132,16 @@
       font-size:13px;
       color:var(--text);
       font-family:var(--font);
-      outline:none;
       transition:border-color 0.2s,box-shadow 0.2s;
     }
     .field input:focus{
-      border-color:rgba(34,211,238,0.55);
-      box-shadow:0 0 0 3px rgba(34,211,238,0.12);
+      border-color:var(--ring);
+      box-shadow:0 0 0 3px var(--ring-soft);
+    }
+    .field input:focus-visible{
+      outline:2px solid var(--ring);
+      outline-offset:2px;
+      box-shadow:0 0 0 3px var(--ring-soft);
     }
     .field input::placeholder{color:var(--text-dim)}
 
@@ -131,7 +151,7 @@
       background:linear-gradient(135deg,#22d3ee,#06b6d4);
       border:none;border-radius:8px;
       font-size:13px;font-weight:500;
-      color:#fff;font-family:var(--font);
+      color:var(--submit-ink);font-family:var(--font);
       cursor:pointer;
       transition:all 0.2s;
       position:relative;overflow:hidden;
@@ -190,17 +210,22 @@
       z-index:10;
     }
     .theme-btn:hover{color:var(--text);border-color:rgba(255,255,255,0.1)}
+    .theme-btn:focus-visible{outline:2px solid var(--ring);outline-offset:2px;color:var(--text)}
     .theme-btn svg{width:14px;height:14px}
+
+    .submit:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 
     [data-theme="light"]{
       --bg:#fafafa;
       --surface:rgba(0,0,0,0.02);
       --border:rgba(0,0,0,0.08);
       --text:#18181b;
-      --text-dim:#a1a1aa;
-      --accent:#6366f1;
+      --text-dim:#52525b;
+      --accent:#4338ca;
       --accent-glow:rgba(99,102,241,0.15);
-      --error:#dc2626;
+      --ring:#0e7490;
+      --ring-soft:rgba(14,116,144,0.25);
+      --error:#b91c1c;
     }
     [data-theme="light"] body::before{
       background:radial-gradient(circle,rgba(99,102,241,0.06) 0%,transparent 70%);
@@ -213,14 +238,14 @@
   </style>
 </head>
 <body>
-  <button class="theme-btn" id="langBtn" aria-label="Switch language" style="right:64px;width:auto;padding:0 10px;font:600 11px/1 var(--font);color:var(--text);">EN</button>
+  <button class="theme-btn" id="langBtn" style="right:64px;width:auto;padding:0 10px;font:600 11px/1 var(--font);color:var(--text);"><span id="langLabel">EN</span><span class="sr-only">Switch language</span></button>
   <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">
-    <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
       <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
     </svg>
   </button>
 
-  <div class="container">
+  <main class="container">
     <div class="mark">
       <img src="/agy-kit-logo.svg" alt="agy-kit Model Gateway">
     </div>
@@ -228,13 +253,15 @@
     <h1>agy-kit</h1>
     <p class="sub" id="loginSub">Model Gateway · agy-kit</p>
 
-    <div class="error" id="error"></div>
+    <div class="error" id="error" role="alert" aria-live="assertive"></div>
 
     <form id="loginForm" autocomplete="on">
       <div class="field">
+        <label class="sr-only" for="username" id="usernameLabel">Username</label>
         <input type="text" id="username" name="username" autocomplete="username" required autofocus placeholder="Username">
       </div>
       <div class="field">
+        <label class="sr-only" for="password" id="passwordLabel">Password</label>
         <input type="password" id="password" name="password" autocomplete="current-password" required placeholder="Password">
       </div>
       <button class="submit" type="submit" id="submitBtn"><span>Sign in</span></button>
@@ -243,7 +270,7 @@
     <p class="hint">
       Configure via <code>DASHBOARD_USER</code> and <code>DASHBOARD_PASSWORD</code>
     </p>
-  </div>
+  </main>
 
   <script>
     const params = new URLSearchParams(location.search);
@@ -280,13 +307,17 @@
       document.documentElement.lang = code;
       document.documentElement.setAttribute('data-lang', code);
       try { localStorage.setItem('agy-kit-lang', code); } catch {}
-      if (langBtn) langBtn.textContent = d.btn;
+      if (langBtn) { const ll = document.getElementById('langLabel'); if (ll) ll.textContent = d.btn; }
       const sub = document.getElementById('loginSub');
       if (sub) sub.textContent = d.sub;
       const u = document.getElementById('username');
       if (u) u.placeholder = d.user;
+      const ul = document.getElementById('usernameLabel');
+      if (ul) ul.textContent = d.user;
       const p = document.getElementById('password');
       if (p) p.placeholder = d.pass;
+      const pl = document.getElementById('passwordLabel');
+      if (pl) pl.textContent = d.pass;
       const s = document.querySelector('#submitBtn span');
       if (s) s.textContent = d.submit;
     };

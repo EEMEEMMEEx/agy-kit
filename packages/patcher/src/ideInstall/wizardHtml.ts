@@ -5,6 +5,15 @@
  * in a standalone BrowserWindow.
  */
 
+import { renderDesignTokensCss } from '../sharedTokens';
+
+const WIZARD_TOKENS_CSS = renderDesignTokensCss({
+  prefix: 'kit',
+  selectorDark: ':root',
+  selectorLight: null,
+  includeSelectPopup: false,
+});
+
 /**
  * Returns the inline HTML for the IDE install wizard.
  * This is a self-contained page with all CSS/JS embedded.
@@ -25,24 +34,26 @@ export function getWizardHtml(iconBase64: string): string {
     box-sizing: border-box;
   }
 
+  ${WIZARD_TOKENS_CSS}
+
   :root {
-    --bg-primary: #000000;
-    --bg-secondary: #1A1A1A;
-    --bg-tertiary: #242424;
-    --bg-hover: #2A2A2A;
-    --text-primary: #F5F5F5;
-    --text-secondary: #A0A0A0;
-    --text-muted: #666;
-    --accent: #2F80ED;
-    --accent-hover: #2D74D7;
-    --border: #2A2A2A;
-    --radius: 12px;
-    --radius-sm: 8px;
-    --transition: 200ms ease;
+    --bg-primary: var(--kit-bg);
+    --bg-secondary: var(--kit-bg-elevated);
+    --bg-tertiary: var(--kit-popover);
+    --bg-hover: var(--kit-popover-hover);
+    --text-primary: var(--kit-text);
+    --text-secondary: var(--kit-text-secondary);
+    --text-muted: var(--kit-text-muted);
+    --accent: var(--kit-accent);
+    --accent-hover: var(--kit-accent-hover);
+    --border: var(--kit-border-strong);
+    --radius: var(--kit-radius);
+    --radius-sm: var(--kit-radius-sm);
+    --transition: var(--kit-transition-base);
   }
 
   body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: var(--kit-font-sans);
     background: var(--bg-primary);
     color: var(--text-primary);
     height: 100vh;

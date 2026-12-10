@@ -2426,7 +2426,7 @@ export default {
     "Local port": "Локальный порт",
     "Auth required": "Нужна авторизация",
     "Auto-attach long pasted text": "Автоматически прикреплять длинный вставленный текст",
-    "Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local PowerTools data directory and inserted as a file reference (up to 32 MiB).": "По умолчанию выключено. Длинный обычный текст преобразуется во вложение .txt. Текст размером более 1 МиБ сохраняется в локальном каталоге данных PowerTools и вставляется как ссылка на файл (до 32 МиБ).",
+    "Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local Agy Kit data directory and inserted as a file reference (up to 32 MiB).": "По умолчанию выключено. Длинный обычный текст преобразуется во вложение .txt. Текст размером более 1 МиБ сохраняется в локальном каталоге данных Agy Kit и вставляется как ссылка на файл (до 32 МиБ).",
     "Could not attach pasted text": "Не удалось прикрепить вставленный текст",
     "The text is still on your clipboard. Save it as a file and attach it manually.": "Текст по-прежнему находится в буфере обмена. Сохраните его в файл и прикрепите вручную.",
     "Attach the saved file manually.": "Прикрепите сохранённый файл вручную.",

@@ -1,8 +1,17 @@
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { atomicWriteFile } from './atomic-fs.mjs';
+import { validateHttpUrl as sharedValidateHttpUrl } from './shared-providers.mjs';
+import {
+  createFileModelStore,
+  isMaskedSecret,
+  maskApiKey,
+  toPluginPublicModel,
+} from './shared-model-store.mjs';
+
+export { maskApiKey };
 
 const ALLOWED_FORMATS = new Set(['openai', 'anthropic', 'google']);
 
@@ -12,68 +21,35 @@ export function resolveKitDataDir({ dataDir = '', env = process.env } = {}) {
   return join(appData, 'plugin_data', 'agy-kit');
 }
 
-export function maskApiKey(key) {
-  const s = String(key || '').trim();
-  if (!s) return '';
-  if (s.length <= 8) return '****';
-  return `${s.slice(0, 4)}...${s.slice(-4)}`;
-}
-
 function modelsFilePath(options = {}) {
   return join(resolveKitDataDir(options), 'kit-custom-models.json');
 }
 
-function readRawModels(options = {}) {
-  const file = modelsFilePath(options);
-  if (!existsSync(file)) return [];
-  try {
-    const parsed = JSON.parse(readFileSync(file, 'utf8'));
-    return Array.isArray(parsed?.models) ? parsed.models : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveRawModels(models, options = {}) {
-  const dir = resolveKitDataDir(options);
-  mkdirSync(dir, { recursive: true });
-  const file = join(dir, 'kit-custom-models.json');
-  atomicWriteFile(file, `${JSON.stringify({ schema: 1, models }, null, 2)}\n`);
-  return file;
-}
-
-function sanitizeModelPublic(model) {
-  return {
-    id: model.id,
-    name: model.name,
-    provider: model.provider,
-    apiFormat: model.apiFormat,
-    apiUrl: model.apiUrl,
-    modelId: model.modelId,
-    hasApiKey: Boolean(model.apiKey),
-    apiKeyPreview: maskApiKey(model.apiKey),
-    enabled: model.enabled !== false,
-    updatedAt: model.updatedAt || null,
-  };
+function getModelStore(options = {}) {
+  return createFileModelStore({
+    filePath: modelsFilePath(options),
+    atomicWrite: atomicWriteFile,
+    schemaVersion: 1,
+  });
 }
 
 function validateHttpUrl(rawUrl) {
-  const value = String(rawUrl || '').trim();
-  if (!value) throw new Error('API URL is required');
-  let parsed;
-  try {
-    parsed = new URL(value);
-  } catch {
+  const result = sharedValidateHttpUrl(rawUrl, { allowEmbeddedCredentials: false });
+  if (!result.ok) {
+    if (result.code === 'required') throw new Error('API URL is required');
+    if (result.code === 'protocol') throw new Error('API URL must use http:// or https://');
+    if (result.code === 'embedded-credentials') throw new Error('API URL must not embed credentials');
     throw new Error('Invalid API URL');
   }
-  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-    throw new Error('API URL must use http:// or https://');
-  }
-  return parsed.toString();
+  return result.value;
 }
 
 export function listCustomModels(options = {}) {
-  return readRawModels(options).map(sanitizeModelPublic);
+  try {
+    return getModelStore(options).read().map(toPluginPublicModel);
+  } catch {
+    return [];
+  }
 }
 
 export function upsertCustomModel(input = {}, options = {}) {
@@ -88,50 +64,44 @@ export function upsertCustomModel(input = {}, options = {}) {
   }
   const apiUrl = validateHttpUrl(input.apiUrl);
 
-  const existing = readRawModels(options);
+  const store = getModelStore(options);
   const id = String(input.id || '').trim() || `cm_${randomUUID().slice(0, 8)}`;
-  const idx = existing.findIndex((m) => m.id === id);
-  const prev = idx >= 0 ? existing[idx] : null;
   const incomingKey = typeof input.apiKey === 'string' ? input.apiKey.trim() : '';
 
-  const record = {
+  const saved = store.upsert({
     id,
     name,
     provider,
     apiFormat,
     apiUrl,
     modelId,
-    apiKey: incomingKey || prev?.apiKey || '',
+    apiKey: incomingKey && !isMaskedSecret(incomingKey) ? incomingKey : '',
     enabled: input.enabled !== false,
     updatedAt: new Date().toISOString(),
-  };
+  });
 
-  if (idx >= 0) existing[idx] = record;
-  else existing.push(record);
-
-  saveRawModels(existing, options);
-  return sanitizeModelPublic(record);
+  return toPluginPublicModel(saved);
 }
 
 export function deleteCustomModel(id, options = {}) {
   const targetId = String(id || '').trim();
   if (!targetId) return { ok: false, deleted: false };
-  const existing = readRawModels(options);
-  const next = existing.filter((m) => m.id !== targetId);
-  const deleted = next.length !== existing.length;
-  if (deleted) {
-    saveRawModels(next, options);
+  const store = getModelStore(options);
+  const exists = Boolean(store.findById(targetId));
+  if (exists) {
+    store.remove(targetId);
   }
-  return { ok: true, deleted, id: targetId };
+  return { ok: true, deleted: exists, id: targetId };
 }
 
 export async function testCustomModel(input = {}, { dataDir = '', env = process.env, fetcher = globalThis.fetch } = {}) {
-  const existing = readRawModels({ dataDir, env });
-  const stored = input.id ? existing.find((m) => m.id === input.id) : null;
+  const store = getModelStore({ dataDir, env });
+  const stored = input.id ? store.findById(input.id) : null;
   const apiFormat = String(input.apiFormat || stored?.apiFormat || 'openai').trim().toLowerCase();
   const apiUrl = validateHttpUrl(input.apiUrl || stored?.apiUrl || '');
   const modelId = String(input.modelId || stored?.modelId || '').trim();
-  const apiKey = String(input.apiKey || '').trim() || stored?.apiKey || '';
+  const rawIncomingKey = String(input.apiKey || '').trim();
+  const apiKey = rawIncomingKey && !isMaskedSecret(rawIncomingKey) ? rawIncomingKey : stored?.apiKey || '';
 
   const headers = { 'Content-Type': 'application/json' };
   let body = null;

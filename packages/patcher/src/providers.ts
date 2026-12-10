@@ -1,4 +1,4 @@
-/** Shared provider presets. Existing saved models retain their historical wire format. */
+/** Shared provider presets derived from @agy-kit/shared/providers. */
 export type ApiFormat = 'openai' | 'anthropic' | 'google';
 export interface ProviderPreset {
   id: string;
@@ -7,67 +7,39 @@ export interface ProviderPreset {
   apiFormat: ApiFormat;
   keyRequired: boolean;
 }
-const preset = (
-  id: string,
-  label: string,
-  defaultUrl: string,
-  apiFormat: ApiFormat = 'openai',
-  keyRequired = true,
-): ProviderPreset => ({ id, label, defaultUrl, apiFormat, keyRequired });
 
-export const PROVIDERS: readonly ProviderPreset[] = [
-  preset('openai', 'OpenAI', 'https://api.openai.com/v1/chat/completions'),
-  preset('anthropic', 'Anthropic', 'https://api.anthropic.com/v1/messages', 'anthropic'),
-  preset('google', 'Google Gemini', 'https://generativelanguage.googleapis.com/v1beta', 'google'),
-  preset(
-    'google-cloudcode',
-    'Google Cloud Code account pool',
-    'https://daily-cloudcode-pa.googleapis.com',
-    'google',
-    false,
-  ),
-  preset('openrouter', 'OpenRouter', 'https://openrouter.ai/api/v1/chat/completions'),
-  preset(
-    'workers-ai',
-    'Cloudflare Workers AI',
-    'https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/ai/v1/chat/completions',
-  ),
-  preset('together', 'Together AI', 'https://api.together.ai/v1/chat/completions'),
-  preset('huggingface', 'Hugging Face Inference Providers', 'https://router.huggingface.co/v1/chat/completions'),
-  preset('sambanova', 'SambaNova', 'https://api.sambanova.ai/v1/chat/completions'),
-  preset('siliconflow', 'SiliconFlow (International)', 'https://api.siliconflow.com/v1/chat/completions'),
-  preset('novita', 'Novita AI', 'https://api.novita.ai/openai/v1/chat/completions'),
-  preset(
-    'dashscope',
-    'Alibaba Cloud Model Studio (International)',
-    'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions',
-  ),
-  preset('deepseek', 'DeepSeek', 'https://api.deepseek.com/v1/chat/completions'),
-  preset('kimi', 'Moonshot / Kimi', 'https://api.moonshot.ai/v1/chat/completions'),
-  preset('fireworks', 'Fireworks AI', 'https://api.fireworks.ai/inference/v1/chat/completions'),
-  preset('groq', 'Groq', 'https://api.groq.com/openai/v1/chat/completions'),
-  preset('mistral', 'Mistral', 'https://api.mistral.ai/v1/chat/completions'),
-  preset('codestral', 'Codestral', 'https://codestral.mistral.ai/v1/chat/completions'),
-  preset('cerebras', 'Cerebras', 'https://api.cerebras.ai/v1/chat/completions'),
-  preset('nvidia', 'NVIDIA NIM', 'https://integrate.api.nvidia.com/v1/chat/completions'),
-  preset('minimax', 'MiniMax', 'https://api.minimax.io/anthropic/v1/messages', 'anthropic'),
-  preset('opencode', 'OpenCode', 'https://opencode.ai/inference/openai/v1/chat/completions', 'openai', false),
-  preset('zen', 'OpenCode Zen', 'https://opencode.ai/zen/v1/chat/completions', 'openai', false),
-  preset('opencode-go', 'OpenCode Go', 'https://opencode.ai/inference/go/openai/v1/chat/completions'),
-  preset('wafer', 'Wafer (custom endpoint)', '', 'anthropic'),
-  preset('zai', 'Z.AI', 'https://api.z.ai/api/anthropic/v1/messages', 'anthropic'),
-  preset('xai', 'xAI', 'https://api.x.ai/v1/chat/completions'),
-  preset('ollama', 'Ollama', 'http://localhost:11434/v1/chat/completions', 'openai', false),
-  preset('lmstudio', 'LM Studio', 'http://localhost:1234/v1/chat/completions', 'openai', false),
-  preset('llamacpp', 'llama.cpp', 'http://localhost:8080/v1/chat/completions', 'openai', false),
-  preset('vllm', 'vLLM', 'http://localhost:8000/v1/chat/completions', 'openai', false),
-  preset('localai', 'LocalAI', 'http://localhost:8080/v1/chat/completions', 'openai', false),
-  preset('tabby', 'TabbyAPI', 'http://localhost:5000/v1/chat/completions', 'openai', false),
-  preset('textgen', 'Text Generation WebUI', 'http://localhost:5000/v1/chat/completions', 'openai', false),
-  preset('litellm', 'LiteLLM', 'http://localhost:4000/v1/chat/completions', 'openai', false),
-  preset('aphrodite', 'Aphrodite', 'http://localhost:2242/v1/chat/completions', 'openai', false),
-  preset('custom', 'Custom endpoint', '', 'openai', false),
-];
+interface SharedProvidersRuntime {
+  PROVIDER_CATALOG?: readonly ProviderPreset[];
+  formatUserAgent?: (component?: string) => string;
+}
+
+function loadSharedProviders(): SharedProvidersRuntime {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
+    const shared = require('./shared') as SharedProvidersRuntime;
+    if (Array.isArray(shared?.PROVIDER_CATALOG)) return shared;
+  } catch {
+    // Fallback when running tests directly from src/ without dist/shared.js adjacent.
+  }
+  // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
+  const providers = require('@agy-kit/shared/providers') as SharedProvidersRuntime;
+  // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
+  const version = require('@agy-kit/shared/version') as SharedProvidersRuntime;
+  return {
+    PROVIDER_CATALOG: providers.PROVIDER_CATALOG,
+    formatUserAgent: version.formatUserAgent,
+  };
+}
+
+const sharedRuntime = loadSharedProviders();
+
+export const PROVIDERS: readonly ProviderPreset[] = (sharedRuntime.PROVIDER_CATALOG || []).map((p) => ({
+  id: p.id,
+  label: p.label,
+  defaultUrl: p.defaultUrl,
+  apiFormat: p.apiFormat,
+  keyRequired: p.keyRequired,
+}));
 
 export function getProvider(id: string): ProviderPreset | undefined {
   return PROVIDERS.find((provider) => provider.id === id);
@@ -75,7 +47,10 @@ export function getProvider(id: string): ProviderPreset | undefined {
 
 // OpenCode documents free chat requests without Authorization and asks external
 // coding agents to identify themselves, rather than impersonating its own CLI.
-export const OPENCODE_USER_AGENT = 'antigravity-add-model/2.0.1';
+export const OPENCODE_USER_AGENT =
+  typeof sharedRuntime.formatUserAgent === 'function'
+    ? sharedRuntime.formatUserAgent('antigravity-add-model')
+    : 'antigravity-add-model/0.0.0';
 
 export function isOpencodeProvider(provider?: string): boolean {
   return ['opencode', 'zen', 'opencode-go'].includes(provider || '');

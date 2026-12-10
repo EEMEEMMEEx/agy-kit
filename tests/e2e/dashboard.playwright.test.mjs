@@ -4,6 +4,9 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { launchBrowserOrSkip } from './browser-helper.mjs';
+import { renderDesignTokensCss } from '../../packages/shared/src/design-tokens.mjs';
+
+const SHARED_TOKENS_CSS = `${renderDesignTokensCss()}\n`;
 
 const DASHBOARD_DIR = path.resolve('packages/gateway/dashboard');
 
@@ -58,6 +61,11 @@ function startDashboardFixtureServer() {
       } else {
         res.end(JSON.stringify({ ok: true, status: 'running', requests: [], history: [], sessions: [] }));
       }
+      return;
+    }
+    if (url.pathname === '/tokens.css') {
+      res.writeHead(200, { 'Content-Type': 'text/css; charset=utf-8' });
+      res.end(SHARED_TOKENS_CSS);
       return;
     }
     const rel = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, '');

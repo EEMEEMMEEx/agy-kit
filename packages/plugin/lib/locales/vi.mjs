@@ -3587,7 +3587,7 @@ export default {
     "Local port": "Cổng cục bộ",
     "Auth required": "Cần xác thực",
     "Auto-attach long pasted text": "Tự động đính kèm văn bản dán dài",
-    "Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local PowerTools data directory and inserted as a file reference (up to 32 MiB).": "Mặc định tắt. Văn bản thuần dài được chuyển thành tệp đính kèm .txt. Văn bản lớn hơn 1 MiB được lưu trong thư mục dữ liệu PowerTools trên máy và chèn dưới dạng tham chiếu tệp (tối đa 32 MiB).",
+    "Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local Agy Kit data directory and inserted as a file reference (up to 32 MiB).": "Mặc định tắt. Văn bản thuần dài được chuyển thành tệp đính kèm .txt. Văn bản lớn hơn 1 MiB được lưu trong thư mục dữ liệu Agy Kit trên máy và chèn dưới dạng tham chiếu tệp (tối đa 32 MiB).",
     "Could not attach pasted text": "Không thể đính kèm văn bản đã dán",
     "The text is still on your clipboard. Save it as a file and attach it manually.": "Văn bản vẫn còn trên bảng nhớ tạm. Hãy lưu thành tệp rồi đính kèm thủ công.",
     "Attach the saved file manually.": "Hãy đính kèm thủ công tệp đã lưu.",

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { atomicWriteJson } from './atomic-fs.mjs';
 import { AI_PROTOCOLS, DEFAULT_BASE_URLS, validateAiEndpoint } from './ai-provider.mjs';
 import { sanitizeModelMeta, sanitizeModelMetaMap } from './model-context.mjs';
+import { hasUnsafeKey, isSafeKey } from './shared-providers.mjs';
 
 const CONTROL_RE = /[\x00-\x1f\x7f]/;
 const PROVIDER_ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
@@ -84,9 +85,9 @@ function toStoredRecord(entry) {
 }
 
 function sanitizeStoredProvider(raw) {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || hasUnsafeKey(raw)) return null;
   const id = typeof raw.id === 'string' ? raw.id.trim() : '';
-  if (!id || !PROVIDER_ID_RE.test(id)) return null;
+  if (!id || !isSafeKey(id) || !PROVIDER_ID_RE.test(id)) return null;
   const name = typeof raw.name === 'string' ? raw.name.trim() : '';
   if (!name || name.length > MAX_NAME_LENGTH || CONTROL_RE.test(name)) return null;
   const protocol = typeof raw.protocol === 'string' ? raw.protocol.trim().toLowerCase() : '';

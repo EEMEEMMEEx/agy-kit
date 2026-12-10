@@ -2,63 +2,48 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700&display=swap');
 
 :root {
-  --bg: #07090e;
-  --surface: rgba(255,255,255,0.03);
-  --surface-hover: rgba(255,255,255,0.055);
-  --surface2: rgba(255,255,255,0.07);
-  --surface3: rgba(255,255,255,0.11);
-  --border: rgba(212,175,55,0.13);
-  --border2: rgba(212,175,55,0.24);
-  --border-focus: rgba(34,211,238,0.55);
-  --text: #f1f5f9;
-  --text2: #94a3b8;
-  --text3: #64748b;
-  --accent: #22d3ee;
-  --accent2: #67e8f9;
-  --accentDim: rgba(34,211,238,0.14);
-  --gold: #d4af37;
-  --green: #10b981;
-  --greenDim: rgba(16,185,129,0.12);
-  --yellow: #f59e0b;
-  --yellowDim: rgba(245,158,11,0.12);
-  --red: #f87171;
-  --redDim: rgba(248,113,113,0.12);
-  --blue: #38bdf8;
-  --radius: 10px;
-  --radiusSm: 6px;
-  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
-  --mono: 'SF Mono', 'Cascadia Code', 'Fira Code', ui-monospace, Consolas, monospace;
-  --shadow: 0 1px 3px rgba(0,0,0,0.5);
-  --shadowLg: 0 16px 48px rgba(0,0,0,0.65);
-  --transition: 180ms cubic-bezier(0.4, 0, 0.2, 1);
-  --transition-slow: 280ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-[data-theme="light"] {
-  --bg: #f6f8fb;
-  --surface: #ffffff;
-  --surface-hover: rgba(15,23,42,0.035);
-  --surface2: rgba(15,23,42,0.06);
-  --surface3: rgba(15,23,42,0.1);
-  --border: rgba(15,23,42,0.09);
-  --border2: rgba(15,23,42,0.15);
-  --border-focus: rgba(8,145,178,0.5);
-  --text: #0f172a;
-  --text2: #475569;
-  --text3: #64748b;
-  --accent: #0891b2;
-  --accent2: #0e7490;
-  --accentDim: rgba(8,145,178,0.1);
-  --gold: #b8902e;
-  --green: #059669;
-  --greenDim: rgba(5,150,105,0.1);
-  --yellow: #d97706;
-  --yellowDim: rgba(217,119,6,0.1);
-  --red: #dc2626;
-  --redDim: rgba(220,38,38,0.1);
-  --blue: #0284c7;
-  --shadow: 0 1px 3px rgba(15,23,42,0.08);
-  --shadowLg: 0 16px 40px rgba(15,23,42,0.14);
+  --bg: var(--kit-bg);
+  --surface: var(--kit-surface);
+  --surface-hover: var(--kit-surface-hover);
+  --surface2: var(--kit-surface2);
+  --surface3: var(--kit-surface3);
+  --border: var(--kit-border);
+  --border2: var(--kit-border-strong);
+  --border-focus: var(--kit-border-focus);
+  /* Stronger neutral border for interactive controls (>=3:1 non-text contrast) */
+  --border-control: var(--kit-border-control);
+  --text: var(--kit-text);
+  --text2: var(--kit-text-secondary);
+  --text3: var(--kit-text-muted);
+  --accent: var(--kit-accent);
+  --accent2: var(--kit-accent-hover);
+  --accentDim: var(--kit-accent-dim);
+  /* Accent used as text (>=4.5:1 on every surface) */
+  --accentText: var(--kit-accent-text);
+  /* Accent used as a solid fill, with its readable foreground */
+  --accentSolid: var(--kit-accent-solid);
+  --accentSolidHover: var(--kit-accent-solid-hover);
+  --onAccent: var(--kit-on-accent);
+  --redSolidOn: var(--kit-red-solid-on);
+  --input-bg: var(--kit-input-bg);
+  --popover: var(--kit-popover);
+  --popoverHover: var(--kit-popover-hover);
+  --gold: var(--kit-gold);
+  --green: var(--kit-success);
+  --greenDim: var(--kit-success-dim);
+  --yellow: var(--kit-warning);
+  --yellowDim: var(--kit-warning-dim);
+  --red: var(--kit-danger);
+  --redDim: var(--kit-danger-dim);
+  --blue: var(--kit-info);
+  --radius: var(--kit-radius);
+  --radiusSm: var(--kit-radius-sm);
+  --font: var(--kit-font-sans);
+  --mono: var(--kit-font-mono);
+  --shadow: var(--kit-shadow);
+  --shadowLg: var(--kit-shadow-lg);
+  --transition: var(--kit-transition-dashboard);
+  --transition-slow: var(--kit-transition-slow);
 }
 
 /* Native select popups are rendered by the OS on Windows/Electron. Force a
@@ -67,11 +52,11 @@
 [data-theme="light"] { color-scheme: light; }
 select, select option, select optgroup {
   color-scheme: dark;
-  background-color: #111115;
-  color: #f1f5f9;
+  background-color: var(--kit-input-bg);
+  color: var(--kit-text);
 }
-select optgroup { color: #94a3b8; }
-select option:checked, select option:hover { background-color: #164e63; color: #f1f5f9; }
+select optgroup { color: var(--kit-text-muted); }
+select option:checked, select option:hover { background-color: var(--kit-select-active-bg); color: var(--kit-text); }
 [data-theme="light"] select,
 [data-theme="light"] select option,
 [data-theme="light"] select optgroup {
@@ -84,6 +69,32 @@ select option:checked, select option:hover { background-color: #164e63; color: #
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+/* Keep the keyboard focus ring on every control, in both themes. Rules below
+   use element selectors so they outrank component-specific `outline` resets. */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible,
+.btn:focus-visible,
+.btn-icon:focus-visible,
+.nav-item:focus-visible,
+.sidebar-toggle:focus-visible,
+.mode-toggle-btn:focus-visible,
+.page-btn:focus-visible,
+.date-chip:focus-visible,
+.psel-trigger:focus-visible,
+._dropdown-search:focus-visible,
+._dropdown-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.nav-item:focus-visible,
+.sidebar-toggle:focus-visible {
+  outline-offset: -2px;
 }
 
 .theme-toggle-btn {
@@ -239,6 +250,15 @@ body::before {
   font-size: 12px;
   font-weight: 450;
   letter-spacing: -0.01em;
+  /* button reset (nav items are real <button> elements) */
+  width: 100%;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--font);
+  text-align: left;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
 .nav-item:hover {
@@ -248,7 +268,7 @@ body::before {
 
 .nav-item.active {
   background: var(--accentDim);
-  color: var(--accent);
+  color: var(--accentText);
   font-weight: 500;
 }
 
@@ -268,7 +288,7 @@ body::before {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
-  opacity: 0.5;
+  opacity: 0.85;
 }
 
 .nav-item.active .icon { opacity: 1; }
@@ -276,7 +296,7 @@ body::before {
 .nav-item .badge {
   margin-left: auto;
   background: var(--accentDim);
-  color: var(--accent);
+  color: var(--accentText);
   font-size: 9px;
   padding: 1px 5px;
   border-radius: 8px;
@@ -324,6 +344,7 @@ body::before {
 .footer-info { flex: 1; min-width: 0; }
 .footer-info .p-status { font-size: 11px; font-weight: 500; }
 .footer-info .p-provider { font-size: 8px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; }
+.footer-info .p-version { font-size: 9px; color: var(--text3); font-family: var(--mono); letter-spacing: 0.04em; margin-top: 2px; }
 
 /* Sidebar toggle */
 .sidebar-toggle {
@@ -334,10 +355,19 @@ body::before {
   cursor: pointer;
   color: var(--text3);
   font-size: 9px;
-  border-top: 1px solid var(--border);
   transition: color var(--transition);
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  /* button reset (the toggle is a real <button> element) */
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  background: transparent;
+  font-family: var(--font);
+  text-align: left;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
 .sidebar-toggle:hover { color: var(--text2); }
@@ -409,12 +439,12 @@ body::before {
 
 .btn:active { transform: scale(0.97); }
 .btn svg { width: 12px; height: 12px; opacity: 0.6; }
-.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-.btn-primary:hover { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+.btn-primary { background: var(--accentSolid); color: var(--onAccent); border-color: var(--accentSolid); }
+.btn-primary:hover { background: var(--accentSolidHover); border-color: var(--accentSolidHover); color: var(--onAccent); }
 .btn-ghost { border-color: transparent; background: transparent; }
 .btn-ghost:hover { background: var(--surface); border-color: transparent; }
 .btn-danger { background: var(--redDim); color: var(--red); border-color: transparent; }
-.btn-danger:hover { background: var(--red); color: #fff; }
+.btn-danger:hover { background: var(--red); color: var(--redSolidOn); }
 .btn-sm { padding: 4px 8px; font-size: 10px; }
 .btn-icon { padding: 5px; border-radius: var(--radiusSm); }
 .btn-icon svg { width: 13px; height: 13px; }
@@ -433,9 +463,34 @@ body::before {
 
 .section.active { display: block; }
 
+/* While the theme attribute flips, suppress every colour transition so the new
+   palette is applied atomically (no half-blended colours are ever sampled). */
+.theme-switch *,
+.theme-switch *::before,
+.theme-switch *::after {
+  transition: none !important;
+}
+.theme-switch .section {
+  animation: none !important;
+}
+
 @keyframes fadeSlide {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { transform: translateY(4px); }
+  to { transform: translateY(0); }
+}
+
+/* Visually hidden, still announced (used for accessible names) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ─── Stat Cards ─── */
@@ -601,10 +656,10 @@ tbody tr:hover { background: var(--surface); }
   font-weight: 500;
 }
 
-.tag-text { background: var(--accentDim); color: var(--accent); }
+.tag-text { background: var(--accentDim); color: var(--accentText); }
 .tag-tool { background: var(--yellowDim); color: var(--yellow); }
 .tag-error { background: var(--redDim); color: var(--red); }
-.tag-incoming { background: var(--accentDim); color: var(--accent); }
+.tag-incoming { background: var(--accentDim); color: var(--accentText); }
 .tag-outgoing { background: var(--greenDim); color: var(--green); }
 .tag-both { background: rgba(96,165,250,0.1); color: var(--blue); }
 
@@ -667,12 +722,11 @@ tbody tr:hover { background: var(--surface); }
   width: 100%;
   padding: 7px 10px;
   border-radius: var(--radiusSm);
-  border: 1px solid var(--border);
-  background: #111115;
+  border: 1px solid var(--border-control);
+  background: var(--input-bg);
   color: var(--text);
   font-size: 12px;
   font-family: var(--font);
-  outline: none;
   transition: all var(--transition);
 }
 
@@ -698,12 +752,11 @@ tbody tr:hover { background: var(--surface); }
   width: 100%;
   padding: 6px 8px;
   border-radius: var(--radiusSm);
-  border: 1px solid var(--border);
-  background: #111115;
+  border: 1px solid var(--border-control);
+  background: var(--input-bg);
   color: var(--text);
   font-size: 11px;
   font-family: var(--mono);
-  outline: none;
   transition: all var(--transition);
 }
 
@@ -725,12 +778,11 @@ tbody tr:hover { background: var(--surface); }
 .model-row input {
   padding: 6px 8px;
   border-radius: var(--radiusSm);
-  border: 1px solid var(--border);
-  background: #111115;
+  border: 1px solid var(--border-control);
+  background: var(--input-bg);
   color: var(--text);
   font-size: 11px;
   font-family: var(--mono);
-  outline: none;
   transition: all var(--transition);
 }
 
@@ -779,8 +831,8 @@ tbody tr:hover { background: var(--surface); }
 }
 
 .mode-toggle-btn.active {
-  background: var(--accent);
-  color: #fff;
+  background: var(--accentSolid);
+  color: var(--onAccent);
   box-shadow: 0 2px 8px rgba(34,211,238,0.28);
 }
 
@@ -873,7 +925,13 @@ tbody tr:hover { background: var(--surface); }
   padding: 2px 6px;
   border-radius: 3px;
   background: var(--accentDim);
-  color: var(--accent);
+  color: var(--accentText);
+}
+/* Light theme: brand-tinted badges fall below 4.5:1, so the tint is dropped and
+   the neutral surface is used (the hue still arrives through the card icon). */
+[data-theme="light"] .model-card-badge {
+  background: var(--surface3) !important;
+  color: var(--text) !important;
 }
 
 .model-card-body { padding: 14px; }
@@ -897,12 +955,11 @@ tbody tr:hover { background: var(--surface); }
   width: 100%;
   padding: 7px 10px;
   border-radius: 6px;
-  border: 1px solid var(--border);
-  background: #111115;
+  border: 1px solid var(--border-control);
+  background: var(--input-bg);
   color: var(--text);
   font-size: 11px;
   font-family: var(--mono);
-  outline: none;
   transition: all 0.2s;
 }
 
@@ -966,11 +1023,10 @@ tbody tr:hover { background: var(--surface); }
   padding: 7px 10px;
   border-radius: 6px;
   border: 1px solid var(--accent);
-  background: #111115;
+  background: var(--input-bg);
   color: var(--text);
   font-size: 11px;
   font-family: var(--mono);
-  outline: none;
   box-shadow: 0 0 0 2px var(--accentDim);
 }
 
@@ -1045,12 +1101,11 @@ tbody tr:hover { background: var(--surface); }
   width: 100%;
   padding: 5px 8px 5px 24px;
   border-radius: var(--radiusSm);
-  border: 1px solid var(--border);
-  background: #111115;
+  border: 1px solid var(--border-control);
+  background: var(--input-bg);
   color: var(--text);
   font-size: 11px;
   font-family: var(--font);
-  outline: none;
   transition: all var(--transition);
 }
 
@@ -1117,7 +1172,7 @@ tbody tr:hover { background: var(--surface); }
 }
 
 .page-btn:hover:not(:disabled) { background: var(--surface); color: var(--text); }
-.page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.page-btn.active { background: var(--accentSolid); color: var(--onAccent); border-color: var(--accentSolid); }
 .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 .page-info { font-size: 10px; color: var(--text3); padding: 0 6px; }
 
@@ -1168,7 +1223,7 @@ tbody tr:hover { background: var(--surface); }
 }
 
 .date-chip:hover { border-color: var(--accent); background: var(--accentDim); }
-.date-chip.active { border-color: var(--accent); background: var(--accentDim); color: var(--accent); }
+.date-chip.active { border-color: var(--accent); background: var(--accentDim); color: var(--accentText); }
 
 .dc-count {
   font-size: 9px;
@@ -1200,11 +1255,10 @@ tbody tr:hover { background: var(--surface); }
 .log-bar select {
   padding: 4px 8px;
   border-radius: var(--radiusSm);
-  border: 1px solid var(--border);
-  background: #111115;
+  border: 1px solid var(--border-control);
+  background: var(--input-bg);
   color: var(--text);
   font-size: 11px;
-  outline: none;
   font-family: var(--font);
 }
 
@@ -1323,8 +1377,8 @@ tbody tr:hover { background: var(--surface); }
 /* ─── Dropdown Overlay ─── */
 ._dropdown-overlay {
   position: fixed;
-  background: #1a1a20;
-  border: 1px solid var(--border2);
+  background: var(--popover);
+  border: 1px solid var(--border-control);
   border-radius: 6px;
   z-index: 9999;
   padding: 4px;
@@ -1339,12 +1393,11 @@ tbody tr:hover { background: var(--surface); }
   width: 100%;
   padding: 7px 10px;
   border: none;
-  border-bottom: 1px solid var(--border2);
-  background: #1a1a20;
+  border-bottom: 1px solid var(--border-control);
+  background: var(--popover);
   color: var(--text);
   font-size: 11px;
   font-family: var(--mono);
-  outline: none;
   flex-shrink: 0;
 }
 
@@ -1366,8 +1419,8 @@ tbody tr:hover { background: var(--surface); }
   transition: background 0.1s;
 }
 
-._dropdown-item:hover { background: #26262e; color: var(--text); }
-._dropdown-item.selected { background: rgba(34,211,238,0.15); color: var(--accent2); }
+._dropdown-item:hover { background: var(--popoverHover); color: var(--text); }
+._dropdown-item.selected { background: var(--accentDim); color: var(--accentText); }
 
 /* ─── Toast ─── */
 .toast {
@@ -1376,7 +1429,7 @@ tbody tr:hover { background: var(--surface); }
   left: 50%;
   transform: translateX(-50%) translateY(20px);
   padding: 8px 16px;
-  background: #1a1a20;
+  background: var(--popover);
   border: 1px solid var(--border2);
   border-radius: 6px;
   font-size: 12px;
@@ -1408,12 +1461,11 @@ tbody tr:hover { background: var(--surface); }
   gap: 6px;
   padding: 6px 8px;
   border-radius: var(--radiusSm);
-  border: 1px solid var(--border);
-  background: #111115;
+  border: 1px solid var(--border-control);
+  background: var(--input-bg);
   color: var(--text);
   font-size: 11px;
   cursor: pointer;
-  outline: none;
   user-select: none;
   transition: all var(--transition);
 }
@@ -1425,8 +1477,8 @@ tbody tr:hover { background: var(--surface); }
   top: 100%;
   left: 0;
   right: 0;
-  background: #1a1a20;
-  border: 1px solid var(--border2);
+  background: var(--popover);
+  border: 1px solid var(--border-control);
   border-radius: var(--radiusSm);
   z-index: 200;
   display: none;
@@ -1448,7 +1500,7 @@ tbody tr:hover { background: var(--surface); }
   transition: background 0.12s;
 }
 
-.psel-menu div:hover { background: #26262e; }
+.psel-menu div:hover { background: var(--popoverHover); }
 
 /* ─── Responsive ─── */
 @media (max-width: 900px) {

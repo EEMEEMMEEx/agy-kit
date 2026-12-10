@@ -2425,7 +2425,7 @@ export default {
     "Local port": "로컬 포트",
     "Auth required": "인증 필요",
     "Auto-attach long pasted text": "긴 붙여넣기 텍스트 자동 첨부",
-    "Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local PowerTools data directory and inserted as a file reference (up to 32 MiB).": "기본적으로 꺼져 있습니다. 긴 일반 텍스트를 .txt 첨부 파일로 변환합니다. 1 MiB를 초과하는 텍스트는 PowerTools 로컬 데이터 폴더에 저장하고 파일 참조로 삽입합니다(최대 32 MiB).",
+    "Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local Agy Kit data directory and inserted as a file reference (up to 32 MiB).": "기본적으로 꺼져 있습니다. 긴 일반 텍스트를 .txt 첨부 파일로 변환합니다. 1 MiB를 초과하는 텍스트는 Agy Kit 로컬 데이터 폴더에 저장하고 파일 참조로 삽입합니다(최대 32 MiB).",
     "Could not attach pasted text": "붙여넣은 텍스트를 첨부하지 못했습니다",
     "The text is still on your clipboard. Save it as a file and attach it manually.": "텍스트는 클립보드에 남아 있습니다. 파일로 저장한 뒤 직접 첨부하세요.",
     "Attach the saved file manually.": "저장된 파일을 직접 첨부하세요.",

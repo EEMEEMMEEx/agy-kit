@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Antigravity Model Gateway</title>
 <link rel="icon" type="image/svg+xml" href="/agy-kit-logo.svg">
+<link rel="stylesheet" href="/tokens.css">
 <link rel="stylesheet" href="dashboard.css">
 <script src="/vendor/chart.umd.js"></script>
 </head>
 <body>
 
 <!-- Sidebar -->
-<aside class="sidebar">
+<aside class="sidebar" id="primarySidebar">
   <div class="sidebar-header">
     <img src="/agy-kit-logo.svg" alt="agy-kit" class="logo-img" width="28" height="28">
     <div class="brand">
@@ -19,60 +20,61 @@
       <span data-i18n="brandSub">Model Gateway</span>
     </div>
   </div>
-  <nav class="nav">
-    <div class="nav-item active" data-tab="dashboard">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+  <nav class="nav" aria-label="Primary navigation">
+    <button type="button" class="nav-item active" data-tab="dashboard" aria-current="page">
+      <svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
       <span>Dashboard</span>
-    </div>
-    <div class="nav-item" data-tab="requests">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    </button>
+    <button type="button" class="nav-item" data-tab="requests">
+      <svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
       <span>Requests</span>
       <span class="badge" id="reqBadge">0</span>
-    </div>
-    <div class="nav-item" data-tab="config">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+    <button type="button" class="nav-item" data-tab="config">
+      <svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       <span>Config</span>
-    </div>
-    <div class="nav-item" data-tab="models">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+    </button>
+    <button type="button" class="nav-item" data-tab="models">
+      <svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
       <span>Models</span>
-    </div>
-    <div class="nav-item" data-tab="browse">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    </button>
+    <button type="button" class="nav-item" data-tab="browse">
+      <svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <span>Browse Models</span>
-    </div>
-    <div class="nav-item" data-tab="cost">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+    </button>
+    <button type="button" class="nav-item" data-tab="cost">
+      <svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
       <span>Cost</span>
-    </div>
-    <div class="nav-item" data-tab="log">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>
+    </button>
+    <button type="button" class="nav-item" data-tab="log">
+      <svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M16 13H8M16 17H8M10 9H8"/></svg>
       <span>Live Log</span>
-    </div>
-    <div class="nav-item" data-tab="history">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </button>
+    <button type="button" class="nav-item" data-tab="history">
+      <svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       <span>History</span>
-    </div>
-    <div class="nav-item" data-tab="sessions">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+    </button>
+    <button type="button" class="nav-item" data-tab="sessions">
+      <svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
       <span>Sessions</span>
-    </div>
-    <div class="nav-item" data-tab="model-options">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+    <button type="button" class="nav-item" data-tab="model-options">
+      <svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       <span>Model Options</span>
-    </div>
+    </button>
   </nav>
   <div class="sidebar-footer">
     <div class="proxy-status-indicator online" id="statusDot"></div>
     <div class="footer-info">
       <div class="p-status" id="statusText" data-i18n="running">Running</div>
       <div class="p-provider" id="providerText">nvidia</div>
+      <div class="p-version" id="kitVersionText"></div>
     </div>
   </div>
-  <div class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle sidebar">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+  <button type="button" class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle sidebar" aria-controls="primarySidebar" aria-expanded="true" aria-label="Collapse sidebar">
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
     <span>Collapse</span>
-  </div>
+  </button>
 </aside>
 
 <!-- Main -->
@@ -84,20 +86,21 @@
     </div>
     <div style="display:flex;align-items:center;gap:6px">
       <div class="search-wrap" style="width:180px;position:relative">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;left:7px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:var(--text3);pointer-events:none"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="globalSearch" placeholder="Search (/)..." onkeydown="if(event.key==='Enter')searchAll()" style="width:100%;padding:5px 8px 5px 26px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--text);font-size:12px;font-family:var(--font);outline:none">
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;left:7px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:var(--text3);pointer-events:none"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="globalSearch" placeholder="Search (/)..." aria-label="Search" onkeydown="if(event.key==='Enter')searchAll()" style="width:100%;padding:5px 8px 5px 26px;border-radius:6px;border:1px solid var(--border-control);background:var(--input-bg);color:var(--text);font-size:12px;font-family:var(--font)">
       </div>
-      <button type="button" class="lang-toggle-btn" id="agyKitLangToggle" title="Switch language (EN / ไทย)" aria-label="Switch language" onclick="toggleAgyKitLanguage()">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <button type="button" class="lang-toggle-btn" id="agyKitLangToggle" title="Switch language (EN / ไทย)" onclick="toggleAgyKitLanguage()">
+        <svg aria-hidden="true" focusable="false" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
         <span id="agyKitLangLabel">EN</span>
+        <span data-i18n="switchLanguage" class="sr-only">Switch language</span>
       </button>
-      <button type="button" class="theme-toggle-btn" id="agyKitThemeToggle" title="Toggle theme" aria-label="Toggle light or dark theme" onclick="(function(){const r=document.documentElement;const next=r.getAttribute('data-theme')==='light'?'dark':'light';r.setAttribute('data-theme',next);try{localStorage.setItem('agy-kit-theme',next);}catch{}})()">
+      <button type="button" class="theme-toggle-btn" id="agyKitThemeToggle" title="Toggle theme" aria-label="Toggle light or dark theme" onclick="toggleAgyKitTheme()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       </button>
     </div>
     <div class="topbar-actions">
       <button class="btn btn-ghost btn-sm" onclick="reloadAll()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
         <span data-i18n="refresh">Refresh</span>
       </button>
     </div>
@@ -106,11 +109,11 @@
   <main class="content">
 
     <!-- Dashboard -->
-    <section class="section active" id="sec-dashboard">
+    <section class="section active" id="sec-dashboard" aria-label="Dashboard">
       <div class="stat-grid" id="statsGrid">
         <div class="stat-card">
           <div class="icon-wrap purple">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           </div>
           <div class="s-label" data-i18n="dash.requests">Requests</div>
           <div class="s-value" id="statRequests">0</div>
@@ -118,7 +121,7 @@
         </div>
         <div class="stat-card">
           <div class="icon-wrap green">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           </div>
           <div class="s-label" data-i18n="dash.tokens">Tokens</div>
           <div class="s-value" id="statTokens">0</div>
@@ -126,15 +129,15 @@
         </div>
         <div class="stat-card" style="grid-column:span 1">
           <div class="icon-wrap" style="background:rgba(96,165,250,0.1);color:var(--blue)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
           </div>
           <div class="s-label" data-i18n="dash.promptTokens">Prompt Tokens</div>
           <div class="s-value" id="statPromptTokens" style="font-size:20px">0</div>
           <div class="s-sub" data-i18n="dash.promptTokensSub">input to model</div>
         </div>
         <div class="stat-card" style="grid-column:span 1">
-          <div class="icon-wrap" style="background:var(--accentDim);color:var(--accent)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <div class="icon-wrap" style="background:var(--accentDim);color:var(--accentText)">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           </div>
           <div class="s-label" data-i18n="dash.outputTokens">Output Tokens</div>
           <div class="s-value" id="statOutputTokens" style="font-size:20px">0</div>
@@ -142,7 +145,7 @@
         </div>
         <div class="stat-card">
           <div class="icon-wrap yellow">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
           </div>
           <div class="s-label" data-i18n="dash.toolCalls">Tool Calls</div>
           <div class="s-value" id="statToolCalls">0</div>
@@ -150,7 +153,7 @@
         </div>
         <div class="stat-card">
           <div class="icon-wrap red">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
           </div>
           <div class="s-label" data-i18n="dash.errors">Errors</div>
           <div class="s-value" id="statErrors">0</div>
@@ -183,17 +186,17 @@
     </section>
 
     <!-- Requests -->
-    <section class="section" id="sec-requests">
+    <section class="section" id="sec-requests" aria-label="Requests">
       <div class="filter-bar">
         <div class="search-wrap" style="max-width:160px">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <input type="date" id="reqDate" onchange="renderRequests()" style="width:100%;padding:7px 10px 7px 32px;border-radius:8px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:13px;font-family:var(--font);outline:none">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <input type="date" id="reqDate" aria-label="Date" onchange="renderRequests()" style="width:100%;padding:7px 10px 7px 32px;border-radius:8px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:13px;font-family:var(--font);">
         </div>
         <div class="search-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input type="text" id="reqFilter" placeholder="Search model, content..." data-i18n-placeholder="req.searchPlaceholder" oninput="renderRequests()">
         </div>
-        <select id="reqTypeFilter" onchange="renderRequests()">
+        <select id="reqTypeFilter" aria-label="Request type" onchange="renderRequests()">
           <option value="all" data-i18n="req.allTypes">All types</option>
           <option value="text" data-i18n="req.typeText">Text</option>
           <option value="tool-call" data-i18n="req.typeToolCall">Tool Calls</option>
@@ -201,13 +204,13 @@
         </select>
         <span class="count" id="reqCount" data-i18n="req.zeroCount">0 requests</span>
         <button class="btn btn-sm btn-danger" onclick="clearRequests()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           <span data-i18n="common.clear">Clear</span>
         </button>
       </div>
       <div id="requestsContent">
         <div class="empty-state">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           <p data-i18n="req.emptyTitle">No requests yet</p>
           <p class="sub" data-i18n="req.emptySub">Send a message in Antigravity to see request history appear here.</p>
         </div>
@@ -216,10 +219,10 @@
     </section>
 
     <!-- Config -->
-    <section class="section" id="sec-config">
+    <section class="section" id="sec-config" aria-label="Config">
       <div class="form-section">
         <h3>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span data-i18n="common.provider">Provider</span>
         </h3>
         <div class="form-row">
@@ -229,12 +232,12 @@
             <div class="hint" style="margin-top:6px" data-i18n="cfg.providerPriorityHint">Ordered list of providers for failover. Drag to reorder. First available with a configured API key wins.</div>
           </div>
           <div class="form-group">
-            <label data-i18n="cfg.logLevel">Log Level</label>
+            <label for="cfgLogLevel" data-i18n="cfg.logLevel">Log Level</label>
             <select id="cfgLogLevel"><option value="debug">Debug</option><option value="info" selected>Info</option><option value="warn">Warn</option><option value="error">Error</option></select>
             <div class="hint" data-i18n="cfg.logLevelHint">Verbosity of proxy log output</div>
           </div>
           <div class="form-group">
-            <label data-i18n="cfg.contextMode">Inline Context Mode</label>
+            <label for="cfgContextStripMode" data-i18n="cfg.contextMode">Inline Context Mode</label>
             <select id="cfgContextStripMode">
               <option value="lite" data-i18n="cfg.contextLite">Lite (recommended) — compressed context, ~66% fewer tokens than full context</option>
               <option value="strip" data-i18n="cfg.contextStrip">Strip — removes skills/plugins/identity, injects compact agent-context.md reference</option>
@@ -258,17 +261,17 @@
 
       <div class="form-section">
         <h3>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><path d="M22 12a10 10 0 0 1-10 10"/><path d="M12 22A10 10 0 0 1 2 12"/><path d="M12 2a10 10 0 0 1 10 10"/></svg>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><path d="M22 12a10 10 0 0 1-10 10"/><path d="M12 22A10 10 0 0 1 2 12"/><path d="M12 2a10 10 0 0 1 10 10"/></svg>
           <span data-i18n="cfg.network">Network</span>
         </h3>
         <div class="form-row">
           <div class="form-group">
-            <label data-i18n="cfg.gatewayPort">Gateway Port (HTTP)</label>
+            <label for="cfgProxyPort" data-i18n="cfg.gatewayPort">Gateway Port (HTTP)</label>
             <input type="number" id="cfgProxyPort" placeholder="51000">
             <div class="hint" data-i18n="cfg.gatewayPortHint">Gateway listener; changing ports requires a restart</div>
           </div>
           <div class="form-group">
-            <label data-i18n="cfg.dashboardPort">Dashboard Port (HTTP)</label>
+            <label for="cfgApiPort" data-i18n="cfg.dashboardPort">Dashboard Port (HTTP)</label>
             <input type="number" id="cfgApiPort" placeholder="51001">
             <div class="hint" data-i18n="cfg.dashboardPortHint">Dashboard listener; changing ports requires a restart</div>
           </div>
@@ -277,17 +280,17 @@
 
       <div class="form-section">
         <h3>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
           <span data-i18n="cfg.retryFailover">Retry &amp; Failover</span>
         </h3>
         <div class="form-row">
           <div class="form-group">
-            <label data-i18n="cfg.maxRetries">Max Retries</label>
+            <label for="cfgRetries" data-i18n="cfg.maxRetries">Max Retries</label>
             <input type="number" id="cfgRetries" placeholder="10" min="0" max="50">
             <div class="hint" data-i18n="cfg.maxRetriesHint">Retry attempts per provider before failover (0 = no retry)</div>
           </div>
           <div class="form-group">
-            <label data-i18n="cfg.backoffMs">Backoff (ms)</label>
+            <label for="cfgBackoffMs" data-i18n="cfg.backoffMs">Backoff (ms)</label>
             <input type="number" id="cfgBackoffMs" placeholder="1000" min="100" max="60000" step="100">
             <div class="hint" data-i18n="cfg.backoffMsHint">Initial backoff in ms, doubles each retry</div>
           </div>
@@ -296,22 +299,22 @@
 
       <div class="form-section">
         <h3>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
           <span data-i18n="cfg.rateLimiting">Rate Limiting</span>
         </h3>
         <div class="form-row" style="grid-template-columns:1fr 1fr 1fr">
           <div class="form-group">
-            <label data-i18n="cfg.rateGlobal">Global Max Requests</label>
+            <label for="cfgRateGlobal" data-i18n="cfg.rateGlobal">Global Max Requests</label>
             <input type="number" id="cfgRateGlobal" placeholder="60" min="0" max="1000">
             <div class="hint" data-i18n="cfg.rateGlobalHint">Max requests across all providers within the window (0 = unlimited)</div>
           </div>
           <div class="form-group">
-            <label data-i18n="cfg.rateProvider">Per-Provider Max Requests</label>
+            <label for="cfgRateProvider" data-i18n="cfg.rateProvider">Per-Provider Max Requests</label>
             <input type="number" id="cfgRateProvider" placeholder="30" min="0" max="500">
             <div class="hint" data-i18n="cfg.rateProviderHint">Max requests per provider within the window (0 = unlimited)</div>
           </div>
           <div class="form-group">
-            <label data-i18n="cfg.rateWindow">Window (ms)</label>
+            <label for="cfgRateWindow" data-i18n="cfg.rateWindow">Window (ms)</label>
             <input type="number" id="cfgRateWindow" placeholder="60000" min="1000" max="3600000" step="1000">
             <div class="hint" data-i18n="cfg.rateWindowHint">Time window in milliseconds (60000 = 1 minute)</div>
           </div>
@@ -326,12 +329,12 @@
 
       <div class="form-section">
         <h3>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
           <span data-i18n="cfg.compaction">Auto Context Compaction</span>
         </h3>
         <div class="form-row" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
           <div class="form-group">
-            <label data-i18n="cfg.enabled">Enabled</label>
+            <label for="cfgCompactionEnabled" data-i18n="cfg.enabled">Enabled</label>
             <select id="cfgCompactionEnabled">
               <option value="true" data-i18n="cfg.enabled">Enabled</option>
               <option value="false" data-i18n="cfg.disabled">Disabled</option>
@@ -339,12 +342,12 @@
             <div class="hint" data-i18n="cfg.compactionEnabledHint">Automatically compact context when approaching model limits</div>
           </div>
           <div class="form-group">
-            <label data-i18n="cfg.threshold">Threshold</label>
+            <label for="cfgCompactionThreshold" data-i18n="cfg.threshold">Threshold</label>
             <input type="number" id="cfgCompactionThreshold" placeholder="0.8" min="0.1" max="1.0" step="0.05">
             <div class="hint" data-i18n="cfg.thresholdHint">Trigger compaction at this % of context window (0.8 = 80%)</div>
           </div>
           <div class="form-group">
-            <label data-i18n="cfg.compactionModel">Compaction Model</label>
+            <label for="cfgCompactionModel" data-i18n="cfg.compactionModel">Compaction Model</label>
             <input type="text" id="cfgCompactionModel" placeholder="Same as request" data-i18n-placeholder="cfg.sameAsRequest">
             <div class="hint" data-i18n="cfg.compactionModelHint">Model for summarization (leave empty to use request model)</div>
           </div>
@@ -362,7 +365,7 @@
             <div class="hint" data-i18n="cfg.compactionEffortHint">Only gateway summary calls use this effort. Normal chat keeps its settings. Supported levels depend on the model.</div>
           </div>
           <div class="form-group">
-            <label data-i18n="cfg.tailTurns">Tail Turns</label>
+            <label for="cfgCompactionTailTurns" data-i18n="cfg.tailTurns">Tail Turns</label>
             <input type="number" id="cfgCompactionTailTurns" placeholder="2" min="1" max="10">
             <div class="hint" data-i18n="cfg.tailTurnsHint">Recent turns to preserve verbatim during compaction</div>
           </div>
@@ -371,22 +374,22 @@
 
       <div class="form-section">
         <h3>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <span data-i18n="cfg.blocklist">Blocklist</span>
         </h3>
         <div class="form-group">
-          <label data-i18n="cfg.blockedProviders">Blocked Providers</label>
+          <label for="cfgBlockProviders" data-i18n="cfg.blockedProviders">Blocked Providers</label>
           <input type="text" id="cfgBlockProviders" placeholder="nvidia, openai" style="font-family:var(--mono)">
           <div class="hint" data-i18n="cfg.blockedProvidersHint">Comma-separated provider IDs to block entirely</div>
         </div>
         <div class="form-group">
-          <label data-i18n="cfg.blockedModels">Blocked Models</label>
+          <label for="cfgBlockModels" data-i18n="cfg.blockedModels">Blocked Models</label>
           <input type="text" id="cfgBlockModels" placeholder="gpt-4*, claude-3-opus*" style="font-family:var(--mono)">
           <div class="hint" data-i18n="cfg.blockedModelsHint">Comma-separated patterns (use * as wildcard, e.g., gpt-4*)</div>
         </div>
         <div class="form-group">
-          <label data-i18n="cfg.blockedPatterns">Blocked Content Patterns</label>
-          <textarea id="cfgBlockPatterns" rows="2" placeholder="regex pattern per line" data-i18n-placeholder="cfg.regexPerLine" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;font-family:var(--mono);outline:none;resize:vertical"></textarea>
+          <label for="cfgBlockPatterns" data-i18n="cfg.blockedPatterns">Blocked Content Patterns</label>
+          <textarea id="cfgBlockPatterns" rows="2" placeholder="regex pattern per line" data-i18n-placeholder="cfg.regexPerLine" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:12px;font-family:var(--mono);resize:vertical"></textarea>
           <div class="hint" data-i18n-html="cfg.blockedPatternsHint">Regular expressions (one per line). Matches against request content. Example: <code style="background:var(--surface3);padding:1px 4px;border-radius:3px">ignore.*instructions</code></div>
         </div>
         <div style="display:flex;gap:8px;margin-top:4px">
@@ -397,14 +400,14 @@
 
       <div class="form-section">
         <h3>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M4 16l4.5-4.5 3 3L15 9l4 4"/><path d="M21 10v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><circle cx="16" cy="6" r="2"/></svg>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M4 16l4.5-4.5 3 3L15 9l4 4"/><path d="M21 10v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><circle cx="16" cy="6" r="2"/></svg>
           <span data-i18n="cfg.localModels">Local Models</span>
         </h3>
         <div id="localDiscoveryStatus" style="font-size:12px;color:var(--text3);margin-bottom:8px" data-i18n="cfg.scanning">Scanning...</div>
         <div id="localProvidersContainer" style="display:flex;flex-direction:column;gap:8px"></div>
         <div style="display:flex;gap:8px;margin-top:8px">
           <button class="btn btn-sm" onclick="rescanLocalProviders()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
             <span data-i18n="cfg.rescan">Re-scan</span>
           </button>
           <button class="btn btn-sm btn-primary" id="applyLocalBtn" onclick="applyLocalProviders()" style="display:none" data-i18n="cfg.applyLocal">Apply to Provider List</button>
@@ -414,13 +417,13 @@
 
       <div class="form-section">
         <h3>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           <span data-i18n="cfg.dashboardAuth">Dashboard Auth</span>
         </h3>
         <form autocomplete="off" novalidate onsubmit="saveAuth();return false" style="display:contents">
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-            <input type="text" id="authUsername" placeholder="Username" data-i18n-placeholder="cfg.username" autocomplete="off" style="padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:13px;outline:none;min-width:160px;font-family:var(--mono)">
-            <input type="password" id="authPassword" placeholder="Password" data-i18n-placeholder="cfg.password" autocomplete="new-password" style="padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:13px;outline:none;min-width:160px;font-family:var(--mono)">
+            <input type="text" id="authUsername" placeholder="Username" data-i18n-placeholder="cfg.username" autocomplete="off" style="padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:13px;min-width:160px;font-family:var(--mono)">
+            <input type="password" id="authPassword" placeholder="Password" data-i18n-placeholder="cfg.password" autocomplete="new-password" style="padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:13px;min-width:160px;font-family:var(--mono)">
             <button class="btn btn-sm btn-primary" id="authSaveBtn" data-i18n="common.save">Save</button>
             <span style="font-size:12px;color:var(--text3)" data-i18n="cfg.authRequired">Authentication is required.</span>
           </div>
@@ -434,7 +437,7 @@
 
       <div class="form-section">
         <h3>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
           <span data-i18n="cfg.gatewayTransport">Gateway Transport</span>
         </h3>
         <div id="certInfo" style="font-size:12px">
@@ -444,12 +447,12 @@
 
       <div class="form-section">
         <h3>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           <span data-i18n="cfg.failoverWebhook">Failover Webhook</span>
         </h3>
         <form autocomplete="off" novalidate onsubmit="saveWebhook();return false" style="display:contents">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-            <input type="url" id="webhookUrlInput" placeholder="https://hooks.example.com/webhook" autocomplete="off" style="flex:1;min-width:250px;padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;outline:none;font-family:var(--mono)">
+            <input type="url" id="webhookUrlInput" aria-label="Webhook URL" placeholder="https://hooks.example.com/webhook" autocomplete="off" style="flex:1;min-width:250px;padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:12px;font-family:var(--mono)">
             <button class="btn btn-sm btn-primary" id="webhookSaveBtn" data-i18n="common.save">Save</button>
             <button class="btn btn-sm" id="webhookClearBtn" onclick="clearWebhook()" type="button" style="color:var(--text3)" data-i18n="common.clear">Clear</button>
             <button class="btn btn-sm" id="webhookTestBtn" onclick="testWebhook()" type="button" data-i18n="cfg.testWebhook">Test Webhook</button>
@@ -460,7 +463,7 @@
 
       <div style="display:flex;gap:10px">
         <button class="btn btn-primary" onclick="saveConfig()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
           <span data-i18n="common.saveChanges">Save Changes</span>
         </button>
         <span style="font-size:12px;color:var(--text3);align-self:center" data-i18n-html="cfg.saveChangesHint">Changes saved to <code style="background:var(--surface2);padding:2px 6px;border-radius:4px;font-size:11px">.env</code> — hot-reloaded immediately</span>
@@ -468,7 +471,7 @@
     </section>
 
     <!-- Models -->
-    <section class="section" id="sec-models">
+    <section class="section" id="sec-models" aria-label="Models">
       <div style="margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
         <div>
           <p style="font-size:14px;color:var(--text);font-weight:600;margin-bottom:4px" data-i18n="models.title">Model Routing Configuration</p>
@@ -480,7 +483,7 @@
             <button class="mode-toggle-btn" data-mode="per-model-per-provider" onclick="setRoutingMode('per-model-per-provider')" data-i18n="models.perModelProviders">Per-Model Providers</button>
           </div>
           <button class="btn btn-sm btn-primary" onclick="saveModelConfig()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
             <span data-i18n="common.save">Save</span>
           </button>
         </div>
@@ -488,7 +491,7 @@
 
       <!-- Priority chain is managed in the Config tab to avoid sync issues -->
       <div style="padding:10px 16px;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;margin-bottom:16px;display:flex;align-items:center;gap:10px">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:var(--accent2);flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;color:var(--accentText);flex-shrink:0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
         <span style="font-size:12px;color:var(--text2);flex:1" data-i18n-html="models.priorityBanner">Provider priority is configured in the <strong>Config</strong> tab. All models follow that global priority chain in Priority Chain mode.</span>
         <button class="btn btn-sm" onclick="switchTab('config')" data-i18n="models.goToConfig">Go to Config</button>
       </div>
@@ -502,7 +505,7 @@
       <!-- Default Model Card -->
       <div style="padding:16px;background:var(--surface);border:1px solid var(--accent);border-radius:12px;overflow:visible">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;color:var(--accent2)"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;color:var(--accentText)"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
           <div>
             <h3 style="font-size:14px;font-weight:600;color:var(--text);margin:0" data-i18n="models.defaultModel">Default Model</h3>
             <p style="font-size:11px;color:var(--text3);margin:0" data-i18n="models.defaultModelSub">Handles ALL unknown model requests from Antigravity (e.g. gemini-2.5-flash, gemini-pro-agent, title generation)</p>
@@ -528,7 +531,7 @@
         <!-- Model Fallback Info -->
         <div style="padding:10px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;margin-bottom:12px">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;color:var(--accent2)"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;color:var(--accentText)"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
             <span style="font-size:12px;font-weight:600;color:var(--text)" data-i18n="models.fallbackInfoTitle">Model Fallback</span>
           </div>
           <p style="font-size:11px;color:var(--text3);margin:0 0 6px 0" data-i18n="models.fallbackInfoDesc">Each provider can have multiple fallback models. If the primary model fails, the proxy tries fallback models in order before moving to the next provider.</p>
@@ -536,8 +539,8 @@
         </div>
         <div style="display:grid;grid-template-columns:1fr 140px 1fr auto;gap:8px;align-items:end">
           <div class="model-card-field" style="margin-bottom:0">
-            <label data-i18n="models.modelNameSent">Model Name (sent by Antigravity)</label>
-            <input id="customModelAlias" type="text" placeholder="e.g. gemini-2.5-flash" style="width:100%;padding:8px 12px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:13px;font-family:var(--mono);outline:none">
+            <label for="customModelAlias" data-i18n="models.modelNameSent">Model Name (sent by Antigravity)</label>
+            <input id="customModelAlias" type="text" placeholder="e.g. gemini-2.5-flash" style="width:100%;padding:8px 12px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:13px;font-family:var(--mono);">
           </div>
           <div class="model-card-field" style="margin-bottom:0">
             <label data-i18n="common.provider">Provider</label>
@@ -560,7 +563,7 @@
             <p style="font-size:11px;color:var(--text3);margin:4px 0 0 0" data-i18n="models.fallbackConfigSub">Configure multiple fallback models per provider. If primary model fails, proxy tries fallbacks in order.</p>
           </div>
           <button class="btn btn-sm btn-primary" onclick="saveModelConfig()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
             <span data-i18n="common.save">Save</span>
           </button>
         </div>
@@ -570,16 +573,16 @@
           <p style="font-size:11px;color:var(--text3);margin:0 0 8px 0" data-i18n="models.addFallbackLabel">Add fallback model to existing provider mapping:</p>
           <div style="display:grid;grid-template-columns:1fr 140px 1fr auto;gap:8px;align-items:end">
             <div class="model-card-field" style="margin-bottom:0">
-              <label data-i18n="models.modelAlias">Model Alias (Antigravity name)</label>
-              <input id="fallbackModelAlias" type="text" placeholder="e.g. gemini-3.5-flash" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;font-family:var(--mono);outline:none">
+              <label for="fallbackModelAlias" data-i18n="models.modelAlias">Model Alias (Antigravity name)</label>
+              <input id="fallbackModelAlias" type="text" placeholder="e.g. gemini-3.5-flash" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:12px;font-family:var(--mono);">
             </div>
             <div class="model-card-field" style="margin-bottom:0">
               <label data-i18n="common.provider">Provider</label>
               <div id="fallbackProviderSelect" style="position:relative"></div>
             </div>
             <div class="model-card-field" style="margin-bottom:0">
-              <label data-i18n="models.fallbackModelName">Fallback Model Name</label>
-              <input id="fallbackModelName" type="text" placeholder="e.g. deepseek-v4-flash-free" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;font-family:var(--mono);outline:none">
+              <label for="fallbackModelName" data-i18n="models.fallbackModelName">Fallback Model Name</label>
+              <input id="fallbackModelName" type="text" placeholder="e.g. deepseek-v4-flash-free" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:12px;font-family:var(--mono);">
             </div>
             <button class="btn btn-sm btn-primary" onclick="addFallbackModel()" style="margin-bottom:0;height:34px" data-i18n="common.addPlus">+ Add</button>
           </div>
@@ -599,7 +602,7 @@
             <p style="font-size:11px;color:var(--text3);margin:4px 0 0 0" data-i18n="models.cwSub">Set context window sizes for models. Used by auto-compaction to know when to trigger.</p>
           </div>
           <button class="btn btn-sm btn-primary" onclick="saveContextWindows()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
             <span data-i18n="common.save">Save</span>
           </button>
         </div>
@@ -609,12 +612,12 @@
           <p style="font-size:11px;color:var(--text3);margin:0 0 8px 0" data-i18n="models.cwAddLabel">Add or update context window for a model:</p>
           <div style="display:grid;grid-template-columns:1fr 140px auto;gap:8px;align-items:end">
             <div class="model-card-field" style="margin-bottom:0">
-              <label data-i18n="models.modelName">Model Name</label>
-              <input id="cwModelInput" type="text" placeholder="e.g. mimo-v2.5-free" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;font-family:var(--mono);outline:none">
+              <label for="cwModelInput" data-i18n="models.modelName">Model Name</label>
+              <input id="cwModelInput" type="text" placeholder="e.g. mimo-v2.5-free" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:12px;font-family:var(--mono);">
             </div>
             <div class="model-card-field" style="margin-bottom:0">
-              <label data-i18n="models.cwTokens">Context Window (tokens)</label>
-              <input id="cwTokensInput" type="number" placeholder="128000" min="1000" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;font-family:var(--mono);outline:none">
+              <label for="cwTokensInput" data-i18n="models.cwTokens">Context Window (tokens)</label>
+              <input id="cwTokensInput" type="number" placeholder="128000" min="1000" style="width:100%;padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:12px;font-family:var(--mono);">
             </div>
             <button class="btn btn-sm btn-primary" onclick="addContextWindow()" style="margin-bottom:0;height:34px" data-i18n="common.addPlus">+ Add</button>
           </div>
@@ -628,26 +631,26 @@
     </section>
 
     <!-- Browse -->
-    <section class="section" id="sec-browse">
+    <section class="section" id="sec-browse" aria-label="Browse Models">
       <div style="margin-bottom:16px">
         <p style="font-size:13px;color:var(--text2)" data-i18n="browse.intro">Fetch available models from any provider, toggle what you want, add them to your config.</p>
       </div>
       <form onsubmit="browseFetch(false);return false" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
         <div id="browseProviderSelect" style="width:160px"></div>
-        <input type="password" autocomplete="new-password" id="browseApiKey" placeholder="API key (optional)" data-i18n-placeholder="browse.apiKeyOptional" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;outline:none;width:200px;font-family:var(--mono)">
-        <button class="btn btn-sm" id="browseFetchBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> <span data-i18n="browse.fetch">Fetch</span></button>
-        <button class="btn btn-sm btn-ghost" id="browseRefreshBtn" type="button" onclick="browseFetch(true)" data-tooltip="Force-refresh from provider, bypass cache" title="Force-refresh from provider (bypass 10-min cache)" data-i18n-title="browse.refreshTitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> <span data-i18n="refresh">Refresh</span></button>
+        <input type="password" autocomplete="new-password" id="browseApiKey" aria-label="API key (optional)" placeholder="API key (optional)" data-i18n-placeholder="browse.apiKeyOptional" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:12px;width:200px;font-family:var(--mono)">
+        <button class="btn btn-sm" id="browseFetchBtn"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> <span data-i18n="browse.fetch">Fetch</span></button>
+        <button class="btn btn-sm btn-ghost" id="browseRefreshBtn" type="button" onclick="browseFetch(true)" data-tooltip="Force-refresh from provider, bypass cache" title="Force-refresh from provider (bypass 10-min cache)" data-i18n-title="browse.refreshTitle"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> <span data-i18n="refresh">Refresh</span></button>
         <span id="browseFetchStatus" style="font-size:11px;color:var(--text3)"></span>
       </form>
       <div id="browseResultsPanel" style="display:none">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
-          <svg viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2" style="width:14px;height:14px;flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <input id="browseSearch" placeholder="Search models..." data-i18n-placeholder="browse.searchPlaceholder" oninput="renderBrowseModels()" style="flex:1;padding:6px 10px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;font-family:var(--mono);outline:none">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2" style="width:14px;height:14px;flex-shrink:0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="browseSearch" aria-label="Search models" placeholder="Search models..." data-i18n-placeholder="browse.searchPlaceholder" oninput="renderBrowseModels()" style="flex:1;padding:6px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:12px;font-family:var(--mono);">
           <span id="browseResultCount" style="font-size:12px;color:var(--text3);white-space:nowrap" data-i18n="browse.zeroModels">0 models</span>
         </div>
         <div id="browseModelList" style="max-height:400px;overflow-y:auto;border:1px solid var(--border2);border-radius:8px;padding:4px"></div>
         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding:4px 8px">
-          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);cursor:pointer">
+          <label for="browseToggleAll" style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3);cursor:pointer">
             <input type="checkbox" id="browseToggleAll" onchange="browseToggleAllChange()" style="accent-color:var(--accent)"> <span data-i18n="browse.selectAll">Select all</span>
           </label>
           <button class="btn btn-sm btn-primary" onclick="browseAddSelected()" data-i18n="browse.addSelected">+ Add Selected to Config</button>
@@ -656,15 +659,15 @@
     </section>
 
     <!-- Cost -->
-    <section class="section" id="sec-cost">
+    <section class="section" id="sec-cost" aria-label="Cost">
       <div style="margin-bottom:16px">
         <p style="font-size:13px;color:var(--text2)" data-i18n="cost.intro">Usage and cost tracking. Charts show token consumption (per 1M tokens in USD). Hover for details. Set prices in the Pricing Config editor below.</p>
       </div>
 
       <div class="filter-bar" style="flex-wrap:wrap;margin-bottom:16px">
         <div class="search-wrap" style="max-width:200px;position:relative">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text3)"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <input type="date" id="costDate" onchange="loadCostData()" style="width:100%;padding:7px 10px 7px 32px;border-radius:8px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:13px;font-family:var(--font);outline:none">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text3)"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <input type="date" id="costDate" aria-label="Date" onchange="loadCostData()" style="width:100%;padding:7px 10px 7px 32px;border-radius:8px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:13px;font-family:var(--font);">
         </div>
         <button class="btn btn-sm" id="costTodayBtn" onclick="setCostToday()" style="padding:6px 12px" data-i18n="cost.today">Today</button>
         <button class="btn btn-sm btn-ghost" id="costAllBtn" onclick="setCostAll()" style="padding:6px 12px" data-i18n="cost.allTimeBtn">All time</button>
@@ -676,7 +679,7 @@
       <div class="cost-summary" id="costSummary">
         <div class="stat-card">
           <div class="icon-wrap purple">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
           </div>
           <div class="s-label" data-i18n="cost.totalCost">Total Cost</div>
           <div class="s-value" id="costTotalVal">$0.00</div>
@@ -684,7 +687,7 @@
         </div>
         <div class="stat-card">
           <div class="icon-wrap green">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
           </div>
           <div class="s-label" data-i18n="cost.totalTokens">Total Tokens</div>
           <div class="s-value" id="costTotalTokens">0</div>
@@ -692,7 +695,7 @@
         </div>
         <div class="stat-card">
           <div class="icon-wrap yellow">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           </div>
           <div class="s-label" data-i18n="cost.totalRequests">Total Requests</div>
           <div class="s-value" id="costTotalReqs">0</div>
@@ -700,7 +703,7 @@
         </div>
         <div class="stat-card">
           <div class="icon-wrap red">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
           </div>
           <div class="s-label" data-i18n="cost.avgCostReq">Avg Cost / Req</div>
           <div class="s-value" id="costAvgCost">$0.00</div>
@@ -711,7 +714,7 @@
       <div id="costContent" style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
         <div class="card">
           <div class="card-header">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
             <span data-i18n="cost.byProvider">By Provider</span>
             <span style="flex:1"></span>
             <span style="font-size:11px;color:var(--text3);cursor:pointer;text-decoration:underline;text-decoration-style:dotted;user-select:none" onclick="toggleCostTable('costByProviderTable')" data-i18n="cost.tableToggle">table</span>
@@ -721,7 +724,7 @@
         </div>
         <div class="card">
           <div class="card-header">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
             <span data-i18n="cost.byModel">By Model</span>
             <span style="flex:1"></span>
             <span style="font-size:11px;color:var(--text3);cursor:pointer;text-decoration:underline;text-decoration-style:dotted;user-select:none" onclick="toggleCostTable('costByModelTable')" data-i18n="cost.tableToggle">table</span>
@@ -731,7 +734,7 @@
         </div>
         <div class="card" style="grid-column:1/-1">
           <div class="card-header">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
             <span data-i18n="cost.byDay">By Day</span>
             <span style="flex:1"></span>
             <span style="font-size:11px;color:var(--text3);cursor:pointer;text-decoration:underline;text-decoration-style:dotted;user-select:none" onclick="toggleCostTable('costByDayTable')" data-i18n="cost.tableToggle">table</span>
@@ -744,12 +747,12 @@
       <!-- Pricing Config Editor -->
       <div class="env-section" style="margin-top:16px">
         <h3>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           <span data-i18n="cost.pricingTitle">Pricing Configuration</span>
         </h3>
         <p style="font-size:12px;color:var(--text3);margin-bottom:12px" data-i18n="cost.pricingSub">Edit per-model pricing. Set input/output to 0 for free models. Changes save to pricing.json.</p>
         <div style="margin-bottom:12px;display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface2);border-radius:8px">
-          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;user-select:none">
+          <label for="pricingAutoFree" style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;user-select:none">
             <input type="checkbox" id="pricingAutoFree" onchange="toggleAutoFree()" style="accent-color:var(--accent);width:16px;height:16px">
             <span data-i18n-html="cost.autoFree">Auto-detect free providers (NVIDIA, Ollama, vLLM, LM Studio always <strong>$0</strong>)</span>
           </label>
@@ -763,20 +766,20 @@
     </section>
 
     <!-- Live Log -->
-    <section class="section" id="sec-log">
+    <section class="section" id="sec-log" aria-label="Live Log">
       <div class="log-section">
         <div class="log-bar">
-          <label data-i18n="log.level">Level</label>
-          <select id="logLevelFilter" onchange="applyLogFilter()">
+          <label for="logLevelFilter" data-i18n="log.level">Level</label>
+          <select id="logLevelFilter" aria-label="Log level" onchange="applyLogFilter()">
             <option value="all" data-i18n="common.all">All</option><option value="debug">Debug</option><option value="info">Info</option>
             <option value="warn">Warn</option><option value="error">Error</option>
           </select>
-          <label class="toggle-label">
+          <label for="logAutoScroll" class="toggle-label">
             <input type="checkbox" id="logAutoScroll" checked>
             <span style="user-select:none" data-i18n="log.autoScroll">Auto-scroll</span>
           </label>
           <button class="btn btn-sm btn-ghost" onclick="clearLogView()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
             <span data-i18n="common.clear">Clear</span>
           </button>
         </div>
@@ -787,17 +790,17 @@
     </section>
 
     <!-- History -->
-    <section class="section" id="sec-history">
+    <section class="section" id="sec-history" aria-label="History">
       <div class="filter-bar" style="flex-wrap:wrap">
         <div class="search-wrap" style="max-width:200px;position:relative">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text3)"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <input type="date" id="historyDate" onchange="loadRequestsByDate()" style="width:100%;padding:7px 10px 7px 32px;border-radius:8px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:13px;font-family:var(--font);outline:none">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text3)"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <input type="date" id="historyDate" aria-label="Date" onchange="loadRequestsByDate()" style="width:100%;padding:7px 10px 7px 32px;border-radius:8px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:13px;font-family:var(--font);">
         </div>
         <span class="count" id="historyCount" data-i18n="hist.selectDate">Select a date</span>
         <span style="flex:1"></span>
         <div class="search-wrap" style="max-width:180px;position:relative">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text3)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="historySearch" placeholder="Search by model/provider..." data-i18n-placeholder="hist.searchPlaceholder" oninput="filterHistory()" style="width:100%;padding:7px 10px 7px 32px;border-radius:8px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:13px;font-family:var(--font);outline:none">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text3)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="historySearch" placeholder="Search by model/provider..." data-i18n-placeholder="hist.searchPlaceholder" oninput="filterHistory()" style="width:100%;padding:7px 10px 7px 32px;border-radius:8px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:13px;font-family:var(--font);">
         </div>
       </div>
       <div id="historyDateList" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px"></div>
@@ -809,7 +812,7 @@
       </div>
       <div id="historyContent">
         <div class="empty-state">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
           <p data-i18n="hist.emptyTitle">Select a date to see request history</p>
           <p class="sub" data-i18n="hist.emptySub">Each row is one request routed through the proxy.</p>
         </div>
@@ -818,7 +821,7 @@
     </section>
 
     <!-- Model Options (Reasoning Effort) -->
-    <section class="section" id="sec-model-options">
+    <section class="section" id="sec-model-options" aria-label="Model Options">
       <div style="margin-bottom:20px">
         <p style="font-size:13px;color:var(--text2)" data-i18n-html="mopt.intro">Per-model inference options. The proxy auto-detects models that support <code style="background:var(--surface2);padding:1px 5px;border-radius:3px">reasoning_effort</code> (DeepSeek R-series, NVIDIA stepfun, OpenAI o-series, etc.) and lets you pin a level for each.</p>
         <p style="font-size:12px;color:var(--text3);margin-top:4px" data-i18n-html="mopt.introSub">Settings are applied to every request that resolves to that model name. Saved to <code style="background:var(--surface2);padding:1px 5px;border-radius:3px">reasoning-effort.json</code></p>
@@ -826,7 +829,7 @@
 
       <div class="form-section" style="margin-bottom:16px">
         <h3>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
           <span data-i18n="mopt.reasoningEffort">Reasoning Effort</span>
           <span style="flex:1"></span>
           <button class="btn btn-sm btn-ghost" onclick="loadReasoningEffort()" data-i18n="mopt.refreshBtn">↻ Refresh</button>
@@ -843,8 +846,8 @@
           <div style="font-size:12px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px" data-i18n="mopt.manualOverrides">Manual overrides (any model)</div>
           <div id="reManualList" style="display:flex;flex-direction:column;gap:6px"></div>
           <div style="display:flex;gap:8px;margin-top:8px;align-items:center">
-            <input id="reManualModel" placeholder="model name, e.g. deepseek/deepseek-r1" data-i18n-placeholder="mopt.manualPlaceholder" style="flex:1;max-width:320px;padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:#111115;color:var(--text);font-size:12px;font-family:var(--mono);outline:none">
-            <select id="reManualEffort" style="padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:#111115;color:var(--text);font-size:12px;outline:none">
+            <input id="reManualModel" aria-label="Model name" placeholder="model name, e.g. deepseek/deepseek-r1" data-i18n-placeholder="mopt.manualPlaceholder" style="flex:1;max-width:320px;padding:7px 10px;border-radius:6px;border:1px solid var(--border-control);background:var(--input-bg);color:var(--text);font-size:12px;font-family:var(--mono);">
+            <select id="reManualEffort" aria-label="Reasoning effort" style="padding:7px 10px;border-radius:6px;border:1px solid var(--border-control);background-color:var(--input-bg);color:var(--text);color-scheme:dark;font-size:12px;">
               <option value="low">low</option>
               <option value="medium" selected>medium</option>
               <option value="high">high</option>
@@ -866,7 +869,7 @@
     </section>
 
     <!-- Sessions -->
-    <section class="section" id="sec-sessions">
+    <section class="section" id="sec-sessions" aria-label="Sessions">
       <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
         <div>
           <p style="font-size:14px;color:var(--text);font-weight:600;margin-bottom:4px" data-i18n="sess.title">Session Logs</p>
@@ -875,19 +878,19 @@
         <div style="display:flex;gap:8px;align-items:center">
           <span id="sessSelectedCount" style="font-size:12px;color:var(--text3);display:none" data-i18n="sess.zeroSelected">0 selected</span>
           <button class="btn btn-sm btn-primary" id="sessCompareBtn" onclick="sessCompare()" style="display:none">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
             <span data-i18n="sess.compare">Compare</span>
           </button>
           <button class="btn btn-sm btn-ghost" onclick="sessClearCompare()" style="display:none" id="sessClearBtn" data-i18n="common.clear">Clear</button>
           <button class="btn btn-sm" onclick="loadSessions()">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
             <span data-i18n="refresh">Refresh</span>
           </button>
         </div>
       </div>
       <div id="sessionsContent">
         <div class="empty-state">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+          <svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
           <p data-i18n="sess.emptyTitle">No sessions yet</p>
           <p class="sub" data-i18n="sess.emptySub">Sessions appear here as requests are made through the proxy.</p>
         </div>
@@ -903,7 +906,7 @@
 try{const savedTheme=localStorage.getItem('agy-kit-theme');if(savedTheme==='light'||savedTheme==='dark')document.documentElement.setAttribute('data-theme',savedTheme);}catch{}
 const AGY_KIT_I18N={
   en:{
-    langLabel:'EN',brandSub:'Model Gateway',search:'Search (/)...',collapse:'Collapse',refresh:'Refresh',running:'Running',configNeeded:'Config needed',
+    langLabel:'EN',brandSub:'Model Gateway',search:'Search (/)...',collapse:'Collapse',switchLanguage:'Switch language',refresh:'Refresh',running:'Running',configNeeded:'Config needed',
     nav:{dashboard:'Dashboard',requests:'Requests',config:'Config',models:'Models',browse:'Browse Models',cost:'Cost',log:'Live Log',history:'History',sessions:'Sessions','model-options':'Model Options'},
     sub:{dashboard:'Overview & stats',requests:'Recent proxy traffic',config:'Providers & settings',models:'Active routing matrix',browse:'Discover upstream models',cost:'Token & spend analytics',log:'Real-time gateway log',history:'Stored request history',sessions:'Conversation sessions','model-options':'Reasoning & compaction'},
     common:{
@@ -913,7 +916,7 @@ const AGY_KIT_I18N={
       time:'Time',date:'Date',type:'Type',tokens:'Tokens',content:'Content',cost:'Cost',duration:'Duration',
       fullContent:'Full Content',toolCalls:'Tool Calls',error:'Error',resolved:'Resolved',noData:'No data',
       unlimited:'unlimited',idle:'idle',offline:'offline',online:'Online',offlineLabel:'Offline',none:'None.',
-      notSet:'not set',notConfigured:'Not configured',sending:'Sending...',failed:'Failed'
+      notSet:'not set',notConfigured:'Not configured',sending:'Sending...',failed:'Failed',close:'Close'
     },
     dash:{
       requests:'Requests',requestsSub:'total proxied',tokens:'Tokens',tokensSub:'prompt + output',
@@ -1064,7 +1067,7 @@ const AGY_KIT_I18N={
     },
     sess:{
       title:'Session Logs',subtitle:'DB-backed session files with request counts. Select sessions to compare or view details.',
-      zeroSelected:'0 selected',selectedCount:'{n} selected',compare:'Compare',
+      zeroSelected:'0 selected',selectedCount:'{n} selected',compare:'Compare',compareToggle:'Select session for comparison',
       emptyTitle:'No sessions yet',emptySub:'Sessions appear here as requests are made through the proxy.',
       sessionsCount:'{n} {unit}',unitOne:'session',unitMany:'sessions',requestsLower:'requests',durationLower:'duration',
       noReqsInDb:'No requests found in DB for this session.',errorLoadingReqs:'Error loading requests',
@@ -1077,7 +1080,7 @@ const AGY_KIT_I18N={
     }
   },
   th:{
-    langLabel:'ไทย',brandSub:'เกตเวย์โมเดล',search:'ค้นหา (/)...',collapse:'ย่อแถบข้าง',refresh:'รีเฟรช',running:'กำลังทำงาน',configNeeded:'ต้องตั้งค่า',
+    langLabel:'ไทย',brandSub:'เกตเวย์โมเดล',search:'ค้นหา (/)...',collapse:'ย่อแถบข้าง',switchLanguage:'สลับภาษา',refresh:'รีเฟรช',running:'กำลังทำงาน',configNeeded:'ต้องตั้งค่า',
     nav:{dashboard:'แดชบอร์ด',requests:'คำขอ',config:'ตั้งค่า',models:'โมเดล',browse:'ค้นหาโมเดล',cost:'ค่าใช้จ่าย',log:'ล็อกสด',history:'ประวัติ',sessions:'เซสชัน','model-options':'ตัวเลือกโมเดล'},
     sub:{dashboard:'ภาพรวมและสถิติ',requests:'รายการคำขอล่าสุด',config:'ผู้ให้บริการและการตั้งค่า',models:'ตารางเส้นทางโมเดล',browse:'ค้นหาโมเดลจากผู้ให้บริการ',cost:'วิเคราะห์โทเค็นและค่าใช้จ่าย',log:'บันทึกการทำงานแบบเรียลไทม์',history:'ประวัติคำขอที่บันทึกไว้',sessions:'เซสชันการสนทนา','model-options':'การคิดวิเคราะห์และบีบอัดบริบท'},
     common:{
@@ -1087,7 +1090,7 @@ const AGY_KIT_I18N={
       time:'เวลา',date:'วันที่',type:'ประเภท',tokens:'โทเค็น',content:'เนื้อหา',cost:'ค่าใช้จ่าย',duration:'ระยะเวลา',
       fullContent:'เนื้อหาทั้งหมด',toolCalls:'การเรียกเครื่องมือ',error:'ข้อผิดพลาด',resolved:'โมเดลปลายทาง',noData:'ไม่มีข้อมูล',
       unlimited:'ไม่จำกัด',idle:'ว่าง',offline:'ออฟไลน์',online:'ออนไลน์',offlineLabel:'ออฟไลน์',none:'ไม่มี',
-      notSet:'ยังไม่ตั้งค่า',notConfigured:'ยังไม่ตั้งค่า',sending:'กำลังส่ง...',failed:'ล้มเหลว'
+      notSet:'ยังไม่ตั้งค่า',notConfigured:'ยังไม่ตั้งค่า',sending:'กำลังส่ง...',failed:'ล้มเหลว',close:'ปิด'
     },
     dash:{
       requests:'คำขอ',requestsSub:'ผ่านพร็อกซีทั้งหมด',tokens:'โทเค็น',tokensSub:'อินพุต + เอาต์พุต',
@@ -1238,7 +1241,7 @@ const AGY_KIT_I18N={
     },
     sess:{
       title:'บันทึกเซสชัน (Session Logs)',subtitle:'ไฟล์เซสชันในฐานข้อมูลพร้อมจำนวนคำขอ เลือกเซสชันเพื่อเปรียบเทียบหรือดูรายละเอียด',
-      zeroSelected:'เลือก 0 รายการ',selectedCount:'เลือก {n} รายการ',compare:'เปรียบเทียบ',
+      zeroSelected:'เลือก 0 รายการ',selectedCount:'เลือก {n} รายการ',compare:'เปรียบเทียบ',compareToggle:'เลือกเซสชันเพื่อเปรียบเทียบ',
       emptyTitle:'ยังไม่มีเซสชัน',emptySub:'เซสชันจะปรากฏที่นี่เมื่อมีคำขอผ่านพร็อกซี',
       sessionsCount:'{n} เซสชัน',unitOne:'เซสชัน',unitMany:'เซสชัน',requestsLower:'คำขอ',durationLower:'ระยะเวลา',
       noReqsInDb:'ไม่พบคำขอในฐานข้อมูลสำหรับเซสชันนี้',errorLoadingReqs:'โหลดรายการคำขอผิดพลาด',
@@ -1274,9 +1277,11 @@ function applyAgyKitI18n(){
   const label=document.getElementById('agyKitLangLabel');
   if(label)label.textContent=dict.langLabel;
   const search=document.getElementById('globalSearch');
-  if(search)search.placeholder=dict.search;
+  if(search){search.placeholder=dict.search;search.setAttribute('aria-label',dict.search);}
   const collapseSpan=document.querySelector('.sidebar-toggle span');
   if(collapseSpan)collapseSpan.textContent=dict.collapse;
+  const collapseBtn=document.querySelector('.sidebar-toggle');
+  if(collapseBtn)collapseBtn.setAttribute('aria-label',dict.collapse+' sidebar');
   document.querySelectorAll('[data-i18n]').forEach((el)=>{
     const k=el.getAttribute('data-i18n');
     if(k)el.textContent=agyT(k);
@@ -1301,6 +1306,10 @@ function applyAgyKitI18n(){
     const tab=item.getAttribute('data-tab');
     const span=item.querySelector('span:not(.badge)');
     if(tab&&span&&dict.nav[tab])span.textContent=dict.nav[tab];
+  });
+  document.querySelectorAll('.section[id^="sec-"]').forEach((sec)=>{
+    const tab=sec.id.slice(4);
+    if(dict.nav[tab])sec.setAttribute('aria-label',dict.nav[tab]);
   });
   const activeTab=document.querySelector('.nav-item.active')?.getAttribute('data-tab')||'dashboard';
   const titleEl=document.getElementById('pageTitle');
@@ -1348,10 +1357,21 @@ function setAgyKitLanguage(lang){
 function toggleAgyKitLanguage(){
   setAgyKitLanguage(getAgyKitLang()==='th'?'en':'th');
 }
+/* Theme switch disables transitions for one frame batch: colour transitions left
+   running in the old palette would expose half-blended text to contrast checks. */
+function toggleAgyKitTheme(){
+  const root=document.documentElement;
+  const next=root.getAttribute('data-theme')==='light'?'dark':'light';
+  root.classList.add('theme-switch');
+  root.setAttribute('data-theme',next);
+  try{localStorage.setItem('agy-kit-theme',next);}catch{}
+  requestAnimationFrame(()=>{requestAnimationFrame(()=>{setTimeout(()=>root.classList.remove('theme-switch'),400);});});
+}
 window.getAgyKitLang=getAgyKitLang;
 window.agyT=agyT;
 window.setAgyKitLanguage=setAgyKitLanguage;
 window.toggleAgyKitLanguage=toggleAgyKitLanguage;
+window.toggleAgyKitTheme=toggleAgyKitTheme;
 try{const savedLang=localStorage.getItem('agy-kit-lang');if(savedLang==='th')setAgyKitLanguage('th');}catch{}
 const API = '';
 let eventSource = null;
@@ -1367,11 +1387,13 @@ function switchTab(tab) {
 }
 document.querySelectorAll('.nav-item').forEach(el => {
   el.addEventListener('click', () => {
-    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => { n.classList.remove('active'); n.removeAttribute('aria-current'); });
     el.classList.add('active');
+    el.setAttribute('aria-current', 'page');
     document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
     const tab = el.dataset.tab;
-    document.getElementById('sec-' + tab).classList.add('active');
+    const section = document.getElementById('sec-' + tab);
+    section.classList.add('active');
     const langDict = AGY_KIT_I18N[getAgyKitLang()] || AGY_KIT_I18N.en;
     document.getElementById('pageTitle').textContent = langDict.nav[tab] || el.querySelector('span:not(.badge)')?.textContent?.trim() || el.textContent.trim();
     document.querySelector('.subtitle').textContent = langDict.sub[tab] || pages[tab] || '';
@@ -1437,6 +1459,8 @@ async function reloadAll() {
     document.getElementById('providerText').innerHTML = (pfm.logo?logoHtml(pfm,14):'')+esc(s.provider||'—');
     document.getElementById('statusDot').className = 'proxy-status-indicator '+(s.configured?'online':'offline');
     document.getElementById('statusText').textContent = s.configured ? agyT('running') : agyT('configNeeded');
+    const kvEl = document.getElementById('kitVersionText');
+    if (kvEl && (s.kitTag || s.kitVersion)) kvEl.textContent = 'agy-kit ' + (s.kitTag || ('v' + s.kitVersion));
     const et = document.getElementById('envTable');
     et.innerHTML = '';
     for (const [k, v] of Object.entries(s.env)) {
@@ -1512,8 +1536,8 @@ function buildReqRows(list, page) {
       <td style="font-size:12px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.resolved_model||r.model)}">${esc(r.model||'—')}</td>
       <td style="font-size:12px;color:var(--text2)">${tc||'—'}</td>
       <td><span class="td-wrap">${r.content ? esc(r.content.slice(0,90)) : (toolStr||'—')}</span></td>
-      <td><button class="btn btn-icon btn-ghost" onclick="toggleDetail('${rid}')" data-tooltip="${esc(agyT('common.details'))}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 16 12 12 12 8"/></svg>
+      <td><button class="btn btn-icon btn-ghost" onclick="toggleDetail('${rid}')" aria-label="${esc(agyT('common.details'))}" aria-expanded="${open ? 'true' : 'false'}" data-tooltip="${esc(agyT('common.details'))}">
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 16 12 12 12 8"/></svg>
       </button></td></tr>
       <tr id="d-${rid}"${open}><td colspan="6"><div class="req-detail-inner">
         <h4>${esc(agyT('common.fullContent'))}</h4><pre>${esc(r.content||'—')}</pre>
@@ -1550,7 +1574,7 @@ async function renderRequests() {
     document.getElementById('reqCount').textContent = agyT('req.countOnDate', { n: _reqList.length, unit: _reqList.length === 1 ? agyT('req.unitOne') : agyT('req.unitMany'), date });
     const c = document.getElementById('requestsContent');
     if (_reqList.length === 0) {
-      c.innerHTML = '<div class="empty-state"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><p>'+esc(agyT('req.noMatching'))+'</p></div>';
+      c.innerHTML = '<div class="empty-state"><svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><p>'+esc(agyT('req.noMatching'))+'</p></div>';
       document.getElementById('reqPagination').style.display = 'none';
       return;
     }
@@ -1680,7 +1704,7 @@ function renderHistoryTable() {
   if (list.length === 0) {
     const msg = q ? agyT('hist.noResultsFor', { q: esc(q) }) : agyT('hist.noRequestsDate');
     const sub = q ? agyT('hist.tryDifferent') : agyT('hist.startProxyHint');
-    c.innerHTML = '<div class="empty-state"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><p>'+msg+'</p><p class="sub">'+sub+'</p></div>';
+    c.innerHTML = '<div class="empty-state"><svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><p>'+msg+'</p><p class="sub">'+sub+'</p></div>';
     document.getElementById('historyPagination').style.display = 'none';
     document.getElementById('historyStats').style.display = 'none';
     return;
@@ -1708,8 +1732,8 @@ function renderHistoryTable() {
       <td style="font-size:12px;color:var(--text2)">${tok||'—'}</td>
       <td style="font-size:12px;color:${r.cost?'var(--text)':'var(--text3)'}">${costStr}</td>
       <td style="font-size:12px;color:var(--text2)">${durStr}</td>
-      <td><button class="btn btn-icon btn-ghost" onclick="toggleHistoryDetail('${rid}')" data-tooltip="${esc(agyT('common.details'))}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 16 12 12 12 8"/></svg>
+      <td><button class="btn btn-icon btn-ghost" onclick="toggleHistoryDetail('${rid}')" aria-label="${esc(agyT('common.details'))}" data-tooltip="${esc(agyT('common.details'))}">
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 16 12 12 12 8"/></svg>
       </button></td></tr>
       <tr id="hd-${rid}"${open}><td colspan="${showDate?9:8}"><div class="req-detail-inner">
         <h4>${esc(agyT('common.fullContent'))}</h4><pre>${esc(r.content||'—')}</pre>
@@ -1721,7 +1745,7 @@ function renderHistoryTable() {
         ${renderFailoverTimeline(r.failover_events ? (typeof r.failover_events==='string' ? safeJsonParse(r.failover_events) : r.failover_events) : null)}
         <div style="margin-top:8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap">
           <button class="btn btn-sm" id="replay-${rid}" onclick="replayRequest('${rid}')">${esc(agyT('hist.replay'))}</button>
-          <select id="rmodel-${rid}" style="padding:4px 6px;border-radius:4px;border:1px solid var(--border2);background:#111115;color:var(--text);font-size:11px;font-family:var(--mono);outline:none;max-width:200px">
+          <select id="rmodel-${rid}" aria-label="${esc(agyT('models.resolvedModel'))}" style="padding:4px 6px;border-radius:4px;border:1px solid var(--border-control);background-color:var(--input-bg);color:var(--text);color-scheme:dark;font-size:11px;font-family:var(--mono);max-width:200px">
             <option value="${esc(r.model||'')}">${esc(r.model||'')} ${esc(agyT('hist.original'))}</option>
             ${_allModelNames.filter(m => m !== r.model).map(m => '<option value="'+esc(m)+'">'+esc(m)+'</option>').join('')}
           </select>
@@ -1918,7 +1942,7 @@ function renderProviderPriority(priority, providers) {
       '<span style="flex:1;color:var(--text1);font-weight:500">'+esc(meta.label)+'</span>' +
       '<span style="color:'+(hasKey(id)?'var(--green)':'var(--text3)')+';font-size:11px">'+keyStatus+'</span>' +
       '<span style="color:var(--text3);font-size:11px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(meta.desc)+'</span>' +
-      '<span style="color:var(--text3);font-size:10px;cursor:pointer;margin-left:4px" onclick="removeProviderPriority('+attrArg(id)+')">✕</span>' +
+      '<button type="button" class="btn btn-icon btn-ghost" aria-label="'+esc(agyT('common.remove')+' '+meta.label)+'" onclick="removeProviderPriority('+attrArg(id)+')" style="font-size:10px;color:var(--text3);margin-left:4px">✕</button>' +
     '</div>';
   }).join('');
   const addBtn = document.createElement('button');
@@ -1958,12 +1982,16 @@ function showAddProviderModal(currentPriority, currentProviders) {
   if (existing) existing.remove();
   const ids = Object.keys(PROVIDER_META).filter(id => !currentPriority.includes(id));
   if (ids.length === 0) { toast(agyT('cfg.allProvidersInList')); return; }
+  const returnFocus = document.activeElement;
   const picker = document.createElement('div');
   picker.className = 'provider-picker';
+  picker.setAttribute('role', 'dialog');
+  picker.setAttribute('aria-modal', 'true');
+  picker.setAttribute('aria-label', agyT('cfg.addProvider'));
   picker.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;padding:4px';
   picker.innerHTML = ids.map(id => {
     const meta = PROVIDER_META[id];
-    return '<button class="btn btn-sm" data-provider="'+esc(id)+'" style="display:flex;align-items:center;gap:4px;font-size:12px">' +
+    return '<button type="button" class="btn btn-sm" data-provider="'+esc(id)+'" style="display:flex;align-items:center;gap:4px;font-size:12px">' +
       (meta.logo?logoHtml(meta,14):'<span style="width:6px;height:6px;border-radius:50%;background:'+meta.color+'"></span>')+' '+esc(meta.label) +
     '</button>';
   }).join('');
@@ -1973,9 +2001,26 @@ function showAddProviderModal(currentPriority, currentProviders) {
       const allIds = [...currentPriority, id];
       renderProviderPriority(allIds, currentProviders || []);
       picker.remove();
+      if (returnFocus && typeof returnFocus.focus === 'function') returnFocus.focus();
     };
   });
   document.getElementById('providerPriorityList').appendChild(picker);
+  const first = picker.querySelector('button');
+  if (first) first.focus();
+  picker.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      picker.remove();
+      if (returnFocus && typeof returnFocus.focus === 'function') returnFocus.focus();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const items = Array.from(picker.querySelectorAll('button'));
+    if (items.length === 0) return;
+    const firstItem = items[0], lastItem = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === firstItem) { e.preventDefault(); lastItem.focus(); }
+    else if (!e.shiftKey && document.activeElement === lastItem) { e.preventDefault(); firstItem.focus(); }
+  });
 }
 
 function getProviderPriority() {
@@ -2416,6 +2461,7 @@ function attachProviderField(containerId, alias, selected, onChange) {
   wrapper.style.cssText = 'position:relative;width:100%';
   wrapper.className = 'psel-wrap';
   const sel = document.createElement('select');
+  sel.setAttribute('aria-label', (typeof agyT === 'function' ? agyT('common.provider') : 'Provider'));
   sel.style.cssText = 'position:absolute;opacity:0;width:0;height:0;pointer-events:none';
   ALL_PROVIDERS.forEach(p => {
     const opt = document.createElement('option');
@@ -2426,12 +2472,12 @@ function attachProviderField(containerId, alias, selected, onChange) {
   wrapper.appendChild(sel);
   const trigger = document.createElement('div');
   trigger.className = 'psel-trigger';
-  trigger.style.cssText = 'display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;cursor:pointer;outline:none;user-select:none;min-height:34px';
-  trigger.innerHTML = (meta ? logoHtml(meta, 14) : '') + '<span style="flex:1">' + (meta?.label || selected) + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;color:var(--text3);flex-shrink:0"><polyline points="6 9 12 15 18 9"/></svg>';
+  trigger.style.cssText = 'display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:12px;cursor:pointer;user-select:none;min-height:34px';
+  trigger.innerHTML = (meta ? logoHtml(meta, 14) : '') + '<span style="flex:1">' + (meta?.label || selected) + '</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;color:var(--text3);flex-shrink:0"><polyline points="6 9 12 15 18 9"/></svg>';
   wrapper.appendChild(trigger);
   const menu = document.createElement('div');
   menu.className = 'psel-menu';
-  menu.style.cssText = 'position:fixed;background:#1a1a20;border:1px solid var(--border2);border-radius:6px;z-index:9999;display:none;max-height:220px;overflow-y:auto;box-shadow:0 4px 16px rgba(0,0,0,0.5)';
+  menu.style.cssText = 'position:fixed;background:var(--input-bg);border:1px solid var(--border2);border-radius:6px;z-index:9999;display:none;max-height:220px;overflow-y:auto;box-shadow:0 4px 16px rgba(0,0,0,0.5)';
   ALL_PROVIDERS.forEach(p => {
     const pm2 = PROVIDER_META[p] || { label: p, color: '#888' };
     const item = document.createElement('div');
@@ -2442,7 +2488,7 @@ function attachProviderField(containerId, alias, selected, onChange) {
     item.onclick = (e) => {
       e.stopPropagation();
       const nm = PROVIDER_META[p] || { label: p };
-      trigger.innerHTML = (nm.logo ? '<img src="' + nm.logo + '" style="width:14px;height:14px;' + (nm.logoMask ? 'filter:brightness(0) invert(1);opacity:0.6' : '') + '" onerror="this.style.display=\'none\'">' : '<span style="width:14px;height:14px;border-radius:50%;background:' + (nm.color||'#888') + ';flex-shrink:0;display:inline-block"></span>') + '<span style="flex:1">' + nm.label + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;color:var(--text3);flex-shrink:0"><polyline points="6 9 12 15 18 9"/></svg>';
+      trigger.innerHTML = (nm.logo ? '<img src="' + nm.logo + '" style="width:14px;height:14px;' + (nm.logoMask ? 'filter:brightness(0) invert(1);opacity:0.6' : '') + '" onerror="this.style.display=\'none\'">' : '<span style="width:14px;height:14px;border-radius:50%;background:' + (nm.color||'#888') + ';flex-shrink:0;display:inline-block"></span>') + '<span style="flex:1">' + nm.label + '</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;color:var(--text3);flex-shrink:0"><polyline points="6 9 12 15 18 9"/></svg>';
       menu.style.display = 'none'; sel.value = p;
       if (onChange) onChange(p);
     };
@@ -2480,22 +2526,22 @@ function attachModelField(containerId, alias, provider, modelName) {
   wrapper.appendChild(hi);
   const trigger = document.createElement('div');
   trigger.className = 'rsel-trigger';
-  trigger.style.cssText = 'display:flex;align-items:center;gap:4px;padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:13px;font-family:var(--mono);cursor:pointer;outline:none;user-select:none;min-height:34px';
+  trigger.style.cssText = 'display:flex;align-items:center;gap:4px;padding:7px 10px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:13px;font-family:var(--mono);cursor:pointer;user-select:none;min-height:34px';
   const pm = PROVIDER_META[provider] || PROVIDER_META.openrouter;
-  trigger.innerHTML = '<span style="display:inline-flex;width:14px;height:14px;flex-shrink:0">' + logoHtml(pm, 14) + '</span><span class="rsel-text" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:' + (modelName ? 'var(--text)' : 'var(--text3)') + '">' + esc(modelName || 'Select model...') + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;flex-shrink:0;color:var(--text3)"><polyline points="6 9 12 15 18 9"/></svg>';
+  trigger.innerHTML = '<span style="display:inline-flex;width:14px;height:14px;flex-shrink:0">' + logoHtml(pm, 14) + '</span><span class="rsel-text" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:' + (modelName ? 'var(--text)' : 'var(--text3)') + '">' + esc(modelName || 'Select model...') + '</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;flex-shrink:0;color:var(--text3)"><polyline points="6 9 12 15 18 9"/></svg>';
   wrapper.appendChild(trigger);
   const menu = document.createElement('div');
   menu.className = 'rsel-menu';
-  menu.style.cssText = 'position:fixed;background:#1a1a20;border:1px solid var(--border2);border-radius:6px;z-index:9999;display:none;max-height:280px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.5)';
+  menu.style.cssText = 'position:fixed;background:var(--input-bg);border:1px solid var(--border2);border-radius:6px;z-index:9999;display:none;max-height:280px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.5)';
   const search = document.createElement('input');
   search.placeholder = 'Search or type a model name...';
   search.setAttribute('aria-label', 'Search or enter ' + (PROVIDER_META[provider]?.label || provider) + ' model name');
-  search.style.cssText = 'width:100%;padding:7px 10px;border:none;border-bottom:1px solid var(--border2);background:transparent;color:var(--text);font-size:11px;font-family:var(--mono);outline:none';
+  search.style.cssText = 'width:100%;padding:7px 10px;border:none;border-bottom:1px solid var(--border2);background:transparent;color:var(--text);font-size:11px;font-family:var(--mono)';
   menu.appendChild(search);
   const manual = document.createElement('button');
   manual.type = 'button';
   manual.className = 'rsel-manual';
-  manual.style.cssText = 'width:100%;padding:8px 10px;border:0;border-bottom:1px solid var(--border2);background:var(--accentDim);color:var(--accent2);font-size:12px;text-align:left;cursor:pointer';
+  manual.style.cssText = 'width:100%;padding:8px 10px;border:0;border-bottom:1px solid var(--border2);background:var(--accentDim);color:var(--accentText);font-size:12px;text-align:left;cursor:pointer';
   manual.hidden = true;
   menu.appendChild(manual);
   const list = document.createElement('div');
@@ -2522,7 +2568,7 @@ function attachModelField(containerId, alias, provider, modelName) {
     list.innerHTML = filtered.map(m => {
       const sel2 = m === hi.value;
       return '<div class="rsel-item" data-model="' + esc(m) + '" style="display:flex;align-items:center;gap:6px;padding:6px 10px;cursor:pointer;font-size:12px;font-family:var(--mono);color:' + (sel2 ? 'var(--accent2)' : 'var(--text2)') + ';transition:background 0.1s' + (sel2 ? ';background:var(--accentDim)' : '') + '">' +
-        (sel2 ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>' : '<span style="width:10px;flex-shrink:0"></span>') +
+        (sel2 ? '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>' : '<span style="width:10px;flex-shrink:0"></span>') +
         '<span style="flex:1;overflow:hidden;text-overflow:ellipsis">' + esc(m) + '</span></div>';
     }).join('');
     list.querySelectorAll('.rsel-item').forEach(el => {
@@ -2636,11 +2682,18 @@ function showModelDropdown(field, alias, provider, models) {
   const existing = document.querySelector('._dropdown-overlay');
   if (existing) existing.remove();
 
+  const returnFocus = document.activeElement;
   const overlay = document.createElement('div');
   overlay.className = '_dropdown-overlay';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  const providerLabel = PROVIDER_META[provider]?.label || provider;
+  overlay.setAttribute('aria-label', providerLabel + ' models');
   const search = document.createElement('input');
   search.className = '_dropdown-search';
-  search.placeholder = 'Search ' + (PROVIDER_META[provider]?.label || provider) + ' models...';
+  search.type = 'text';
+  search.setAttribute('aria-label', providerLabel + ' models');
+  search.placeholder = 'Search ' + providerLabel + ' models...';
   overlay.appendChild(search);
   const list = document.createElement('div');
   list.className = '_dropdown-list';
@@ -2652,14 +2705,21 @@ function showModelDropdown(field, alias, provider, models) {
     const filtered = filter ? models.filter(m => m.toLowerCase().includes(filter.toLowerCase())) : models.slice(0, 80);
     list.innerHTML = filtered.map(m => {
       const sel = m === currentVal;
-      return `<div class="_dropdown-item${sel ? ' selected' : ''}" data-model="${esc(m)}">${sel ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>' : '<span style="width:10px;flex-shrink:0"></span>'}<span>${esc(m)}</span></div>`;
+      return `<div class="_dropdown-item${sel ? ' selected' : ''}" tabindex="0" data-model="${esc(m)}">${sel ? '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;flex-shrink:0"><polyline points="20 6 9 17 4 12"/></svg>' : '<span style="width:10px;flex-shrink:0"></span>'}<span>${esc(m)}</span></div>`;
     }).join('');
+    const pick = (el) => {
+      const model = el.dataset.model;
+      setModelName(alias, provider, model);
+      overlay.remove();
+      if (returnFocus && typeof returnFocus.focus === 'function') returnFocus.focus();
+    };
     list.querySelectorAll('._dropdown-item').forEach(el => {
       el.addEventListener('mousedown', e => {
         e.preventDefault();
-        const model = el.dataset.model;
-        setModelName(alias, provider, model);
-        overlay.remove();
+        pick(el);
+      });
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(el); }
       });
     });
   }
@@ -2667,8 +2727,11 @@ function showModelDropdown(field, alias, provider, models) {
   renderItems('');
   search.addEventListener('input', () => renderItems(search.value));
   search.addEventListener('keydown', e => {
-    if (e.key === 'Escape') overlay.remove();
+    if (e.key === 'Escape') { e.preventDefault(); overlay.remove(); if (returnFocus && typeof returnFocus.focus === 'function') returnFocus.focus(); }
     if (e.key === 'Enter') { const first = list.querySelector('._dropdown-item'); if (first) first.dispatchEvent(new MouseEvent('mousedown')); }
+  });
+  overlay.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.stopPropagation(); overlay.remove(); if (returnFocus && typeof returnFocus.focus === 'function') returnFocus.focus(); }
   });
 
   document.body.appendChild(overlay);
@@ -2678,7 +2741,7 @@ function showModelDropdown(field, alias, provider, models) {
   if (rect.left + 380 > window.innerWidth) overlay.style.left = (window.innerWidth - 390) + 'px';
   setTimeout(() => search.focus(), 30);
 
-  const close = (e) => { if (!overlay.contains(e.target)) { overlay.remove(); document.removeEventListener('mousedown', close); } };
+  const close = (e) => { if (!overlay.contains(e.target)) { overlay.remove(); document.removeEventListener('mousedown', close); if (returnFocus && typeof returnFocus.focus === 'function') returnFocus.focus(); } };
   setTimeout(() => document.addEventListener('mousedown', close), 100);
 }
 
@@ -2765,8 +2828,8 @@ function renderModelFallbackList() {
     const modelList = models.map((m, i) => {
       const isPrimary = i === 0;
       return `<div style="display:flex;align-items:center;gap:4px">
-        <span style="display:inline-block;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;${isPrimary ? 'background:var(--accentDim);color:var(--accent2)' : 'background:var(--surface2);color:var(--text3)'}">${esc(isPrimary ? agyT('models.primary') : agyT('models.fallbackN', { n: i }))}: ${esc(m)}</span>
-        ${!isPrimary ? `<button class="btn btn-sm btn-ghost" onclick="removeFallbackModel(${attrArg(alias)},${attrArg(provider)},${i})" style="font-size:10px;padding:2px 4px;color:var(--text3)">✕</button>` : ''}
+        <span style="display:inline-block;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;${isPrimary ? 'background:var(--accentDim);color:var(--accentText)' : 'background:var(--surface2);color:var(--text3)'}">${esc(isPrimary ? agyT('models.primary') : agyT('models.fallbackN', { n: i }))}: ${esc(m)}</span>
+        ${!isPrimary ? `<button class="btn btn-sm btn-ghost" aria-label="${esc(agyT('common.remove'))} ${esc(m)}" onclick="removeFallbackModel(${attrArg(alias)},${attrArg(provider)},${i})" style="font-size:10px;padding:2px 4px;color:var(--text3)">✕</button>` : ''}
       </div>`;
     }).join('');
     return `<div style="padding:8px 12px;background:var(--surface2);border-radius:6px;margin-bottom:6px">
@@ -2774,7 +2837,7 @@ function renderModelFallbackList() {
         <div style="display:flex;align-items:center;gap:8px">
           <span style="font-weight:600;color:var(--text)">${esc(alias)}</span>
           <span style="color:var(--text3)">→</span>
-          <span style="color:var(--accent2)">${esc(provider)}</span>
+          <span style="color:var(--accentText)">${esc(provider)}</span>
         </div>
         <button class="btn btn-sm btn-ghost" onclick="removeFallbackConfig(${attrArg(alias)},${attrArg(provider)})" style="font-size:10px;padding:2px 6px;color:var(--text3)">${esc(agyT('common.removeAll'))}</button>
       </div>
@@ -2808,8 +2871,8 @@ function renderFallbackConfigList() {
     const modelList = models.map((m, i) => {
       const isPrimary = i === 0;
       return `<div style="display:flex;align-items:center;gap:4px">
-        <span style="display:inline-block;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;${isPrimary ? 'background:var(--accentDim);color:var(--accent2)' : 'background:var(--surface2);color:var(--text3)'}">${esc(isPrimary ? agyT('models.primary') : agyT('models.fallbackN', { n: i }))}: ${esc(m)}</span>
-        ${!isPrimary ? `<button class="btn btn-sm btn-ghost" onclick="removeFallbackModel(${attrArg(alias)},${attrArg(provider)},${i})" style="font-size:10px;padding:2px 4px;color:var(--text3)">✕</button>` : ''}
+        <span style="display:inline-block;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;${isPrimary ? 'background:var(--accentDim);color:var(--accentText)' : 'background:var(--surface2);color:var(--text3)'}">${esc(isPrimary ? agyT('models.primary') : agyT('models.fallbackN', { n: i }))}: ${esc(m)}</span>
+        ${!isPrimary ? `<button class="btn btn-sm btn-ghost" aria-label="${esc(agyT('common.remove'))} ${esc(m)}" onclick="removeFallbackModel(${attrArg(alias)},${attrArg(provider)},${i})" style="font-size:10px;padding:2px 4px;color:var(--text3)">✕</button>` : ''}
       </div>`;
     }).join('');
     return `<div style="padding:8px 12px;background:var(--surface2);border-radius:6px;margin-bottom:6px">
@@ -2817,7 +2880,7 @@ function renderFallbackConfigList() {
         <div style="display:flex;align-items:center;gap:8px">
           <span style="font-weight:600;color:var(--text)">${esc(alias)}</span>
           <span style="color:var(--text3)">→</span>
-          <span style="color:var(--accent2)">${esc(provider)}</span>
+          <span style="color:var(--accentText)">${esc(provider)}</span>
         </div>
         <button class="btn btn-sm btn-ghost" onclick="removeFallbackConfig(${attrArg(alias)},${attrArg(provider)})" style="font-size:10px;padding:2px 6px;color:var(--text3)">${esc(agyT('common.removeAll'))}</button>
       </div>
@@ -2906,7 +2969,7 @@ function renderContextWindowList() {
       <div style="display:flex;align-items:center;gap:8px">
         <span style="font-family:var(--mono);font-size:12px;color:var(--text)">${esc(model)}</span>
         <span style="color:var(--text3)">→</span>
-        <span style="font-family:var(--mono);font-size:12px;color:var(--accent2)">${tokens.toLocaleString()} ${esc(agyT('models.tokensUnit'))}</span>
+        <span style="font-family:var(--mono);font-size:12px;color:var(--accentText)">${tokens.toLocaleString()} ${esc(agyT('models.tokensUnit'))}</span>
       </div>
       <button class="btn btn-sm btn-ghost" onclick="removeContextWindow(${attrArg(model)})" style="font-size:10px;padding:2px 6px;color:var(--text3)">✕</button>
     </div>`;
@@ -3038,7 +3101,7 @@ function renderCustomModelMappings() {
       return '<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--surface2);border-radius:6px;margin-bottom:4px">' +
         '<span style="font-size:12px;font-family:var(--mono);color:var(--text);flex:1">' + esc(alias) + '</span>' +
         '<span style="font-size:11px;color:var(--text3)">→</span>' +
-        '<span style="font-size:11px;color:var(--accent2);font-family:var(--mono)">' + esc(prov) + '</span>' +
+        '<span style="font-size:11px;color:var(--accentText);font-family:var(--mono)">' + esc(prov) + '</span>' +
         '<span style="font-size:11px;color:var(--text3)">/</span>' +
         '<span style="font-size:11px;color:var(--text2);font-family:var(--mono);flex:1">' + esc(model) + '</span>' +
         '<button class="btn btn-sm btn-danger" onclick="removeCustomModelMapping(' + attrArg(alias) + ')" style="padding:2px 8px;font-size:11px">✕</button>' +
@@ -3053,6 +3116,7 @@ function createProviderSelect(selected, onChange) {
   wrapper.style.cssText = 'position:relative;width:100%';
   wrapper.className = 'psel-wrap';
   const sel = document.createElement('select');
+  sel.setAttribute('aria-label', (typeof agyT === 'function' ? agyT('common.provider') : 'Provider'));
   sel.style.cssText = 'position:absolute;opacity:0;width:0;height:0;pointer-events:none';
   ALL_PROVIDERS.forEach(p => {
     const opt = document.createElement('option');
@@ -3066,12 +3130,12 @@ function createProviderSelect(selected, onChange) {
   const meta = PROVIDER_META[selected] || PROVIDER_META[ALL_PROVIDERS[0]];
   const trigger = document.createElement('div');
   trigger.className = 'psel-trigger';
-  trigger.style.cssText = 'display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;cursor:pointer;outline:none;user-select:none';
-  trigger.innerHTML = (meta ? logoHtml(meta, 14) : '') + '<span style="flex:1">' + (meta?.label || selected) + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;color:var(--text3)"><polyline points="6 9 12 15 18 9"/></svg>';
+  trigger.style.cssText = 'display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:12px;cursor:pointer;user-select:none';
+  trigger.innerHTML = (meta ? logoHtml(meta, 14) : '') + '<span style="flex:1">' + (meta?.label || selected) + '</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;color:var(--text3)"><polyline points="6 9 12 15 18 9"/></svg>';
   wrapper.appendChild(trigger);
   const menu = document.createElement('div');
   menu.className = 'psel-menu';
-  menu.style.cssText = 'position:absolute;top:100%;left:0;right:0;background:#1a1a20;border:1px solid var(--border2);border-radius:6px;z-index:200;display:none;max-height:220px;overflow-y:auto;margin-top:2px;box-shadow:0 4px 12px rgba(0,0,0,0.4)';
+  menu.style.cssText = 'position:absolute;top:100%;left:0;right:0;background:var(--input-bg);border:1px solid var(--border2);border-radius:6px;z-index:200;display:none;max-height:220px;overflow-y:auto;margin-top:2px;box-shadow:0 4px 12px rgba(0,0,0,0.4)';
   ALL_PROVIDERS.forEach(p => {
     const pm = PROVIDER_META[p] || { label: p, color: '#888' };
     const item = document.createElement('div');
@@ -3082,7 +3146,7 @@ function createProviderSelect(selected, onChange) {
     item.onclick = (e) => {
       e.stopPropagation();
       const nm = PROVIDER_META[p] || { label: p };
-      trigger.innerHTML = (nm.logo ? logoHtml(nm, 14) : '') + '<span style="flex:1">' + nm.label + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;color:var(--text3)"><polyline points="6 9 12 15 18 9"/></svg>';
+      trigger.innerHTML = (nm.logo ? logoHtml(nm, 14) : '') + '<span style="flex:1">' + nm.label + '</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:10px;height:10px;color:var(--text3)"><polyline points="6 9 12 15 18 9"/></svg>';
       menu.style.display = 'none'; sel.value = p;
       if (onChange) onChange(p);
     };
@@ -3124,11 +3188,11 @@ function renderReasoningEffort() {
           <div style="font-size:12px;font-weight:500;font-family:var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(item.model)}</div>
           <div style="font-size:11px;color:var(--text3);margin-top:1px">${esc(item.label || '')}</div>
         </div>
-        <select onchange="reSetEffort(${attrArg(item.model)},this.value)"
-          style="padding:5px 8px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;outline:none;cursor:pointer">
+        <select aria-label="Reasoning effort for ${esc(item.model)}" onchange="reSetEffort(${attrArg(item.model)},this.value)"
+          style="padding:5px 8px;border-radius:6px;border:1px solid var(--border-control);background-color:var(--input-bg);color:var(--text);color-scheme:dark;font-size:12px;cursor:pointer">
           ${EFFORT_OPTIONS.map(e => `<option value="${e}" ${e === current ? 'selected' : ''}>${e}</option>`).join('')}
         </select>
-        <span style="font-size:11px;padding:2px 8px;border-radius:4px;background:${current === 'default' ? 'var(--surface3)' : 'var(--accentDim)'};color:${current === 'default' ? 'var(--text3)' : 'var(--accent2)'}">
+        <span style="font-size:11px;padding:2px 8px;border-radius:4px;background:${current === 'default' ? 'var(--surface3)' : 'var(--accentDim)'};color:${current === 'default' ? 'var(--text2)' : 'var(--accentText)'}">
           ${current === 'default' ? esc(agyT('common.notSet')) : '✓ ' + current}
         </span>
       </div>`;
@@ -3148,11 +3212,11 @@ function renderReasoningEffort() {
     manualList.innerHTML = manualEntries.map(([model, effort]) => `
       <div style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--surface2);border-radius:8px">
         <span style="flex:1;font-size:12px;font-family:var(--mono)">${esc(model)}</span>
-        <select onchange="reSetEffort(${attrArg(model)},this.value)"
-          style="padding:5px 8px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;outline:none">
+        <select aria-label="Reasoning effort for ${esc(model)}" onchange="reSetEffort(${attrArg(model)},this.value)"
+          style="padding:5px 8px;border-radius:6px;border:1px solid var(--border-control);background-color:var(--input-bg);color:var(--text);color-scheme:dark;font-size:12px;">
           ${EFFORT_OPTIONS.map(e => `<option value="${e}" ${e === effort ? 'selected' : ''}>${e}</option>`).join('')}
         </select>
-        <button onclick="reRemove(${attrArg(model)})" title="${esc(agyT('common.remove'))}"
+        <button type="button" onclick="reRemove(${attrArg(model)})" aria-label="${esc(agyT('common.remove'))} ${esc(model)}" title="${esc(agyT('common.remove'))}"
           style="background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:2px 6px"
           onmouseenter="this.style.color='var(--red)'" onmouseleave="this.style.color='var(--text3)'">✕</button>
       </div>`).join('');
@@ -3375,7 +3439,7 @@ function buildCostTableHtml(rows, headers, keyCol, valCols) {
   rows.forEach(r => {
     h += '<tr><td style="font-weight:500;color:var(--text)">'+esc(r[keyCol]||'')+'</td>';
     valCols.forEach(vc => {
-      if (vc === 'cost') h += '<td style="color:var(--accent)">'+fmt(r.total_cost)+'</td>';
+      if (vc === 'cost') h += '<td style="color:var(--accentText)">'+fmt(r.total_cost)+'</td>';
       else if (vc === 'tokens') h += '<td>'+fmtN((r.prompt_tokens||0)+(r.output_tokens||0))+'</td>';
       else h += '<td>'+fmtN(r[vc]||0)+'</td>';
     });
@@ -3639,8 +3703,8 @@ function renderPricingEditor(data) {
         <span style="font-size:10px;color:var(--text3);margin-right:4px">${esc(agyT('cost.inputPer1M'))}</span>
         <span style="font-size:10px;color:var(--text3);margin-right:10px">${esc(agyT('cost.outputPer1M'))}</span>
         <span style="font-size:11px;color:var(--text3);margin-right:4px">${esc(agyT('cost.defaultLabel'))}</span>
-        <input class="pdef-in" data-provider="${pid}" type="number" step="any" min="0" value="${def.input}" style="width:68px;padding:4px 6px;border-radius:4px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:11px;font-family:var(--mono);outline:none;text-align:right" title="Input price per 1M tokens">
-        <input class="pdef-out" data-provider="${pid}" type="number" step="any" min="0" value="${def.output}" style="width:68px;padding:4px 6px;border-radius:4px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:11px;font-family:var(--mono);outline:none;text-align:right" title="Default output price per 1M tokens">
+        <input class="pdef-in" data-provider="${pid}" type="number" step="any" min="0" value="${def.input}" style="width:68px;padding:4px 6px;border-radius:4px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:11px;font-family:var(--mono);text-align:right" title="Input price per 1M tokens">
+        <input class="pdef-out" data-provider="${pid}" type="number" step="any" min="0" value="${def.output}" style="width:68px;padding:4px 6px;border-radius:4px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:11px;font-family:var(--mono);text-align:right" title="Default output price per 1M tokens">
         <button class="btn btn-sm btn-ghost" onclick="addPricingRow(${attrArg(pid)})" style="font-size:11px">${esc(agyT('cost.addModel'))}</button>
       </div>
       <div id="pe-${pid}">
@@ -3650,10 +3714,10 @@ function renderPricingEditor(data) {
         ${entries.length === 0 ? '<div style="font-size:12px;color:var(--text3);padding:4px 0">'+esc(agyT('cost.noOverrides'))+'</div>' : ''}
         ${entries.map(([model, price], i) => `
           <div class="prow" data-provider="${pid}" data-idx="${i}" style="display:grid;grid-template-columns:1fr 80px 80px 28px;gap:6px;margin-bottom:6px;align-items:center">
-            <input class="pmodel" value="${esc(model)}" placeholder="model-name" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;font-family:var(--mono);outline:none">
-            <input class="pinput" type="number" step="any" min="0" value="${price.input}" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;font-family:var(--mono);outline:none;text-align:right" title="Input price per 1M tokens">
-            <input class="poutput" type="number" step="any" min="0" value="${price.output}" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;font-family:var(--mono);outline:none;text-align:right" title="Output price per 1M tokens">
-            <button class="btn btn-icon" onclick="removePricingRow(this)" style="width:28px;height:28px;padding:0;font-size:14px;color:var(--text3)">✕</button>
+            <input class="pmodel" value="${esc(model)}" placeholder="model-name" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:12px;font-family:var(--mono);">
+            <input class="pinput" type="number" step="any" min="0" value="${price.input}" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:12px;font-family:var(--mono);text-align:right" title="Input price per 1M tokens">
+            <input class="poutput" type="number" step="any" min="0" value="${price.output}" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:12px;font-family:var(--mono);text-align:right" title="Output price per 1M tokens">
+            <button type="button" class="btn btn-icon" onclick="removePricingRow(this)" aria-label="${esc(agyT('common.remove'))}" style="width:28px;height:28px;padding:0;font-size:14px;color:var(--text3)">✕</button>
           </div>
         `).join('')}
       </div>
@@ -3678,10 +3742,10 @@ function addPricingRow(provider) {
   div.className = 'prow';
   div.style.cssText = 'display:grid;grid-template-columns:1fr 80px 80px 28px;gap:6px;margin-bottom:6px;align-items:center';
   div.innerHTML = `
-    <input class="pmodel" value="" placeholder="model-name" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;font-family:var(--mono);outline:none">
-    <input class="pinput" type="number" step="any" min="0" value="0" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;font-family:var(--mono);outline:none;text-align:right">
-    <input class="poutput" type="number" step="any" min="0" value="0" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border2);background:#1a1a20;color:var(--text);font-size:12px;font-family:var(--mono);outline:none;text-align:right">
-    <button class="btn btn-icon" onclick="removePricingRow(this)" style="width:28px;height:28px;padding:0;font-size:14px;color:var(--text3)">✕</button>
+    <input class="pmodel" value="" placeholder="model-name" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:12px;font-family:var(--mono);">
+    <input class="pinput" type="number" step="any" min="0" value="0" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:12px;font-family:var(--mono);text-align:right">
+    <input class="poutput" type="number" step="any" min="0" value="0" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:12px;font-family:var(--mono);text-align:right">
+    <button type="button" class="btn btn-icon" onclick="removePricingRow(this)" aria-label="${esc(agyT('common.remove'))}" style="width:28px;height:28px;padding:0;font-size:14px;color:var(--text3)">✕</button>
   `;
   container.appendChild(div);
   // Remove the empty-placeholder text if present
@@ -3782,14 +3846,59 @@ function esc(s) { if (!s) return ''; return String(s).replace(/&/g,'&amp;').repl
 
 function safeJsonParse(s) { try { return JSON.parse(s); } catch { return null; } }
 
+// ---- Dashboard dialogs (focus contract: move in on open, Escape closes, focus returns) ----
+function canFocusElement(el) {
+  if (!el || el === document.body || el === document.documentElement) return false;
+  if (!document.contains(el) || el.disabled) return false;
+  if (typeof el.focus !== 'function') return false;
+  if (el.getClientRects().length === 0) return false;
+  const cs = getComputedStyle(el);
+  return cs.visibility !== 'hidden' && cs.display !== 'none';
+}
+function focusA11yReturn(preferred) {
+  if (canFocusElement(preferred)) { preferred.focus(); return true; }
+  const fallback = document.querySelector('.nav-item.active') || document.querySelector('.nav-item') || document.getElementById('globalSearch');
+  if (canFocusElement(fallback)) { fallback.focus(); return true; }
+  return false;
+}
+function registerDashboardDialog(node, opener) {
+  if (!node) return;
+  node._a11yReturnFocus = opener || null;
+  const focusTarget = node.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+  if (canFocusElement(focusTarget)) focusTarget.focus();
+  else if (node.setAttribute) { node.setAttribute('tabindex', '-1'); node.focus(); }
+}
+function closeDashboardDialog(target) {
+  const node = typeof target === 'string' ? document.getElementById(target) : target;
+  if (!node) return;
+  const ret = node._a11yReturnFocus;
+  node.remove();
+  focusA11yReturn(ret);
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const open = document.getElementById('comparePanel') || document.getElementById('globalSearchResults');
+  if (!open) return;
+  e.preventDefault();
+  closeDashboardDialog(open);
+}, true);
+
 // ---- Sidebar Toggle ----
+function syncSidebarA11y() {
+  const sb = document.querySelector('.sidebar');
+  const btn = document.querySelector('.sidebar-toggle');
+  if (!sb || !btn) return;
+  btn.setAttribute('aria-expanded', sb.classList.contains('collapsed') ? 'false' : 'true');
+}
 function toggleSidebar() {
   const sb = document.querySelector('.sidebar');
   const collapsed = sb.classList.toggle('collapsed');
   localStorage.setItem('sidebarCollapsed', collapsed ? '1' : '0');
+  syncSidebarA11y();
 }
 function initSidebar() {
   if (localStorage.getItem('sidebarCollapsed') === '1') document.querySelector('.sidebar').classList.add('collapsed');
+  syncSidebarA11y();
 }
 
 // ---- Keyboard Shortcuts ----
@@ -3854,7 +3963,7 @@ async function loadSessions() {
   try {
     const dates = await api('GET', '/api/sessions');
     if (!dates || dates.length === 0) {
-      document.getElementById('sessionsContent').innerHTML = '<div class="empty-state"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg><p>'+esc(agyT('sess.emptyTitle'))+'</p><p class="sub">'+esc(agyT('sess.emptySub'))+'</p></div>';
+      document.getElementById('sessionsContent').innerHTML = '<div class="empty-state"><svg aria-hidden="true" focusable="false" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/></svg><p>'+esc(agyT('sess.emptyTitle'))+'</p><p class="sub">'+esc(agyT('sess.emptySub'))+'</p></div>';
       return;
     }
     let html = '<div style="display:flex;flex-direction:column;gap:12px">';
@@ -3863,7 +3972,7 @@ async function loadSessions() {
       if (!sessions || sessions.length === 0) continue;
       html += `<div style="margin-bottom:4px">
         <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface2);border-radius:8px 8px 0 0;border:1px solid var(--border2);border-bottom:none">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;color:var(--text3)"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:14px;height:14px;color:var(--text3)"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
           <strong style="font-size:13px;color:var(--text)">${esc(d.date)}</strong>
           <span style="font-size:11px;color:var(--text3)">${esc(agyT('sess.sessionsCount', { n: sessions.length, unit: sessions.length > 1 ? agyT('sess.unitMany') : agyT('sess.unitOne') }))}</span>
         </div>
@@ -3876,12 +3985,12 @@ async function loadSessions() {
         html += `<div style="border-bottom:1px solid var(--border2);${sessions.indexOf(s)===sessions.length-1?'border-bottom:none':''}">
           <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:background 0.15s" onclick="toggleSessDetail(${attrArg(s.file)})" onmouseenter="this.style.background='var(--surface2)'" onmouseleave="this.style.background=''">
             <label style="display:flex;align-items:center;cursor:pointer;position:relative" onclick="event.stopPropagation()">
-              <input type="checkbox" ${checked} onchange="toggleSessCompare(${attrArg(s.file)})" style="accent-color:var(--accent);width:15px;height:15px;cursor:pointer">
+              <input type="checkbox" ${checked} aria-label="${esc(agyT('sess.compareToggle'))} ${esc(s.file)}" onchange="toggleSessCompare(${attrArg(s.file)})" style="accent-color:var(--accent);width:15px;height:15px;cursor:pointer">
             </label>
             <span style="min-width:12px;color:var(--text3);font-size:11px;transition:transform 0.2s" id="sessArrow-${esc(s.file)}">▶</span>
             <div style="flex:1;min-width:0">
               <div style="font-size:12px;font-weight:${reqCount>0?'600':'400'};color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.file)}</div>
-              ${models.length ? '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">' + models.map(m => '<span style="font-size:10px;padding:2px 6px;background:var(--accentDim);color:var(--accent2);border-radius:4px;font-family:var(--mono)">' + esc(m) + '</span>').join('') + (moreModels ? '<span style="font-size:10px;color:var(--text3)">…</span>' : '') + '</div>' : ''}
+              ${models.length ? '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">' + models.map(m => '<span style="font-size:10px;padding:2px 6px;background:var(--accentDim);color:var(--accentText);border-radius:4px;font-family:var(--mono)">' + esc(m) + '</span>').join('') + (moreModels ? '<span style="font-size:10px;color:var(--text3)">…</span>' : '') + '</div>' : ''}
             </div>
             <div style="display:flex;align-items:center;gap:12px;flex-shrink:0">
               <div style="text-align:right;min-width:60px">
@@ -3956,6 +4065,7 @@ function sessClearCompare() { _sessCompare.clear(); updateSessButtons(); loadSes
 
 async function sessCompare() {
   if (_sessCompare.size !== 2) return;
+  const opener = document.activeElement;
   const ids = Array.from(_sessCompare);
   try {
     const [ra, rb] = await Promise.all(ids.map(id => api('GET', '/api/sessions/requests?file='+encodeURIComponent(id))));
@@ -3982,13 +4092,15 @@ async function sessCompare() {
     const headerCols = [agyT('common.time'),agyT('common.model'),agyT('common.tokens'),agyT('common.cost')];
     const hcells = headerCols.map(c => `<th style="text-align:left;padding:4px 8px;border-bottom:1px solid var(--border2);font-size:10px;text-transform:uppercase;color:var(--text3)">${esc(c)}</th>`).join('');
     const gutter = '<th style="padding:4px 8px;border-bottom:1px solid var(--border2);width:30px"></th>';
-    let html = '<div id="comparePanel" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:1000;display:flex;align-items:center;justify-content:center" onclick="if(event.target===this)this.remove()"><div style="position:relative;background:var(--surface);border-radius:12px;padding:20px;max-width:95vw;max-height:90vh;overflow:auto">'
-      + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="font-size:14px">'+esc(agyT('sess.compareTitle'))+'</h3><span style="font-size:11px;color:var(--text3)">'+esc(agyT('sess.compareSub'))+'</span><button class="btn btn-sm btn-ghost" onclick="this.closest(\'#comparePanel\').remove()">✕</button></div>'
+    let html = '<div id="comparePanel" role="dialog" aria-modal="true" aria-label="'+esc(agyT('sess.compareTitle'))+'" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:1000;display:flex;align-items:center;justify-content:center" onclick="if(event.target===this)closeDashboardDialog(String(event.target.id))"><div style="position:relative;background:var(--surface);border-radius:12px;padding:20px;max-width:95vw;max-height:90vh;overflow:auto">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="font-size:14px">'+esc(agyT('sess.compareTitle'))+'</h3><span style="font-size:11px;color:var(--text2)">'+esc(agyT('sess.compareSub'))+'</span><button type="button" class="btn btn-sm btn-ghost" aria-label="'+esc(agyT('common.close'))+'" onclick="closeDashboardDialog(\'comparePanel\')">✕</button></div>'
       + '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:600px"><thead><tr>'+hcells+gutter+hcells+'</tr></thead><tbody>';
     for (const r of rows) html += r;
     html += '</tbody></table></div><div style="margin-top:8px;font-size:10px;color:var(--text3);text-align:right">' + esc(agyT('sess.showingReqs', { n: maxLen })) + '</div></div></div>';
     document.body.insertAdjacentHTML('beforeend', html);
-    sessClearCompare();
+    registerDashboardDialog(document.getElementById('comparePanel'), opener);
+    // Keep the two selections (and therefore #sessCompareBtn visible) while the panel is
+    // open so focus can be restored to the opener when it closes; #sessClearBtn resets them.
   } catch (e) { toast(agyT('sess.compareFailed'), true); sessClearCompare(); }
 }
 
@@ -3996,10 +4108,11 @@ async function sessCompare() {
 async function searchAll() {
   const q = document.getElementById('globalSearch')?.value?.trim();
   if (!q) return;
+  const opener = document.activeElement || document.getElementById('globalSearch');
   document.getElementById('globalSearchResults')?.remove();
   try {
     const r = await api('GET', '/api/search?q='+encodeURIComponent(q));
-    let html = '<div id="globalSearchResults" style="position:fixed;top:60px;right:20px;width:480px;max-height:80vh;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:16px;overflow-y:auto;z-index:999;box-shadow:0 8px 32px rgba(0,0,0,0.3)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="font-size:14px">'+esc(agyT('searchPop.results', { q }))+'</h3><button class="btn btn-sm btn-ghost" onclick="this.closest(\'#globalSearchResults\').remove()">✕</button></div>';
+    let html = '<div id="globalSearchResults" role="dialog" aria-modal="true" aria-label="'+esc(agyT('searchPop.results', { q }))+'" style="position:fixed;top:60px;right:20px;width:480px;max-height:80vh;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:16px;overflow-y:auto;z-index:999;box-shadow:0 8px 32px rgba(0,0,0,0.3)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="font-size:14px">'+esc(agyT('searchPop.results', { q }))+'</h3><button type="button" class="btn btn-sm btn-ghost" aria-label="'+esc(agyT('common.close'))+'" onclick="closeDashboardDialog(\'globalSearchResults\')">✕</button></div>';
     const sections = [
       { kind: 'requests', label: agyT('searchPop.requests'), items: r.requests.rows, total: r.requests.total },
       { kind: 'sessions', label: agyT('searchPop.sessions'), items: r.sessions.rows, total: r.sessions.total },
@@ -4018,6 +4131,7 @@ async function searchAll() {
     }
     html += '</div>';
     document.body.insertAdjacentHTML('beforeend', html);
+    registerDashboardDialog(document.getElementById('globalSearchResults'), opener);
   } catch {}
 }
 

@@ -4,12 +4,21 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
+  PROVIDER_CATALOG,
+  DEFAULT_PROTOCOL_BASE_URLS,
   UNIFIED_PROVIDERS,
+  getProviderPreset,
   getUnifiedProvider,
   resolveUnifiedPricing,
   writeKitConfig,
   syncKitConfigToTargets,
 } from '../src/catalog.mjs';
+import {
+  hasUnsafeKey,
+  isSafeKey,
+  validateGatewayModelsMap,
+  validateHttpUrl,
+} from '../src/schema.mjs';
 
 test('resolveUnifiedPricing respects user-override > model-baseline > provider-default precedence', () => {
   assert.ok(UNIFIED_PROVIDERS.length >= 12);
@@ -62,4 +71,24 @@ test('syncKitConfigToTargets projects unified providers and pricing into gateway
   } finally {
     fs.rmSync(home, { recursive: true, force: true });
   }
+});
+
+test('PROVIDER_CATALOG provides full superset with explicit baseUrl and chatEndpoint', () => {
+  assert.equal(PROVIDER_CATALOG.length, 37);
+  assert.equal(PROVIDER_CATALOG.filter((p) => p.gatewayBuiltin).length, 23);
+  const opencodeGo = getProviderPreset('opencode-go');
+  assert.equal(opencodeGo?.baseUrl, 'https://opencode.ai/zen/go/v1');
+  assert.equal(opencodeGo?.chatEndpoint, 'https://opencode.ai/inference/go/openai/v1/chat/completions');
+  assert.equal(DEFAULT_PROTOCOL_BASE_URLS.anthropic, 'https://api.anthropic.com/v1');
+});
+
+test('shared schema guards reject embedded credentials, unsafe keys, and invalid gateway models maps', () => {
+  assert.equal(validateHttpUrl('https://user:pass@api.openai.com/v1').code, 'embedded-credentials');
+  assert.equal(validateHttpUrl('ftp://example.com').code, 'protocol');
+  assert.equal(validateHttpUrl('https://api.openai.com/v1').ok, true);
+  assert.equal(isSafeKey('__proto__'), false);
+  assert.equal(isSafeKey('openrouter'), true);
+  assert.equal(hasUnsafeKey(JSON.parse('{"__proto__":{"polluted":true}}')), true);
+  assert.equal(validateGatewayModelsMap(JSON.parse('{"_provider_models":{"__proto__":{}}}')).ok, false);
+  assert.equal(validateGatewayModelsMap({ _routing_mode: 'priority-chain' }).ok, true);
 });

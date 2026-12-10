@@ -6,3 +6,6 @@ coverage/
 Thumbs.db
 .env
 .env.local
+a11y-report.json
+a11y-report-*.json
+packages/plugin/lib/_shared/

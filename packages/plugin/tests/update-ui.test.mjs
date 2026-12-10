@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {KIT_VERSION} from '../lib/shared-version.mjs';
 
 function surface(release,project={name:'Agy Kit'}){
   const states=[],effects=[],calls=[];let index=0,status={status:'idle'};
@@ -455,6 +456,7 @@ function createUpdateBannerHarness({ settings, onHost }) {
     ReactDOM: { createRoot: () => ({ render() {}, unmount() {} }) },
     HC: () => null,
     __agyPanels: env => { capturedEnv = env; return { dispose() {} }; },
+    __agyKitVersion: KIT_VERSION,
     __agyInitialSettings: { ...settings },
     __agyNativeAdapter: {
       wrap: el => el,

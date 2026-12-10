@@ -3830,7 +3830,7 @@ test('Issue #135 Settings renders pasteCollapse toggle and subordinate threshold
   const enRowText = `${enUi.collectText(enRow)} ${enRow.props.description || ''}`;
   const enDrawerText = enUi.collectText(enUi.find(enTree, 'agy-setting-row-pasteCollapseThreshold'));
   assert.ok(enRowText.includes('Auto-attach long pasted text'));
-  assert.ok(enRowText.includes('local PowerTools data directory'));
+  assert.ok(enRowText.includes('local Agy Kit data directory'));
   assert.ok(enRowText.includes('up to 32 MiB'));
   assert.ok(enDrawerText.includes('Threshold'));
   assert.ok(enDrawerText.includes('2,000 chars'));

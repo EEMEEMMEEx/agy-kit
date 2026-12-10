@@ -1,6 +1,29 @@
 /** Custom-model UI, appended to the vendor preload. Sandboxed preloads require Electron only. */
 import { ipcRenderer } from 'electron';
 
+// @agy-kit/shared/tokens:start (synced from AGY_KIT_TOKENS by scripts/vendor-shared.mjs)
+const KIT_DARK_TOKENS = {
+  bg: "#07090e",
+  surface: "rgba(255, 255, 255, 0.03)",
+  surface2: "rgba(255, 255, 255, 0.07)",
+  border: "rgba(212, 175, 55, 0.13)",
+  borderStrong: "rgba(212, 175, 55, 0.24)",
+  text: "#f1f5f9",
+  textMuted: "#94a3b8",
+  accent: "#22d3ee",
+  onAccent: "#06222a",
+  success: "#10b981",
+  danger: "#f87171",
+  selectBg: "#16161d",
+  selectHoverBg: "#1d1d27",
+  selectOptgroupBg: "#111119",
+  selectOptionHoverBg: "#1f2937",
+  selectActiveBg: "#164e63",
+  selectText: "#fafafa",
+  fontSans: "'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif",
+} as const;
+// @agy-kit/shared/tokens:end
+
 interface CustomModelEntry {
   name: string;
   displayName?: string;
@@ -167,6 +190,14 @@ window.addEventListener('DOMContentLoaded', () => {
     parent.append(label);
     return input;
   }
+  function closeAllCustomSelects(except?: HTMLElement): void {
+    for (const menu of document.querySelectorAll<HTMLElement>('.agy-select-menu:not([hidden])')) {
+      if (except && menu === except) continue;
+      menu.hidden = true;
+      const trigger = menu.parentElement?.querySelector<HTMLButtonElement>('.agy-select-trigger');
+      trigger?.setAttribute('aria-expanded', 'false');
+    }
+  }
   function selectField(
     parent: HTMLElement,
     title: string,
@@ -175,17 +206,157 @@ window.addEventListener('DOMContentLoaded', () => {
     value: string,
   ): HTMLSelectElement {
     const label = element('label', 'agy-field');
-    label.htmlFor = id;
+    label.htmlFor = `${id}-trigger`;
     label.append(element('span', '', title));
-    const select = element('select');
+    const wrap = element('div', 'agy-select-wrap');
+    const select = element('select', 'agy-select-native');
     select.id = id;
+    select.tabIndex = -1;
+    select.setAttribute('aria-hidden', 'true');
     for (const [key, caption] of options) {
       const option = element('option', '', caption);
       option.value = key;
       select.append(option);
     }
     select.value = value;
-    label.append(select);
+
+    const trigger = element('button', 'agy-select-trigger');
+    trigger.type = 'button';
+    trigger.id = `${id}-trigger`;
+    trigger.setAttribute('role', 'combobox');
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-controls', `${id}-listbox`);
+    trigger.dataset.selectFor = id;
+    const valueSpan = element('span', 'agy-select-value');
+    const chevron = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    chevron.setAttribute('class', 'agy-select-chevron');
+    chevron.setAttribute('width', '14');
+    chevron.setAttribute('height', '14');
+    chevron.setAttribute('viewBox', '0 0 16 16');
+    chevron.setAttribute('fill', 'none');
+    chevron.setAttribute('aria-hidden', 'true');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M4 6l4 4 4-4');
+    path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '1.6');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    chevron.append(path);
+    trigger.append(valueSpan, chevron);
+
+    const menu = element('div', 'agy-select-menu');
+    menu.id = `${id}-listbox`;
+    menu.setAttribute('role', 'listbox');
+    menu.hidden = true;
+
+    const optionNodes: HTMLElement[] = [];
+    const syncUI = () => {
+      const current = select.value;
+      const match = options.find(([key]) => key === current) ?? options[0];
+      valueSpan.textContent = match ? match[1] : current;
+      for (const node of optionNodes) {
+        const active = node.dataset.value === current;
+        node.setAttribute('aria-selected', active ? 'true' : 'false');
+      }
+    };
+    const closeMenu = (restoreFocus = false) => {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      if (restoreFocus && trigger.isConnected) trigger.focus({ preventScroll: true });
+    };
+    const openMenu = () => {
+      closeAllCustomSelects(menu);
+      menu.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      const activeNode = optionNodes.find((n) => n.dataset.value === select.value) ?? optionNodes[0];
+      activeNode?.focus({ preventScroll: true });
+    };
+    const choose = (key: string) => {
+      const changed = select.value !== key;
+      select.value = key;
+      syncUI();
+      closeMenu(true);
+      if (changed) select.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    for (const [key, caption] of options) {
+      const item = element('div', 'agy-select-option', caption);
+      item.setAttribute('role', 'option');
+      item.tabIndex = -1;
+      item.dataset.value = key;
+      item.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        choose(key);
+      });
+      item.addEventListener('keydown', (event) => {
+        const idx = optionNodes.indexOf(item);
+        if (event.key === 'ArrowDown') {
+          event.preventDefault();
+          optionNodes[(idx + 1) % optionNodes.length]?.focus({ preventScroll: true });
+        } else if (event.key === 'ArrowUp') {
+          event.preventDefault();
+          optionNodes[(idx - 1 + optionNodes.length) % optionNodes.length]?.focus({ preventScroll: true });
+        } else if (event.key === 'Home') {
+          event.preventDefault();
+          optionNodes[0]?.focus({ preventScroll: true });
+        } else if (event.key === 'End') {
+          event.preventDefault();
+          optionNodes[optionNodes.length - 1]?.focus({ preventScroll: true });
+        } else if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          event.stopPropagation();
+          choose(key);
+        } else if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          closeMenu(true);
+        } else if (event.key === 'Tab') {
+          closeMenu(false);
+        }
+      });
+      optionNodes.push(item);
+      menu.append(item);
+    }
+
+    trigger.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (menu.hidden) openMenu();
+      else closeMenu(true);
+    });
+    trigger.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        event.stopPropagation();
+        openMenu();
+      } else if (event.key === 'Escape' && !menu.hidden) {
+        event.preventDefault();
+        event.stopPropagation();
+        closeMenu(true);
+      }
+    });
+
+    const protoValueDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    if (protoValueDesc?.get && protoValueDesc?.set) {
+      Object.defineProperty(select, 'value', {
+        configurable: true,
+        get() {
+          return protoValueDesc.get!.call(this);
+        },
+        set(next: string) {
+          protoValueDesc.set!.call(this, next);
+          syncUI();
+        },
+      });
+    }
+    select.addEventListener('change', syncUI);
+    syncUI();
+
+    wrap.append(select, trigger, menu);
+    label.append(wrap);
     parent.append(label);
     return select;
   }
@@ -252,15 +423,16 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   function installStyles(): void {
     if (document.getElementById('agy-manager-style')) return;
+    const t = KIT_DARK_TOKENS;
     const style = element('style');
     style.id = 'agy-manager-style';
     style.textContent = `
-      #agy-custom-models-section,#agy-modal-overlay{--kit-bg:#0a0e17;--kit-surface:rgba(255,255,255,0.035);--kit-surface2:rgba(255,255,255,0.07);--kit-border:rgba(212,175,55,0.16);--kit-border-strong:rgba(212,175,55,0.3);--kit-text:#f1f5f9;--kit-muted:#94a3b8;--kit-accent:#22d3ee;--kit-success:#10b981;--kit-danger:#f87171;color-scheme:dark;font:13px/1.5 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--kit-text);box-sizing:border-box;font-variant-numeric:tabular-nums}
+      #agy-custom-models-section,#agy-modal-overlay{--kit-bg:${t.bg};--kit-surface:${t.surface};--kit-surface2:${t.surface2};--kit-border:${t.border};--kit-border-strong:${t.borderStrong};--kit-text:${t.text};--kit-muted:${t.textMuted};--kit-accent:${t.accent};--kit-success:${t.success};--kit-danger:${t.danger};color-scheme:dark;font:13px/1.5 ${t.fontSans};color:var(--kit-text);box-sizing:border-box;font-variant-numeric:tabular-nums}
       #agy-custom-models-section *,#agy-modal-overlay *{box-sizing:border-box}
       #agy-custom-models-section [hidden],#agy-modal-overlay [hidden]{display:none!important}
       #agy-custom-models-section{margin:24px 0;padding:20px;border:1px solid var(--kit-border);border-radius:14px;background:var(--kit-bg);min-width:0;box-shadow:0 8px 32px rgba(0,0,0,0.35)}
-      #agy-custom-models-section h2,#agy-modal-overlay h2{font-size:17px;margin:0;color:#fafafa;font-weight:600;letter-spacing:-0.015em}
-      #agy-custom-models-section h3{font-size:13px;margin:0;color:#f4f4f5;font-weight:600}
+      #agy-custom-models-section h2,#agy-modal-overlay h2{font-size:17px;margin:0;color:${t.selectText};font-weight:600;letter-spacing:-0.015em}
+      #agy-custom-models-section h3{font-size:13px;margin:0;color:${t.text};font-weight:600}
       .agy-toolbar,.agy-actions,.agy-group-heading,.agy-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
       .agy-toolbar{justify-content:space-between;margin-bottom:14px}.agy-actions{margin:10px 0}
       .agy-muted{color:var(--kit-muted);font-size:12px;overflow-wrap:anywhere}.agy-group{margin-top:16px;border-top:1px solid var(--kit-border);padding-top:14px}
@@ -268,18 +440,30 @@ window.addEventListener('DOMContentLoaded', () => {
       .agy-row:hover{background:var(--kit-surface2);border-color:var(--kit-border-strong)}
       .agy-row-info{flex:1;min-width:150px;overflow-wrap:anywhere}.agy-row[data-enabled="false"] .agy-row-info{opacity:.55}
       #agy-custom-models-section .agy-btn,#agy-modal-overlay .agy-btn{appearance:none;font:inherit;font-weight:500;color:var(--kit-text);background:var(--kit-surface2);border:1px solid var(--kit-border-strong);border-radius:7px;padding:6px 11px;cursor:pointer;white-space:nowrap;transition:background 150ms ease,border-color 150ms ease,transform 120ms ease}
-      #agy-custom-models-section .agy-primary,#agy-modal-overlay .agy-primary{background:var(--kit-accent);color:#0b0914;border-color:var(--kit-accent);font-weight:600}
+      #agy-custom-models-section .agy-primary,#agy-modal-overlay .agy-primary{background:var(--kit-accent);color:${t.onAccent};border-color:var(--kit-accent);font-weight:600}
       #agy-custom-models-section .agy-btn:hover,#agy-modal-overlay .agy-btn:hover{filter:brightness(1.1)}
       #agy-custom-models-section .agy-btn:active,#agy-modal-overlay .agy-btn:active{transform:translateY(0.5px)}
       #agy-custom-models-section .agy-btn:disabled,#agy-modal-overlay .agy-btn:disabled{opacity:.5;cursor:wait}
       #agy-custom-models-section :focus-visible,#agy-modal-overlay :focus-visible{outline:2px solid var(--kit-accent);outline-offset:2px}
       .agy-status{color:var(--kit-success);font-size:12px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}.agy-status:empty{display:none}.agy-error{color:var(--kit-danger)}
       .agy-field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;min-width:0;color:var(--kit-muted)}
-      #agy-custom-models-section input,#agy-modal-overlay input,#agy-modal-overlay select,#agy-modal-overlay textarea{font:inherit;width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--kit-border-strong);border-radius:7px;color:#fafafa;padding:8px 10px;min-width:0;transition:border-color 150ms ease}
-      #agy-custom-models-section select,#agy-modal-overlay select{color-scheme:dark;background-color:#16161d;color:#fafafa}
-      #agy-custom-models-section option,#agy-modal-overlay option{color-scheme:dark;background-color:#16161d;color:#fafafa}
-      #agy-custom-models-section optgroup,#agy-modal-overlay optgroup{color-scheme:dark;background-color:#111119;color:#94a3b8}
-      #agy-custom-models-section option:checked,#agy-modal-overlay option:checked{background-color:#164e63;color:#fafafa}
+      #agy-custom-models-section input,#agy-modal-overlay input,#agy-modal-overlay select,#agy-modal-overlay textarea{font:inherit;width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--kit-border-strong);border-radius:7px;color:${t.selectText};padding:8px 10px;min-width:0;transition:border-color 150ms ease}
+      #agy-custom-models-section select,#agy-modal-overlay select{color-scheme:dark;background-color:${t.selectBg};color:${t.selectText}}
+      #agy-custom-models-section option,#agy-modal-overlay option{color-scheme:dark;background-color:${t.selectBg};color:${t.selectText}}
+      #agy-custom-models-section optgroup,#agy-modal-overlay optgroup{color-scheme:dark;background-color:${t.selectOptgroupBg};color:${t.textMuted}}
+      #agy-custom-models-section option:checked,#agy-modal-overlay option:checked{background-color:${t.selectActiveBg};color:${t.selectText}}
+      .agy-select-wrap{position:relative;width:100%}
+      .agy-select-native{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;margin:0;padding:0;border:0;overflow:hidden}
+      .agy-select-trigger{appearance:none;font:inherit;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:${t.selectBg};border:1px solid var(--kit-border-strong);border-radius:7px;color:${t.selectText};padding:8px 10px;cursor:pointer;min-width:0;transition:border-color 150ms ease,background 150ms ease}
+      .agy-select-trigger:hover{background:${t.selectHoverBg};border-color:var(--kit-accent)}
+      .agy-select-trigger[aria-expanded="true"]{border-color:var(--kit-accent)}
+      .agy-select-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+      .agy-select-chevron{flex-shrink:0;color:var(--kit-muted);transition:transform 150ms ease}
+      .agy-select-trigger[aria-expanded="true"] .agy-select-chevron{transform:rotate(180deg);color:var(--kit-accent)}
+      .agy-select-menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;background:${t.selectBg};border:1px solid var(--kit-border-strong);border-radius:8px;padding:4px;max-height:240px;overflow-y:auto;box-shadow:0 14px 36px rgba(0,0,0,0.72);color:${t.selectText};color-scheme:dark}
+      .agy-select-option{padding:7px 10px;border-radius:5px;cursor:pointer;color:${t.selectText};background:transparent;font:inherit;user-select:none;transition:background 100ms ease}
+      .agy-select-option:hover,.agy-select-option:focus{background:${t.selectOptionHoverBg};color:${t.selectText};outline:none}
+      .agy-select-option[aria-selected="true"]{background:${t.selectActiveBg};color:${t.selectText};font-weight:600}
       #agy-custom-models-section input:focus,#agy-modal-overlay input:focus,#agy-modal-overlay select:focus,#agy-modal-overlay textarea:focus{border-color:var(--kit-accent)}
       #agy-modal-overlay textarea{font-family:ui-monospace,monospace;resize:vertical}#agy-modal-overlay input[type=checkbox]{width:auto;accent-color:var(--kit-accent)}
       #agy-modal-overlay{position:fixed;inset:0;z-index:999999;background:rgba(5,5,7,0.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -288,11 +472,15 @@ window.addEventListener('DOMContentLoaded', () => {
       .agy-choice{display:flex;gap:10px;align-items:center;padding:7px 0;overflow-wrap:anywhere}.agy-choice span{min-width:0}
       #agy-modal-overlay details{border:1px solid var(--kit-border);border-radius:9px;margin:12px 0;padding:12px}#agy-modal-overlay summary{cursor:pointer;margin-bottom:10px;font-weight:500}
       .agy-fleet{margin:18px 0;border:1px solid var(--kit-border);border-radius:12px;padding:14px;min-width:0;background:var(--kit-surface)}.agy-fleet-table{width:100%;border-collapse:separate;border-spacing:0 12px;text-align:left;table-layout:fixed}.agy-fleet-table td{padding:0}.agy-fleet-card{background:var(--kit-bg);border:1px solid var(--kit-border-strong);border-radius:10px;padding:16px;min-width:0}.agy-fleet-card-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.agy-fleet-card-header .agy-actions{margin:0}.agy-fleet-label{font-size:14px;font-weight:600;overflow-wrap:anywhere}.agy-fleet-pools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}.agy-fleet-pool{border:1px solid var(--kit-border);border-radius:9px;padding:12px;background:var(--kit-surface);min-width:0}.agy-fleet-pool .agy-actions{margin-bottom:0}.agy-fleet-account-state{margin-top:5px}.agy-pool-badge{display:inline-block;padding:2px 7px;border-radius:999px;background:var(--kit-surface2);color:var(--kit-muted);font-size:11px;font-weight:500}.agy-pool-preferred,.agy-plan-pro{color:var(--kit-success)}.agy-pool-disabled{color:var(--kit-danger)}.agy-fleet-quotas{display:grid;gap:10px;margin:12px 0}.agy-quota-group{display:grid;gap:8px}.agy-quota-group-title{font-size:11px;font-weight:600;color:#d4d4d8}.agy-quota-bucket{min-width:0}.agy-quota-heading{display:flex;justify-content:space-between;gap:8px;font-size:12px;flex-wrap:wrap}.agy-quota-bucket progress{display:block;width:100%;height:7px;margin:5px 0;accent-color:var(--kit-success)}.agy-quota-bucket[data-exhausted="true"] progress{accent-color:var(--kit-danger)}.agy-quota-bucket[data-exhausted="true"] .agy-quota-value{color:var(--kit-danger)}.agy-quota-reset{font-size:11px;color:var(--kit-muted)}.agy-fleet-fallback{display:flex;align-items:center;gap:8px;font-size:12px}.agy-fleet-fallback input{width:auto!important;accent-color:var(--kit-success)}.agy-fleet-details[hidden]{display:none}
-      #agy-fleet-target-pool{font:inherit;color:#fafafa;background:#16161d;border:1px solid var(--kit-border-strong);border-radius:7px;padding:6px;max-width:240px}#agy-fleet-target-pool option{background:#16161d;color:#fafafa}
+      #agy-fleet-target-pool{font:inherit;color-scheme:dark;color:${t.selectText};background-color:${t.selectBg};border:1px solid var(--kit-border-strong);border-radius:7px;padding:6px;max-width:240px}#agy-fleet-target-pool option{color-scheme:dark;background-color:${t.selectBg};color:${t.selectText}}#agy-fleet-target-pool optgroup{color-scheme:dark;background-color:${t.selectOptgroupBg};color:${t.textMuted}}#agy-fleet-target-pool option:checked{background-color:${t.selectActiveBg};color:${t.selectText}}
       .agy-model-search-box{padding:6px 8px}.agy-model-search-input{box-sizing:border-box;width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--kit-border-strong);border-radius:6px;padding:6px}.agy-model-no-results{padding:8px;color:var(--kit-muted);font-size:12px}
       @media(max-width:600px){.agy-grid{grid-template-columns:1fr}#agy-modal-card{padding:16px}.agy-row .agy-actions{width:100%}}
     `;
     document.head.append(style);
+    document.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null;
+      if (!target?.closest?.('.agy-select-wrap')) closeAllCustomSelects();
+    });
   }
   function openModal(title: string): { body: HTMLElement; status: HTMLElement; close: () => void } {
     cancelModalOperation?.();

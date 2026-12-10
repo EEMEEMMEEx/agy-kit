@@ -26,9 +26,9 @@ export function renameWithRetry(src, dst, { maxAttempts = 6, baseDelayMs = 40 } 
 export function atomicWriteFileSync(targetPath, content, { encoding = 'utf8', mode } = {}) {
   const dir = path.dirname(targetPath);
   fs.mkdirSync(dir, { recursive: true });
-  const tmpPath = path.join(dir, `.${path.basename(targetPath)}.${process.pid}.${randomUUID().slice(0, 8)}.tmp`);
+  const tmpPath = path.join(dir, `.${path.basename(targetPath)}.${process.pid}.${randomUUID()}.tmp`);
   try {
-    const opts = typeof content === 'string' ? { encoding, mode } : { mode };
+    const opts = typeof content === 'string' ? { encoding, mode, flag: 'wx' } : { mode, flag: 'wx' };
     fs.writeFileSync(tmpPath, content, opts);
     renameWithRetry(tmpPath, targetPath);
   } catch (error) {

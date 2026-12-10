@@ -3728,7 +3728,7 @@ export default {
     "Local port": "Port local",
     "Auth required": "Auth requise",
     "Auto-attach long pasted text": "Joindre automatiquement le texte collé long",
-    "Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local PowerTools data directory and inserted as a file reference (up to 32 MiB).": "Désactivé par défaut. Les longs textes bruts sont convertis en pièces jointes .txt. Au-delà de 1 Mio, le texte est enregistré dans le dossier de données local de PowerTools et inséré comme référence à un fichier (jusqu’à 32 Mio).",
+    "Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local Agy Kit data directory and inserted as a file reference (up to 32 MiB).": "Désactivé par défaut. Les longs textes bruts sont convertis en pièces jointes .txt. Au-delà de 1 Mio, le texte est enregistré dans le dossier de données local de Agy Kit et inséré comme référence à un fichier (jusqu’à 32 Mio).",
     "Could not attach pasted text": "Impossible de joindre le texte collé",
     "The text is still on your clipboard. Save it as a file and attach it manually.": "Le texte est toujours dans le presse-papiers. Enregistrez-le dans un fichier et joignez-le manuellement.",
     "Attach the saved file manually.": "Joignez manuellement le fichier enregistré.",

@@ -37,7 +37,7 @@ test('renderAuxPaneHtml includes agy-kit Control Center with Models & Accounts t
 });
 
 test('sidecar native selects use dark popup colors on Windows/Electron', () => {
-  const html = renderAuxPaneHtml({ version: '1.11.2', language: 'en' });
+  const html = renderAuxPaneHtml({ version: '1.11.3', language: 'en' });
   assert.match(html, /select, select option, select optgroup \{\s*color-scheme: dark;\s*background-color: #0f172a;\s*color: #f1f5f9;/);
   assert.match(html, /select option:checked, select option:hover \{ background-color: #164e63; color: #f1f5f9; \}/);
   assert.match(html, /<select id="kit-model-provider"/);

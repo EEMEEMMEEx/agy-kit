@@ -4,6 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
+  KIT_VERSION,
+  KIT_TAG,
+  formatUserAgent,
   getKitVersion,
   antigravityUserDataDir,
   devToolsPortFile,
@@ -20,12 +23,17 @@ import {
   AGY_KIT_TOKENS,
   renderDesignTokensCss,
   ICON_NAMES,
+  hasUnsafeKey,
+  validateHttpUrl,
   renderIcon,
 } from '../src/index.mjs';
 
 test('getKitVersion resolves authoritative root package.json version', () => {
   const version = getKitVersion({ fresh: true });
   assert.match(version, /^\d+\.\d+\.\d+/);
+  assert.equal(KIT_VERSION, version);
+  assert.equal(KIT_TAG, `v${version}`);
+  assert.equal(formatUserAgent('antigravity-add-model'), `antigravity-add-model/${version}`);
 });
 
 test('paths resolve cleanly across win32, darwin, and linux without collisions', () => {
@@ -93,7 +101,17 @@ test('design-tokens and icons provide dark/light themes and uniform emoji-free S
   const css = renderDesignTokensCss();
   assert.match(css, /--kit-accent:\s*#22d3ee/);
   assert.match(css, /--kit-gold:\s*#d4af37/);
+  assert.match(css, /--kit-text-secondary:\s*#b8c4d4/);
+  assert.match(css, /--kit-border-control:/);
   assert.match(css, /\[data-theme="light"\]/);
+  const mediaCss = renderDesignTokensCss({
+    prefix: 'kit-shared',
+    defaultScheme: 'light',
+    selectorLight: ':root',
+    selectorDark: '@media (prefers-color-scheme: dark)',
+  });
+  assert.match(mediaCss, /@media \(prefers-color-scheme: dark\)/);
+  assert.match(mediaCss, /--kit-shared-bg:\s*#f6f8fb/);
   assert.ok(AGY_KIT_TOKENS.dark.bg !== AGY_KIT_TOKENS.light.bg);
   assert.ok(ICON_NAMES.length >= 10);
   for (const name of ICON_NAMES) {
@@ -101,4 +119,26 @@ test('design-tokens and icons provide dark/light themes and uniform emoji-free S
     assert.match(svg, /^<svg[^>]+viewBox="0 0 24 24"[^>]*>.*<\/svg>$/);
     assert.doesNotMatch(svg, /\p{Extended_Pictographic}/u);
   }
+});
+
+test('customPreload synced tokens match AGY_KIT_TOKENS.dark without drift', () => {
+  const preloadPath = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '../../patcher/src/customPreload.ts');
+  const raw = fs.readFileSync(preloadPath, 'utf8');
+  assert.match(raw, new RegExp(`bg:\\s*['"]${AGY_KIT_TOKENS.dark.bg}['"]`));
+  assert.match(raw, new RegExp(`selectBg:\\s*['"]${AGY_KIT_TOKENS.dark.selectBg}['"]`));
+  assert.match(raw, new RegExp(`selectActiveBg:\\s*['"]${AGY_KIT_TOKENS.dark.selectActiveBg}['"]`));
+  assert.doesNotMatch(raw, /#0a0e17/i);
+});
+
+test('schema guards detect nested/array prototype-pollution keys and IPv6 loopback URLs', () => {
+  const polluted = JSON.parse('{"nested":{"__proto__":{"polluted":true}}}');
+  const pollutedArray = JSON.parse('{"accounts":[{"constructor":{"prototype":{}}}]}');
+  assert.equal(hasUnsafeKey(polluted, { recursive: true }), true);
+  assert.equal(hasUnsafeKey(pollutedArray, { recursive: true }), true);
+  assert.equal(hasUnsafeKey({ safe: [{ id: 'a' }] }, { recursive: true }), false);
+
+  const ipv6Local = validateHttpUrl('http://[::1]:8080/v1', { allowLocal: false });
+  assert.equal(ipv6Local.ok, false);
+  assert.equal(ipv6Local.code, 'local-disallowed');
+  assert.equal(validateHttpUrl('http://[::1]:8080/v1', { allowLocal: true }).ok, true);
 });

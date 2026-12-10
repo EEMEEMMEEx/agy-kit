@@ -1,6 +1,6 @@
 {
   "name": "agy-kit",
-  "version": "1.11.2",
+  "version": "1.12.6",
   "private": true,
   "description": "Unified Antigravity toolkit: native plugin UI, sidecar, patcher, local proxy, and model gateway",
   "type": "module",
@@ -21,11 +21,14 @@
     "test:plugin": "npm --workspace=packages/plugin test",
     "test:patcher": "npm --workspace=packages/patcher test",
     "test:gateway": "npm --workspace=packages/gateway test",
-    "test:ui": "node --test tests/e2e/*.playwright.test.mjs",
-    "test:all": "npm run test:shared && npm run test:cli && npm run test:plugin && npm run test:patcher && npm run test:gateway && npm run test:ui",
-    "build:patcher": "npm --workspace=packages/patcher run build",
+    "test:ui": "node --test tests/e2e/dashboard.playwright.test.mjs tests/e2e/sidecar.playwright.test.mjs",
+    "test:a11y": "node --test tests/e2e/a11y.playwright.test.mjs",
+    "test:all": "npm run test:shared && npm run test:cli && npm run test:plugin && npm run test:patcher && npm run test:gateway && npm run test:ui && npm run test:a11y",
+    "build:shared": "npm --workspace=packages/shared run build",
+    "build:vendor": "node scripts/vendor-shared.mjs",
+    "build:patcher": "npm --workspace=packages/patcher run build && npm run build:vendor",
     "build:gateway": "npm --workspace=packages/gateway run build",
-    "build": "npm run build:patcher && npm run build:gateway",
+    "build": "npm run build:shared && npm run build:patcher && npm run build:gateway",
     "build:release": "npm run build && node scripts/release.mjs --manifest",
     "release:package": "npm run build && node scripts/release.mjs --package",
     "release:check": "node scripts/release.mjs --check",
@@ -35,6 +38,8 @@
     "agy-kit": "node packages/cli/bin/agy-kit.mjs"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
     "playwright-core": "^1.65.2"
   }
 }

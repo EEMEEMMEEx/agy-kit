@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { JSDOM } from 'jsdom';
 import { BUILTIN_PROVIDERS } from '../src/provider-catalog.js';
+import { AGY_KIT_TOKENS } from '@agy-kit/shared/tokens';
 
 const html = fs.readFileSync(new URL('../dashboard/index.html', import.meta.url), 'utf8');
 function definition(name: string, next: string): string {
@@ -15,9 +16,12 @@ function definition(name: string, next: string): string {
 test('native selects use a dark color-scheme and explicit high-contrast popup colors', () => {
   const css = fs.readFileSync(new URL('../dashboard/dashboard.css', import.meta.url), 'utf8');
   assert.match(css, /:root:not\(\[data-theme="light"\]\) \{ color-scheme: dark; \}/);
-  assert.match(css, /select, select option, select optgroup \{[\s\S]*?color-scheme: dark;[\s\S]*?background-color: #111115;[\s\S]*?color: #f1f5f9;/);
-  assert.match(css, /select optgroup \{ color: #94a3b8; \}/);
+  assert.match(css, /select, select option, select optgroup \{[\s\S]*?color-scheme: dark;[\s\S]*?background-color: var\(--kit-input-bg\);[\s\S]*?color: var\(--kit-text\);/);
+  assert.match(css, /select optgroup \{ color: var\(--kit-text-muted\); \}/);
   assert.match(css, /\[data-theme="light"\] select[\s\S]*?color-scheme: light;/);
+  assert.equal(AGY_KIT_TOKENS.dark.inputBg, '#111115');
+  assert.equal(AGY_KIT_TOKENS.dark.text, '#f1f5f9');
+  assert.equal(AGY_KIT_TOKENS.dark.textMuted, '#94a3b8');
 });
 
 function fixture() {

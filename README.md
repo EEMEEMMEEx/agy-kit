@@ -20,7 +20,7 @@ Downloads the latest verified GitHub Release archive, validates `SHA256SUMS.txt`
 ```powershell
 irm https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.ps1 | iex
 # Pin version or pass arguments:
-$env:AGY_KIT_VERSION='v1.11.2'; $env:AGY_KIT_ARGS='--all'; irm https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.ps1 | iex
+$env:AGY_KIT_VERSION='v1.12.0'; $env:AGY_KIT_ARGS='--all'; irm https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.ps1 | iex
 # Uninstall:
 $env:AGY_KIT_MODE='Uninstall'; irm https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.ps1 | iex
 ```
@@ -29,7 +29,7 @@ $env:AGY_KIT_MODE='Uninstall'; irm https://raw.githubusercontent.com/EEMEEMMEEx/
 ```sh
 curl -fsSL https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.sh | sh
 # Pin version or pass arguments:
-AGY_KIT_VERSION=v1.11.2 curl -fsSL https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.sh | sh -s -- --all
+AGY_KIT_VERSION=v1.12.0 curl -fsSL https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.sh | sh -s -- --all
 # Uninstall:
 curl -fsSL https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.sh | sh -s -- --uninstall --all
 ```
@@ -87,9 +87,19 @@ npx agy-kit migrate
 ```bash
 npm install
 npm run release:check
-npm run build
-npm test              # shared + cli + migrate + release tests
-npm run test:gateway  # gateway runtime + dashboard UI tests
-npm run test:patcher  # patcher + proxy + preload UI tests
-npm run test:plugin   # plugin + sidecar + launcher tests
+npm run build            # shared -> patcher (+ vendor) -> gateway
+npm test                 # shared + cli + migrate + release tests
+npm run test:gateway     # gateway runtime + dashboard UI tests
+npm run test:patcher     # patcher + proxy + preload UI tests
+npm run test:plugin      # plugin + sidecar + launcher tests
+npm run test:ui          # dashboard + sidecar Playwright UI tests
+npm run test:a11y        # axe-core WCAG 2.1 A/AA audit
 ```
+
+### Accessibility Audit
+
+`npm run test:a11y` runs an axe-core WCAG 2.1 Level A/AA audit in headless Chromium against three surfaces — the Gateway Dashboard (all tabs), the Gateway login page and the `agy-kit Control Center` sidecar panel — in both the dark and light themes. It covers contrast ratio, focus order and ARIA semantics, writes `a11y-report.json` (override with `A11Y_REPORT_PATH`), and is included in `npm run test:all`.
+
+On UI changes (dashboard, sidecar UI, patcher IDE wizard, `tests/e2e/**` or the package manifests), the `.github/workflows/ui-a11y.yml` workflow runs the same audit. A failing run appends the reported rule ids, impacts and targets to the job summary; download the `a11y-report` artifact from that run to inspect every violating node, including its help URL and failure summary.
+
+The audit is also enforced on every push and pull request to `main` by the `e2e-ui` job in `.github/workflows/ci.yml`, which is not path filtered and uploads the same `a11y-report` artifact, so a green merge always means a clean audit.

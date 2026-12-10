@@ -33,8 +33,10 @@ test('plugin About version and update endpoint resolve from the agy-kit reposito
   assert.equal(project.name, 'Agy Kit');
   assert.equal(project.githubUrl, 'https://github.com/EEMEEMMEEx/agy-kit');
   assert.equal(sidecar.env.AGY_POWERTOOLS_VERSION, version);
-  assert.match(read('packages/plugin/lib/native-ui.js'), new RegExp(`const version = '${version}';`));
-  assert.match(read('packages/plugin/lib/native-client.js'), new RegExp(`const version='${version}';`));
+  assert.match(read('packages/shared/src/generated-version.mjs'), new RegExp(`export const KIT_VERSION = ['"]${version}['"];`));
+  assert.match(read('packages/plugin/lib/native-host.mjs'), /globalThis\.__agyKitVersion=/);
+  assert.match(read('packages/plugin/lib/native-ui.js'), /globalThis\.__agyKitVersion/);
+  assert.match(read('packages/plugin/lib/native-client.js'), /globalThis\.__agyKitVersion/);
 });
 
 test('buildReleaseManifest writes valid checksums for installers and CLI', () => {

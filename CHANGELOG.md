@@ -2,6 +2,77 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.12.6] - 2026-12-10
+
+### Fixed
+- **CodeRabbit CLI Review Remediation** (`.github/workflows/ci.yml`, `.github/workflows/ui-a11y.yml`, `packages/shared/src/node/model-store.mjs`, `packages/shared/src/node/config-sync.mjs`, `packages/shared/src/node/version.mjs`, `packages/shared/types/*.d.ts`):
+  - Added `npm run build:shared` before Playwright E2E and axe-core a11y jobs in CI workflows so clean checkouts have generated `@agy-kit/shared` assets.
+  - Updated `createFileModelStore()` so `readRaw()` only treats `ENOENT` as an empty store (propagating malformed JSON / read errors before mutations) and `upsert()` preserves masked `customHeaders` and `extensions.googleAccounts` credentials.
+  - Hardened `syncKitConfigToTargets()` to prune obsolete disabled/removed custom-model projections (`source: 'kit-custom-models'`), normalize Google protocol (`'google' → 'gemini'`), and prefer `preset.baseUrl` over full chat endpoints.
+  - Hardened `packages/shared/src/node/version.mjs` root discovery to walk up to the `agy-kit` manifest with `KIT_VERSION` fallback, widened `redactModelRecord<T extends object>`, and added `.js` extensions to relative `.d.ts` re-exports for `node16`/`nodenext` TypeScript resolution.
+
+## [1.12.5] - 2026-12-10
+
+### Fixed
+- **Pre-commit Security & Contract Hardening** (`packages/patcher/src/schemaValidator.ts`, `packages/patcher/src/modelStore.ts`, `packages/shared/src/schema.mjs`, `packages/shared/src/fs-resilience.mjs`, `packages/shared/src/node/model-store.mjs`, `packages/shared/src/node/config-sync.mjs`, `packages/gateway/src/dashboard.ts`):
+  - Wrapped `workersAiAccountPath()` inside `validateCustomModel()` so invalid Cloudflare Workers AI account URLs return `{ valid: false, error }` instead of throwing uncaught exceptions.
+  - Hardened `hasUnsafeKey()` to recurse through nested objects and arrays (e.g. `googleAccounts[]`) and enabled recursive checks in Patcher `validateCustomModel()`.
+  - Hardened `validateHttpUrl()` to normalize bracketed IPv6 loopback hostnames (`[::1]`), guarded `config-sync.mjs` pricing override keys with `isSafeKey()`, filtered null/non-object entries in `createFileModelStore()`, restored `flag: 'wx'` + full UUID temp names in `atomicWriteFileSync()`, added export guards in Patcher `loadSharedModelStore()`, and added `x-content-type-options: nosniff` to Gateway `/tokens.css`.
+
+## [1.12.4] - 2026-12-09
+
+### Changed
+- **Consolidated Model Store & Format Adapters (Phase 4)** (`packages/shared/src/model-store.mjs`, `packages/shared/src/node/model-store.mjs`, `packages/shared/src/node/config-sync.mjs`, `packages/plugin/lib/shared-model-store.mjs`, `packages/plugin/lib/kit-models-store.mjs`, `packages/patcher/src/modelStore.ts`, `packages/cli/src/backup.mjs`):
+  - Hardened `@agy-kit/shared/model-store` with unified secret masking/redaction (`maskApiKey`, `isMaskedSecret`, `redactModelRecord`, `REDACTED_PLACEHOLDER`, `MASK_PLACEHOLDER`) and lossless bi-directional format adapters (`toPatcherModelEntry`, `fromPatcherModelEntry`, `toPluginModelRecord`, `toPluginPublicModel`, `toGatewayProviderRoute`).
+  - Enhanced `createFileModelStore()` in `@agy-kit/shared/node/model-store` with injectable `SecretCodec` support (`encrypt`/`decrypt` or `encryptString`/`decryptString`), atomic file writes, and masked-secret preservation on `upsert()`.
+  - Refactored Plugin `kit-models-store.mjs` and Patcher `modelStore.ts` to delegate persistence, atomic writes, and secret masking/redaction to `@agy-kit/shared` while preserving Patcher's Electron `safeStorage` encryption and `models/` prefix contract.
+  - Updated CLI `backup.mjs` and `syncKitConfigToTargets()` to use shared secret-masking and model projection adapters non-destructively.
+
+## [1.12.3] - 2026-12-09
+
+### Changed
+- **Unified Provider Catalog & Config Schema (Phase 3)** (`packages/shared/src/providers.mjs`, `packages/shared/src/schema.mjs`, `packages/patcher/src/providers.ts`, `packages/patcher/src/schemaValidator.ts`, `packages/gateway/src/provider-catalog.ts`, `packages/gateway/src/models.ts`, `packages/plugin/lib/shared-providers.mjs`, `packages/plugin/lib/ai-provider.mjs`, `packages/plugin/lib/kit-models-store.mjs`, `packages/plugin/lib/ai-providers-store.mjs`):
+  - Built canonical superset `PROVIDER_CATALOG` (37 providers, 23 Gateway builtins, 15 unified pricing defaults) with explicit `baseUrl`, `chatEndpoint`, `apiFormat`, `envKey`, `baseUrlEnv`, `capabilities`, and `defaultPricing`, cleanly resolving the `opencode-go` URL convention difference.
+  - Migrated Patcher `providers.ts`, Gateway `provider-catalog.ts`, and Plugin `ai-provider.mjs` (`DEFAULT_BASE_URLS`) to derive from `@agy-kit/shared/providers`.
+  - Consolidated `validateHttpUrl()` (with embedded-credential rejection), prototype-pollution guards (`isSafeKey`, `hasUnsafeKey`), and `validateGatewayModelsMap()` into `@agy-kit/shared/schema`, replacing duplicate validators in Patcher `schemaValidator.ts`, Gateway `models.ts`, and Plugin `kit-models-store.mjs` / `ai-providers-store.mjs`.
+
+## [1.12.2] - 2026-12-09
+
+### Changed
+- **Single Source of Truth for Theme Tokens (Phase 2)** (`packages/shared/src/design-tokens.mjs`, `packages/gateway/src/dashboard.ts`, `packages/gateway/dashboard/dashboard.css`, `packages/gateway/dashboard/index.html`, `packages/gateway/dashboard/login.html`, `packages/plugin/lib/shared-tokens.mjs`, `packages/plugin/lib/sidecar-ui.mjs`, `packages/patcher/src/sharedTokens.ts`, `packages/patcher/src/customPreload.ts`, `packages/patcher/src/ideInstall/wizardHtml.ts`, `scripts/vendor-shared.mjs`):
+  - Promoted the full WCAG 2.1 AA–audited palette (including control, popover, select popup, and light-theme semantic contrast tokens) into `@agy-kit/shared/tokens` with `defaultScheme: 'light' | 'dark'` and `@media (prefers-color-scheme: dark)` support.
+  - Gateway now serves `/tokens.css` publicly from `@agy-kit/shared/tokens`; `dashboard.css` and `login.html` map their CSS variables to `var(--kit-*)`.
+  - Sidecar (`sidecar-ui.mjs`) injects shared light/dark tokens via `shared-tokens.mjs` while preserving host CSS variable fallbacks.
+  - Patcher `wizardHtml.ts` imports `@agy-kit/shared/tokens` via `sharedTokens.ts`; sandboxed `customPreload.ts` resolves `#07090e` and dark dropdown colors from a `KIT_DARK_TOKENS` block auto-synced by `scripts/vendor-shared.mjs` (preserving zero non-Electron preload `require()` calls).
+
+## [1.12.1] - 2026-12-09
+
+### Changed
+- **Single Source of Truth for Kit Version (Phase 1)** (`scripts/release.mjs`, `packages/shared/src/generated-version.mjs`, `packages/plugin/lib/shared-version.mjs`, `packages/plugin/lib/native-host.mjs`, `packages/plugin/lib/native-ui.js`, `packages/plugin/lib/native-client.js`, `packages/plugin/lib/codex-bridge.mjs`, `packages/patcher/src/providers.ts`, `packages/gateway/src/dashboard.ts`, `packages/gateway/dashboard/index.html`):
+  - `release.mjs --sync-version` and `--check` now synchronize and verify `packages/plugin/package.json`, `packages/plugin/plugin.json`, `packages/plugin/sidecars/inspector/sidecar.json` (`AGY_POWERTOOLS_VERSION`), and `packages/shared/src/generated-version.mjs` from root `package.json`.
+  - Replaced hardcoded versions in `native-ui.js`, `native-client.js`, `codex-bridge.mjs`, and Patcher `OPENCODE_USER_AGENT` with `@agy-kit/shared/version` (via vendored `shared.js` / `_shared/pure.mjs` and runtime `__agyKitVersion` injection).
+  - Exposed `kitVersion` / `kitTag` in Gateway `/api/health`, `/api/status`, and the dashboard sidebar footer.
+
+## [1.12.0] - 2026-12-08
+
+### Added
+- **Automated axe-core Accessibility Audit E2E Suite** (`tests/e2e/a11y.playwright.test.mjs`, `package.json`): headless Chromium audit that injects `axe-core` into the live page and fails on any WCAG 2.0/2.1 A/AA violation (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`) for contrast ratio, focus order and ARIA semantics — covering the Gateway Dashboard tabs, the Gateway Login page and the `agy-kit Control Center` Sidecar panel in both the dark and light themes, with the JSON result written to `A11Y_REPORT_PATH` (default `a11y-report.json`). Runs as `npm run test:a11y` and is appended to `npm run test:all`; `test:ui` now names the Dashboard and Sidecar specs explicitly so a local `test:all` runs the audit exactly once.
+- **axe-core DevDependency** (`package.json`, `package-lock.json`): added `axe-core` `^4.14.1` as a root devDependency; the audit injects `require('axe-core').source` into each page rather than depending on `@axe-core/playwright`, so no Playwright peer range has to match.
+- **Path-Filtered UI Accessibility CI Gate** (`.github/workflows/ui-a11y.yml`, `.github/workflows/ci.yml`): new `UI Accessibility Audit` workflow triggered on `push` and `pull_request` to `main` with `paths` filters for the dashboard, the sidecar UI, the patcher IDE wizard, `tests/e2e/**`, `package.json`, `package-lock.json` and the workflow itself, plus a path-free `workflow_dispatch`. It installs Chromium and runs `npm run test:a11y`; an `if: always()` step appends the rule id / impact / target summary to `$GITHUB_STEP_SUMMARY` and the run uploads the `a11y-report` artifact (uploaded even on failure, 14-day retention). The `e2e-ui` job of `ci.yml` additionally runs `npm run test:a11y` and uploads the same `a11y-report` artifact, so every push and pull request to `main` is gated on accessibility with no path filter, while `ui-a11y.yml` stays the path-filtered fast-feedback job.
+- **UI Accessibility Remediation** (`packages/gateway/dashboard/index.html`, `packages/gateway/dashboard/dashboard.css`, `packages/gateway/dashboard/login.html`, `packages/plugin/lib/sidecar-ui.mjs`): dark/light contrast tokens raised to AA, `<main>` landmarks for the dashboard and login pages, real (visually hidden) labels for the login and sidecar model form fields, visible `:focus-visible` rings on interactive controls, and the dashboard sidebar navigation converted from `<div>` to semantic `<button type="button">` elements with `aria-current="page"` on the active item.
+- **@agy-kit/shared Dual Build & Conditional Exports** (`packages/shared/scripts/build.mjs`, `packages/shared/package.json`, `packages/shared/types/**`, `packages/shared/dist/**`): the shared package now emits ESM (`.mjs`), CJS (`.cjs`), hand-authored `.d.ts` declarations and `tokens.css` from one source, exposed through typed conditional `exports` subpaths (`./version`, `./tokens`, `./tokens.css`, `./schema`, `./providers`, `./model-store`, `./node/*`, `./pure`) while legacy subpaths stay backwards compatible. `npm run build:shared` runs ahead of patcher and gateway builds.
+- **Pure/Node Module Split** (`packages/shared/src/**`): browser/webview-safe modules (`version`, `tokens`, `providers`, `schema`, `model-store`, `pure`) contain no `node:` imports; filesystem and OS logic lives under `src/node/*`. Added a generated `KIT_VERSION` / `KIT_TAG` / `formatUserAgent()` source, a canonical `PROVIDER_CATALOG` with explicit `baseUrl` and `chatEndpoint`, zero-dependency config/model validators, lossless model adapters, an injectable `SecretCodec` file store, and WCAG 2.1 AA token values promoted from the audited dashboard.
+- **Standalone Vendoring** (`scripts/vendor-shared.mjs`, `packages/patcher/scripts/deploy.mjs`, `packages/patcher/dist/shared.cjs`, `packages/plugin/lib/_shared/**`): esbuild bundles the shared runtime into `patcher/dist/shared.cjs` (added to `REQUIRED_BUILD_FILES` so Electron `app.asar` stays self-contained with no symlinks) and into `plugin/lib/_shared/pure.mjs` / `node.mjs` so `cpSync` installs work outside the monorepo. `build:patcher` runs vendoring automatically.
+
+### Fixed
+- **WCAG 2.1 AA Contrast, Landmark, Label and Focus Violations** (`packages/gateway/dashboard/index.html`, `packages/gateway/dashboard/dashboard.css`, `packages/gateway/dashboard/login.html`, `packages/plugin/lib/sidecar-ui.mjs`): remediated the axe-core findings — muted/secondary text tokens now meet 4.5:1 (and 3:1 for large text and UI boundaries) in both themes, decorative inline SVG icons are `aria-hidden="true"` / `focusable="false"`, icon-only buttons and the dashboard global search expose accessible names, login failures are announced through a `role="alert"` box, and bare `outline:none` rules were replaced so keyboard focus stays visible in both themes.
+
+## [1.11.3] - 2026-12-08
+
+### Fixed
+- **Custom Dark-Themed Dropdowns & Inline Select Contrast** (`packages/patcher/src/customPreload.ts`, `packages/plugin/lib/sidecar-ui.mjs`, `packages/gateway/dashboard/index.html`): upgraded modal `selectField()` controls (including Add custom model Provider) to a custom accessible dark-themed dropdown (`#16161d` surface, `#fafafa` text, `#164e63` active state, synced with the underlying `<select>`) so Windows/Electron never falls back to a white OS popup; added `color-scheme: dark` and opaque dark backgrounds to `#agy-fleet-target-pool`, sidecar selects, and gateway dashboard inline selects.
+- **Complete Agy Kit Rebranding** (`packages/plugin/lib/native-panels.js`, `packages/plugin/lib/codex-bridge.mjs`, `packages/plugin/lib/locales/*.mjs`, `packages/plugin/README*.md`, `packages/plugin/docs/README_*.md`): replaced all remaining user-facing `PowerTools` strings and sync placeholders with `Agy Kit` / `agy-kit`, and bound `codex-bridge` `clientInfo` to `agy-kit` and the plugin package version.
+
 ## [1.11.2] - 2026-12-08
 
 ### Fixed

@@ -301,7 +301,7 @@ Mọi thiết lập áp dụng trực tiếp trong **Agy Kit -> Cài đặt** (�
 ### v2.19.8
 
 **Tính năng mới**
-- `paste` Hỗ trợ dán văn bản thuần kích thước lớn từ bảng tạm (1-32 MiB): lưu bất đồng bộ văn bản thuần 1-32 MiB vào thư mục dữ liệu cục bộ của PowerTools với cơ chế tự động dọn dẹp 14 ngày / 256 MiB và chèn dưới dạng tham chiếu tệp trên đầy đủ 13 ngôn ngữ giao diện (PR #265, cảm ơn @LeonMinGod)
+- `paste` Hỗ trợ dán văn bản thuần kích thước lớn từ bảng tạm (1-32 MiB): lưu bất đồng bộ văn bản thuần 1-32 MiB vào thư mục dữ liệu cục bộ của Agy Kit với cơ chế tự động dọn dẹp 14 ngày / 256 MiB và chèn dưới dạng tham chiếu tệp trên đầy đủ 13 ngôn ngữ giao diện (PR #265, cảm ơn @LeonMinGod)
 
 **Sửa lỗi và độ tin cậy**
 - `composer` Lọc các yêu cầu nén phụ trợ và yêu cầu đầu ra bằng 0 khỏi thống kê tốc độ và biểu đồ đường nhỏ, căn chỉnh trung bình theo cửa sổ, định dạng TTFT dưới 1 giây theo dạng `xxxms`, ẩn thanh bộ nhớ đệm cũ trước khi nén, hiển thị đầy đủ vòng lỗi khi vượt dung lượng, căn chỉnh chỉ số ô màu, hiển thị `<0.1%` cho cửa sổ 1M, chuyển `SpeedIcon` sang thang logarit, thụt lề token suy nghĩ kèm giải thích trên 13 ngôn ngữ và sửa tọa độ di chuột cho SVG có khung đệm (PR #260, #261, #262, cảm ơn @GavinYeow123)

@@ -377,7 +377,7 @@ describe('custom model settings in the preserved vendor preload', () => {
     expect(f.document.getElementById('agy-modal-overlay')).toBeNull();
   });
 
-  it('renders native selects with dark color-scheme and high-contrast option popups', async () => {
+  it('renders dark-themed custom select dropdowns and dark native select fallbacks', async () => {
     const f = await fixture();
     await f.click('Add model');
     const css = f.document.getElementById('agy-manager-style')!.textContent || '';
@@ -385,7 +385,22 @@ describe('custom model settings in the preserved vendor preload', () => {
     expect(css).toMatch(/#agy-modal-overlay select\{color-scheme:dark;background-color:#16161d;color:#fafafa\}/);
     expect(css).toMatch(/#agy-modal-overlay option\{color-scheme:dark;background-color:#16161d;color:#fafafa\}/);
     expect(css).toMatch(/#agy-modal-overlay optgroup\{color-scheme:dark;background-color:#111119;color:#94a3b8\}/);
-    expect(f.document.getElementById('agy-provider')?.tagName).toBe('SELECT');
+    expect(css).toMatch(/\.agy-select-menu\{[^}]*background:#16161d[^}]*color:#fafafa/);
+    const select = f.document.getElementById('agy-provider') as HTMLSelectElement;
+    expect(select?.tagName).toBe('SELECT');
+    const trigger = f.document.getElementById('agy-provider-trigger') as HTMLButtonElement;
+    const menu = f.document.getElementById('agy-provider-listbox') as HTMLElement;
+    expect(trigger?.getAttribute('aria-expanded')).toBe('false');
+    expect(menu?.hidden).toBe(true);
+    trigger.click();
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(menu.hidden).toBe(false);
+    const ollamaOpt = menu.querySelector<HTMLElement>('[data-value="ollama"]')!;
+    expect(ollamaOpt).not.toBeNull();
+    ollamaOpt.click();
+    expect(select.value).toBe('ollama');
+    expect(menu.hidden).toBe(true);
+    expect(trigger.querySelector('.agy-select-value')?.textContent).toBe(ollamaOpt.textContent);
   });
 
   it('explains when a model has no available native picker identity', async () => {

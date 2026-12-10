@@ -2,11 +2,18 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { atomicWriteFileSync, gatewayDataDir, getKitVersion, kitPaths } from '../../shared/src/index.mjs';
+import {
+  REDACTED_PLACEHOLDER,
+  atomicWriteFileSync,
+  gatewayDataDir,
+  getKitVersion,
+  isMaskedSecret,
+  kitPaths,
+} from '../../shared/src/index.mjs';
 
 export const BACKUP_FORMAT = 'agy-kit-backup';
 export const BACKUP_SCHEMA_VERSION = 1;
-export const REDACTED_PLACEHOLDER = '__REDACTED__';
+export { REDACTED_PLACEHOLDER };
 
 const SCRYPT_PARAMS = Object.freeze({ N: 16384, r: 8, p: 1, keyLen: 32 });
 
@@ -35,7 +42,7 @@ export function redactSecrets(value, stats = { count: 0 }) {
   if (value && typeof value === 'object') {
     const out = {};
     for (const [k, v] of Object.entries(value)) {
-      if (SENSITIVE_KEY_RE.test(k) && typeof v === 'string' && v.trim() !== '' && v !== REDACTED_PLACEHOLDER) {
+      if (SENSITIVE_KEY_RE.test(k) && typeof v === 'string' && v.trim() !== '' && !isMaskedSecret(v)) {
         out[k] = REDACTED_PLACEHOLDER;
         stats.count += 1;
       } else {
@@ -48,7 +55,7 @@ export function redactSecrets(value, stats = { count: 0 }) {
 }
 
 export function preserveLocalRedactedSecrets(incoming, existing) {
-  if (incoming === REDACTED_PLACEHOLDER && typeof existing === 'string' && existing.trim() !== '') {
+  if (isMaskedSecret(incoming) && typeof existing === 'string' && existing.trim() !== '' && !isMaskedSecret(existing)) {
     return existing;
   }
   if (Array.isArray(incoming) && Array.isArray(existing)) {

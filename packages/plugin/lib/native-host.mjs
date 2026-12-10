@@ -1,4 +1,5 @@
 import { walFileStamp } from './database.mjs';
+import { KIT_VERSION } from './shared-version.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { appendFileSync, closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, statSync } from 'node:fs';
 import * as fsp from 'node:fs/promises';
@@ -223,7 +224,7 @@ export function findIdentifier(result, keys = ['conversationId', 'conversation_i
 }
 
 const nativeDeclarations=createNativeDeclarationCache();
-const pluginVersion=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version;
+const pluginVersion=KIT_VERSION;
 const CUSTOM_I18N_MAX_BYTES = 512 * 1024;
 const PASTE_HOST_BINDING = '__agyPowertoolsPasteHost';
 const PASTE_FILE_MAX_BYTES = 32 * 1024 * 1024;
@@ -404,6 +405,7 @@ export function nativeSource(origin,declaredNames=[],{dataDir=join(homedir(),'.g
   if(isValidFxRate(fxRate,'CNY'))resolvedFxRates.CNY=fxRate;
   const resolvedFxRate=resolvedFxRates.CNY;
   return `if(location.origin===${JSON.stringify(origin)} && window===window.top && (globalThis.__agyPowertools?.version!==${JSON.stringify(pluginVersion)}||globalThis.__agyPowertools?.bundleHash!==${JSON.stringify(bundleHash)}||globalThis.__agyPowertools?.status?.healthy===false) && !globalThis.__agyNativeBootPending){
+globalThis.__agyKitVersion=${JSON.stringify(pluginVersion)};
 globalThis.__agyBundleHash=${JSON.stringify(bundleHash)};
 globalThis.__agyDefaultSettings=${JSON.stringify(DEFAULT_SETTINGS)};
 globalThis.__agyPasteFileMaxBytes=${PASTE_FILE_MAX_BYTES};

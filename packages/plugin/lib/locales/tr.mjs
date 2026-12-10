@@ -3588,7 +3588,7 @@ export default {
     "Local port": "Yerel bağlantı noktası",
     "Auth required": "Kimlik gerekli",
     "Auto-attach long pasted text": "Uzun yapıştırılan metni otomatik ekle",
-    "Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local PowerTools data directory and inserted as a file reference (up to 32 MiB).": "Varsayılan olarak kapalıdır. Uzun düz metinler .txt ekine dönüştürülür. 1 MiB’ı aşan metinler PowerTools’un yerel veri klasörüne kaydedilir ve dosya başvurusu olarak eklenir (en fazla 32 MiB).",
+    "Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local Agy Kit data directory and inserted as a file reference (up to 32 MiB).": "Varsayılan olarak kapalıdır. Uzun düz metinler .txt ekine dönüştürülür. 1 MiB’ı aşan metinler Agy Kit’un yerel veri klasörüne kaydedilir ve dosya başvurusu olarak eklenir (en fazla 32 MiB).",
     "Could not attach pasted text": "Yapıştırılan metin eklenemedi",
     "The text is still on your clipboard. Save it as a file and attach it manually.": "Metin hâlâ panonuzda. Dosya olarak kaydedip elle ekleyin.",
     "Attach the saved file manually.": "Kaydedilen dosyayı elle ekleyin.",

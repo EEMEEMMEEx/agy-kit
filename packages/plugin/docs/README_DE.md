@@ -296,7 +296,7 @@ Alle Einstellungen greifen sofort unter **Agy Kit -> Einstellungen** und werden 
 ### v2.19.8
 
 **Neue Funktionen**
-- `paste` Unterstützt das Einfügen sehr großer Klartexte (1-32 MiB): Speichert eingefügten Klartext von 1-32 MiB asynchron im lokalen PowerTools-Datenverzeichnis mit automatischer Bereinigung (14 Tage / 256 MiB) und fügt ihn als Dateiverweis ein, lokalisiert in allen 13 Oberflächensprachen (PR #265, danke an @LeonMinGod)
+- `paste` Unterstützt das Einfügen sehr großer Klartexte (1-32 MiB): Speichert eingefügten Klartext von 1-32 MiB asynchron im lokalen Agy Kit-Datenverzeichnis mit automatischer Bereinigung (14 Tage / 256 MiB) und fügt ihn als Dateiverweis ein, lokalisiert in allen 13 Oberflächensprachen (PR #265, danke an @LeonMinGod)
 
 **Fehlerbehebungen und Zuverlässigkeit**
 - `composer` Filtert Hilfs-, Komprimierungs- und Null-Ausgabe-Anfragen aus Geschwindigkeitsstatistiken und Sparklines, gleicht Fensterdurchschnitte an, formatiert Subsekunden-TTFT als `xxxms`, unterdrückt veraltete Cache-Balken vor Komprimierung, zeichnet bei Überschreitung einen vollständigen Fehlerring, richtet Farbfeld-Indizes aus, zeigt `<0.1%` für 1M-Kontextfenster an, stellt `SpeedIcon` auf eine logarithmische Skala um, rückt Denk-Tokens samt Erklärung in 13 Sprachen ein und korrigiert Hover-Koordinaten bei Letterbox-SVGs (PRs #260, #261, #262, danke an @GavinYeow123)

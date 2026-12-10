@@ -1,4 +1,4 @@
-// Thai translations for agy-powertools.
+// Thai translations for agy-kit.
 export default {
   "lang": "th",
   homeGreeting: "ยินดีต้อนรับกลับ $1 จะเริ่มจากตรงไหนดี",
@@ -3622,7 +3622,7 @@ export default {
     "Local port": "พอร์ตในเครื่อง",
     "Auth required": "ต้องยืนยันตัวตน",
     "Auto-attach long pasted text": "แนบข้อความยาวที่วางเป็นไฟล์อัตโนมัติ",
-    "Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local PowerTools data directory and inserted as a file reference (up to 32 MiB).": "ปิดไว้เป็นค่าเริ่มต้น ข้อความธรรมดาที่ยาวจะถูกแปลงเป็นไฟล์แนบ .txt ข้อความที่เกิน 1 MiB จะบันทึกในโฟลเดอร์ข้อมูลในเครื่องของ PowerTools แล้วแทรกเป็นการอ้างอิงไฟล์ (สูงสุด 32 MiB)",
+    "Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local Agy Kit data directory and inserted as a file reference (up to 32 MiB).": "ปิดไว้เป็นค่าเริ่มต้น ข้อความธรรมดาที่ยาวจะถูกแปลงเป็นไฟล์แนบ .txt ข้อความที่เกิน 1 MiB จะบันทึกในโฟลเดอร์ข้อมูลในเครื่องของ Agy Kit แล้วแทรกเป็นการอ้างอิงไฟล์ (สูงสุด 32 MiB)",
     "Could not attach pasted text": "แนบข้อความที่วางไม่ได้",
     "The text is still on your clipboard. Save it as a file and attach it manually.": "ข้อความยังอยู่ในคลิปบอร์ด ให้บันทึกเป็นไฟล์แล้วแนบด้วยตนเอง",
     "Attach the saved file manually.": "แนบไฟล์ที่บันทึกไว้ด้วยตนเอง",

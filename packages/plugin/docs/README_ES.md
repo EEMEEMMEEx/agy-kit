@@ -296,7 +296,7 @@ Cada ajuste se aplica al instante en **Agy Kit -> Configuración** y se guarda a
 ### v2.19.8
 
 **Novedades**
-- `paste` Añade manejo para texto plano pegado de gran tamaño (1-32 MiB): guarda de forma asíncrona texto plano pegado de 1-32 MiB en el directorio de datos local de PowerTools con limpieza automática (14 días / 256 MiB) y lo inserta como referencia de archivo en los 13 idiomas de la interfaz (PR #265, gracias a @LeonMinGod)
+- `paste` Añade manejo para texto plano pegado de gran tamaño (1-32 MiB): guarda de forma asíncrona texto plano pegado de 1-32 MiB en el directorio de datos local de Agy Kit con limpieza automática (14 días / 256 MiB) y lo inserta como referencia de archivo en los 13 idiomas de la interfaz (PR #265, gracias a @LeonMinGod)
 
 **Correcciones y fiabilidad**
 - `composer` Filtra las solicitudes auxiliares de compactación y sin salida de las estadísticas de velocidad y minigráficos, alinea los promedios de ventana, formatea TTFT inferiores a un segundo como `xxxms`, suprime barras de caché obsoletas previas a la compactación, muestra un anillo de error completo al superar la capacidad, alinea los índices de muestra de color, muestra `<0.1%` en ventanas de 1M, cambia `SpeedIcon` a escala logarítmica, sangra los tokens de razonamiento con explicación en 13 idiomas y corrige las coordenadas de puntero en SVG con márgenes (PRs #260, #261, #262, gracias a @GavinYeow123)

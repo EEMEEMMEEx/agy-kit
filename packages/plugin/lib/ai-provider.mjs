@@ -1,16 +1,12 @@
 import { createProxyFetcher } from './proxy.mjs';
 import { getMessageToolCallList, isContextOverflow, isOutputParameterError } from './external-compaction.mjs';
 import { extractModelMetaFromEntries } from './model-context.mjs';
+import { DEFAULT_PROTOCOL_BASE_URLS } from './shared-providers.mjs';
 
 export const AI_PROTOCOLS = Object.freeze(['openai', 'openai-responses', 'anthropic', 'gemini']);
 export const AI_PROVIDERS = AI_PROTOCOLS;
 
-export const DEFAULT_BASE_URLS = Object.freeze({
-  openai: 'https://api.openai.com/v1',
-  'openai-responses': 'https://api.openai.com/v1',
-  anthropic: 'https://api.anthropic.com/v1',
-  gemini: 'https://generativelanguage.googleapis.com/v1beta'
-});
+export const DEFAULT_BASE_URLS = DEFAULT_PROTOCOL_BASE_URLS;
 
 const CONTROL_OR_SPACE_RE = /[\x00-\x1f\x7f\s]/;
 const HEADER_UNSAFE_RE = /[\r\n\x00-\x1f\x7f]/;

@@ -11,8 +11,10 @@ import {
 } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, win32 } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { cachedSystemProxyUrls, hasProxyEnv, resolveEffectiveProxyConfig } from './proxy.mjs';
 import { manageWorkerTermination } from './worker-process.mjs';
+import { KIT_VERSION as PACKAGE_VERSION } from './shared-version.mjs';
 
 export const CODEX_BINARY_CACHE_TTL_MS = 120_000;
 export const CODEX_MODELS_CACHE_TTL_MS = 300_000;
@@ -956,7 +958,7 @@ function queryCodexAppServer({
       id: 1,
       method: 'initialize',
       params: {
-        clientInfo: { name: 'agy-powertools', version: '2.18.0' },
+        clientInfo: { name: 'agy-kit', version: PACKAGE_VERSION },
         capabilities: { experimentalApi: true }
       }
     });

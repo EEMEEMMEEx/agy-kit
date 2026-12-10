@@ -2426,7 +2426,7 @@ export default {
     "Local port": "Puerto local",
     "Auth required": "Requiere auth",
     "Auto-attach long pasted text": "Adjuntar automáticamente texto pegado largo",
-    "Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local PowerTools data directory and inserted as a file reference (up to 32 MiB).": "Desactivado por defecto. El texto sin formato largo se convierte en un archivo .txt adjunto. Si supera 1 MiB, se guarda en el directorio de datos local de PowerTools y se inserta como referencia a un archivo (hasta 32 MiB).",
+    "Disabled by default. Long plain text is converted to a .txt attachment. Text larger than 1 MiB is saved in the local Agy Kit data directory and inserted as a file reference (up to 32 MiB).": "Desactivado por defecto. El texto sin formato largo se convierte en un archivo .txt adjunto. Si supera 1 MiB, se guarda en el directorio de datos local de Agy Kit y se inserta como referencia a un archivo (hasta 32 MiB).",
     "Could not attach pasted text": "No se pudo adjuntar el texto pegado",
     "The text is still on your clipboard. Save it as a file and attach it manually.": "El texto sigue en el portapapeles. Guárdalo como archivo y adjúntalo manualmente.",
     "Attach the saved file manually.": "Adjunta manualmente el archivo guardado.",

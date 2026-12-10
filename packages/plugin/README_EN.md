@@ -346,7 +346,7 @@ The extensions listed below are maintained and distributed independently by comm
 ### v2.19.8
 
 **Features**
-- `paste` Add oversized clipboard plain-text paste handling (1-32 MiB): asynchronously save 1-32 MiB pasted plain text into PowerTools' local data directory with automatic 14-day / 256 MiB pruning and insert it as a file reference, localized across all 13 UI languages (PR #265, thanks @LeonMinGod)
+- `paste` Add oversized clipboard plain-text paste handling (1-32 MiB): asynchronously save 1-32 MiB pasted plain text into Agy Kit' local data directory with automatic 14-day / 256 MiB pruning and insert it as a file reference, localized across all 13 UI languages (PR #265, thanks @LeonMinGod)
 
 **Bug Fixes & Reliability**
 - `composer` Filter auxiliary compaction and zero-output requests from speed stats and sparklines, align window averages, format sub-second TTFT as `xxxms`, suppress stale pre-compact cache bars, render a full error ring on over-capacity, align swatch indices, display `<0.1%` for 1M context windows, switch `SpeedIcon` to a logarithmic scale, indent thinking tokens with a 13-language explanation, and fix letterboxed SVG hover coordinates (PRs #260, #261, #262, thanks @GavinYeow123)

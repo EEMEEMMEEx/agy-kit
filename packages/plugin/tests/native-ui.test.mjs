@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { resolveCurrentAccount } from '../lib/account-helpers.mjs';
 import { getLocalePack } from '../lib/locales/index.mjs';
+import { KIT_VERSION } from '../lib/shared-version.mjs';
 import { toZhTw } from '../lib/zh-tw.mjs';
 
 const source = readFileSync(new URL('../lib/native-ui.js', import.meta.url), 'utf8');
@@ -2949,6 +2950,7 @@ test('auto-check update banner shows one-click update/dismiss and optional autoI
     ReactDOM: { createRoot: () => ({ render() {}, unmount() {} }) },
     HC: () => null,
     __agyPanels: env => { capturedEnv = env; return { dispose() {} }; },
+    __agyKitVersion: KIT_VERSION,
     __agyInitialSettings: { ...settings },
     __agyNativeAdapter: {
       wrap: el => el,
@@ -8306,6 +8308,7 @@ test('Issue #124 floating update banner auto-recovers on VERSION_CHANGED (latest
     ReactDOM: { createRoot: () => ({ render() {}, unmount() {} }) },
     HC: () => null,
     __agyPanels: env => { capturedEnv = env; return { dispose() {} }; },
+    __agyKitVersion: KIT_VERSION,
     __agyInitialSettings: { ...settings },
     __agyNativeAdapter: {
       wrap: el => el,

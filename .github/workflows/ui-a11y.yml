@@ -1,0 +1,119 @@
+name: UI Accessibility Audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/gateway/dashboard/**'
+      - 'packages/plugin/lib/sidecar-ui.mjs'
+      - 'packages/patcher/src/ideInstall/wizardHtml.ts'
+      - 'tests/e2e/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ui-a11y.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/gateway/dashboard/**'
+      - 'packages/plugin/lib/sidecar-ui.mjs'
+      - 'packages/patcher/src/ideInstall/wizardHtml.ts'
+      - 'tests/e2e/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/ui-a11y.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  a11y-audit:
+    name: axe-core Accessibility Audit (ubuntu-latest)
+    runs-on: ubuntu-latest
+    env:
+      GIT_DEFAULT_HASH: sha256
+      A11Y_REPORT_PATH: a11y-report.json
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build shared package
+        run: npm run build:shared
+      - name: Install Playwright Chromium
+        run: npx playwright-core install chromium --with-deps
+      - name: Run axe-core accessibility audit
+        run: npm run test:a11y
+      - name: Append accessibility report to job summary
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+
+          const reportPath = process.env.A11Y_REPORT_PATH || 'a11y-report.json';
+          const summaryPath = process.env.GITHUB_STEP_SUMMARY;
+          const lines = ['### UI Accessibility Audit', ''];
+          let report;
+
+          try {
+            report = JSON.parse(fs.readFileSync(reportPath, 'utf8').replace(/^\uFEFF/, ''));
+          } catch (error) {
+            lines.push(`Could not read \`${reportPath}\` (${error.code || error.message}).`, '');
+            lines.push('The audit failed before writing a report - check the step log above.', '');
+            fs.appendFileSync(summaryPath, `${lines.join('\n')}\n`);
+            process.exit(0);
+          }
+
+          const entries = [];
+          const results = Array.isArray(report.results) ? report.results : [];
+          for (const result of results) {
+            const surface = result.context || result.url || 'unknown surface';
+            for (const violation of Array.isArray(result.violations) ? result.violations : []) {
+              entries.push({ surface, violation });
+            }
+          }
+
+          const byImpact = {};
+          for (const entry of entries) {
+            const impact = entry.violation.impact || 'unknown';
+            byImpact[impact] = (byImpact[impact] || 0) + 1;
+          }
+          const impactCounts = Object.entries(byImpact)
+            .map(([impact, count]) => `${impact}: ${count}`)
+            .join(', ');
+
+          if (entries.length === 0) {
+            lines.push(`No axe-core violations across ${results.length} audited surface(s).`, '');
+          } else {
+            lines.push(`${entries.length} violation(s) across ${results.length} audited surface(s) - ${impactCounts}`, '');
+            lines.push('| Rule | Impact | Target | Surface |', '| :--- | :--- | :--- | :--- |');
+            for (const { surface, violation } of entries) {
+              const targets = (violation.nodes || [])
+                .map((node) => (Array.isArray(node.target) ? node.target.join(' >> ') : node.target || ''))
+                .filter(Boolean)
+                .join('<br>');
+              const cell = (value) => String(value).replace(/\|/g, '\\|');
+              lines.push(`| \`${cell(violation.id || 'unknown')}\` | ${cell(violation.impact || 'unknown')} | ${cell(targets || '-')} | ${cell(surface)} |`);
+            }
+            lines.push('');
+          }
+
+          lines.push(`Full report: download the \`a11y-report\` artifact (\`${reportPath}\`).`, '');
+          fs.appendFileSync(summaryPath, `${lines.join('\n')}\n`);
+          console.log(lines.join('\n'));
+          NODE
+      - name: Upload accessibility report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: a11y-report
+          path: a11y-report.json
+          retention-days: 14
+          if-no-files-found: ignore
