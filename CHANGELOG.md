@@ -2,6 +2,12 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.12.7] - 2026-12-10
+
+### Fixed
+- **Remove Stale Workspace Lockfiles** (`packages/patcher/package-lock.json`, `packages/gateway/package-lock.json`):
+  - Removed obsolete nested workspace lockfiles that triggered 6 moderate Dependabot alerts (`@hono/node-server`, `minimatch`, `glob`), standardizing workspace dependency resolution on the root `package-lock.json` (0 vulnerabilities) while keeping `packages/plugin/package-lock.json` for standalone plugin installs.
+
 ## [1.12.6] - 2026-12-10
 
 ### Fixed
