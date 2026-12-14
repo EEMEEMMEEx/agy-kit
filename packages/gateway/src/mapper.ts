@@ -109,29 +109,31 @@ export function mapContentsToMessages(contents: Content[], systemInstruction?: s
       messages.push({ role, content: content.content });
       continue;
     }
-
-
-
-    const thoughtParts = parts
-      .filter((p: any) => p.thought && p.text)
-      .map((p: any) => p.text)
-      .join('');
-
-    const textParts = parts
-      .filter((p: any) => (p.text || (p.type === 'text' && p.text)) && !p.thought)
-      .map((p: any) => p.text || '')
-      .join('');
-
+    let thoughtParts = '';
+    let textParts = '';
     const imageParts: OpenAIImagePart[] = [];
+    const googleToolCalls: any[] = [];
+    const googleToolResults: any[] = [];
+    const sdkToolCalls: any[] = [];
+    const sdkToolResults: any[] = [];
+
     for (const p of parts) {
+      if (p.thought && p.text) thoughtParts += p.text;
+      if ((p.text || (p.type === 'text' && p.text)) && !p.thought) textParts += p.text || '';
+
       const ip = partToOpenAIPart(p);
       if (ip && typeof ip === 'object') imageParts.push(ip);
+
+      if (p.functionCall) googleToolCalls.push(p);
+      if (p.functionResponse) googleToolResults.push(p);
+      if (p.type === 'tool-call') sdkToolCalls.push(p);
+      if (p.type === 'tool-result') sdkToolResults.push(p);
     }
 
-    const googleToolCalls = parts.filter((p: any) => p.functionCall);
-    const googleToolResults = parts.filter((p: any) => p.functionResponse);
-    const sdkToolCalls = googleToolResults.length === 0 ? parts.filter((p: any) => p.type === 'tool-call') : [];
-    const sdkToolResults = googleToolResults.length === 0 ? parts.filter((p: any) => p.type === 'tool-result') : [];
+    if (googleToolResults.length > 0) {
+      sdkToolCalls.length = 0;
+      sdkToolResults.length = 0;
+    }
     if (googleToolResults.length === 0 && sdkToolResults.length === 0) flushToolFeedback();
 
     if (googleToolCalls.length > 0 || sdkToolCalls.length > 0) {

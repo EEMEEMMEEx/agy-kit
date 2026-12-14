@@ -109,17 +109,28 @@ export function validateCloudCodeEnvelope(envelope: unknown): ValidationResult {
   return validateGenerateContentResponse(e.response);
 }
 
-/**
- * Validates a custom model configuration object.
- */
-export function validateCustomModel(model: unknown): ValidationResult {
+const REQUIRED_CUSTOM_MODEL_FIELDS = ['name', 'provider', 'apiUrl'] as const;
+const VALID_PROVIDER_IDS = PROVIDERS.map((provider) => provider.id);
+const VALID_PROVIDER_ID_SET = new Set(VALID_PROVIDER_IDS);
+const VALID_API_FORMATS = new Set(['openai', 'anthropic', 'google']);
+const BOOLEAN_MODEL_FIELDS = ['enabled', 'rawUrl', 'gateway', 'supportsVision', 'supportsThinking', 'encryptedHeaders', 'encryptedGoogleAccounts'] as const;
+const REASONING_EFFORT_FIELDS = ['reasoningEffort', 'compactionReasoningEffort'] as const;
+const VALID_REASONING_EFFORTS = new Set(['none', 'minimal', 'low', 'medium', 'high', 'xhigh']);
+const INTEGER_MODEL_FIELDS = ['contextWindow', 'maxOutputTokens', 'thinkingBudget', 'timeout', 'idleTimeout', 'retryBudgetMs', 'maxRetries'] as const;
+const DURATION_LIMIT_FIELDS = new Set(['timeout', 'idleTimeout', 'retryBudgetMs']);
+const HEADER_NAME_RE = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/;
+const RESERVED_HEADER_RE = /^(host|content-length|connection|transfer-encoding)$/i;
+const HEADER_NEWLINE_RE = /[\r\n]/;
+const RESERVED_EXTRA_BODY_KEYS = new Set(['model', 'messages', 'contents', 'system', 'systemInstruction', 'tools', 'stream']);
+const GOOGLE_ACCOUNT_STRING_FIELDS = ['label', 'email', 'refreshToken', 'accessToken', 'clientId', 'clientSecret', 'project'] as const;
+
+function validateCustomModelCore(model: unknown): ValidationResult {
   if (!model || typeof model !== 'object') {
     return { valid: false, error: 'Model is null or not an object' };
   }
 
   const m = model as Record<string, unknown>;
-  const required = ['name', 'provider', 'apiUrl'];
-  for (const field of required) {
+  for (const field of REQUIRED_CUSTOM_MODEL_FIELDS) {
     if (!m[field] || typeof m[field] !== 'string') {
       return { valid: false, error: `Missing or invalid required field: ${field}` };
     }
@@ -133,9 +144,8 @@ export function validateCustomModel(model: unknown): ValidationResult {
 
   const provider = m.provider as string;
   // Validate provider is one of the supported types
-  const validProviders = PROVIDERS.map((provider) => provider.id);
-  if (!validProviders.includes(provider)) {
-    return { valid: false, error: `Unsupported provider: ${provider}. Must be one of: ${validProviders.join(', ')}` };
+  if (!VALID_PROVIDER_ID_SET.has(provider)) {
+    return { valid: false, error: `Unsupported provider: ${provider}. Must be one of: ${VALID_PROVIDER_IDS.join(', ')}` };
   }
 
   const apiUrl = m.apiUrl as string;
@@ -178,22 +188,22 @@ export function validateCustomModel(model: unknown): ValidationResult {
     return { valid: false, error: 'allowUnauthorized must be a boolean' };
   }
 
-  if (m.apiFormat !== undefined && !['openai', 'anthropic', 'google'].includes(m.apiFormat as string)) {
+  if (m.apiFormat !== undefined && !VALID_API_FORMATS.has(m.apiFormat as string)) {
     return { valid: false, error: 'apiFormat must be openai, anthropic or google' };
   }
   if (m.provider === 'google-cloudcode' && m.apiFormat !== undefined && m.apiFormat !== 'google') return { valid: false, error: 'Google Cloud Code requires the google API format' };
-  for (const field of ['enabled', 'rawUrl', 'gateway', 'supportsVision', 'supportsThinking', 'encryptedHeaders', 'encryptedGoogleAccounts']) {
+  for (const field of BOOLEAN_MODEL_FIELDS) {
     if (m[field] !== undefined && typeof m[field] !== 'boolean') return { valid: false, error: `${field} must be a boolean` };
   }
-  for (const field of ['reasoningEffort', 'compactionReasoningEffort']) {
-    if (m[field] !== undefined && !['none', 'minimal', 'low', 'medium', 'high', 'xhigh'].includes(m[field] as string)) {
+  for (const field of REASONING_EFFORT_FIELDS) {
+    if (m[field] !== undefined && !VALID_REASONING_EFFORTS.has(m[field] as string)) {
       return { valid: false, error: `Invalid ${field}` };
     }
   }
-  for (const field of ['contextWindow', 'maxOutputTokens', 'thinkingBudget', 'timeout', 'idleTimeout', 'retryBudgetMs', 'maxRetries']) {
+  for (const field of INTEGER_MODEL_FIELDS) {
     const value = m[field];
     const minimum = field === 'thinkingBudget' || field === 'maxRetries' ? 0 : 1;
-    const maximum = field === 'maxRetries' ? 5 : ['timeout', 'idleTimeout', 'retryBudgetMs'].includes(field) ? 3_600_000 : 1_000_000_000;
+    const maximum = field === 'maxRetries' ? 5 : DURATION_LIMIT_FIELDS.has(field) ? 3_600_000 : 1_000_000_000;
     if (value !== undefined && (!Number.isSafeInteger(value) || Number(value) < minimum || Number(value) > maximum)) {
       return { valid: false, error: `${field} must be an integer from ${minimum} to ${maximum}` };
     }
@@ -246,16 +256,15 @@ export function validateCustomModel(model: unknown): ValidationResult {
   if (m.customHeaders !== undefined) {
     if (!m.customHeaders || typeof m.customHeaders !== 'object' || Array.isArray(m.customHeaders)) return { valid: false, error: 'customHeaders must be an object' };
     for (const [key, value] of Object.entries(m.customHeaders)) {
-      if (!/^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/.test(key) || /^(host|content-length|connection|transfer-encoding)$/i.test(key) || typeof value !== 'string' || /[\r\n]/.test(value)) {
+      if (!HEADER_NAME_RE.test(key) || RESERVED_HEADER_RE.test(key) || typeof value !== 'string' || HEADER_NEWLINE_RE.test(value)) {
         return { valid: false, error: 'customHeaders contains a reserved or invalid header' };
       }
     }
   }
   if (m.extraBody !== undefined) {
     if (!m.extraBody || typeof m.extraBody !== 'object' || Array.isArray(m.extraBody)) return { valid: false, error: 'extraBody must be an object' };
-    const reserved = ['model', 'messages', 'contents', 'system', 'systemInstruction', 'tools', 'stream'];
     for (const key of Object.keys(m.extraBody)) {
-      if (reserved.includes(key)) return { valid: false, error: `extraBody cannot override ${key}` };
+      if (RESERVED_EXTRA_BODY_KEYS.has(key)) return { valid: false, error: `extraBody cannot override ${key}` };
     }
   }
   if (m.systemPrompt !== undefined && (typeof m.systemPrompt !== 'string' || m.systemPrompt.length > 20_000)) {
@@ -268,7 +277,7 @@ export function validateCustomModel(model: unknown): ValidationResult {
     for (const entry of m.googleAccounts) {
       if (!entry || typeof entry !== 'object' || typeof entry.id !== 'string' || !entry.id.trim() || ids.has(entry.id)) return { valid: false, error: 'Each Google account needs a unique id' };
       ids.add(entry.id);
-      for (const field of ['label', 'email', 'refreshToken', 'accessToken', 'clientId', 'clientSecret', 'project']) {
+      for (const field of GOOGLE_ACCOUNT_STRING_FIELDS) {
         if (entry[field] !== undefined && typeof entry[field] !== 'string') return { valid: false, error: `Google account ${field} must be a string` };
       }
       if (entry.authMode !== undefined && !['custom', 'antigravity'].includes(entry.authMode)) return { valid: false, error: 'Google account authMode must be custom or antigravity' };
@@ -293,6 +302,13 @@ export function validateCustomModel(model: unknown): ValidationResult {
 }
 
 /**
+ * Validates a custom model configuration object.
+ */
+export function validateCustomModel(model: unknown): ValidationResult {
+  return validateCustomModelCore(model);
+}
+
+/**
  * Validates an array of custom model configurations.
  */
 export function validateCustomModels(models: unknown): ValidationResult {
@@ -300,7 +316,7 @@ export function validateCustomModels(models: unknown): ValidationResult {
     return { valid: false, error: 'Models must be an array' };
   }
   for (let i = 0; i < models.length; i++) {
-    const result = validateCustomModel(models[i]);
+    const result = validateCustomModelCore(models[i]);
     if (!result.valid) {
       return { valid: false, error: `Model[${i}]: ${result.error}` };
     }

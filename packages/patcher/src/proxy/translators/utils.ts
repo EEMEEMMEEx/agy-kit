@@ -375,6 +375,215 @@ const SCHEMA_SINGLE_KEYWORDS = [
   'contentSchema',
 ];
 
+const SCHEMA_KEYWORD_KIND_MAP = 1;
+const SCHEMA_KEYWORD_KIND_ARRAY = 2;
+const SCHEMA_KEYWORD_KIND_SINGLE = 3;
+
+const SCHEMA_KEYWORD_KINDS: ReadonlyMap<string, number> = (() => {
+  const kinds = new Map<string, number>();
+  for (const keyword of SCHEMA_MAP_KEYWORDS) kinds.set(keyword, SCHEMA_KEYWORD_KIND_MAP);
+  for (const keyword of SCHEMA_ARRAY_KEYWORDS) kinds.set(keyword, SCHEMA_KEYWORD_KIND_ARRAY);
+  for (const keyword of SCHEMA_SINGLE_KEYWORDS) kinds.set(keyword, SCHEMA_KEYWORD_KIND_SINGLE);
+  return kinds;
+})();
+const SCHEMA_INTEGER_BOUND_KEYS: ReadonlySet<string> = new Set(SCHEMA_INTEGER_BOUNDS);
+const CANONICAL_NON_NEGATIVE_INTEGER = /^(?:0|[1-9]\d*)$/;
+
+/** JSON output keeps only own enumerable keys, unless a prototype or `toJSON` changes it. */
+function isPlainJsonObject(value: object): boolean {
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) return false;
+  // `JSON.stringify` calls `toJSON`; defer such nodes to the serialization fallback.
+  return typeof (value as { toJSON?: unknown }).toJSON !== 'function';
+}
+
+function enterContainer(value: object, ancestors: Set<object>): void {
+  if (ancestors.has(value)) throw new TypeError('Converting circular structure to JSON');
+  ancestors.add(value);
+}
+
+/** `__proto__` is an own data key in JSON output but an accessor on plain objects. */
+function setJsonProperty(target: Record<string, unknown>, key: string, value: unknown): void {
+  if (key === '__proto__') {
+    Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
+    return;
+  }
+  target[key] = value;
+}
+
+type JsonValueCloner = (value: unknown, ancestors: Set<object> | null) => unknown;
+
+function cloneArrayWith(
+  items: readonly unknown[],
+  ancestors: Set<object> | null,
+  cloneItem: JsonValueCloner,
+): unknown[] {
+  const stack = ancestors ?? new Set<object>();
+  enterContainer(items, stack);
+  const clone = new Array<unknown>(items.length);
+  for (let index = 0; index < items.length; index += 1) clone[index] = cloneItem(items[index], stack);
+  stack.delete(items);
+  return clone;
+}
+
+/**
+ * Clone any value with `JSON.parse(JSON.stringify(...))` semantics in one pass.
+ * `undefined`, functions and symbols become `null` in arrays (callers drop them
+ * from objects), non-finite numbers become `null`, and `-0` becomes `0`.
+ */
+function cloneJsonValue(value: unknown, ancestors: Set<object> | null): unknown {
+  if (typeof value === 'object' && value !== null) {
+    if (Array.isArray(value)) return cloneArrayWith(value, ancestors, cloneJsonValue);
+    if (!isPlainJsonObject(value)) return JSON.parse(JSON.stringify(value)) as unknown;
+
+    const stack = ancestors ?? new Set<object>();
+    enterContainer(value, stack);
+    const clone: Record<string, unknown> = {};
+    const source = value as Record<string, unknown>;
+    for (const key in source) {
+      if (!hasOwn(source, key)) continue;
+      const child = source[key];
+      if (child === undefined || typeof child === 'function' || typeof child === 'symbol') continue;
+      setJsonProperty(clone, key, cloneJsonValue(child, stack));
+    }
+    stack.delete(value);
+    return clone;
+  }
+
+  switch (typeof value) {
+    case 'number':
+      return Number.isFinite(value) ? (value === 0 ? 0 : value) : null;
+    case 'bigint':
+      throw new TypeError('Do not know how to serialize a BigInt');
+    case 'undefined':
+    case 'function':
+    case 'symbol':
+      return null;
+    default:
+      return value;
+  }
+}
+
+/** Array elements of `allOf`, `items`, ... are themselves schema nodes. */
+function cloneSchemaNodeList(items: readonly unknown[], ancestors: Set<object> | null): unknown[] {
+  return cloneArrayWith(items, ancestors, cloneSchemaNode);
+}
+
+/** Same traversal rules as `normalizeSchemaNode`, applied while cloning. */
+function cloneSchemaNode(value: unknown, ancestors: Set<object> | null): unknown {
+  if (value === null || typeof value !== 'object') return cloneJsonValue(value, ancestors);
+  if (Array.isArray(value)) return cloneArrayWith(value, ancestors, cloneJsonValue);
+  if (!isPlainJsonObject(value)) {
+    // Exotic nodes (Date, class instances, custom `toJSON`) keep the legacy path.
+    const clone = JSON.parse(JSON.stringify(value)) as unknown;
+    normalizeSchemaNode(clone);
+    return clone;
+  }
+  return cloneSchemaObject(value as Record<string, unknown>, ancestors);
+}
+
+function cloneSchemaType(value: unknown, ancestors: Set<object> | null): unknown {
+  if (typeof value === 'string') return value.toLowerCase();
+  // Lowercasing happens after cloning, so exotic values (Date, `toJSON`) are covered.
+  const clone = Array.isArray(value)
+    ? cloneArrayWith(value, ancestors, cloneJsonValue)
+    : cloneJsonValue(value, ancestors);
+  if (typeof clone === 'string') return clone.toLowerCase();
+  if (Array.isArray(clone)) {
+    for (let index = 0; index < clone.length; index += 1) {
+      const type = clone[index];
+      if (typeof type === 'string') clone[index] = type.toLowerCase();
+    }
+  }
+  return clone;
+}
+
+/** Values whose JSON form can differ from their in-memory shape or type. */
+function isExoticContainer(value: unknown): boolean {
+  return typeof value === 'object' && value !== null && !Array.isArray(value) && !isPlainJsonObject(value);
+}
+
+/**
+ * Finish the traversal the legacy walk would have performed on an exotic node
+ * after serializing it, where the resulting shape decides which children count
+ * as schemas. `normalizeSchemaNode` is idempotent, so repeated calls are safe.
+ * `type` and integer bounds are normalized by the caller on the cloned value.
+ */
+function normalizeClonedKeyword(key: string, cloned: unknown): void {
+  if (key === 'type' || SCHEMA_INTEGER_BOUND_KEYS.has(key)) return;
+  const kind = SCHEMA_KEYWORD_KINDS.get(key);
+  if (kind === SCHEMA_KEYWORD_KIND_MAP) {
+    if (cloned && typeof cloned === 'object' && !Array.isArray(cloned)) {
+      for (const nested of Object.values(cloned as Record<string, unknown>)) normalizeSchemaNode(nested);
+    }
+  } else if (kind === SCHEMA_KEYWORD_KIND_ARRAY) {
+    if (Array.isArray(cloned)) for (const nested of cloned) normalizeSchemaNode(nested);
+  } else if (kind === SCHEMA_KEYWORD_KIND_SINGLE) {
+    normalizeSchemaNode(cloned);
+  } else if (key === 'items') {
+    if (Array.isArray(cloned)) for (const nested of cloned) normalizeSchemaNode(nested);
+    else normalizeSchemaNode(cloned);
+  }
+}
+
+function cloneSchemaObject(source: Record<string, unknown>, ancestors: Set<object> | null): Record<string, unknown> {
+  const stack = ancestors ?? new Set<object>();
+  enterContainer(source, stack);
+  const clone: Record<string, unknown> = {};
+  for (const key in source) {
+    if (!hasOwn(source, key)) continue;
+    const child = source[key];
+    if (child === undefined || typeof child === 'function' || typeof child === 'symbol') continue;
+
+    const exotic = isExoticContainer(child);
+    let cloned: unknown;
+    if (key === 'type') cloned = cloneSchemaType(child, stack);
+    else if (exotic) {
+      // Exotic nodes are serialized first; their keyword traversal depends on that shape.
+      cloned = JSON.parse(JSON.stringify(child)) as unknown;
+      normalizeClonedKeyword(key, cloned);
+    } else {
+      const kind = SCHEMA_KEYWORD_KINDS.get(key);
+      if (kind === SCHEMA_KEYWORD_KIND_MAP) cloned = cloneSchemaMap(child, stack);
+      else if (kind === SCHEMA_KEYWORD_KIND_ARRAY) {
+        cloned = Array.isArray(child) ? cloneSchemaNodeList(child, stack) : cloneJsonValue(child, stack);
+      } else if (kind === SCHEMA_KEYWORD_KIND_SINGLE) cloned = cloneSchemaNode(child, stack);
+      else if (key === 'items') {
+        cloned = Array.isArray(child) ? cloneSchemaNodeList(child, stack) : cloneSchemaNode(child, stack);
+      } else cloned = cloneJsonValue(child, stack);
+    }
+
+    // Bounds are read from the cloned value: serialization can turn a node into a string.
+    if (typeof cloned === 'string' && SCHEMA_INTEGER_BOUND_KEYS.has(key)) {
+      if (CANONICAL_NON_NEGATIVE_INTEGER.test(cloned)) {
+        const bound = Number(cloned);
+        if (Number.isSafeInteger(bound)) cloned = bound;
+      }
+    }
+    setJsonProperty(clone, key, cloned);
+  }
+  stack.delete(source);
+  return clone;
+}
+
+/** Map keywords only reach this helper with plain-object values (exotic ones are serialized first). */
+function cloneSchemaMap(value: unknown, ancestors: Set<object> | null): unknown {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) return cloneJsonValue(value, ancestors);
+  const stack = ancestors ?? new Set<object>();
+  enterContainer(value, stack);
+  const clone: Record<string, unknown> = {};
+  const source = value as Record<string, unknown>;
+  for (const key in source) {
+    if (!hasOwn(source, key)) continue;
+    const child = source[key];
+    if (child === undefined || typeof child === 'function' || typeof child === 'symbol') continue;
+    setJsonProperty(clone, key, cloneSchemaNode(child, stack));
+  }
+  stack.delete(value);
+  return clone;
+}
+
+/** Legacy mutating walk, retained for exotic (non-JSON-plain) subtrees only. */
 function normalizeSchemaNode(value: unknown): void {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return;
   const schema = value as Record<string, unknown>;
@@ -412,8 +621,7 @@ function normalizeSchemaNode(value: unknown): void {
 
 /** Return a provider-compatible copy without changing the caller's tool schema. */
 export function normalizeToolSchema(schema: object): Record<string, unknown> {
-  const normalized = JSON.parse(JSON.stringify(schema)) as Record<string, unknown>;
-  normalizeSchemaNode(normalized);
+  const normalized = cloneSchemaNode(schema, null) as Record<string, unknown>;
   // Zero-argument tools can arrive as `{ type: 'object' }`. Strict OpenAI-compatible
   // servers such as LM Studio reject a root object without `properties` (issue #35).
   if (normalized.type === 'object' && normalized.properties === undefined) normalized.properties = {};

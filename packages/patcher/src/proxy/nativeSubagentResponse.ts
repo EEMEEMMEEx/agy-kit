@@ -217,7 +217,7 @@ export async function forwardNativeGeneration(
         const decoded = new PassThrough();
         source = decoded;
         // Catch immediately: the consumer handles the pipeline error through its iterator.
-        completion = pipeline(upstream, ...transforms, decoded).catch((error) => {
+        completion = pipeline([upstream, ...transforms, decoded]).catch((error) => {
           transportError = error;
         });
       }

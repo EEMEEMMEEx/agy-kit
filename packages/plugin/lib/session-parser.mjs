@@ -11,8 +11,23 @@ import { readProgress, resolveTurnExecution } from './progress.mjs';
 export const getAppDataDir = () => process.env.ANTIGRAVITY_APP_DATA_DIR || join(homedir(), '.gemini', 'antigravity');
 const validId = id => typeof id === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/.test(id);
 const transcriptPath = (id, dir = getAppDataDir()) => join(dir, 'brain', id, '.system_generated', 'logs', 'transcript.jsonl');
+const CREATED_AT_RE = /Created At:\s*([^\r\n]+)/;
+const COMPLETED_AT_RE = /Completed At:\s*([^\r\n]+)/;
+const OUTPUT_PREVIEW_TIMESTAMPS_RE = /^(Created At|Completed At):[^\r\n]*[\r\n]+/gm;
 const readLines = path => {
-  try { return readFileSync(path, 'utf8').split('\n').filter(Boolean).flatMap(line => { try { return [JSON.parse(line)]; } catch { return []; } }); }
+  try {
+    const source = readFileSync(path, 'utf8');
+    const steps = [];
+    let start = 0;
+    for (let end = 0; end <= source.length; end++) {
+      if (end !== source.length && source.charCodeAt(end) !== 10) continue;
+      if (end > start) {
+        try { steps.push(JSON.parse(source.slice(start, end))); } catch {}
+      }
+      start = end + 1;
+    }
+    return steps;
+  }
   catch { return []; }
 };
 const cleanPrompt = content => {
@@ -54,10 +69,18 @@ export function resolveConversationId(requestedId, { appDataDir } = {}) {
 
 function classify(call) {
   const name = call?.name || 'tool';
-  const args = Object.fromEntries(Object.entries(call?.args || {}).map(([key, value]) => {
-    if (typeof value === 'string' && value.startsWith('"')) { try { value = JSON.parse(value); } catch {} }
-    return [key, value];
-  }));
+  const sourceArgs = call?.args || {};
+  let args = sourceArgs;
+  for (const key of Object.keys(sourceArgs)) {
+    const value = sourceArgs[key];
+    if (typeof value === 'string' && value.startsWith('"')) {
+      args = Object.fromEntries(Object.entries(sourceArgs).map(([entryKey, entryValue]) => {
+        if (typeof entryValue === 'string' && entryValue.startsWith('"')) { try { entryValue = JSON.parse(entryValue); } catch {} }
+        return [entryKey, entryValue];
+      }));
+      break;
+    }
+  }
   const path = args.Path || args.AbsolutePath || args.DirectoryPath || args.TargetFile || '';
   const file = basename(String(path).replace(/\\/g, '/'));
   let groupKey = 'other', groupLabel = '工具调用', itemLabel = name;
@@ -166,7 +189,7 @@ export function parseSessionData(requestedId, { includeSessions = true, strict =
     if (turn) {
       turn.stepCount++;
       turn.stepIndexEnd = step.step_index;
-      if (['PLANNER_RESPONSE', 'GENERIC', 'ERROR_MESSAGE'].includes(step.type) && Number.isFinite(completedMs) && completedMs > (turn.completedAtMs || 0)) turn.completedAtMs = completedMs;
+      if ((step.type === 'PLANNER_RESPONSE' || step.type === 'GENERIC' || step.type === 'ERROR_MESSAGE') && Number.isFinite(completedMs) && completedMs > (turn.completedAtMs || 0)) turn.completedAtMs = completedMs;
     }
     if (step.type === 'PLANNER_RESPONSE') {
       if (turn) {
@@ -199,9 +222,9 @@ export function parseSessionData(requestedId, { includeSessions = true, strict =
         const result = steps[i + 1 + c];
         const content = result?.type === 'GENERIC' ? result.content || '' : '';
         const resultTiming = database?.times.get(result?.step_index);
-        const matchTime = label => { const m = content.match(new RegExp(`${label}:\\s*([^\\r\\n]+)`)); return m ? Date.parse(m[1]) : null; };
-        const start = resultTiming?.startedMs ?? matchTime('Created At');
-        const end = resultTiming?.completedMs ?? matchTime('Completed At');
+        const matchTime = pattern => { const m = content.match(pattern); return m ? Date.parse(m[1]) : null; };
+        const start = resultTiming?.startedMs ?? matchTime(CREATED_AT_RE);
+        const end = resultTiming?.completedMs ?? matchTime(COMPLETED_AT_RE);
         const durationMs = elapsed(start, end);
         if (durationMs !== null) toolIntervals.push([start, end]);
         if (turn) {
@@ -209,7 +232,7 @@ export function parseSessionData(requestedId, { includeSessions = true, strict =
           turn.toolCalls.push({
             id: `step-${step.step_index}-tool-${c}`, stepIndex: step.step_index, ...classify(calls[c]),
             startedAtIso: iso(start), completedAtIso: iso(end), durationMs,
-            outputPreview: content.replace(/^(Created At|Completed At):[^\r\n]*[\r\n]+/gm, '').slice(0, 1600)
+            outputPreview: (content.includes('At:') ? content.replace(OUTPUT_PREVIEW_TIMESTAMPS_RE, '') : content).slice(0, 1600)
           });
         } else {
           orphanToolCount++;
@@ -388,7 +411,10 @@ export function parseSessionData(requestedId, { includeSessions = true, strict =
     totalOutput = requestOutput;
   }
   const totalInputAndCache = totalInput + totalCache;
-  const errors = steps.filter(s => s.type === 'ERROR_MESSAGE').map(s => ({ id: `step-${s.step_index}`, timestampMs: database?.times.get(s.step_index)?.createdMs ?? Date.parse(s.created_at), message: s.content || '', stepIndex: s.step_index }));
+  const errors = [];
+  for (const s of steps) {
+    if (s.type === 'ERROR_MESSAGE') errors.push({ id: `step-${s.step_index}`, timestampMs: database?.times.get(s.step_index)?.createdMs ?? Date.parse(s.created_at), message: s.content || '', stepIndex: s.step_index });
+  }
   const isAuxRequest = r => r?.kind === 'compaction' || r?.role === 'compaction' || r?.kind === 'checkpoint' || r?.role === 'checkpoint';
   const decodeRequests = requests.filter(r => !isAuxRequest(r));
   const speeds = decodeRequests.filter(r => r.outputTokens > 0 && Number.isFinite(r.tps) && r.tps > 0).map(r => r.tps);

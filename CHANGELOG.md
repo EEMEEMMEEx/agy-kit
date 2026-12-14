@@ -2,6 +2,20 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.13.2] - 2026-12-14
+
+### Changed
+- **Dependency updates (Dependabot #17)**:
+  - Updated `playwright-core` (`1.65.2 → 1.66.0`), `chart.js` (`4.6.2 → 4.6.3`), `@types/node` (`22.20.7 → 22.20.8`), `chrome-devtools-mcp` (`^1.12.0 → ^1.16.0`), `@typescript-eslint/eslint-plugin` / `@typescript-eslint/parser` (`^8.44.1 → ^8.75.0`), and `eslint-config-prettier` (`^10.1.8 → ^10.2.0`).
+  - Updated `stream.pipeline([upstream, ...transforms, decoded])` in `packages/patcher/src/proxy/nativeSubagentResponse.ts` for `@types/node` 22.20.8+ compatibility.
+
+### Performance
+- **Hot-path optimization from `rust-anything profile`**:
+  - `packages/patcher/src/schemaValidator.ts`: avoided per-model NAPI boundary crossings in `validateCustomModels` and hoisted provider/field validation lookup sets (`61 ms → 21 ms` in profile; `128.4 ms → 45.1 ms` on 2,000 × 14-model benchmark).
+  - `packages/gateway/src/mapper.ts`: consolidated 7 per-message `parts.filter`/`map` passes in `mapContentsToMessages` into a single pass (`78 ms → 35 ms`).
+  - `packages/patcher/src/proxy/translators/utils.ts`: replaced `JSON.parse(JSON.stringify(schema))` + second pass in `normalizeToolSchema` with single-pass clone-and-normalize (`50 ms → 17 ms`).
+  - `packages/plugin/lib/session-parser.mjs`: hoisted inner-loop `RegExp` instances and eliminated intermediate array allocations in `parseSessionData` / `readLines` / `classify`.
+
 ## [1.13.1] - 2026-12-14
 
 ### Fixed
