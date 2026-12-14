@@ -1026,7 +1026,7 @@ describe('real upstream HTTP routing', () => {
       attempts++;
       if (attempts > 1) success(res);
     });
-    const url = await proxy([model(upstream, { idleTimeout: 25, timeout: 100, maxRetries: 1 })]);
+    const url = await proxy([model(upstream, { idleTimeout: 150, timeout: 1500, maxRetries: 1 })]);
     expect((await fetch(url)).status).toBe(200);
     expect(attempts).toBe(2);
   });

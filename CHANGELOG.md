@@ -2,6 +2,24 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.13.5] - 2026-12-14
+
+### Added
+- **Gated Rust NAPI port for `workspace-context.ts`** (`rust/workspace-context-rs/`, `packages/gateway/src/workspace-context.ts`, `scripts/build-rust-prebuilds.mjs`, `.github/workflows/release.yml`, `packages/cli/tests/release.test.mjs`):
+  - Ported the net-faster helpers `isWorkspaceContextFile` (`1.9x` faster across NAPI) and `getEnvelopeMode` (`1.2x` faster; `1.5x` geometric mean, `259/259` recorded + `98` held-out cases, `20/20` gate) while keeping `getWorkspaceContextEnvelope` (`1.3x` slower across NAPI) and `wrapToolResultForContextFile` (`2.4x` slower) in TypeScript.
+  - Registered `workspace-context-rs` in `ACTIVE_RUST_CRATES` (9 active crates), prebuild smoke checks, Release CI matrix verification, and release tarball tests.
+- **Expanded hot-path profiler** (`scripts/profile-hotpaths.mjs`):
+  - Added `tool-normalizer.ts`, `opencode-endpoints.ts`, and `workspace-context.ts` workloads so `npm run profile:hotpaths` and `rust-anything profile` cover all readiness 94–100 gateway modules.
+
+### Performance
+- **Gateway `tool-normalizer.ts` hot-path cleanup** (`packages/gateway/src/tool-normalizer.ts`, `packages/gateway/test/tool-translation.test.ts`):
+  - Hoisted `INTERNAL_PARAMS`, replaced the 2D Levenshtein matrix with a reusable 1D `Uint32Array` rolling buffer with `|a-b| > 2` early exit, and added a `WeakMap<ToolSchema, ParamLookup>` cache for lowercase canonical/alias lookups while preserving dynamic MCP tool matching semantics.
+  - Verified `token-estimator.ts` and `opencode-endpoints.ts` remain fastest in V8 (native `JSON.stringify` and `Set.has` beat both NAPI crossing and JS length walkers).
+
+### Fixed
+- **Windows CI flaky proxy idle-timeout test** (`packages/patcher/src/__tests__/proxy-runtime.test.ts`):
+  - Increased `idleTimeout` (`25 ms → 150 ms`) and `timeout` (`100 ms → 1500 ms`) in `handles idle timeout and socket error through a single retry owner` so attempt 1 still triggers `idleTimeout` deterministically before retry backoff while attempt 2 has sufficient loopback margin against Windows timer jitter.
+
 ## [1.13.4] - 2026-12-14
 
 ### Fixed

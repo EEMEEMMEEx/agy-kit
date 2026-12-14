@@ -1,0 +1,63 @@
+{
+  "unit": "packages/gateway/src/workspace-context.ts",
+  "files": 1,
+  "fingerprint": "37885cf70797de57",
+  "file_sha256": {
+    "packages/gateway/src/workspace-context.ts": "71db6d3cf5e1533aba7effc6c5316d503131f7d8e7e19cf0f9ee3d2dc22a7b87"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 259,
+  "cases_hash": "df1bbb0a552296bc",
+  "coverage": {
+    "lines": 150,
+    "reached": 98,
+    "files": [
+      {
+        "file": "packages/gateway/src/workspace-context.ts",
+        "lines": 150,
+        "reached": 98,
+        "missed": "34, 37-43, 95-99, 107-111, 113-115, 117-119, 121-122, 129-140, 142-146, 148-150, 152-155, 168-169"
+      }
+    ]
+  },
+  "generated": 259,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/gateway/src/workspace-context.ts"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v26.12.1",
+    "v8": "14.6.202.34-node.40",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "D:/APP/agy-kit/rust/workspace-context-rs"
+    ],
+    "cwd": "../.."
+  }
+}

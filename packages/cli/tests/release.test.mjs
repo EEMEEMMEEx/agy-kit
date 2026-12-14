@@ -112,10 +112,11 @@ test('packageReleaseArchives creates .tar.gz, .zip, and matching SHA256SUMS.txt 
     assert.match(tarEntries, /agy-kit\/packages\/cli\/bin\/agy-kit\.mjs/);
     assert.match(tarEntries, /agy-kit\/rust\/load-native\.cjs/);
     assert.match(tarEntries, /agy-kit\/rust\/utils-rs\/index\.cjs/);
+    assert.match(tarEntries, /agy-kit\/rust\/workspace-context-rs\/index\.cjs/);
     assert.doesNotMatch(tarEntries, /(^|\/)node_modules\//);
     assert.doesNotMatch(tarEntries, /(^|\/)(scratch|backups)\//);
     assert.doesNotMatch(tarEntries, /agy-kit\/rust\/[^/]+\/(src|target)\//);
-    assert.equal(res.nativePrebuilds.crates.length, 8);
+    assert.equal(res.nativePrebuilds.crates.length, 9);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

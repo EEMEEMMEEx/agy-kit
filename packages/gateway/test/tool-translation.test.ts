@@ -659,3 +659,73 @@ test('T3: replace_file_content fills AllowMultiple default', () => {
   });
   assert.equal(r.args.AllowMultiple, false, 'should fill AllowMultiple with default false');
 });
+
+// ─── Cached lookup + fuzzy/Levenshtein + dynamic tool regressions ───────
+
+test('T4: cached lowercase lookups stay stable across repeated calls', () => {
+  const first = normalizeToolCall('write_to_file', {
+    file_path: '/tmp/a.txt', content: 'x', overwrite: 'true',
+  });
+  const second = normalizeToolCall('write_to_file', {
+    FilePath: '/tmp/b.txt', CodeContent: 'y', Overwrite: false,
+  });
+  assert.equal(first.args.TargetFile, '/tmp/a.txt');
+  assert.equal(first.args.Overwrite, true);
+  assert.equal(second.args.TargetFile, '/tmp/b.txt');
+  assert.equal(second.args.Overwrite, false);
+  // Alias resolution still works after the lookup cache has been populated.
+  const third = normalizeToolCall('write_to_file', { content: 'z', file: '/tmp/c.txt', overwrite: true });
+  assert.equal(third.args.CodeContent, 'z');
+  assert.equal(third.args.TargetFile, '/tmp/c.txt');
+});
+
+test('T4: Levenshtein still accepts 1-2 edits and rejects 3 edits', () => {
+  const oneEdit = normalizeToolCall('write_to_file', {
+    TargetFila: '/tmp/a', CodeContent: 'x', Overwrite: true,
+  });
+  assert.equal(oneEdit.args.TargetFile, '/tmp/a', 'one-substitution typo should fuzzy match');
+
+  const twoEdits = normalizeToolCall('write_to_file', {
+    TargatFila: '/tmp/b', CodeContent: 'x', Overwrite: true,
+  });
+  assert.equal(twoEdits.args.TargetFile, '/tmp/b', 'two-substitution typo should fuzzy match');
+
+  const threeEdits = normalizeToolCall('write_to_file', {
+    XargatFila: '/tmp/c', CodeContent: 'x', Overwrite: true,
+  });
+  assert.equal(threeEdits.args.XargatFila, undefined, 'three-substitution typo should be stripped');
+  assert.equal(threeEdits.args.TargetFile, undefined, 'should not fuzzy match beyond 2 edits');
+});
+
+test('T4: dynamic tools use case-insensitive exact params only — no alias/fuzzy', () => {
+  const registry = new ToolCapabilityRegistry();
+  const tool = (properties: Record<string, unknown>) => ({
+    description: 'MCP tool',
+    parameters: { type: 'object', properties, required: ['FileName'] },
+  });
+  registry.setDynamicTools({
+    mcp_custom: tool({
+      FileName: { type: 'string' },
+      Count: { type: 'number' },
+    }),
+  });
+
+  const exact = normalizeToolCall('mcp_custom', { filename: 'a.txt', COUNT: '3' }, registry);
+  assert.equal(exact.args.FileName, 'a.txt', 'case-insensitive exact match should resolve');
+  assert.equal(exact.args.Count, 3, 'case-insensitive exact match should resolve and coerce');
+
+  const substring = normalizeToolCall('mcp_custom', { file: 'b.txt' }, registry);
+  assert.equal(substring.args.file, undefined, 'dynamic tools must not apply substring fuzzy matching');
+
+  const typo = normalizeToolCall('mcp_custom', { Filenam: 'c.txt' }, registry);
+  assert.equal(typo.args.Filenam, undefined, 'dynamic tools must not apply Levenshtein matching');
+
+  // Replacing dynamic tools creates fresh schemas, so the WeakMap cache
+  // must not leak lookups from the previous definition.
+  registry.setDynamicTools({
+    mcp_custom: tool({ Other: { type: 'string' } }),
+  });
+  const replaced = normalizeToolCall('mcp_custom', { other: 'x' }, registry);
+  assert.equal(replaced.args.Other, 'x', 'new dynamic schema should resolve its own params');
+  assert.equal(replaced.args.FileName, undefined, 'old dynamic params must not linger in cache');
+});

@@ -14,7 +14,7 @@
 
 import { logger } from './logger.js';
 import { toolCapabilityRegistry, type ToolCapabilityRegistry } from './tool-capabilities.js';
-import type { NormalizedToolCall } from './tool-capabilities.js';
+import type { NormalizedToolCall, ToolSchema } from './tool-capabilities.js';
 
 // ─── Type coercion ─────────────────────────────────────────────────────
 
@@ -87,22 +87,94 @@ function coerceValue(value: unknown, targetType: string): unknown {
 
 // ─── Param alias resolution ───────────────────────────────────────────
 
-/** Levenshtein edit distance — used for fuzzy param matching */
+/**
+ * Internal Antigravity params — stripped by engine.ts before normalization
+ * and never sent by the model. Hoisted out of normalizeToolCall so we do not
+ * allocate a new Set on every call.
+ */
+const INTERNAL_PARAMS = new Set(['toolAction', 'toolSummary', 'ToolAction', 'ToolSummary']);
+
+/**
+ * Reusable 1D rolling buffer for Levenshtein. Only the previous and current
+ * rows are needed, so this replaces the old (al+1)×(bl+1) matrix allocation.
+ * Grows on demand; Uint32 avoids overflow for long param names.
+ */
+let levenshteinBuffer = new Uint32Array(64);
+
+/**
+ * Exact Levenshtein edit distance over UTF-16 code units (same as the old
+ * a[i-1] === b[j-1] comparison). Callers only accept distances <= 2, so length
+ * differences greater than 2 short-circuit to a value that can never pass
+ * that check (the true distance is at least the length difference).
+ */
 function levenshtein(a: string, b: string): number {
   const al = a.length;
   const bl = b.length;
   if (al === 0) return bl;
   if (bl === 0) return al;
-  const dp: number[][] = Array.from({ length: al + 1 }, () => Array(bl + 1).fill(0));
-  for (let i = 0; i <= al; i++) dp[i][0] = i;
-  for (let j = 0; j <= bl; j++) dp[0][j] = j;
+  if (Math.abs(al - bl) > 2) return 3;
+
+  const width = bl + 1;
+  if (levenshteinBuffer.length < width) levenshteinBuffer = new Uint32Array(width);
+  const dp = levenshteinBuffer;
+
+  for (let j = 0; j <= bl; j++) dp[j] = j;
+
   for (let i = 1; i <= al; i++) {
+    let aboveLeft = dp[0]; // dp[i-1][0] === i-1
+    dp[0] = i;
+    const aCode = a.charCodeAt(i - 1);
     for (let j = 1; j <= bl; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      const above = dp[j]; // dp[i-1][j], overwritten below
+      const cost = aCode === b.charCodeAt(j - 1) ? 0 : 1;
+      dp[j] = Math.min(above + 1, dp[j - 1] + 1, aboveLeft + cost);
+      aboveLeft = above;
     }
   }
-  return dp[al][bl];
+  return dp[bl];
+}
+
+/**
+ * Precomputed lowercase lookups for a schema. Cached per ToolSchema object so
+ * resolveParamName never re-scans Object.entries(schema.params) or calls
+ * toLowerCase() on every normalization. Well-known schemas are stable module
+ * singletons; dynamic (MCP) schemas are recreated per request, so the WeakMap
+ * entry is naturally invalidated and collectable when tools change.
+ *
+ * Two maps are kept because the same schema can be looked up in dynamic mode
+ * (canonical-only, case-insensitive) or well-known mode (canonical + aliases):
+ * first-inserted wins, matching the original ordered loop exactly.
+ */
+interface ParamLookup {
+  canonicalOnly: Map<string, string>;
+  withAliases: Map<string, string>;
+  canonicals: Array<{ name: string; lower: string; length: number }>;
+}
+
+const paramLookupCache = new WeakMap<ToolSchema, ParamLookup>();
+
+function getParamLookup(schema: ToolSchema): ParamLookup {
+  const cached = paramLookupCache.get(schema);
+  if (cached) return cached;
+
+  const canonicalOnly = new Map<string, string>();
+  const withAliases = new Map<string, string>();
+  const canonicals: Array<{ name: string; lower: string; length: number }> = [];
+
+  for (const [canonical, def] of Object.entries(schema.params)) {
+    const cl = canonical.toLowerCase();
+    canonicals.push({ name: canonical, lower: cl, length: canonical.length });
+    if (!canonicalOnly.has(cl)) canonicalOnly.set(cl, canonical);
+    if (!withAliases.has(cl)) withAliases.set(cl, canonical);
+    for (const alias of def.aliases || []) {
+      const al = alias.toLowerCase();
+      if (!withAliases.has(al)) withAliases.set(al, canonical);
+    }
+  }
+
+  const lookup: ParamLookup = { canonicalOnly, withAliases, canonicals };
+  paramLookupCache.set(schema, lookup);
+  return lookup;
 }
 
 /**
@@ -119,40 +191,33 @@ function resolveParamName(toolName: string, paramName: string, registry: ToolCap
   if (schema.params[paramName]) return paramName;
 
   const lower = paramName.toLowerCase();
+  const lookup = getParamLookup(schema);
 
   // Check if this is a dynamic tool (MCP tools). If so, only do exact
-  // case-insensitive matching — no fuzzy substring matching.
+  // case-insensitive matching — no aliases, no fuzzy substring/Levenshtein.
   if (registry.isDynamicTool(toolName)) {
-    for (const [canonical] of Object.entries(schema.params)) {
-      if (canonical.toLowerCase() === lower) return canonical;
-    }
-    return paramName;
+    return lookup.canonicalOnly.get(lower) ?? paramName;
   }
 
   // Check aliases in the schema (well-known tools)
-  for (const [canonical, def] of Object.entries(schema.params)) {
-    if (canonical.toLowerCase() === lower) return canonical;
-    for (const alias of def.aliases || []) {
-      if (alias.toLowerCase() === lower) return canonical;
-    }
-  }
+  const aliasMatch = lookup.withAliases.get(lower);
+  if (aliasMatch !== undefined) return aliasMatch;
 
   // Fuzzy match: check if any param name contains or is contained
-  for (const canonical of Object.keys(schema.params)) {
-    const cl = canonical.toLowerCase();
-    if (lower.includes(cl) || cl.includes(lower)) return canonical;
+  for (const { name, lower: cl } of lookup.canonicals) {
+    if (lower.includes(cl) || cl.includes(lower)) return name;
   }
 
   // Levenshtein fuzzy match — for close misspellings (max 2 edits, min 4 chars)
   if (paramName.length >= 4) {
     let bestMatch: string | null = null;
     let bestDist = Infinity;
-    for (const canonical of Object.keys(schema.params)) {
-      if (canonical.length < 4) continue;
-      const dist = levenshtein(lower, canonical.toLowerCase());
+    for (const { name, lower: cl, length } of lookup.canonicals) {
+      if (length < 4) continue;
+      const dist = levenshtein(lower, cl);
       if (dist <= 2 && dist < bestDist) {
         bestDist = dist;
-        bestMatch = canonical;
+        bestMatch = name;
       }
     }
     if (bestMatch) return bestMatch;
@@ -231,7 +296,6 @@ export function normalizeToolCall(
   // Step 3: Fill missing params with defaults (required AND optional with defaults)
   // Skip Antigravity internal params (toolAction, toolSummary) — they are stripped
   // by engine.ts before normalization and never sent by the model.
-  const INTERNAL_PARAMS = new Set(['toolAction', 'toolSummary', 'ToolAction', 'ToolSummary']);
   for (const [paramName, paramDef] of Object.entries(schema.params)) {
     if (INTERNAL_PARAMS.has(paramName)) continue;
     if (!seenParams.has(paramName) && paramDef.default !== undefined) {

@@ -17,6 +17,7 @@ export const ACTIVE_RUST_CRATES = [
   { dir: 'patcherproviders-rs', lib: 'patcherproviders_rs' },
   { dir: 'schemavalidator-rs', lib: 'schemavalidator_rs' },
   { dir: 'utils-rs', lib: 'utils_rs' },
+  { dir: 'workspace-context-rs', lib: 'workspace_context_rs' },
 ];
 
 const TARGET_MAP = {

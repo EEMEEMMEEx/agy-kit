@@ -1,0 +1,60 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/gateway/src/workspace-context.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "workspace-context-rs",
+  "exports": [
+    {
+      "name": "isWorkspaceContextFile",
+      "file": "packages/gateway/src/workspace-context.ts",
+      "line": 162,
+      "params": [
+        {
+          "name": "requestedPath",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "contextPath",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getEnvelopeMode",
+      "file": "packages/gateway/src/workspace-context.ts",
+      "line": 172,
+      "params": [],
+      "returns": "('off' | 'loose' | 'strict')",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "getWorkspaceContextEnvelope",
+      "file": "packages/gateway/src/workspace-context.ts",
+      "line": 106,
+      "reason": "multi-KB string crossing slower than V8 (1.3x slower)"
+    },
+    {
+      "name": "wrapToolResultForContextFile",
+      "file": "packages/gateway/src/workspace-context.ts",
+      "line": 128,
+      "reason": "multi-KB string crossing slower than V8 (2.4x slower)"
+    }
+  ]
+}

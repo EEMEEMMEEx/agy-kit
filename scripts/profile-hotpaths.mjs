@@ -11,6 +11,20 @@ import {
   needsCompaction,
   selectMessagesToCompact,
 } from '../packages/gateway/dist/compaction.js';
+import {
+  normalizeToolCall,
+  normalizeToolCalls,
+} from '../packages/gateway/dist/tool-normalizer.js';
+import {
+  findEndpointMismatches,
+  getGoEndpoint,
+  getZenEndpoint,
+} from '../packages/gateway/dist/opencode-endpoints.js';
+import {
+  getWorkspaceContextEnvelope,
+  isWorkspaceContextFile,
+  wrapToolResultForContextFile,
+} from '../packages/gateway/dist/workspace-context.js';
 import { OpenAICompatAdapter } from '../packages/gateway/dist/adapters/openai.js';
 import { BUILTIN_PROVIDERS, getProviderDefinition } from '../packages/gateway/dist/provider-catalog.js';
 import { parseSessionData } from '../packages/plugin/sidecars/inspector/main.mjs';
@@ -115,6 +129,34 @@ const customModels = Array.from({ length: 14 }, (_, i) => ({
   customHeaders: { 'x-profile-case': `case-${i}` },
 }));
 
+// ─── Gateway fixtures for tool-normalizer / endpoints / workspace-context ──
+
+const toolCallsForNormalizer = Array.from({ length: 12 }, (_, i) => {
+  const variants = [
+    { name: 'readFile', args: { path: `/workspace/src/module-${i}.ts` } },
+    { name: 'manageTask', args: { action: 'status', task: `task-${i}` } },
+    { name: 'runCommand', args: { command: `echo module-${i}`, wait_ms: '100' } },
+    { name: 'writeToFile', args: { file_path: `/workspace/out-${i}.ts`, content: 'x'.repeat(20), overwrite: 'true' } },
+    { name: 'grepSearch', args: { path: 'src/', query: 'normalize', includes: '*.ts' } },
+    { name: 'askQuestion', args: { question: 'Continue?', options: ['yes', 'no'] } },
+  ];
+  return variants[i % variants.length];
+});
+
+const endpointModelIds = [
+  'grok-4.6', 'gpt-5.6-luna', 'minimax-m3', 'qwen3.8-flash',
+  'gemini-3.8-flash', 'gpt-6-astra', 'claude-opus-5',
+  'models/minimax-m2.7', 'unknown-model',
+];
+const endpointProviderMap = {
+  default: { 'opencode-go': 'grok-4.6', zen: 'gemini-3.8-flash' },
+  alias_a: { 'opencode-go': ['minimax-m3', 'gpt-5.6-luna'], zen: ['claude-opus-5', 'gpt-6-astra'] },
+  alias_b: { 'opencode-go': 'unknown-model', zen: 'gemini-3.5-flash' },
+};
+
+const contextPath = 'C:/workspace/agent-context.md';
+const contextFileBody = `Documentation artifact — tool discipline and formatting rules. ${'Illustrative paths and prose. '.repeat(4)}`;
+
 const sseEvents = [];
 for (let i = 0; i < 180; i++) {
   const delta = i % 17 === 0
@@ -200,6 +242,26 @@ try {
     const selected = selectMessagesToCompact(mapped.messages, 3);
     sink += buildSummarizationPrompt(selected.toCompact).length;
     sink += getProviderDefinition(BUILTIN_PROVIDERS[i % Math.max(1, BUILTIN_PROVIDERS.length)]?.id || '')?.id.length || 0;
+
+    // tool-normalizer.ts (readiness 95) — hot path called by engine.ts
+    const normalizedCalls = normalizeToolCalls(toolCallsForNormalizer);
+    sink += normalizedCalls.length + Object.keys(normalizedCalls[0]?.args || {}).length;
+    const singleNormalized = normalizeToolCall('writeToFile', {
+      file_path: `/workspace/module-${i}.ts`, content: 'x', overwrite: 'false',
+    });
+    sink += (singleNormalized.args.TargetFile?.length ?? 0) + (singleNormalized.fixed ? 1 : 0);
+
+    // opencode-endpoints.ts (readiness 95)
+    for (const modelId of endpointModelIds) {
+      sink += getGoEndpoint(modelId).length + getZenEndpoint(modelId).length;
+    }
+    sink += findEndpointMismatches(endpointProviderMap).length;
+
+    // workspace-context.ts (readiness 95)
+    sink += getWorkspaceContextEnvelope(contextPath).length;
+    sink += wrapToolResultForContextFile(contextPath, contextFileBody).length;
+    sink += isWorkspaceContextFile(contextPath, contextPath) ? 1 : 0;
+    sink += isWorkspaceContextFile(`/workspace/module-${i}.ts`, contextPath) ? 1 : 0;
   }
 
   for (let i = 0; i < ITERATIONS.patcher; i++) {
