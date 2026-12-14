@@ -1,5 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import { AGY_KIT_TOKENS } from '../packages/shared/src/design-tokens.mjs';
@@ -65,6 +65,19 @@ async function bundle(entry, outfile, platform, format) {
     define: format === 'cjs' ? { 'import.meta.url': '__filename' } : {},
     logLevel: 'warning',
   });
+
+  if (platform === 'node') {
+    const depth = relative(root, dirname(outfile)).split(/[\\/]+/).filter(Boolean).length;
+    const ups = '../'.repeat(depth);
+    const text = readFileSync(outfile, 'utf8');
+    let fixed = text.replace(/(?:\.\.\/)+rust\/([a-z0-9-]+-rs\/index\.cjs|load-native\.cjs)/g, `${ups}rust/$1`);
+    if (format === 'cjs') {
+      fixed = fixed.replace(/\bimport_meta\d*\.dirname\b/g, '__dirname');
+    }
+    if (fixed !== text) {
+      writeFileSync(outfile, fixed, 'utf8');
+    }
+  }
 }
 
 await bundle(join(sharedSrc, 'index.mjs'), join(root, 'packages', 'patcher', 'dist', 'shared.js'), 'node', 'cjs');

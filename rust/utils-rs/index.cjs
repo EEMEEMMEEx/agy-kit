@@ -1,5 +1,5 @@
-// Loads the native module built by `rust-anything build`.
-const native = require('./utils_rs.node')
+// Loads the prebuilt or local native module built by `rust-anything build` / `scripts/build-rust-prebuilds.mjs`.
+const native = require('../load-native.cjs')(__dirname, 'utils_rs')
 
 // Structured values cross as JSON text. JSON has no `undefined`, NaN, -0, bigint, Date, Map, Set
 // or bytes, and Rust strings no lone surrogates: those travel as one-key marker objects

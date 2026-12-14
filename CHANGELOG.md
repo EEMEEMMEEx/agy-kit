@@ -2,6 +2,26 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.13.0] - 2026-12-14
+
+### Added
+- **Prebuilt multi-platform Rust `.node` packaging & Release CI matrix** (`rust/load-native.cjs`, `scripts/build-rust-prebuilds.mjs`, `scripts/release.mjs`, `.github/workflows/release.yml`):
+  - Added platform-aware native loader (`rust/load-native.cjs`) wired across all 8 active net-faster crates (`fs-resilience-rs`, `model-store-rs`, `modelstore-rs`, `node-rs`, `node-runtime-rs`, `patcherproviders-rs`, `schemavalidator-rs`, `utils-rs`) to resolve prebuilt `<lib>.<platform>-<arch>[-libc].node` binaries with local dev fallback and one-time load-failure warnings.
+  - Added `scripts/build-rust-prebuilds.mjs` (`npm run build:rust`) and a 4-target Release CI matrix (`linux-x64-gnu`, `darwin-arm64`, `darwin-x64`, `win32-x64-msvc`) that compiles, smoke-tests (`RUST_ANYTHING_MODE=new`), and bundles runtime `.node` binaries into release tarballs/zips with `nativePrebuilds` manifest tracking.
+- **CPU hot-path profiling harness** (`scripts/profile-hotpaths.mjs`, `npm run profile:hotpaths`):
+  - Added a repeatable gateway/patcher/sidecar workload script for `rust-anything profile`, identifying top CPU targets (`parseSessionData` 26%, `mapContentsToMessages` 8%, `stream` 8%, `validateCustomModels` 6%, `normalizeToolSchema` 5%).
+
+### Changed
+- **Removed 17 benchmark-disabled Rust crates** (`rust/`):
+  - Deleted `artifactmetadata-rs`, `compaction-rs`, `design-tokens-rs`, `googleaccesserrors-rs`, `googlepoolfailover-rs`, `googlepoolpolicy-rs`, `icons-rs`, `modelcatalog-rs`, `modelidentity-rs`, `modelutils-rs`, `opencode-endpoints-rs`, `provider-catalog-rs`, `provider-endpoints-rs`, `providers-rs`, `requestoptions-rs`, `schema-rs`, and `token-estimator-rs` so only the 8 V8-beating crates remain.
+- **Vendored Rust bridge path resolution** (`scripts/vendor-shared.mjs`):
+  - Rewrote relative `rust/` paths and CJS `import_meta.dirname` shims in vendored patcher/plugin bundles to match `@agy-kit/shared`.
+
+### Security
+- **Release & runtime hardening** (`rust/node-rs/src/port.rs`, `.github/workflows/release.yml`, `scripts/release.mjs`, `install.sh`, `install.ps1`):
+  - Upgraded `node-rs` `atomic_write` to true sibling temp-file + `rename` writes so `kit-config.json` cannot truncate on crash.
+  - Scoped `.github/workflows/release.yml` to least-privilege `contents: read` at workflow level (`contents: write` only on `release`), prevented accidental asset clobbering without explicit `replace_existing=true`, excluded `scratch`/`backups` and guarded `outDir` cleanup in `scripts/release.mjs`, and validated release tags + temp cleanup/stderr handling in `install.sh` and `install.ps1`.
+
 ## [1.12.24] - 2026-12-14
 
 ### Added

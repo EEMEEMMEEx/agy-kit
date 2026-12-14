@@ -1,6 +1,6 @@
 {
   "name": "agy-kit",
-  "version": "1.12.24",
+  "version": "1.13.0",
   "private": true,
   "description": "Unified Antigravity toolkit: native plugin UI, sidecar, patcher, local proxy, and model gateway",
   "type": "module",
@@ -28,7 +28,9 @@
     "build:vendor": "node scripts/vendor-shared.mjs",
     "build:patcher": "npm --workspace=packages/patcher run build && npm run build:vendor",
     "build:gateway": "npm --workspace=packages/gateway run build",
+    "build:rust": "node scripts/build-rust-prebuilds.mjs --smoke",
     "build": "npm run build:shared && npm run build:patcher && npm run build:gateway",
+    "profile:hotpaths": "node scripts/profile-hotpaths.mjs",
     "build:release": "npm run build && node scripts/release.mjs --manifest",
     "release:package": "npm run build && node scripts/release.mjs --package",
     "release:check": "node scripts/release.mjs --check",

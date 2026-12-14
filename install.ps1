@@ -46,7 +46,12 @@ function Resolve-NodeRuntime {
 
   foreach ($candidate in $candidates) {
     if (-not (Test-Path -LiteralPath $candidate -PathType Leaf)) { continue }
-    $ver = & $candidate --version 2>$null
+    $ver = $null
+    try {
+      $ver = & $candidate --version 2>$null
+    } catch {
+      continue
+    }
     if ($LASTEXITCODE -eq 0 -and "$ver".Trim() -match '^v(\d+)\.(\d+)\.\d+') {
       $major = [int]$Matches[1]
       $minor = [int]$Matches[2]
@@ -89,6 +94,9 @@ if ($localCli -and (Test-Path -LiteralPath $localCli -PathType Leaf)) {
   }
   if (-not $tag) {
     Fail-Installer "Unable to resolve a release tag for $repo."
+  }
+  if ($tag -notmatch '^v[0-9A-Za-z][0-9A-Za-z._+-]*$') {
+    Fail-Installer "Invalid release tag: $tag"
   }
 
   $archiveName = "agy-kit-$tag.zip"

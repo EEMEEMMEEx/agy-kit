@@ -430,12 +430,32 @@ fn read_json_safe(path: &str) -> Option<Value> {
 
 fn atomic_write(path: &str, content: &str) -> Result<(), String> {
     let target = Path::new(path);
-    if let Some(dir) = target.parent()
-        && !dir.as_os_str().is_empty()
-    {
-        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    let dir = target.parent().filter(|d| !d.as_os_str().is_empty());
+    if let Some(d) = dir {
+        std::fs::create_dir_all(d).map_err(|e| e.to_string())?;
     }
-    std::fs::write(target, content).map_err(|e| e.to_string())
+    let file_name = target
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("kit-config.json");
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let tmp_name = format!(".{file_name}.{}.{nanos}.tmp", std::process::id());
+    let tmp_path = match dir {
+        Some(d) => d.join(tmp_name),
+        None => std::path::PathBuf::from(tmp_name),
+    };
+    if let Err(e) = std::fs::write(&tmp_path, content) {
+        let _ = std::fs::remove_file(&tmp_path);
+        return Err(e.to_string());
+    }
+    if let Err(e) = std::fs::rename(&tmp_path, target) {
+        let _ = std::fs::remove_file(&tmp_path);
+        return Err(e.to_string());
+    }
+    Ok(())
 }
 
 /// Port of `kitConfigPath` (`packages/shared/src/node/config-sync.mjs:24`).

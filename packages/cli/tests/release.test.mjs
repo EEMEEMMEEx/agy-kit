@@ -78,10 +78,28 @@ test('packageReleaseArchives creates .tar.gz, .zip, and matching SHA256SUMS.txt 
     const tarName = `agy-kit-${res.tag}.tar.gz`;
     const tarEntries = execFileSync('tar', ['-tzf', path.join(tmpDir, tarName)], { encoding: 'utf8' });
     assert.match(tarEntries, /agy-kit\/packages\/cli\/bin\/agy-kit\.mjs/);
+    assert.match(tarEntries, /agy-kit\/rust\/load-native\.cjs/);
+    assert.match(tarEntries, /agy-kit\/rust\/utils-rs\/index\.cjs/);
     assert.doesNotMatch(tarEntries, /(^|\/)node_modules\//);
+    assert.doesNotMatch(tarEntries, /(^|\/)(scratch|backups)\//);
+    assert.doesNotMatch(tarEntries, /agy-kit\/rust\/[^/]+\/(src|target)\//);
+    assert.equal(res.nativePrebuilds.crates.length, 8);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('rust/load-native.cjs resolves platform candidates and throws MODULE_NOT_FOUND when missing', async () => {
+  const { createRequire } = await import('node:module');
+  const req = createRequire(import.meta.url);
+  const loadNative = req(path.join(getRootDir(), 'rust', 'load-native.cjs'));
+  const candidates = loadNative.getPlatformCandidates('utils_rs');
+  assert.ok(candidates.length >= 2);
+  assert.equal(candidates[candidates.length - 1], 'utils_rs.node');
+  assert.throws(
+    () => loadNative(os.tmpdir(), 'nonexistent_test_crate_rs'),
+    (err) => err && err.code === 'MODULE_NOT_FOUND',
+  );
 });
 
 test('one-liner installers pass syntax checks and enforce SHA-256 verification', () => {

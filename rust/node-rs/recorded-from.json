@@ -1,10 +1,10 @@
 {
   "unit": "packages/shared/src/node/",
-  "files": 10,
-  "fingerprint": "3994e1cbc7adf627",
+  "files": 11,
+  "fingerprint": "c91a85531e95f2f0",
   "file_sha256": {
     "packages/shared/src/fs-resilience.mjs": "a7750185269d4273283f58bd6426ad7c587887fa66a5b67db68c1becfe050961",
-    "packages/shared/src/generated-version.mjs": "6b570ec61bdda6041d3168aee254b5eb2eab13e4c6a92d6dc3250310f441be0c",
+    "packages/shared/src/generated-version.mjs": "84fb079d29813ebdf275c16c817ec5a90368d81175e6be8c24e2e46b410a054f",
     "packages/shared/src/model-store.mjs": "df75628adf3bdf865b8c8d6a68ac2d8503acb4215f21f1393cfbb4199129f008",
     "packages/shared/src/node/config-sync.mjs": "85607b23212831c9c4b7dc5abdf67caf6b810524d94595b5768b1b8d13e7174a",
     "packages/shared/src/node/fs.mjs": "4249d211de39085645ec447e9a92e314ac4507dee95f6e1646dec9f774d6bf3d",
@@ -12,7 +12,8 @@
     "packages/shared/src/node/paths.mjs": "f06605850d89463afabb1296356c55a8fb558c82805db130e7de6bb0550010e2",
     "packages/shared/src/node/version.mjs": "ffd263873aa5c94a8c9269b023b4fe608cb91d476c6b1519fa5080c8f396d9f4",
     "packages/shared/src/providers.mjs": "0bebd2e16c53ece20ff690cadc6c718e6b49ff684b6a0b6be35fd75026580104",
-    "packages/shared/src/schema.mjs": "ed2a0821946af185fae5830f39bd03b01eab45a8d8703ed9bae96028b1fa35e0"
+    "packages/shared/src/schema.mjs": "ed2a0821946af185fae5830f39bd03b01eab45a8d8703ed9bae96028b1fa35e0",
+    "rust/load-native.cjs": "7a50e1baceda3ad800c095e530264a04aef2e36dc1f964d5aeb914c605650833"
   },
   "closure": 2,
   "loosened": {
@@ -30,11 +31,11 @@
     "LC_MESSAGES": null,
     "LANG": null
   },
-  "cases": 309,
-  "cases_hash": "cdad264934dabaa1",
+  "cases": 377,
+  "cases_hash": "aad2371861a90549",
   "coverage": {
-    "lines": 1303,
-    "reached": 622,
+    "lines": 1369,
+    "reached": 632,
     "files": [
       {
         "file": "packages/shared/src/fs-resilience.mjs",
@@ -51,8 +52,8 @@
       {
         "file": "packages/shared/src/node/config-sync.mjs",
         "lines": 144,
-        "reached": 50,
-        "missed": "56-68, 70-84, 86-109, 111-118, 120-135, 137, 139-142, 144-156"
+        "reached": 48,
+        "missed": "26-27, 56-68, 70-84, 86-109, 111-118, 120-135, 137, 139-142, 144-156"
       },
       {
         "file": "packages/shared/src/node/fs.mjs",
@@ -69,24 +70,30 @@
       {
         "file": "packages/shared/src/node/paths.mjs",
         "lines": 107,
-        "reached": 77,
-        "missed": "84-106, 109-115"
+        "reached": 72,
+        "missed": "35-39, 84-106, 109-115"
       },
       {
         "file": "packages/shared/src/providers.mjs",
-        "lines": 453,
-        "reached": 398,
-        "missed": "16-28, 416-426, 429-433, 436-438, 441-443, 446-465"
+        "lines": 447,
+        "reached": 392,
+        "missed": "10-22, 410-420, 423-427, 430-432, 435-437, 440-459"
       },
       {
         "file": "packages/shared/src/schema.mjs",
-        "lines": 161,
-        "reached": 15,
-        "missed": "11-12, 14-18, 21-32, 35-55, 58-73, 76-103, 106-117, 120-169"
+        "lines": 155,
+        "reached": 9,
+        "missed": "5-6, 8-12, 15-26, 29-49, 52-67, 70-97, 100-111, 114-163"
+      },
+      {
+        "file": "rust/load-native.cjs",
+        "lines": 78,
+        "reached": 29,
+        "missed": "6-35, 43-47, 64-73, 75-78"
       }
     ]
   },
-  "generated": 309,
+  "generated": 377,
   "dropped": 0,
   "inapplicable": 0,
   "explored": [],
@@ -99,7 +106,8 @@
     "packages/shared/src/node/model-store.mjs",
     "packages/shared/src/node/paths.mjs",
     "packages/shared/src/providers.mjs",
-    "packages/shared/src/schema.mjs"
+    "packages/shared/src/schema.mjs",
+    "rust/load-native.cjs"
   ],
   "runtime": {
     "program": "node",
@@ -114,11 +122,7 @@
   "invocation": {
     "args": [
       "record",
-      "rust/node-rs",
-      "--count",
-      "100",
-      "--inputs",
-      "rust/node-rs/inputs-extra.jsonl"
+      "rust/node-rs"
     ],
     "cwd": "../.."
   }

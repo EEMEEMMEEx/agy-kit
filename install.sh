@@ -103,6 +103,10 @@ main() {
     printf 'Error: Unable to resolve a release tag for %s.\n' "$repo" >&2
     exit 1
   fi
+  if ! printf '%s' "$tag" | grep -Eq '^v[0-9A-Za-z][0-9A-Za-z._+-]*$'; then
+    printf 'Error: Invalid release tag: %s\n' "$tag" >&2
+    exit 1
+  fi
 
   archive_name="agy-kit-$tag.tar.gz"
   base_url="https://github.com/$repo/releases/download/$tag"
@@ -145,6 +149,7 @@ main() {
     (cd "$install_dir" && npm ci --omit=dev --no-audit --no-fund) || printf '%s\n' 'Warning: npm ci --omit=dev failed; continuing with bundled runtime.' >&2
   fi
 
+  rm -rf "$tmp_dir"
   exec "$agy_runtime" "$install_dir/packages/cli/bin/agy-kit.mjs" "$agy_cmd" "$@"
 }
 

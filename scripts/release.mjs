@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { atomicWriteFileSync, getKitVersion, getRootDir } from '../packages/shared/src/index.mjs';
+import { ACTIVE_RUST_CRATES } from './build-rust-prebuilds.mjs';
 
 const OWNED_MANIFESTS = [
   'packages/shared/package.json',
@@ -58,6 +59,8 @@ const EXCLUDED_NAMES = new Set([
   '.DS_Store',
   'Thumbs.db',
   'coverage',
+  'scratch',
+  'backups',
 ]);
 
 export function sha256File(filePath) {
@@ -98,14 +101,85 @@ function createZip(stageParent, folderName, outFile) {
   }
 }
 
-export function packageReleaseArchives(rootDir = getRootDir(), outDirRel = 'dist/release') {
+function stageRustRuntime(rootDir, stageRoot, { requirePrebuilds = false } = {}) {
+  const rustSrcRoot = path.join(rootDir, 'rust');
+  const rustDstRoot = path.join(stageRoot, 'rust');
+  const loaderSrc = path.join(rustSrcRoot, 'load-native.cjs');
+  const bundledBinaries = [];
+
+  if (!fs.existsSync(loaderSrc)) {
+    if (requirePrebuilds) {
+      throw new Error(`Required Rust native loader not found: ${loaderSrc}`);
+    }
+    console.warn(`Warning: ${loaderSrc} not found; release archive will fall back to JS.`);
+    return { crates: [], binaries: bundledBinaries };
+  }
+
+  fs.mkdirSync(rustDstRoot, { recursive: true });
+  fs.copyFileSync(loaderSrc, path.join(rustDstRoot, 'load-native.cjs'));
+
+  const crates = [];
+  const missingPrebuildCrates = [];
+  for (const crate of ACTIVE_RUST_CRATES) {
+    const srcDir = path.join(rustSrcRoot, crate.dir);
+    const indexSrc = path.join(srcDir, 'index.cjs');
+    if (!fs.existsSync(indexSrc)) {
+      if (requirePrebuilds) {
+        throw new Error(`Required Rust bridge wrapper not found: ${indexSrc}`);
+      }
+      continue;
+    }
+
+    const dstDir = path.join(rustDstRoot, crate.dir);
+    fs.mkdirSync(dstDir, { recursive: true });
+    fs.copyFileSync(indexSrc, path.join(dstDir, 'index.cjs'));
+    crates.push(crate.dir);
+
+    const prefix = `${crate.lib}.`;
+    let crateBinCount = 0;
+    for (const entry of fs.readdirSync(srcDir)) {
+      if (!entry.startsWith(prefix) || !entry.endsWith('.node')) continue;
+      if (entry === `${crate.lib}.node`) continue;
+      const full = path.join(srcDir, entry);
+      if (fs.lstatSync(full).isFile()) {
+        fs.copyFileSync(full, path.join(dstDir, entry));
+        bundledBinaries.push(`${crate.dir}/${entry}`);
+        crateBinCount += 1;
+      }
+    }
+    if (crateBinCount === 0) {
+      missingPrebuildCrates.push(crate.dir);
+    }
+  }
+
+  if (missingPrebuildCrates.length > 0) {
+    const msg = `No prebuilt platform .node binaries found for crate(s): ${missingPrebuildCrates.join(', ')}`;
+    if (requirePrebuilds) {
+      throw new Error(msg);
+    }
+    console.warn(`Warning: ${msg}`);
+  }
+
+  return { crates, binaries: bundledBinaries.sort() };
+}
+
+export function packageReleaseArchives(
+  rootDir = getRootDir(),
+  outDirRel = 'dist/release',
+  { requirePrebuilds = false } = {},
+) {
   const check = checkVersionSync(rootDir);
   if (!check.ok) {
     throw new Error(`Version mismatch detected: ${JSON.stringify(check.mismatches)}`);
   }
   const version = check.version;
   const tag = `v${version}`;
-  const outDir = path.resolve(rootDir, outDirRel);
+  const resolvedRoot = path.resolve(rootDir);
+  const outDir = path.resolve(resolvedRoot, outDirRel);
+  const relFromOutToRoot = path.relative(outDir, resolvedRoot);
+  if (outDir === resolvedRoot || (!relFromOutToRoot.startsWith('..') && !path.isAbsolute(relFromOutToRoot))) {
+    throw new Error(`Refusing to clean unsafe release output directory: ${outDir}`);
+  }
   const stageParent = path.join(outDir, '_stage');
   const stageRoot = path.join(stageParent, 'agy-kit');
 
@@ -122,6 +196,16 @@ export function packageReleaseArchives(rootDir = getRootDir(), outDirRel = 'dist
     const src = path.join(rootDir, rel);
     if (fs.existsSync(src)) {
       copyFilteredRecursive(src, path.join(stageRoot, rel));
+    }
+  }
+  const nativePrebuilds = stageRustRuntime(rootDir, stageRoot, { requirePrebuilds });
+
+  if (process.platform !== 'win32') {
+    for (const execRel of ['install.sh', 'packages/cli/bin/agy-kit.mjs']) {
+      const stagedExec = path.join(stageRoot, execRel);
+      if (fs.existsSync(stagedExec)) {
+        fs.chmodSync(stagedExec, 0o755);
+      }
     }
   }
 
@@ -164,12 +248,13 @@ export function packageReleaseArchives(rootDir = getRootDir(), outDirRel = 'dist
       patcher: readPkgVersion('packages/patcher/package.json'),
       gateway: readPkgVersion('packages/gateway/package.json'),
     },
+    nativePrebuilds,
     assets,
   };
   const manifestPath = path.join(outDir, 'release-manifest.json');
   atomicWriteFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
-  return { outDir, version, tag, assets, checksumPath, manifestPath };
+  return { outDir, version, tag, assets, nativePrebuilds, checksumPath, manifestPath };
 }
 
 export function checkVersionSync(rootDir = getRootDir()) {
@@ -283,7 +368,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     const res = syncVersions();
     console.log(`Synced agy-kit v${res.version} (${res.updated.length} file(s) updated)`);
   } else if (args.has('--package')) {
-    const res = packageReleaseArchives();
+    const res = packageReleaseArchives(undefined, undefined, {
+      requirePrebuilds: args.has('--require-prebuilds'),
+    });
     console.log(`Packaged agy-kit ${res.tag} (${res.assets.length} asset(s) + SHA256SUMS.txt) -> ${res.outDir}`);
   } else if (args.has('--manifest')) {
     const check = checkVersionSync();
