@@ -1,0 +1,157 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/patcher/src/schemaValidator.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "schemavalidator-rs",
+  "exports": [
+    {
+      "name": "validateCandidate",
+      "file": "packages/patcher/src/schemaValidator.ts",
+      "line": 49,
+      "params": [
+        {
+          "name": "candidate",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "ValidationResult",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "validateGenerateContentResponse",
+      "file": "packages/patcher/src/schemaValidator.ts",
+      "line": 73,
+      "params": [
+        {
+          "name": "response",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "ValidationResult",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "validateCloudCodeEnvelope",
+      "file": "packages/patcher/src/schemaValidator.ts",
+      "line": 96,
+      "params": [
+        {
+          "name": "envelope",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "ValidationResult",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "validateCustomModel",
+      "file": "packages/patcher/src/schemaValidator.ts",
+      "line": 110,
+      "params": [
+        {
+          "name": "model",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "ValidationResult",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "validateCustomModels",
+      "file": "packages/patcher/src/schemaValidator.ts",
+      "line": 293,
+      "params": [
+        {
+          "name": "models",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "ValidationResult",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "validateGenerateContentRequest",
+      "file": "packages/patcher/src/schemaValidator.ts",
+      "line": 309,
+      "params": [
+        {
+          "name": "body",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "ValidationResult",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "validateOpenAiChunk",
+      "file": "packages/patcher/src/schemaValidator.ts",
+      "line": 332,
+      "params": [
+        {
+          "name": "chunk",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "ValidationResult",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "validateAnthropicEvent",
+      "file": "packages/patcher/src/schemaValidator.ts",
+      "line": 346,
+      "params": [
+        {
+          "name": "event",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "ValidationResult",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "end_state": "bindings"
+}

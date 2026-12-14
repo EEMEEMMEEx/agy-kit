@@ -1,3 +1,9 @@
+// >>> rust-anything: model-store-rs is on. `rust-anything disable ../../../rust/model-store-rs` removes this block.
+// @ts-ignore
+const __rustAnything_model_store_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_MODEL_STORE !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../../../rust/model-store-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
+// @ts-ignore
+if (__rustAnything_model_store_rs) { isMaskedSecret = __rustAnything_model_store_rs.isMaskedSecret; maskApiKey = __rustAnything_model_store_rs.maskApiKey; createCustomModelRecord = __rustAnything_model_store_rs.createCustomModelRecord; redactModelRecord = __rustAnything_model_store_rs.redactModelRecord; toPatcherModelEntry = __rustAnything_model_store_rs.toPatcherModelEntry; fromPatcherModelEntry = __rustAnything_model_store_rs.fromPatcherModelEntry; toPluginModelRecord = __rustAnything_model_store_rs.toPluginModelRecord; toPluginPublicModel = __rustAnything_model_store_rs.toPluginPublicModel; toGatewayProviderRoute = __rustAnything_model_store_rs.toGatewayProviderRoute }
+// <<< rust-anything: model-store-rs
 import { validateCustomModelRecord } from './schema.mjs';
 
 export const CUSTOM_MODEL_SCHEMA = 2;

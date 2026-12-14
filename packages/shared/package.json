@@ -1,6 +1,6 @@
 {
   "name": "@agy-kit/shared",
-  "version": "1.12.8",
+  "version": "1.12.20",
   "private": true,
   "type": "module",
   "main": "./dist/cjs/index.cjs",

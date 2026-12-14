@@ -1,0 +1,60 @@
+{"fn":"isMaskedSecret","args":[null]}
+{"fn":"isMaskedSecret","args":[123]}
+{"fn":"isMaskedSecret","args":[""]}
+{"fn":"isMaskedSecret","args":["   "]}
+{"fn":"isMaskedSecret","args":["__REDACTED__"]}
+{"fn":"isMaskedSecret","args":["  __REDACTED__  "]}
+{"fn":"isMaskedSecret","args":["[redacted]"]}
+{"fn":"isMaskedSecret","args":["********"]}
+{"fn":"isMaskedSecret","args":["***abc"]}
+{"fn":"isMaskedSecret","args":["****"]}
+{"fn":"isMaskedSecret","args":["sk-1...abcd"]}
+{"fn":"isMaskedSecret","args":["sk-real-secret-key"]}
+{"fn":"maskApiKey","args":[null]}
+{"fn":"maskApiKey","args":[123]}
+{"fn":"maskApiKey","args":[""]}
+{"fn":"maskApiKey","args":["   "]}
+{"fn":"maskApiKey","args":["sk-1...abcd"]}
+{"fn":"maskApiKey","args":["__REDACTED__"]}
+{"fn":"maskApiKey","args":["short123"]}
+{"fn":"maskApiKey","args":["a"]}
+{"fn":"maskApiKey","args":["sk-1234567890abcd"]}
+{"fn":"maskApiKey","args":["  sk-1234567890abcd  "]}
+{"fn":"maskApiKey","args":["abc😀defghij"]}
+{"fn":"maskApiKey","args":["abcdefgh😀ij"]}
+{"fn":"maskApiKey","args":["😀😀😀😀😀"]}
+{"fn":"createCustomModelRecord","args":[null]}
+{"fn":"createCustomModelRecord","args":[{}]}
+{"fn":"createCustomModelRecord","args":[{"id":"cm_1","name":"My Model","provider":"openai","apiFormat":"openai","apiUrl":"https://api.openai.com/v1/chat/completions","modelId":"gpt-4o"}]}
+{"fn":"createCustomModelRecord","args":[{"id":"cm_2","name":"My Model","displayName":"Custom Display","description":"Desc","provider":"openai","apiFormat":"anthropic","apiUrl":"https://api.openai.com/v1","modelId":"gpt-4o","apiKey":"sk-1234567890","enabled":false,"customHeaders":{"X-Org":"acme"},"capabilities":{"vision":true},"extensions":{"foo":"bar"},"updatedAt":"2026-12-09T00:00:00.000Z"}]}
+{"fn":"createCustomModelRecord","args":[{"id":"cm_3","name":"My Model","description":"","provider":"openai","apiFormat":"openai","apiUrl":"https://api.openai.com/v1","modelId":"gpt-4o","apiKey":123,"capabilities":{"roles":["a"],"extra":1},"extensions":null,"updatedAt":"2026-12-09T00:00:00.000Z"}]}
+{"fn":"redactModelRecord","args":[null]}
+{"fn":"redactModelRecord","args":["str"]}
+{"fn":"redactModelRecord","args":[{"id":"m1","apiKey":"sk-super-secret-9999"},null]}
+{"fn":"redactModelRecord","args":[{"id":"m1","name":"Test","apiKey":"sk-super-secret-9999","customHeaders":{"X-Auth":"Bearer xyz","X-Two":"val"},"googleAccounts":[null,"bad",{"id":"g1","email":"a@b.c","accessToken":"tok-1","refreshToken":"ref-1","clientSecret":"sec-1"},{"id":"g2","accessToken":""}],"extensions":{"keep":1,"googleAccounts":[null,{"accessToken":"t2","refreshToken":"","clientSecret":"s2"}]}}]}
+{"fn":"redactModelRecord","args":[{"id":"m1","apiKey":"sk-super-secret-9999","customHeaders":{"X-Auth":"Bearer xyz"},"googleAccounts":[{"accessToken":"tok-1"}]},{"placeholder":"********"}]}
+{"fn":"redactModelRecord","args":[{"id":"m1","apiKey":"none","customHeaders":["not-obj"],"extensions":{"googleAccounts":[{"accessToken":"t2"}]}},{"redactHeaders":false,"redactGoogleAccounts":false}]}
+{"fn":"redactModelRecord","args":[{"id":"m1","apiKey":"","customHeaders":null,"extensions":null}]}
+{"fn":"redactModelRecord","args":[{"id":"m1","apiKey":"abc😀defghij"}]}
+{"fn":"toPatcherModelEntry","args":[null]}
+{"fn":"toPatcherModelEntry","args":[{"name":"gpt-4o","modelId":"models/gpt-4o","displayName":"GPT-4o","description":"Primary","provider":"openai","apiFormat":"openai","apiUrl":"https://api.openai.com/v1","apiKey":"sk-123","enabled":false,"customHeaders":{"X-A":"1"},"capabilities":{"roles":["orch"]},"extensions":{"patcherName":"models/custom-gpt4o","googleAccounts":[{"id":"g1"}],"patcherFields":{"supportsVision":true,"name":"ignored"}},"updatedAt":"2026-12-09T00:00:00.000Z"}]}
+{"fn":"toPatcherModelEntry","args":[{"name":"models/direct","provider":"openai","apiUrl":"https://api.openai.com/v1","description":123}]}
+{"fn":"toPatcherModelEntry","args":[{"externalModelName":"models/ext-only","provider":"openai","apiUrl":"https://api.openai.com/v1","description":""}]}
+{"fn":"toPatcherModelEntry","args":[{"name":"plain-name","provider":"openai","apiUrl":"https://api.openai.com/v1"}]}
+{"fn":"fromPatcherModelEntry","args":[null]}
+{"fn":"fromPatcherModelEntry","args":["str"]}
+{"fn":"fromPatcherModelEntry","args":[{"name":"models/custom-gpt4o","externalModelName":"gpt-4o","displayName":"GPT-4o Custom","description":"Primary","provider":"openai","apiFormat":"openai","apiUrl":"https://api.openai.com/v1/chat/completions","apiKey":"sk-test-1234567890","enabled":true,"customHeaders":{"X-Org":"acme"},"nativeRoles":["orchestrator"],"googleAccounts":[{"id":"g1"}],"supportsVision":true,"fallbackModels":["models/f1"],"updatedAt":"2026-12-09T00:00:00.000Z"}]}
+{"fn":"fromPatcherModelEntry","args":[{"name":"models/only-name","apiUrl":"https://api.openai.com/v1","enabled":false}]}
+{"fn":"fromPatcherModelEntry","args":[{"externalModelName":"ext-id","apiUrl":"https://api.openai.com/v1","nativeRoles":"not-arr","googleAccounts":"not-arr"}]}
+{"fn":"fromPatcherModelEntry","args":[{"id":"explicit-id","externalModelName":"m1","apiUrl":"not-a-url"}]}
+{"fn":"toPluginModelRecord","args":[null]}
+{"fn":"toPluginModelRecord","args":[{"id":"m1","name":"N","displayName":"DN","provider":"openai","apiFormat":"anthropic","apiUrl":"https://a.test","apiKey":"sk-1","modelId":"gpt-4o","capabilities":{"roles":["a"]}}]}
+{"fn":"toPluginModelRecord","args":[{"id":"m1","name":"N","provider":"openai","apiUrl":"https://a.test","modelId":"gpt-4o"}]}
+{"fn":"toPluginPublicModel","args":[null]}
+{"fn":"toPluginPublicModel","args":[{"id":"m1","name":"N","provider":"openai","apiFormat":"anthropic","apiUrl":"https://a.test","modelId":"gpt-4o","apiKey":"sk-1234567890","enabled":false,"updatedAt":"2026-12-09T00:00:00.000Z"}]}
+{"fn":"toPluginPublicModel","args":[{"id":"m1","name":"N","provider":"openai","apiUrl":"https://a.test","modelId":"gpt-4o"}]}
+{"fn":"toGatewayProviderRoute","args":[null]}
+{"fn":"toGatewayProviderRoute","args":[{"provider":"openai","modelId":"gpt-4o","apiUrl":"https://a.test"},null]}
+{"fn":"toGatewayProviderRoute","args":[{"provider":"openai","modelId":"gpt-4o","apiFormat":"anthropic","apiUrl":"https://a.test","apiKey":"sk-123"}]}
+{"fn":"toGatewayProviderRoute","args":[{"provider":"openai","modelId":"gpt-4o","apiUrl":"https://a.test","apiKey":"sk-123"},{"includeApiKey":true}]}
+{"fn":"toGatewayProviderRoute","args":[{"provider":"openai","modelId":"gpt-4o","apiUrl":"https://a.test","apiKey":""},{"includeApiKey":true}]}

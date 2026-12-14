@@ -1,0 +1,61 @@
+{
+  "unit": "packages/patcher/src/modelIdentity.ts",
+  "files": 4,
+  "fingerprint": "f2e74710fc97bd84",
+  "file_sha256": {
+    "packages/patcher/dist/modelIdentity.js": "aec32886c63ae024eb71e78af2ed74731d5489e4daa5be719a33f41e079f8b16",
+    "packages/patcher/dist/proxy/modelCatalog.js": "ffc0ac7b569732a186de2508e0884fd07d3d17cdcfc8790a171419f34c6ab5db",
+    "packages/patcher/src/modelIdentity.ts": "7d46ba719b484d7172645062e36219e3741a0350cecc1a22c37a69a24173ed20",
+    "packages/patcher/src/proxy/modelCatalog.ts": "4848da8ed7dc0ca0eb996fa35167470c3358fd5248d22242cc5fa153d8cdba89"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 133,
+  "cases_hash": "6b01761134f25ea0",
+  "generated": 133,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/patcher/dist/modelIdentity.js",
+    "packages/patcher/dist/proxy/modelCatalog.js"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v26.12.1",
+    "v8": "14.6.202.34-node.40",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/modelidentity-rs",
+      "--module",
+      "packages/patcher/dist/modelIdentity.js",
+      "--count",
+      "100",
+      "--inputs",
+      "rust/modelidentity-rs/inputs-extra.jsonl"
+    ],
+    "cwd": "../.."
+  }
+}

@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -38,9 +38,10 @@ for (const [out, file] of Object.entries(entries)) {
     external: isNode ? ['node:*'] : [],
     logLevel: 'warning',
   });
+  const cjsOut = join(dist, 'cjs', `${out}.cjs`);
   await build({
     entryPoints: [join(src, file)],
-    outfile: join(dist, 'cjs', `${out}.cjs`),
+    outfile: cjsOut,
     bundle: true,
     format: 'cjs',
     platform: 'node',
@@ -49,6 +50,18 @@ for (const [out, file] of Object.entries(entries)) {
     define: { 'import.meta.url': '__filename' },
     logLevel: 'warning',
   });
+
+  // The bridge blocks use a path relative to their source file. Bundling moves them
+  // deeper (and turns `import.meta.dirname` into an empty CJS shim), so repoint every
+  // Rust module path at the repository root and restore a real dirname in CJS.
+  const ups = '../'.repeat(4 + (out.startsWith('node/') ? 1 : 0));
+  for (const target of [join(dist, 'esm', `${out}.mjs`), cjsOut]) {
+    const text = readFileSync(target, 'utf8');
+    const fixed = text
+      .replace(/(?:\.\.\/)+rust\//g, `${ups}rust/`)
+      .replace(/\bimport_meta\d*\.dirname\b/g, '__dirname');
+    if (fixed !== text) writeFileSync(target, fixed);
+  }
 }
 
 cpSync(join(root, 'types'), join(dist, 'types'), { recursive: true });

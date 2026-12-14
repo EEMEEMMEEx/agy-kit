@@ -1,0 +1,230 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/shared/src/node/",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "node-rs",
+  "exports": [
+    {
+      "name": "kitConfigPath",
+      "file": "packages/shared/src/node/config-sync.mjs",
+      "line": 24,
+      "params": [
+        {
+          "name": "options",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "readKitConfig",
+      "file": "packages/shared/src/node/config-sync.mjs",
+      "line": 28,
+      "params": [
+        {
+          "name": "options",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "writeKitConfig",
+      "file": "packages/shared/src/node/config-sync.mjs",
+      "line": 38,
+      "params": [
+        {
+          "name": "config",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "options",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "resolveAbsoluteEnvPath",
+      "file": "packages/shared/src/node/paths.mjs",
+      "line": 12,
+      "params": [
+        {
+          "name": "rawValue",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "fallback",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "platform",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "devToolsPortFile",
+      "file": "packages/shared/src/node/paths.mjs",
+      "line": 36,
+      "params": [
+        {
+          "name": "options",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "kitPaths",
+      "file": "packages/shared/src/node/paths.mjs",
+      "line": 50,
+      "params": [
+        {
+          "name": "options",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "legacyPowertoolsPaths",
+      "file": "packages/shared/src/node/paths.mjs",
+      "line": 65,
+      "params": [
+        {
+          "name": "options",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "normalizeNativePath",
+      "file": "packages/shared/src/node/paths.mjs",
+      "line": 111,
+      "params": [
+        {
+          "name": "p",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "getRootDir",
+      "file": "packages/shared/src/node/version.mjs",
+      "line": 32,
+      "reason": "derives its result from the module's location on disk: the recording would hold this machine's path"
+    },
+    {
+      "name": "getKitVersion",
+      "file": "packages/shared/src/node/version.mjs",
+      "line": 36,
+      "reason": "reads the repository's package.json: the recording would hold this machine's version"
+    },
+    {
+      "name": "createFileModelStore",
+      "file": "packages/shared/src/node/model-store.mjs",
+      "line": 25,
+      "reason": "returns an object whose methods cannot cross the napi bridge"
+    },
+    {
+      "name": "syncKitConfigToTargets",
+      "file": "packages/shared/src/node/config-sync.mjs",
+      "line": 49,
+      "reason": "reads the environment (`process.env`): the recording would hold this machine's value"
+    },
+    {
+      "name": "antigravityUserDataDir",
+      "file": "packages/shared/src/node/paths.mjs",
+      "line": 19,
+      "reason": "reads the environment (`process.env`): the recording would hold this machine's value"
+    },
+    {
+      "name": "geminiRootDir",
+      "file": "packages/shared/src/node/paths.mjs",
+      "line": 41,
+      "reason": "reads the environment (`os.homedir`): the recording would hold this machine's value"
+    },
+    {
+      "name": "appDataDir",
+      "file": "packages/shared/src/node/paths.mjs",
+      "line": 45,
+      "reason": "reads the environment (`process.env`): the recording would hold this machine's value"
+    },
+    {
+      "name": "patcherStateHome",
+      "file": "packages/shared/src/node/paths.mjs",
+      "line": 77,
+      "reason": "reads the environment (`process.env`): the recording would hold this machine's value"
+    },
+    {
+      "name": "gatewayDataDir",
+      "file": "packages/shared/src/node/paths.mjs",
+      "line": 102,
+      "reason": "reads the environment (`process.env`): the recording would hold this machine's value"
+    }
+  ],
+  "end_state": "bindings"
+}

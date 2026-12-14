@@ -1,0 +1,2 @@
+{"fn":"renderDesignTokensCss","args":[],"from":{"source":"tests","file":"D:/APP/agy-kit/packages/shared/tests/shared.test.mjs","line":101}}
+{"fn":"renderDesignTokensCss","args":[{"prefix":"kit-shared","defaultScheme":"light","selectorLight":":root","selectorDark":"@media (prefers-color-scheme: dark)"}],"from":{"source":"tests","file":"D:/APP/agy-kit/packages/shared/tests/shared.test.mjs","line":107}}

@@ -1,0 +1,27 @@
+{"fn":"renderDesignTokensCss","args":[{"defaultScheme":"light"}]}
+{"fn":"renderDesignTokensCss","args":[{"defaultScheme":"light","selectorDark":".dark"}]}
+{"fn":"renderDesignTokensCss","args":[{"defaultScheme":"light","selectorDark":"@media (prefers-color-scheme: dark)"}]}
+{"fn":"renderDesignTokensCss","args":[{"defaultScheme":"light","selectorDark":""}]}
+{"fn":"renderDesignTokensCss","args":[{"selectorLight":""}]}
+{"fn":"renderDesignTokensCss","args":[{"selectorDark":""}]}
+{"fn":"renderDesignTokensCss","args":[{"includeSelectPopup":false}]}
+{"fn":"renderDesignTokensCss","args":[{"includeSelectPopup":null}]}
+{"fn":"renderDesignTokensCss","args":[{"includeSelectPopup":0}]}
+{"fn":"renderDesignTokensCss","args":[{"includeSelectPopup":""}]}
+{"fn":"renderDesignTokensCss","args":[{"includeSelectPopup":[]}]}
+{"fn":"renderDesignTokensCss","args":[{"includeSelectPopup":{}}]}
+{"fn":"renderDesignTokensCss","args":[{"prefix":"My-Prefix"}]}
+{"fn":"renderDesignTokensCss","args":[{"prefix":""}]}
+{"fn":"renderDesignTokensCss","args":[{"prefix":123}]}
+{"fn":"renderDesignTokensCss","args":[{"defaultScheme":null}]}
+{"fn":"renderDesignTokensCss","args":[{"defaultScheme":"LIGHT"}]}
+{"fn":"renderDesignTokensCss","args":[{"defaultScheme":{"$undefined":true}}]}
+{"fn":"renderDesignTokensCss","args":[{"selectorDark":{"$undefined":true},"selectorLight":{"$undefined":true}}]}
+{"fn":"renderDesignTokensCss","args":[{"prefix":{"$undefined":true}}]}
+{"fn":"renderDesignTokensCss","args":[{"selectorDark":123}]}
+{"fn":"renderDesignTokensCss","args":[{"selectorLight":123}]}
+{"fn":"renderDesignTokensCss","args":[{"defaultScheme":"light","selectorLight":123}]}
+{"fn":"renderDesignTokensCss","args":[{"selectorDark":{"$num":"NaN"}}]}
+{"fn":"renderDesignTokensCss","args":[{"prefix":{"$num":"NaN"}}]}
+{"fn":"renderDesignTokensCss","args":[{"includeSelectPopup":{"$num":"NaN"}}]}
+{"fn":"renderDesignTokensCss","args":[{"defaultScheme":"light","selectorDark":"@media dark","selectorLight":":root","includeSelectPopup":true,"prefix":"x"}]}

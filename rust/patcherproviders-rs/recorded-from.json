@@ -1,0 +1,75 @@
+{
+  "unit": "packages/patcher/src/providers.ts",
+  "files": 6,
+  "fingerprint": "1193f3bf195d413e",
+  "file_sha256": {
+    "packages/patcher/dist/providers.js": "6a72512059f6eeb6ec03a53bb2950fd10fc0d537ff645a5029ded241acbe348c",
+    "packages/patcher/dist/shared.js": "58ce2ff8d8c05bf36b3bb11842f9b0d8878a78350ce5a9d177446fb9ea4882eb",
+    "packages/patcher/src/providers.ts": "39a1c0769e27660c4fa6082940d7a71cf7707e0b621e02de9b1687f582e03113",
+    "packages/shared/src/generated-version.mjs": "552d4020225f2144c5cd703ee2990a855e456bb633cd5fe77ae754ec94a7c16c",
+    "packages/shared/src/providers.mjs": "0bebd2e16c53ece20ff690cadc6c718e6b49ff684b6a0b6be35fd75026580104",
+    "packages/shared/src/version.mjs": "24764092c05d0181a0ff220178e841eab276dc1f011604203c63336709a4f820"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 894,
+  "cases_hash": "93d01e6d29db9f39",
+  "coverage": {
+    "lines": 1828,
+    "reached": 797,
+    "files": [
+      {
+        "file": "packages/patcher/dist/shared.js",
+        "lines": 1828,
+        "reached": 797,
+        "missed": "125, 131, 136-151, 167-172, 176-271, 288-290, 292-383, 399-403, 406-445, 459-460, 570-624, 638-639, 655-660, 674-678, 686-698, 1079-1119, 1133-1140, 1143-1295, 1309-1318, 1339-1503, 1516-1627, 1641-1771, 1774-1841"
+      }
+    ]
+  },
+  "generated": 894,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/patcher/dist/providers.js",
+    "packages/patcher/dist/shared.js"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v26.12.1",
+    "v8": "14.6.202.34-node.40",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/patcherproviders-rs",
+      "--module",
+      "packages/patcher/dist/providers.js",
+      "--count",
+      "100",
+      "--inputs",
+      "rust/patcherproviders-rs/inputs-extra.jsonl"
+    ],
+    "cwd": "../.."
+  }
+}

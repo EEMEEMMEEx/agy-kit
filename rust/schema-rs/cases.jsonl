@@ -1,0 +1,206 @@
+{"fn":"isSafeKey","args":[0],"ok":false,"post":true}
+{"fn":"isSafeKey","args":[{"a":"b"}],"ok":false,"post":true}
+{"fn":"isSafeKey","args":[null],"ok":false,"post":true}
+{"fn":"isSafeKey","args":[["a",1]],"ok":false,"post":true}
+{"fn":"isSafeKey","args":["x"],"ok":true,"post":true}
+{"fn":"isSafeKey","args":[{}],"ok":false,"post":true}
+{"fn":"isSafeKey","args":[true],"ok":false,"post":true}
+{"fn":"isSafeKey","args":[{"a":{"b":"c"}}],"ok":false,"post":true}
+{"fn":"isSafeKey","args":[[]],"ok":false,"post":true}
+{"fn":"isSafeKey","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":false,"post":true}
+{"fn":"isSafeKey","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":false,"post":true}
+{"fn":"isSafeKey","args":[[3,1,2]],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[true,{"$undefined":true}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[0,{"a":"b"}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[[],{}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[0,{"a":{"b":"c"}}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":["x",["a",1]],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[0,null],"error":"Cannot read properties of null (reading 'recursive')","error_type":"TypeError","post":true}
+{"fn":"hasUnsafeKey","args":[["a",1],{}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[[]],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[null],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[{"a":"b"},true],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[{"a":"b"},{"$undefined":true}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[null,{"$undefined":true}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[{},true],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[{"a":{"b":"c"}},true],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[{"a":"b"},0],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[{"a":{"b":"c"}},0],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[{"a":"b"},"x"],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[{"a":{"b":"c"}},{"$undefined":true}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[true,["a",1]],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[null,0],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[true,null],"error":"Cannot read properties of null (reading 'recursive')","error_type":"TypeError","post":true}
+{"fn":"hasUnsafeKey","args":[0],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[true,{"a":"b"}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[0,true],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[true,true],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[["a",1],["a",1]],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":["x"],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[0,{}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[[],["a",1]],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[true,{"a":{"b":"c"}}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[{"a":{"b":"c"}},[]],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[{"a":{"b":"c"}},{}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[0,{"$undefined":true}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[["a",1],0],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[{"a":"b"},null],"error":"Cannot read properties of null (reading 'recursive')","error_type":"TypeError","post":true}
+{"fn":"hasUnsafeKey","args":[[],0],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[null,["a",1]],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[{"a":"b"},{"a":"b"}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[{"a":{"b":"c"}},{"a":{"b":"c"}}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[{},{"$undefined":true}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},{"$undefined":true}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},{"$undefined":true}],"ok":false,"post":true}
+{"fn":"hasUnsafeKey","args":[[3,1,2],{"$undefined":true}],"ok":false,"post":true}
+{"fn":"validateHttpUrl","args":[{},0],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[0,["a",1]],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[{"a":"b"},[]],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[0,{"$undefined":true}],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[{"a":{"b":"c"}},null],"error":"Cannot read properties of null (reading 'allowLocal')","error_type":"TypeError","post":true}
+{"fn":"validateHttpUrl","args":[0,{"a":"b"}],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[true,{"a":{"b":"c"}}],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":["x","x"],"ok":{"ok":false,"code":"invalid","errors":["Invalid URL: Invalid URL"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[true,0],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[0,"x"],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[["a",1],{"$undefined":true}],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[{"a":"b"},0],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[null,{}],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[0],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[null,"x"],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[[],0],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[true,["a",1]],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":["x",{"$undefined":true}],"ok":{"ok":false,"code":"invalid","errors":["Invalid URL: Invalid URL"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":["x",null],"error":"Cannot read properties of null (reading 'allowLocal')","error_type":"TypeError","post":true}
+{"fn":"validateHttpUrl","args":[{"a":{"b":"c"}},{"$undefined":true}],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[[],null],"error":"Cannot read properties of null (reading 'allowLocal')","error_type":"TypeError","post":true}
+{"fn":"validateHttpUrl","args":[null,{"a":"b"}],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[null,0],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[["a",1]],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[0,0],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[["a",1],0],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[[]],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[true,"x"],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[{},["a",1]],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":["x",{"a":{"b":"c"}}],"ok":{"ok":false,"code":"invalid","errors":["Invalid URL: Invalid URL"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[true,{"a":"b"}],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[[],["a",1]],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[0,true],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[["a",1],["a",1]],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":["x"],"ok":{"ok":false,"code":"invalid","errors":["Invalid URL: Invalid URL"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[{},{}],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[[],"x"],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[true,{"$undefined":true}],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[{}],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[[],[]],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},0],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},0],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateHttpUrl","args":[[3,1,2],0],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true}
+{"fn":"validateProviderConfig","args":[{}],"ok":{"ok":false,"errors":["id is required","endpoint: URL is required"],"value":{"id":"","name":"","apiFormat":"openai","baseUrl":"","chatEndpoint":""}},"post":true}
+{"fn":"validateProviderConfig","args":[{"a":{"b":"c"}}],"ok":{"ok":false,"errors":["id is required","endpoint: URL is required"],"value":{"id":"","name":"","apiFormat":"openai","baseUrl":"","chatEndpoint":""}},"post":true}
+{"fn":"validateProviderConfig","args":[["a",1]],"ok":{"ok":false,"errors":["Provider config must be an object"],"value":null},"post":true}
+{"fn":"validateProviderConfig","args":[null],"ok":{"ok":false,"errors":["Provider config must be an object"],"value":null},"post":true}
+{"fn":"validateProviderConfig","args":[true],"ok":{"ok":false,"errors":["Provider config must be an object"],"value":null},"post":true}
+{"fn":"validateProviderConfig","args":[0],"ok":{"ok":false,"errors":["Provider config must be an object"],"value":null},"post":true}
+{"fn":"validateProviderConfig","args":[[]],"ok":{"ok":false,"errors":["Provider config must be an object"],"value":null},"post":true}
+{"fn":"validateProviderConfig","args":[{"a":"b"}],"ok":{"ok":false,"errors":["id is required","endpoint: URL is required"],"value":{"id":"","name":"","apiFormat":"openai","baseUrl":"","chatEndpoint":""}},"post":true}
+{"fn":"validateProviderConfig","args":["x"],"ok":{"ok":false,"errors":["Provider config must be an object"],"value":null},"post":true}
+{"fn":"validateProviderConfig","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":{"ok":false,"errors":["id is required","endpoint: URL is required"],"value":{"id":"","name":"","apiFormat":"openai","baseUrl":"","chatEndpoint":""}},"post":true}
+{"fn":"validateProviderConfig","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":{"ok":false,"errors":["id is required","endpoint: URL is required"],"value":{"id":"","name":"","apiFormat":"openai","baseUrl":"","chatEndpoint":""}},"post":true}
+{"fn":"validateProviderConfig","args":[[3,1,2]],"ok":{"ok":false,"errors":["Provider config must be an object"],"value":null},"post":true}
+{"fn":"validateCustomModelRecord","args":[{"a":{"b":"c"}}],"ok":{"ok":false,"errors":["id is required","provider is required","modelId is required","apiUrl: URL is required"],"value":{"id":"","name":"","provider":"","apiFormat":"openai","apiUrl":"","modelId":"","enabled":true,"customHeaders":{}}},"post":true}
+{"fn":"validateCustomModelRecord","args":["x"],"ok":{"ok":false,"errors":["Model record must be an object"],"value":null},"post":true}
+{"fn":"validateCustomModelRecord","args":[{}],"ok":{"ok":false,"errors":["id is required","provider is required","modelId is required","apiUrl: URL is required"],"value":{"id":"","name":"","provider":"","apiFormat":"openai","apiUrl":"","modelId":"","enabled":true,"customHeaders":{}}},"post":true}
+{"fn":"validateCustomModelRecord","args":[[]],"ok":{"ok":false,"errors":["Model record must be an object"],"value":null},"post":true}
+{"fn":"validateCustomModelRecord","args":[true],"ok":{"ok":false,"errors":["Model record must be an object"],"value":null},"post":true}
+{"fn":"validateCustomModelRecord","args":[["a",1]],"ok":{"ok":false,"errors":["Model record must be an object"],"value":null},"post":true}
+{"fn":"validateCustomModelRecord","args":[{"a":"b"}],"ok":{"ok":false,"errors":["id is required","provider is required","modelId is required","apiUrl: URL is required"],"value":{"id":"","name":"","provider":"","apiFormat":"openai","apiUrl":"","modelId":"","enabled":true,"customHeaders":{}}},"post":true}
+{"fn":"validateCustomModelRecord","args":[null],"ok":{"ok":false,"errors":["Model record must be an object"],"value":null},"post":true}
+{"fn":"validateCustomModelRecord","args":[0],"ok":{"ok":false,"errors":["Model record must be an object"],"value":null},"post":true}
+{"fn":"validateCustomModelRecord","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":{"ok":false,"errors":["id is required","provider is required","modelId is required","apiUrl: URL is required"],"value":{"id":"","name":"","provider":"","apiFormat":"openai","apiUrl":"","modelId":"","enabled":true,"customHeaders":{}}},"post":true}
+{"fn":"validateCustomModelRecord","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":{"ok":false,"errors":["id is required","provider is required","modelId is required","apiUrl: URL is required"],"value":{"id":"","name":"","provider":"","apiFormat":"openai","apiUrl":"","modelId":"","enabled":true,"customHeaders":{}}},"post":true}
+{"fn":"validateCustomModelRecord","args":[[3,1,2]],"ok":{"ok":false,"errors":["Model record must be an object"],"value":null},"post":true}
+{"fn":"validateKitConfig","args":[true],"ok":{"ok":false,"errors":["Kit config must be an object"],"value":null},"post":true}
+{"fn":"validateKitConfig","args":[0],"ok":{"ok":false,"errors":["Kit config must be an object"],"value":null},"post":true}
+{"fn":"validateKitConfig","args":[{"a":"b"}],"ok":{"ok":true,"errors":[],"value":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"validateKitConfig","args":["x"],"ok":{"ok":false,"errors":["Kit config must be an object"],"value":null},"post":true}
+{"fn":"validateKitConfig","args":[{"a":{"b":"c"}}],"ok":{"ok":true,"errors":[],"value":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"validateKitConfig","args":[{}],"ok":{"ok":true,"errors":[],"value":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"validateKitConfig","args":[[]],"ok":{"ok":false,"errors":["Kit config must be an object"],"value":null},"post":true}
+{"fn":"validateKitConfig","args":[null],"ok":{"ok":false,"errors":["Kit config must be an object"],"value":null},"post":true}
+{"fn":"validateKitConfig","args":[["a",1]],"ok":{"ok":false,"errors":["Kit config must be an object"],"value":null},"post":true}
+{"fn":"validateKitConfig","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":{"ok":true,"errors":[],"value":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"validateKitConfig","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":{"ok":true,"errors":[],"value":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"validateKitConfig","args":[[3,1,2]],"ok":{"ok":false,"errors":["Kit config must be an object"],"value":null},"post":true}
+{"fn":"validateGatewayModelsMap","args":["x"],"ok":{"ok":false,"errors":["Model configuration must be an object"],"value":null},"post":true}
+{"fn":"validateGatewayModelsMap","args":[0],"ok":{"ok":false,"errors":["Model configuration must be an object"],"value":null},"post":true}
+{"fn":"validateGatewayModelsMap","args":[{}],"ok":{"ok":true,"errors":[],"value":{}},"post":true}
+{"fn":"validateGatewayModelsMap","args":[null],"ok":{"ok":false,"errors":["Model configuration must be an object"],"value":null},"post":true}
+{"fn":"validateGatewayModelsMap","args":[true],"ok":{"ok":false,"errors":["Model configuration must be an object"],"value":null},"post":true}
+{"fn":"validateGatewayModelsMap","args":[[]],"ok":{"ok":false,"errors":["Model configuration must be an object"],"value":null},"post":true}
+{"fn":"validateGatewayModelsMap","args":[{"a":"b"}],"ok":{"ok":true,"errors":[],"value":{"a":"b"}},"post":true}
+{"fn":"validateGatewayModelsMap","args":[["a",1]],"ok":{"ok":false,"errors":["Model configuration must be an object"],"value":null},"post":true}
+{"fn":"validateGatewayModelsMap","args":[{"a":{"b":"c"}}],"ok":{"ok":true,"errors":[],"value":{"a":{"b":"c"}}},"post":true}
+{"fn":"validateGatewayModelsMap","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":{"ok":true,"errors":[],"value":{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}},"post":true}
+{"fn":"validateGatewayModelsMap","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":{"ok":true,"errors":[],"value":{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}},"post":true}
+{"fn":"validateGatewayModelsMap","args":[[3,1,2]],"ok":{"ok":false,"errors":["Model configuration must be an object"],"value":null},"post":true}
+{"fn":"isSafeKey","args":["ok"],"ok":true,"post":true,"from":{"source":"inputs","line":1,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"isSafeKey","args":[""],"ok":false,"post":true,"from":{"source":"inputs","line":2,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"isSafeKey","args":["__proto__"],"ok":false,"post":true,"from":{"source":"inputs","line":3,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"isSafeKey","args":["constructor"],"ok":false,"post":true,"from":{"source":"inputs","line":4,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"isSafeKey","args":["prototype"],"ok":false,"post":true,"from":{"source":"inputs","line":5,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"isSafeKey","args":[1],"ok":false,"post":true,"from":{"source":"inputs","line":6,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"isSafeKey","args":[null],"ok":false,"post":true,"from":{"source":"inputs","line":7,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"hasUnsafeKey","args":[{}],"ok":false,"post":true,"from":{"source":"inputs","line":8,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"hasUnsafeKey","args":[{"a":1}],"ok":false,"post":true,"from":{"source":"inputs","line":9,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"hasUnsafeKey","args":[{"__proto__":1}],"ok":true,"post":true,"from":{"source":"inputs","line":10,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"hasUnsafeKey","args":[{"a":{"constructor":1}}],"ok":false,"post":true,"from":{"source":"inputs","line":11,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"hasUnsafeKey","args":[{"a":{"constructor":1}},{"recursive":true}],"ok":true,"post":true,"from":{"source":"inputs","line":12,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"hasUnsafeKey","args":[[{"prototype":1}]],"ok":false,"post":true,"from":{"source":"inputs","line":13,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"hasUnsafeKey","args":[[{"prototype":1}],{"recursive":true}],"ok":true,"post":true,"from":{"source":"inputs","line":14,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"hasUnsafeKey","args":[null,{"recursive":true}],"ok":false,"post":true,"from":{"source":"inputs","line":15,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateHttpUrl","args":["http://EXAMPLE.com:80/a/../b?q=1#f"],"ok":{"ok":true,"code":null,"errors":[],"value":"http://example.com/b?q=1#f"},"post":true,"from":{"source":"inputs","line":16,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateHttpUrl","args":["https://user:pass@example.com/x"],"ok":{"ok":false,"code":"embedded-credentials","errors":["URL must not embed credentials"],"value":null},"post":true,"from":{"source":"inputs","line":17,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateHttpUrl","args":["https://user:pass@example.com/x",{"allowEmbeddedCredentials":true}],"ok":{"ok":true,"code":null,"errors":[],"value":"https://user:pass@example.com/x"},"post":true,"from":{"source":"inputs","line":18,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateHttpUrl","args":["ftp://example.com"],"ok":{"ok":false,"code":"protocol","errors":["URL must use http or https"],"value":null},"post":true,"from":{"source":"inputs","line":19,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateHttpUrl","args":["not a url"],"ok":{"ok":false,"code":"invalid","errors":["Invalid URL: Invalid URL"],"value":null},"post":true,"from":{"source":"inputs","line":20,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateHttpUrl","args":["http://[::1]:8080/"],"ok":{"ok":true,"code":null,"errors":[],"value":"http://[::1]:8080/"},"post":true,"from":{"source":"inputs","line":21,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateHttpUrl","args":["http://127.0.0.1",{"allowLocal":false}],"ok":{"ok":false,"code":"local-disallowed","errors":["Local URLs are not allowed"],"value":null},"post":true,"from":{"source":"inputs","line":22,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateHttpUrl","args":["HTTP://LOCALHOST",{"allowLocal":false}],"ok":{"ok":false,"code":"local-disallowed","errors":["Local URLs are not allowed"],"value":null},"post":true,"from":{"source":"inputs","line":23,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateHttpUrl","args":["http://0.0.0.0",{"allowLocal":false}],"ok":{"ok":false,"code":"local-disallowed","errors":["Local URLs are not allowed"],"value":null},"post":true,"from":{"source":"inputs","line":24,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateHttpUrl","args":["https://example.com/%zz"],"ok":{"ok":true,"code":null,"errors":[],"value":"https://example.com/%zz"},"post":true,"from":{"source":"inputs","line":25,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateHttpUrl","args":[""],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true,"from":{"source":"inputs","line":26,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateHttpUrl","args":[123],"ok":{"ok":false,"code":"required","errors":["URL is required"],"value":null},"post":true,"from":{"source":"inputs","line":27,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateProviderConfig","args":[{"id":"p1","baseUrl":"https://x.io"}],"ok":{"ok":true,"errors":[],"value":{"id":"p1","name":"p1","apiFormat":"openai","baseUrl":"https://x.io/","chatEndpoint":"https://x.io/"}},"post":true,"from":{"source":"inputs","line":28,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateProviderConfig","args":[{"id":"__proto__","baseUrl":"https://x.io"}],"ok":{"ok":false,"errors":["id is required"],"value":{"id":"__proto__","name":"__proto__","apiFormat":"openai","baseUrl":"https://x.io/","chatEndpoint":"https://x.io/"}},"post":true,"from":{"source":"inputs","line":29,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateProviderConfig","args":[{"baseUrl":"ftp://x.io"}],"ok":{"ok":false,"errors":["id is required","endpoint: URL must use http or https"],"value":{"id":"","name":"","apiFormat":"openai","baseUrl":"","chatEndpoint":""}},"post":true,"from":{"source":"inputs","line":30,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateProviderConfig","args":[{"id":"p2","apiKey":123,"chatEndpoint":"http://localhost"}],"ok":{"ok":false,"errors":["apiKey must be a string"],"value":{"id":"p2","name":"p2","apiFormat":"openai","baseUrl":"http://localhost/","chatEndpoint":"http://localhost/"}},"post":true,"from":{"source":"inputs","line":31,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateProviderConfig","args":[{"id":"p3","protocol":"anthropic","defaultUrl":"http://a.local","name":"P"}],"ok":{"ok":true,"errors":[],"value":{"id":"p3","name":"P","apiFormat":"anthropic","baseUrl":"http://a.local/","chatEndpoint":"http://a.local/"}},"post":true,"from":{"source":"inputs","line":32,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateProviderConfig","args":["nope"],"ok":{"ok":false,"errors":["Provider config must be an object"],"value":null},"post":true,"from":{"source":"inputs","line":33,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateCustomModelRecord","args":[{"id":"m1","provider":"p1","modelId":"gpt-x","apiUrl":"https://api.x.io"}],"ok":{"ok":true,"errors":[],"value":{"id":"m1","name":"gpt-x","provider":"p1","apiFormat":"openai","apiUrl":"https://api.x.io/","modelId":"gpt-x","enabled":true,"customHeaders":{}}},"post":true,"from":{"source":"inputs","line":34,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateCustomModelRecord","args":[{"id":"m2","provider":"p1","externalModelName":"gpt-y","baseUrl":"https://api.x.io","enabled":false,"customHeaders":{"X-Key":"v"}}],"ok":{"ok":true,"errors":[],"value":{"id":"m2","name":"gpt-y","provider":"p1","apiFormat":"openai","apiUrl":"https://api.x.io/","modelId":"gpt-y","enabled":false,"customHeaders":{"X-Key":"v"}}},"post":true,"from":{"source":"inputs","line":35,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateCustomModelRecord","args":[{"id":"m3","provider":"p1","modelId":"gpt-z","apiUrl":"https://api.x.io","customHeaders":{"__proto__":"bad"}}],"ok":{"ok":false,"errors":["customHeaders contains unsafe keys"],"value":{"id":"m3","name":"gpt-z","provider":"p1","apiFormat":"openai","apiUrl":"https://api.x.io/","modelId":"gpt-z","enabled":true,"customHeaders":{"__proto__":"bad"}}},"post":true,"from":{"source":"inputs","line":36,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateCustomModelRecord","args":[{"id":"m4","provider":"p1","modelId":"gpt-z","apiUrl":"ftp://x"}],"ok":{"ok":false,"errors":["apiUrl: URL must use http or https"],"value":{"id":"m4","name":"gpt-z","provider":"p1","apiFormat":"openai","apiUrl":"","modelId":"gpt-z","enabled":true,"customHeaders":{}}},"post":true,"from":{"source":"inputs","line":37,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateCustomModelRecord","args":[{"id":"m5","provider":"p1","modelId":"gpt-z","apiUrl":"https://x","customHeaders":[]}],"ok":{"ok":false,"errors":["customHeaders must be an object"],"value":{"id":"m5","name":"gpt-z","provider":"p1","apiFormat":"openai","apiUrl":"https://x/","modelId":"gpt-z","enabled":true,"customHeaders":[]}},"post":true,"from":{"source":"inputs","line":38,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateKitConfig","args":[{"schema":1,"providers":[],"pricingOverrides":{}}],"ok":{"ok":true,"errors":[],"value":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true,"from":{"source":"inputs","line":39,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateKitConfig","args":[{"schema":2}],"ok":{"ok":false,"errors":["Unsupported kit config schema"],"value":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true,"from":{"source":"inputs","line":40,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateKitConfig","args":[{"providers":{}}],"ok":{"ok":false,"errors":["providers must be an array"],"value":{"schema":1,"providers":{},"pricingOverrides":{}}},"post":true,"from":{"source":"inputs","line":41,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateKitConfig","args":[{"pricingOverrides":{"__proto__":1}}],"ok":{"ok":false,"errors":["Kit config contains unsafe keys"],"value":{"schema":1,"providers":[],"pricingOverrides":{"__proto__":1}}},"post":true,"from":{"source":"inputs","line":42,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"_routing_mode":"priority-chain"}],"ok":{"ok":true,"errors":[],"value":{"_routing_mode":"priority-chain"}},"post":true,"from":{"source":"inputs","line":43,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"_routing_mode":"nope"}],"ok":{"ok":false,"errors":["Invalid routing mode"],"value":null},"post":true,"from":{"source":"inputs","line":44,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"_provider_models":{"p":{"m":"gpt","f":["a","b"]}}}],"ok":{"ok":true,"errors":[],"value":{"_provider_models":{"p":{"m":"gpt","f":["a","b"]}}}},"post":true,"from":{"source":"inputs","line":45,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"_provider_models":{"p":{"m":[""]}}}],"ok":{"ok":false,"errors":["Provider routes must contain a model name or a nonempty fallback list"],"value":null},"post":true,"from":{"source":"inputs","line":46,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"_compaction_threshold":0.5,"_compaction_tail_turns":2,"_context_windows":{"main":4096},"_model_capabilities":{"gpt":{"supportsVision":true,"supportsThinking":false}}}],"ok":{"ok":true,"errors":[],"value":{"_compaction_threshold":0.5,"_compaction_tail_turns":2,"_context_windows":{"main":4096},"_model_capabilities":{"gpt":{"supportsVision":true,"supportsThinking":false}}}},"post":true,"from":{"source":"inputs","line":47,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"_compaction_threshold":1.5}],"ok":{"ok":false,"errors":["Compaction threshold must be between 0 and 1"],"value":null},"post":true,"from":{"source":"inputs","line":48,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"_compaction_tail_turns":0}],"ok":{"ok":false,"errors":["Compaction must retain at least one turn"],"value":null},"post":true,"from":{"source":"inputs","line":49,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"_context_windows":{"main":128}}],"ok":{"ok":false,"errors":["Context windows must contain positive token limits (at least 256)"],"value":null},"post":true,"from":{"source":"inputs","line":50,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"_model_capabilities":{"gpt":{"supportsVision":"yes"}}}],"ok":{"ok":false,"errors":["supportsVision must be a boolean"],"value":null},"post":true,"from":{"source":"inputs","line":51,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"__proto__":1}],"ok":{"ok":false,"errors":["Model configuration contains unsafe keys"],"value":null},"post":true,"from":{"source":"inputs","line":52,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"_provider_models":null}],"ok":{"ok":false,"errors":["Provider model map must be an object"],"value":null},"post":true,"from":{"source":"inputs","line":53,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"_provider_models":[]}],"ok":{"ok":false,"errors":["Provider model map must be an object"],"value":null},"post":true,"from":{"source":"inputs","line":54,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"_provider_models":{"p":null}}],"ok":{"ok":false,"errors":["Every model needs a provider map"],"value":null},"post":true,"from":{"source":"inputs","line":55,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"_provider_models":{"p":[]}}],"ok":{"ok":false,"errors":["Every model needs a provider map"],"value":null},"post":true,"from":{"source":"inputs","line":56,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"_model_capabilities":null}],"ok":{"ok":false,"errors":["Model capabilities must be an alias map"],"value":null},"post":true,"from":{"source":"inputs","line":57,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"_model_capabilities":[]}],"ok":{"ok":false,"errors":["Model capabilities must be an alias map"],"value":null},"post":true,"from":{"source":"inputs","line":58,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"_model_capabilities":{"gpt":null}}],"ok":{"ok":false,"errors":["Model capabilities must contain objects"],"value":null},"post":true,"from":{"source":"inputs","line":59,"file":"rust/schema-rs/inputs-extra.jsonl"}}
+{"fn":"validateGatewayModelsMap","args":[{"_model_capabilities":{"gpt":[]}}],"ok":{"ok":false,"errors":["Model capabilities must contain objects"],"value":null},"post":true,"from":{"source":"inputs","line":60,"file":"rust/schema-rs/inputs-extra.jsonl"}}

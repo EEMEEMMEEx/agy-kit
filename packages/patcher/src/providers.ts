@@ -1,3 +1,8 @@
+// >>> rust-anything: patcherproviders-rs is on. `rust-anything disable ../../../rust/patcherproviders-rs` removes this block.
+const __rustAnything_patcherproviders_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_PATCHERPROVIDERS !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module') as { createRequire: (p: string) => NodeRequire }; const at = (p.getBuiltinModule('node:path') as { join: (...a: string[]) => string }).join(__dirname, '../../../rust/patcherproviders-rs/index.cjs'); return m.createRequire(at)(at); } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e; } })())(globalThis.process);
+// @ts-expect-error rust-anything CJS/Vitest live binding reassignment
+if (__rustAnything_patcherproviders_rs) { getProvider = __rustAnything_patcherproviders_rs.getProvider; isOpencodeProvider = __rustAnything_patcherproviders_rs.isOpencodeProvider; isOpencodeEndpoint = __rustAnything_patcherproviders_rs.isOpencodeEndpoint; describeOpencodeAccessError = __rustAnything_patcherproviders_rs.describeOpencodeAccessError; workersAiAccountPath = __rustAnything_patcherproviders_rs.workersAiAccountPath; resolveApiFormat = __rustAnything_patcherproviders_rs.resolveApiFormat; }
+// <<< rust-anything: patcherproviders-rs
 /** Shared provider presets derived from @agy-kit/shared/providers. */
 export type ApiFormat = 'openai' | 'anthropic' | 'google';
 export interface ProviderPreset {

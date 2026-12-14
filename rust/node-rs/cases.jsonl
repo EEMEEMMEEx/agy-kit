@@ -1,0 +1,309 @@
+{"fn":"kitConfigPath","args":[[]],"ok":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","post":true}
+{"fn":"kitConfigPath","args":[{"a":{"b":"c"}}],"ok":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","post":true}
+{"fn":"kitConfigPath","args":[{}],"ok":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","post":true}
+{"fn":"kitConfigPath","args":[true],"ok":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","post":true}
+{"fn":"kitConfigPath","args":[],"ok":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","post":true}
+{"fn":"kitConfigPath","args":["x"],"ok":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","post":true}
+{"fn":"kitConfigPath","args":[{"a":"b"}],"ok":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","post":true}
+{"fn":"kitConfigPath","args":[["a",1]],"ok":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","post":true}
+{"fn":"kitConfigPath","args":[{"$undefined":true}],"ok":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","post":true}
+{"fn":"kitConfigPath","args":[0],"ok":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","post":true}
+{"fn":"kitConfigPath","args":[null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true}
+{"fn":"readKitConfig","args":[{"$undefined":true}],"ok":{"schema":1,"providers":[],"pricingOverrides":{}},"post":true}
+{"fn":"readKitConfig","args":[],"ok":{"schema":1,"providers":[],"pricingOverrides":{}},"post":true}
+{"fn":"readKitConfig","args":[{}],"ok":{"schema":1,"providers":[],"pricingOverrides":{}},"post":true}
+{"fn":"readKitConfig","args":[{"a":"b"}],"ok":{"schema":1,"providers":[],"pricingOverrides":{}},"post":true}
+{"fn":"readKitConfig","args":["x"],"ok":{"schema":1,"providers":[],"pricingOverrides":{}},"post":true}
+{"fn":"readKitConfig","args":[["a",1]],"ok":{"schema":1,"providers":[],"pricingOverrides":{}},"post":true}
+{"fn":"readKitConfig","args":[{"a":{"b":"c"}}],"ok":{"schema":1,"providers":[],"pricingOverrides":{}},"post":true}
+{"fn":"readKitConfig","args":[0],"ok":{"schema":1,"providers":[],"pricingOverrides":{}},"post":true}
+{"fn":"readKitConfig","args":[null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true}
+{"fn":"readKitConfig","args":[[]],"ok":{"schema":1,"providers":[],"pricingOverrides":{}},"post":true}
+{"fn":"readKitConfig","args":[true],"ok":{"schema":1,"providers":[],"pricingOverrides":{}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":{"b":"c"}},0],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[[],0],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{},{"a":"b"}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[[],{"a":"b"}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":"b"},{"$undefined":true}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[true,["a",1]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":["x"],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":{"b":"c"}},{"a":"b"}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[[],[]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[0,["a",1]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[[],["a",1]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[null,["a",1]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{},{}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[true],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[true,{"$undefined":true}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[true,"x"],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":{"b":"c"}},[]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{},"x"],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":["x",0],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{},["a",1]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":{"b":"c"}},{}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":"b"},0],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":["x",null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true}
+{"fn":"writeKitConfig","args":[null,{"a":"b"}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[null,true],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":"b"},true],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[0,{}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{},true],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[0,{"$undefined":true}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":"b"},{"a":{"b":"c"}}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[true,{}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[[],{"$undefined":true}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[["a",1],null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true}
+{"fn":"writeKitConfig","args":[["a",1]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[["a",1],{"a":"b"}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[null],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[null,{"$undefined":true}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[null,{"a":{"b":"c"}}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[null,{}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{},{"$undefined":true}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{},{"a":{"b":"c"}}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[0],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":{"b":"c"}}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[["a",1],{}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[["a",1],"x"],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":["x","X"],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{},0],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":["x",[]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[[],{}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":["x",["a",1]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{},null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true}
+{"fn":"writeKitConfig","args":["x",true],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[true,true],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":{"b":"c"}},{"a":{"b":"c"}}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[null,0],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[["a",1],0],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[["a",1],true],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":"b"},{}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":["x",{"$undefined":true}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":{"b":"c"}},true],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":"b"},[]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[[],{"a":{"b":"c"}}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[true,{"a":{"b":"c"}}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[[]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":{"b":"c"}},"x"],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":"b"},null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true}
+{"fn":"writeKitConfig","args":[{"a":{"b":"c"}},null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true}
+{"fn":"writeKitConfig","args":[null,"x"],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[true,[]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":{"b":"c"}},["a",1]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":"b"}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":["x",{}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[0,[]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":"b"},["a",1]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[["a",1],{"a":{"b":"c"}}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[true,0],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[null,[]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[true,null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true}
+{"fn":"writeKitConfig","args":[[],"x"],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[0,{"a":{"b":"c"}}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[0,{"a":"b"}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[0,0],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[0,true],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":"b"},"x"],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[["a",1],{"$undefined":true}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":"b"},{"a":"b"}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":["x",{"a":"b"}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[null,null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true}
+{"fn":"writeKitConfig","args":[0,"x"],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"a":{"b":"c"}},{"$undefined":true}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[[],null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true}
+{"fn":"writeKitConfig","args":["x",{"a":{"b":"c"}}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[0,null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true}
+{"fn":"writeKitConfig","args":[["a",1],[]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":["x","x"],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[["a",1],["a",1]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[[],true],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[true,{"a":"b"}],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{},[]],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},0],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},0],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"writeKitConfig","args":[[3,1,2],0],"ok":{"filePath":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[],"pricingOverrides":{}}},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[["a",1],{"a":"b"},0],"ok":{"a":"b"},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":{"b":"c"}},[],{"a":{"b":"c"}}],"ok":[],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":"b"},true,{"a":{"b":"c"}}],"ok":true,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[0,{"a":"b"},{"a":"b"}],"ok":{"a":"b"},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":{"b":"c"}},{"a":{"b":"c"}},"x"],"ok":{"a":{"b":"c"}},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{},true,"x"],"ok":true,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[true,{"a":{"b":"c"}},[]],"ok":{"a":{"b":"c"}},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[null,[],{"a":"b"}],"ok":[],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":"b"},{"a":{"b":"c"}},true],"ok":{"a":{"b":"c"}},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[0,0],"ok":0,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":["x",{"a":"b"}],"ok":{"a":"b"},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[null,["a",1],{"a":"b"}],"ok":["a",1],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":{"b":"c"}},{}],"ok":{},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":{"b":"c"}},{},0],"ok":{},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[[],true,true],"ok":true,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[[],true,"x"],"ok":true,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":["x",{"a":"b"},{"a":{"b":"c"}}],"ok":{"a":"b"},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[0,[],null],"ok":[],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[null,{"a":{"b":"c"}}],"ok":{"a":{"b":"c"}},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":["x",0],"ok":0,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":{"b":"c"}},0,["a",1]],"ok":0,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[0,["a",1],{}],"ok":["a",1],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[null,0],"ok":0,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":["x",[],{"$undefined":true}],"ok":[],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":{"b":"c"}},["a",1],"x"],"ok":["a",1],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[[],{}],"ok":{},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[null,true,{"a":{"b":"c"}}],"ok":true,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[[],"x",["a",1]],"ok":"x","post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":{"b":"c"}},{"a":"b"},null],"ok":{"a":"b"},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[["a",1],{},[]],"ok":{},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":["x",[],[]],"ok":[],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[null,true,0],"ok":true,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":"b"},0,"x"],"ok":0,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[true,{},{}],"ok":{},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{},{"a":{"b":"c"}},true],"ok":{"a":{"b":"c"}},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":["x",{},null],"ok":{},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[true,0],"ok":0,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[null,[],{}],"ok":[],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{},{},true],"ok":{},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[["a",1],true,{"a":"b"}],"ok":true,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{},true,[]],"ok":true,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[[],{"a":{"b":"c"}},{"a":"b"}],"ok":{"a":{"b":"c"}},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":{"b":"c"}},null,["a",1]],"ok":null,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":{"b":"c"}},0],"ok":0,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[null,{"a":"b"},"x"],"ok":{"a":"b"},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[[],[],["a",1]],"ok":[],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[0,{},true],"ok":{},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[null,"x",[]],"ok":"x","post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[null,0,{"a":{"b":"c"}}],"ok":0,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[[],"x",true],"ok":"x","post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[["a",1],{},["a",1]],"ok":{},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[true,[],0],"ok":[],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[null,["a",1],["a",1]],"ok":["a",1],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[null,{"a":"b"},{"a":"b"}],"ok":{"a":"b"},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":{"b":"c"}},0,{"a":{"b":"c"}}],"ok":0,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":{"b":"c"}},["a",1],null],"ok":["a",1],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":"b"},["a",1],null],"ok":["a",1],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":{"b":"c"}},{},{"a":"b"}],"ok":{},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[true,0,true],"ok":0,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[[],null,["a",1]],"ok":null,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[[],null,[]],"ok":null,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":"b"},null,0],"ok":null,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[0,{"a":{"b":"c"}},{"a":"b"}],"ok":{"a":{"b":"c"}},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[[],[],null],"ok":[],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[["a",1],{"a":{"b":"c"}},0],"ok":{"a":{"b":"c"}},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[true,0,[]],"ok":0,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[["a",1],{},{}],"ok":{},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":"b"},{},[]],"ok":{},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[0,null,["a",1]],"ok":null,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[true,null,"x"],"ok":null,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[true,["a",1],0],"ok":["a",1],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":"b"},{"a":"b"},{}],"ok":{"a":"b"},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":"b"},{"a":"b"},{"$undefined":true}],"ok":{"a":"b"},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":"b"},{},true],"ok":{},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[0,true,{"a":{"b":"c"}}],"ok":true,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[["a",1],{},{"$undefined":true}],"ok":{},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{},[],"x"],"ok":[],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":"b"},null],"ok":null,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[0,["a",1],0],"ok":["a",1],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":["x",{"a":"b"},["a",1]],"ok":{"a":"b"},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[["a",1],[],true],"ok":[],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{},[],{"$undefined":true}],"ok":[],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":["x",["a",1]],"ok":["a",1],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"a":"b"},0,[]],"ok":0,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[["a",1],{"a":{"b":"c"}},{"$undefined":true}],"ok":{"a":{"b":"c"}},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{},null,{}],"ok":null,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[["a",1],{},true],"ok":{},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":["x",true,{}],"ok":true,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[["a",1],null,{"$undefined":true}],"ok":null,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[null,[],null],"ok":[],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[0,true,null],"ok":true,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[true,0,{"$undefined":true}],"ok":0,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[null,null,[]],"ok":null,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":["x",null,null],"ok":null,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[null,["a",1],null],"ok":["a",1],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":["x",{},{}],"ok":{},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[null,"x","x"],"ok":"x","post":true}
+{"fn":"resolveAbsoluteEnvPath","args":["x",[],true],"ok":[],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[0,"x",{"a":{"b":"c"}}],"ok":"x","post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[true,0,"x"],"ok":0,"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},{"a":"b"},0],"ok":{"a":"b"},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},{"a":"b"},0],"ok":{"a":"b"},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[[3,1,2],{"a":"b"},0],"ok":{"a":"b"},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[{},{"a":"b"},0],"ok":{"a":"b"},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[["a",1],{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},0],"ok":{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[["a",1],{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},0],"ok":{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[["a",1],[3,1,2],0],"ok":[3,1,2],"post":true}
+{"fn":"resolveAbsoluteEnvPath","args":[["a",1],{},0],"ok":{},"post":true}
+{"fn":"devToolsPortFile","args":[],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\DevToolsActivePort","post":true}
+{"fn":"devToolsPortFile","args":[{"$undefined":true}],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\DevToolsActivePort","post":true}
+{"fn":"devToolsPortFile","args":[0],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\DevToolsActivePort","post":true}
+{"fn":"devToolsPortFile","args":[{}],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\DevToolsActivePort","post":true}
+{"fn":"devToolsPortFile","args":[["a",1]],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\DevToolsActivePort","post":true}
+{"fn":"devToolsPortFile","args":["x"],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\DevToolsActivePort","post":true}
+{"fn":"devToolsPortFile","args":[[]],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\DevToolsActivePort","post":true}
+{"fn":"devToolsPortFile","args":[true],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\DevToolsActivePort","post":true}
+{"fn":"devToolsPortFile","args":[{"a":{"b":"c"}}],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\DevToolsActivePort","post":true}
+{"fn":"devToolsPortFile","args":[null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true}
+{"fn":"devToolsPortFile","args":[{"a":"b"}],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\DevToolsActivePort","post":true}
+{"fn":"kitPaths","args":[{}],"ok":{"gemini":"C:\\Users\\WATCHARA MANADEE\\.gemini","configFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\config.json","pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-kit","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-kit","patchLockFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\agy-kit-patch.lock"},"post":true}
+{"fn":"kitPaths","args":[[]],"ok":{"gemini":"C:\\Users\\WATCHARA MANADEE\\.gemini","configFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\config.json","pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-kit","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-kit","patchLockFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\agy-kit-patch.lock"},"post":true}
+{"fn":"kitPaths","args":[["a",1]],"ok":{"gemini":"C:\\Users\\WATCHARA MANADEE\\.gemini","configFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\config.json","pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-kit","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-kit","patchLockFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\agy-kit-patch.lock"},"post":true}
+{"fn":"kitPaths","args":[{"a":{"b":"c"}}],"ok":{"gemini":"C:\\Users\\WATCHARA MANADEE\\.gemini","configFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\config.json","pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-kit","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-kit","patchLockFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\agy-kit-patch.lock"},"post":true}
+{"fn":"kitPaths","args":[{"$undefined":true}],"ok":{"gemini":"C:\\Users\\WATCHARA MANADEE\\.gemini","configFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\config.json","pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-kit","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-kit","patchLockFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\agy-kit-patch.lock"},"post":true}
+{"fn":"kitPaths","args":[null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true}
+{"fn":"kitPaths","args":[],"ok":{"gemini":"C:\\Users\\WATCHARA MANADEE\\.gemini","configFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\config.json","pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-kit","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-kit","patchLockFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\agy-kit-patch.lock"},"post":true}
+{"fn":"kitPaths","args":[0],"ok":{"gemini":"C:\\Users\\WATCHARA MANADEE\\.gemini","configFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\config.json","pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-kit","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-kit","patchLockFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\agy-kit-patch.lock"},"post":true}
+{"fn":"kitPaths","args":[{"a":"b"}],"ok":{"gemini":"C:\\Users\\WATCHARA MANADEE\\.gemini","configFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\config.json","pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-kit","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-kit","patchLockFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\agy-kit-patch.lock"},"post":true}
+{"fn":"kitPaths","args":["x"],"ok":{"gemini":"C:\\Users\\WATCHARA MANADEE\\.gemini","configFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\config.json","pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-kit","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-kit","patchLockFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\agy-kit-patch.lock"},"post":true}
+{"fn":"kitPaths","args":[true],"ok":{"gemini":"C:\\Users\\WATCHARA MANADEE\\.gemini","configFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\config.json","pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-kit","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-kit","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-kit","patchLockFile":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\agy-kit-patch.lock"},"post":true}
+{"fn":"legacyPowertoolsPaths","args":[{"a":"b"}],"ok":{"pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-powertools","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-powertools","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-powertools"},"post":true}
+{"fn":"legacyPowertoolsPaths","args":[{"a":{"b":"c"}}],"ok":{"pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-powertools","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-powertools","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-powertools"},"post":true}
+{"fn":"legacyPowertoolsPaths","args":[["a",1]],"ok":{"pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-powertools","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-powertools","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-powertools"},"post":true}
+{"fn":"legacyPowertoolsPaths","args":[{}],"ok":{"pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-powertools","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-powertools","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-powertools"},"post":true}
+{"fn":"legacyPowertoolsPaths","args":[{"$undefined":true}],"ok":{"pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-powertools","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-powertools","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-powertools"},"post":true}
+{"fn":"legacyPowertoolsPaths","args":[true],"ok":{"pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-powertools","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-powertools","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-powertools"},"post":true}
+{"fn":"legacyPowertoolsPaths","args":["x"],"ok":{"pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-powertools","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-powertools","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-powertools"},"post":true}
+{"fn":"legacyPowertoolsPaths","args":[],"ok":{"pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-powertools","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-powertools","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-powertools"},"post":true}
+{"fn":"legacyPowertoolsPaths","args":[null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true}
+{"fn":"legacyPowertoolsPaths","args":[[]],"ok":{"pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-powertools","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-powertools","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-powertools"},"post":true}
+{"fn":"legacyPowertoolsPaths","args":[0],"ok":{"pluginDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\config\\plugins\\agy-powertools","pluginDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\plugin_data\\agy-powertools","sidecarDataDir":"C:\\Users\\WATCHARA MANADEE\\.gemini\\antigravity\\sidecar_data\\agy-powertools"},"post":true}
+{"fn":"normalizeNativePath","args":[["a",1]],"error":"The \"path\" argument must be of type string. Received an instance of Array","error_type":"TypeError","post":true}
+{"fn":"normalizeNativePath","args":[0],"error":"The \"path\" argument must be of type string. Received type number (0)","error_type":"TypeError","post":true}
+{"fn":"normalizeNativePath","args":["x"],"ok":"x","post":true}
+{"fn":"normalizeNativePath","args":[{"a":{"b":"c"}}],"error":"The \"path\" argument must be of type string. Received an instance of Object","error_type":"TypeError","post":true}
+{"fn":"normalizeNativePath","args":[{"a":"b"}],"error":"The \"path\" argument must be of type string. Received an instance of Object","error_type":"TypeError","post":true}
+{"fn":"normalizeNativePath","args":[[]],"error":"The \"path\" argument must be of type string. Received an instance of Array","error_type":"TypeError","post":true}
+{"fn":"normalizeNativePath","args":[null],"error":"The \"path\" argument must be of type string. Received null","error_type":"TypeError","post":true}
+{"fn":"normalizeNativePath","args":[true],"error":"The \"path\" argument must be of type string. Received type boolean (true)","error_type":"TypeError","post":true}
+{"fn":"normalizeNativePath","args":[{}],"error":"The \"path\" argument must be of type string. Received an instance of Object","error_type":"TypeError","post":true}
+{"fn":"normalizeNativePath","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"error":"The \"path\" argument must be of type string. Received an instance of Object","error_type":"TypeError","post":true}
+{"fn":"normalizeNativePath","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"error":"The \"path\" argument must be of type string. Received an instance of Object","error_type":"TypeError","post":true}
+{"fn":"normalizeNativePath","args":[[3,1,2]],"error":"The \"path\" argument must be of type string. Received an instance of Array","error_type":"TypeError","post":true}
+{"fn":"resolveAbsoluteEnvPath","args":["C:\\Apps","C:\\fallback","win32"],"ok":"C:\\Apps","post":true,"from":{"source":"inputs","line":1,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"resolveAbsoluteEnvPath","args":["C:\\a\\..\\b","C:\\fallback","win32"],"ok":"C:\\b","post":true,"from":{"source":"inputs","line":2,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"resolveAbsoluteEnvPath","args":["/opt/tools","/home/demo/fallback","linux"],"ok":"/opt/tools","post":true,"from":{"source":"inputs","line":3,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"resolveAbsoluteEnvPath","args":["  /usr/local  ","/home/demo/fallback","linux"],"ok":"/usr/local","post":true,"from":{"source":"inputs","line":4,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"resolveAbsoluteEnvPath","args":["relative/path","/home/demo/fallback","linux"],"ok":"/home/demo/fallback","post":true,"from":{"source":"inputs","line":5,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"resolveAbsoluteEnvPath","args":["C:relative","C:\\fallback","win32"],"ok":"C:\\fallback","post":true,"from":{"source":"inputs","line":6,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"resolveAbsoluteEnvPath","args":["\\\\server\\share","C:\\fallback","win32"],"ok":"\\\\server\\share\\","post":true,"from":{"source":"inputs","line":7,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"resolveAbsoluteEnvPath","args":["","/home/demo/fallback","linux"],"ok":"/home/demo/fallback","post":true,"from":{"source":"inputs","line":8,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"resolveAbsoluteEnvPath","args":[123,"/home/demo/fallback","linux"],"ok":"/home/demo/fallback","post":true,"from":{"source":"inputs","line":9,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"resolveAbsoluteEnvPath","args":[null,"/home/demo/fallback","linux"],"ok":"/home/demo/fallback","post":true,"from":{"source":"inputs","line":10,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"resolveAbsoluteEnvPath","args":["/a/b/../c/./d/","/fallback","linux"],"ok":"/a/c/d/","post":true,"from":{"source":"inputs","line":11,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"normalizeNativePath","args":["/a/b/../c"],"ok":"\\a\\c","post":true,"from":{"source":"inputs","line":12,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"normalizeNativePath","args":["C:\\a\\..\\b"],"ok":"C:\\b","post":true,"from":{"source":"inputs","line":13,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"normalizeNativePath","args":["/a//b/./c/"],"ok":"\\a\\b\\c\\","post":true,"from":{"source":"inputs","line":14,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"normalizeNativePath","args":[""],"ok":".","post":true,"from":{"source":"inputs","line":15,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"normalizeNativePath","args":["."],"ok":".","post":true,"from":{"source":"inputs","line":16,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"normalizeNativePath","args":[".."],"ok":"..","post":true,"from":{"source":"inputs","line":17,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"devToolsPortFile","args":[{"platform":"win32","home":"C:\\Users\\demo","env":{"APPDATA":"C:\\Users\\demo\\AppData\\Roaming"}}],"ok":"C:\\Users\\demo\\AppData\\Roaming\\Antigravity\\DevToolsActivePort","post":true,"from":{"source":"inputs","line":18,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"devToolsPortFile","args":[{"platform":"darwin","home":"/Users/demo","env":{}}],"ok":"/Users/demo/Library/Application Support/Antigravity/DevToolsActivePort","post":true,"from":{"source":"inputs","line":19,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"devToolsPortFile","args":[{"platform":"linux","home":"/home/demo","env":{"XDG_CONFIG_HOME":"/home/demo/.config"}}],"ok":"/home/demo/.config/Antigravity/DevToolsActivePort","post":true,"from":{"source":"inputs","line":20,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"kitPaths","args":[{"platform":"win32","home":"C:\\Users\\demo","env":{"APPDATA":"C:\\Users\\demo\\AppData\\Roaming","ANTIGRAVITY_APP_DATA_DIR":"D:\\agydata"}}],"ok":{"gemini":"C:\\Users\\demo\\.gemini","configFile":"C:\\Users\\demo\\.gemini\\config\\config.json","pluginDir":"C:\\Users\\demo\\.gemini\\config\\plugins\\agy-kit","pluginDataDir":"D:\\agydata\\plugin_data\\agy-kit","sidecarDataDir":"D:\\agydata\\sidecar_data\\agy-kit","patchLockFile":"D:\\agydata\\agy-kit-patch.lock"},"post":true,"from":{"source":"inputs","line":21,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"kitPaths","args":[{"platform":"darwin","home":"/Users/demo","env":{}}],"ok":{"gemini":"/Users/demo/.gemini","configFile":"/Users/demo/.gemini/config/config.json","pluginDir":"/Users/demo/.gemini/config/plugins/agy-kit","pluginDataDir":"/Users/demo/.gemini/antigravity/plugin_data/agy-kit","sidecarDataDir":"/Users/demo/.gemini/antigravity/sidecar_data/agy-kit","patchLockFile":"/Users/demo/.gemini/antigravity/agy-kit-patch.lock"},"post":true,"from":{"source":"inputs","line":22,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"kitPaths","args":[{"platform":"linux","home":"/home/demo","env":{"XDG_CONFIG_HOME":"/home/demo/.config","ANTIGRAVITY_APP_DATA_DIR":"/tmp/agydata"}}],"ok":{"gemini":"/home/demo/.gemini","configFile":"/home/demo/.gemini/config/config.json","pluginDir":"/home/demo/.gemini/config/plugins/agy-kit","pluginDataDir":"/tmp/agydata/plugin_data/agy-kit","sidecarDataDir":"/tmp/agydata/sidecar_data/agy-kit","patchLockFile":"/tmp/agydata/agy-kit-patch.lock"},"post":true,"from":{"source":"inputs","line":23,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"legacyPowertoolsPaths","args":[{"platform":"win32","home":"C:\\Users\\demo","env":{"APPDATA":"C:\\Users\\demo\\AppData\\Roaming"}}],"ok":{"pluginDir":"C:\\Users\\demo\\.gemini\\config\\plugins\\agy-powertools","pluginDataDir":"C:\\Users\\demo\\.gemini\\antigravity\\plugin_data\\agy-powertools","sidecarDataDir":"C:\\Users\\demo\\.gemini\\antigravity\\sidecar_data\\agy-powertools"},"post":true,"from":{"source":"inputs","line":24,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"legacyPowertoolsPaths","args":[{"platform":"darwin","home":"/Users/demo","env":{}}],"ok":{"pluginDir":"/Users/demo/.gemini/config/plugins/agy-powertools","pluginDataDir":"/Users/demo/.gemini/antigravity/plugin_data/agy-powertools","sidecarDataDir":"/Users/demo/.gemini/antigravity/sidecar_data/agy-powertools"},"post":true,"from":{"source":"inputs","line":25,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"legacyPowertoolsPaths","args":[{"platform":"linux","home":"/home/demo","env":{"XDG_CONFIG_HOME":"/home/demo/.config"}}],"ok":{"pluginDir":"/home/demo/.gemini/config/plugins/agy-powertools","pluginDataDir":"/home/demo/.gemini/antigravity/plugin_data/agy-powertools","sidecarDataDir":"/home/demo/.gemini/antigravity/sidecar_data/agy-powertools"},"post":true,"from":{"source":"inputs","line":26,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"kitConfigPath","args":[{"platform":"linux","home":"/home/demo","env":{"XDG_CONFIG_HOME":"/home/demo/.config"}}],"ok":"\\home\\demo\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","post":true,"from":{"source":"inputs","line":27,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"kitConfigPath","args":[{"platform":"win32","home":"C:\\Users\\demo","env":{"APPDATA":"C:\\Users\\demo\\AppData\\Roaming"}}],"ok":"C:\\Users\\demo\\.gemini\\antigravity\\plugin_data\\agy-kit\\kit-config.json","post":true,"from":{"source":"inputs","line":28,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"readKitConfig","args":[{"platform":"linux","home":"/home/demo","env":{"XDG_CONFIG_HOME":"/home/demo/.config","ANTIGRAVITY_APP_DATA_DIR":"/tmp/agy-kit-rec"}}],"ok":{"schema":1,"providers":[],"pricingOverrides":{}},"post":true,"from":{"source":"inputs","line":29,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"readKitConfig","args":[{"platform":"win32","home":"C:\\Users\\demo","env":{"APPDATA":"C:\\Users\\demo\\AppData\\Roaming","ANTIGRAVITY_APP_DATA_DIR":"C:\\Temp\\agy-kit-rec"}}],"ok":{"schema":1,"providers":[],"pricingOverrides":{}},"post":true,"from":{"source":"inputs","line":30,"file":"rust/node-rs/inputs-extra.jsonl"}}
+{"fn":"writeKitConfig","args":[{"providers":[{"id":"openai"}]},{"platform":"linux","home":"/tmp/agy-kit-rec-home","env":{"XDG_CONFIG_HOME":"/tmp/agy-kit-rec-home/.config","ANTIGRAVITY_APP_DATA_DIR":"/tmp/agy-kit-rec-home/data"}}],"ok":{"filePath":"\\tmp\\agy-kit-rec-home\\data\\plugin_data\\agy-kit\\kit-config.json","config":{"schema":1,"providers":[{"id":"openai"}],"pricingOverrides":{}}},"post":true,"from":{"source":"inputs","line":31,"file":"rust/node-rs/inputs-extra.jsonl"}}

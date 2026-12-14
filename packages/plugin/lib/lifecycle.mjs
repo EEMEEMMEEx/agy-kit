@@ -218,6 +218,14 @@ function probeVersion(result) {
   if (typeof result === 'string') return result;
   return String(result?.version ?? result?.stdout ?? '');
 }
+function isElectronGuiWrapperCmd(scriptPath) {
+  try {
+    const content = readFileSync(scriptPath, 'utf8');
+    return /(?:^|[^\w])ELECTRON_RUN_AS_NODE\b|antigravity(?:\s+ide)?\.exe/i.test(content);
+  } catch {
+    return false;
+  }
+}
 export function resolveWindowsSidecarNodeCommand({
   platform = process.platform,
   env = process.env,
@@ -232,19 +240,31 @@ export function resolveWindowsSidecarNodeCommand({
   const sidecarPath = appData ? join(appData, 'Antigravity', 'bin', 'agy-node.cmd') : null;
   const nonAsciiTrigger = [home, userProfile, appData].some(hasNonAscii);
   let brokenAgyNodeTrigger = false;
+  let electronWrapperTrigger = false;
   if (!nonAsciiTrigger && sidecarPath && existsSync(sidecarPath)) {
-    try {
-      const result = probeNode(sidecarPath);
-      const versionText = probeVersion(result).trim();
-      brokenAgyNodeTrigger = !probeSucceeded(result) || (versionText.length > 0 && !parseNodeVersion(versionText));
-    } catch {
-      brokenAgyNodeTrigger = true;
+    if (isElectronGuiWrapperCmd(sidecarPath)) {
+      // Never execute an agy-node.cmd that wraps Antigravity.exe / ELECTRON_RUN_AS_NODE during install:
+      // on desktop builds where RunAsNode falls through to GUI launch, probing spawns Antigravity.exe
+      // and locks resources/app.asar (EBUSY) for the patcher step.
+      electronWrapperTrigger = true;
+    } else {
+      try {
+        const result = probeNode(sidecarPath);
+        const versionText = probeVersion(result).trim();
+        brokenAgyNodeTrigger = !probeSucceeded(result) || (versionText.length > 0 && !parseNodeVersion(versionText));
+      } catch {
+        brokenAgyNodeTrigger = true;
+      }
     }
   }
-  if (!nonAsciiTrigger && !brokenAgyNodeTrigger) {
+  if (!nonAsciiTrigger && !brokenAgyNodeTrigger && !electronWrapperTrigger) {
     return { patched: false, command: 'node', reason: 'not-needed' };
   }
-  const trigger = nonAsciiTrigger ? 'non-ascii-path' : 'broken-agy-node';
+  const trigger = nonAsciiTrigger
+    ? 'non-ascii-path'
+    : electronWrapperTrigger
+      ? 'electron-wrapper-agy-node'
+      : 'broken-agy-node';
   const candidates = [];
   const trimmedExec = typeof execPath === 'string' ? execPath.trim() : '';
   if (isAsciiNodePath(trimmedExec)) candidates.push(trimmedExec);
@@ -265,6 +285,9 @@ export function resolveWindowsSidecarNodeCommand({
         return { patched: true, command: candidate, reason: 'ascii-node', trigger };
       }
     } catch {}
+  }
+  if (electronWrapperTrigger) {
+    return { patched: false, command: 'node', reason: 'not-needed' };
   }
   return {
     patched: false,

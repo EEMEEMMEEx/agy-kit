@@ -1,0 +1,69 @@
+{
+  "unit": "packages/shared/src/fs-resilience.mjs",
+  "files": 1,
+  "fingerprint": "d33fdef8eb68d49c",
+  "file_sha256": {
+    "packages/shared/src/fs-resilience.mjs": "a7750185269d4273283f58bd6426ad7c587887fa66a5b67db68c1becfe050961"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": "UTC",
+    "pinned": true
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 138,
+  "cases_hash": "6a3d9ed3a586c4c7",
+  "coverage": {
+    "lines": 98,
+    "reached": 27,
+    "files": [
+      {
+        "file": "packages/shared/src/fs-resilience.mjs",
+        "lines": 98,
+        "reached": 27,
+        "missed": "7-9, 12-24, 27-42, 67-73, 75-106"
+      }
+    ]
+  },
+  "generated": 138,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/shared/src/fs-resilience.mjs"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v26.12.1",
+    "v8": "14.6.202.34-node.40",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/fs-resilience-rs",
+      "--pin-clock",
+      "--count",
+      "100",
+      "--inputs",
+      "rust/fs-resilience-rs/inputs-extra.jsonl"
+    ],
+    "cwd": "../.."
+  }
+}

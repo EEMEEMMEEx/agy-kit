@@ -1,0 +1,894 @@
+{"fn":"getProvider","args":["{name} has {count} items"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":[".leading"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a:b:c"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["{name} has {count} itemsa..b"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":[""],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["é"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["abc"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["HELLO"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["hello world"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a😀b😀c"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["ΣΊΣΥΦΟΣ"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["line1\nline2"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["  padded  "],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["hello worldünïcödé"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["src/a/b.ts"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["emoji 👍🏽 mix"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a.b.c"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a.b.c:"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["ünïcödé"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":[".leadinghello"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["İstanbul"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["日本語のテキスト  padded  "],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["tab\tseparated"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["ab"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["ns:key.path"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["line1\nline2line1\nline2"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["aemoji 👍🏽 mix"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["😀"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["hello worlda😀b😀c"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["emoji 👍🏽 mixa.b.c"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":[":"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["Hello World"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["./x/**/*.json"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a😀b😀c😀"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a.b.c.leading"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["ab日本語のテキスト"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a:b:cünïcödé"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["ünïcödéa.b.c"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["key_name-1trailing."],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["straße"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["hello"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["key_name-1"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["trailing."],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["abtab\tseparated"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["emoji 👍🏽 mixtrailing."],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["straßeab"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["trailing.straße"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["  padded  HELLO"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["日本語のテキスト"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":[".leading.leading"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["﻿bom"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a..b"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["hellotrailing."],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["ans:key.path"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["atab\tseparated"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["key_name-1ab"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["ns:key.pathab"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":[".leadingé"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a:b:cstraße"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a:b:chello world"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["hellons:key.path"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["HELLOHELLO"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":[":line1\nline2"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["straßeé"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["Hello WorldΣΊΣΥΦΟΣ"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["hello worldkey_name-1"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["ns:key.pathsrc/a/b.ts"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["éa😀b😀c"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":[".leadingemoji 👍🏽 mix"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["./x/**/*.json﻿bom"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["ΣΊΣΥΦΟΣ./x/**/*.json"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["src/a/b.tsé"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["straßens:key.path"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["line1\nline2src/a/b.ts"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["ΣΊΣΥΦΟΣline1\nline2"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["ΣΊΣΥΦΟΣ{name} has {count} items"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["日本語のテキストhello world"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["hellohello"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["日本語のテキストabc"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":[":./x/**/*.json"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["﻿boma"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["abcünïcödé"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["src/a/b.tsemoji 👍🏽 mix"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["abé"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["  padded  ünïcödé"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a:b:c{name} has {count} items"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["straßea"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["line1\nline2key_name-1"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a..ba..b"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["hellosrc/a/b.ts"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["tab\tseparatedns:key.path"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["hello worldHELLO"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["helloabc"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["é﻿bom"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a😀b😀ca😀b😀c"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["src/a/b.tsHello World"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["ns:key.pathline1\nline2"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["Hello World{name} has {count} items"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["hello.leading"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["héllo wörld"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["👍🏽 thumbs"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["日本語"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["ılık ırmak"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["👨‍👩‍👧 family"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a b"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a😀b"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a²b x½ y①"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["aⅠb Ⅻ"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a𐐀b 𝐀bc"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["कि ٣٤"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["Iı İi"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["K K k"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["ſ s S"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["x‍y 👨‍👩‍👧"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["a b c　d"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["١٢٣ ٤٥"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["𝟘𝟙 ²³"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["snake_case foo-bar o'neil"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["ǅungla Ǆ"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["one\r\ntwo threefour"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["café café"],"ok":{"$undefined":true},"post":true}
+{"fn":"getProvider","args":["ΣΑΣ σας ς"],"ok":{"$undefined":true},"post":true}
+{"fn":"isOpencodeProvider","args":["helloab"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":[{"$undefined":true}],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["line1\nline2"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["abc"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["a..b😀"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["😀"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["ünïcödé"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["HELLO"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["straße"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["hello world"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":[],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["Hello World"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["hello"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["  padded  "],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["src/a/b.ts"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["ns:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["a.b.c"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["a:b:c"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":[".leadingns:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":[":"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["ab"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["a.b.cé"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["trailing."],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["./x/**/*.jsonemoji 👍🏽 mix"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["é"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["key_name-1"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["a..b"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["emoji 👍🏽 mix"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["a😀b😀c"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["straßeline1\nline2"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["Hello Worldsrc/a/b.ts"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["a..b日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["trailing.:"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["tab\tseparated"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["ΣΊΣΥΦΟΣ"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["straße.leading"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["emoji 👍🏽 mixline1\nline2"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["日本語のテキスト😀"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["İstanbul"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["﻿bom"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["key_name-1./x/**/*.json"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["line1\nline2{name} has {count} items"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["a.b.ca"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["{name} has {count} itemsa..b"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["abHELLO"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["a..bemoji 👍🏽 mix"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["./x/**/*.json"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["İstanbulhello world"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["ünïcödé😀"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["ünïcödé﻿bom"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["ΣΊΣΥΦΟΣHELLO"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":[":a"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["abca.b.c"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["  padded  日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":[""],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["  padded  a.b.c"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["a"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["abcHELLO"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["abckey_name-1"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":[".leading"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["emoji 👍🏽 mixé"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["trailing.a.b.c"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["😀straße"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["a😀b😀ckey_name-1"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["tab\tseparatedline1\nline2"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["ünïcödéé"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":[":key_name-1"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":[".leadingab"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["helloHELLO"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["{name} has {count} items"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["a..bHello World"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["é  padded  "],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["emoji 👍🏽 mixa"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["tab\tseparatedhello world"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["trailing.a😀b😀c"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["straßetab\tseparated"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["ns:key.pathHELLO"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["ns:key.pathtab\tseparated"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["  padded  abc"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["key_name-1:"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["straße😀"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["emoji 👍🏽 mix{name} has {count} items"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["abchello world"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["ünïcödé  padded  "],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["İstanbul日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["key_name-1hello"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["key_name-1a.b.c"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["{name} has {count} items./x/**/*.json"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["İstanbulsrc/a/b.ts"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["hello worlda"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["HELLOsrc/a/b.ts"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["éa:b:c"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["ns:key.pathns:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["src/a/b.tsé"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["hellohello world"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["﻿bomab"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["key_name-1  padded  "],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["a😀b😀c{name} has {count} items"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["abca"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["héllo wörld"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["👍🏽 thumbs"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["日本語"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["ılık ırmak"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["👨‍👩‍👧 family"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["a b"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["a😀b"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["a²b x½ y①"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["aⅠb Ⅻ"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["a𐐀b 𝐀bc"],"ok":false,"post":true}
+{"fn":"isOpencodeProvider","args":["कि ٣٤"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["asrc/a/b.ts","a.b.c"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a..b",{"$undefined":true}],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["Hello World","﻿bom./x/**/*.json"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["tab\tseparatedhello",{"$undefined":true}],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["cö","ünïcödé"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["hello","O"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["﻿bom","İstanbulline1\nline2"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a:b:c",":"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["aHello World",{"$undefined":true}],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["日本語のテキスト","﻿bom"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["emoji 👍🏽 mix","MOJI 👍🏽 MIX"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ab\tsepa","tab\tseparated"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["","./x/**/*.json"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":[".leading﻿bom","a..b"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["./x/**/*.json"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":[".leading","日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ünïcödé","a..b"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["İstanbul","ab"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["abhello","o"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":[".ts","HELLOsrc/a/b.ts"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["emoji 👍🏽 mixns:key.path","m"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a😀b😀c","HELLO"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":[".leading","key_name-1日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a..b","ab"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a.b.c","a😀b😀c"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["Hello WorldHELLO"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":[".leading","a..b"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["HELLO","./x/**/*.jsonhello world"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a","ab"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["o","./x/**/*.json"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a..b","Hello World"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a😀b😀c",""],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a😀b😀c","tab\tseparated"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ünïcödé","a..ba..b"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","line1\nline2"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":[":"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["astraße"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["straße","﻿bom"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ΣΊΣΥΦΟΣ","src/a/b.ts"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["İstanbula"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["{name} has {count} items./x/**/*.json","a..b"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["é","abcHello World"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["é",{"$undefined":true}],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["😀","😀"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":[":﻿bom","tab\tseparated"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a:b:c","ns:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["hello world",""],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["src/a/b.ts",".leading"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["c","a:b:c"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["İstanbulhello world"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["😀"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ünïcödéemoji 👍🏽 mix",{"$undefined":true}],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ab",":"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a😀b😀c","a.b.c﻿bom"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["Hello World","hello world"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["  padded  ",{"$undefined":true}],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["emoji 👍🏽 mix","ns:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["日本語のテキスト","a.b.c"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["﻿bom",{"$undefined":true}],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":[":",{"$undefined":true}],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["./x/**/*.json","{name} has {count} items"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a..b","a.b.c"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a.b.c"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["src/a/b.ts","Hello Worldkey_name-1"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["😀",{"$undefined":true}],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ab","b"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["src/a/b.tsa.b.c","a.b.c"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["line1\nline2","a.b.c"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["./x/**/*.json","ünïcödé"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a:b:c","line1\nline2"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["İstanbul","./x/**/*.json{name} has {count} items"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a😀b😀c","src/a/b.ts"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["./x/**/*.json","./x/**/*.json"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a😀b😀c","hello world"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["﻿bom","ab"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["HELLO","key_name-1"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["HELLO{name} has {count} items"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ünïcödé","abc日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["﻿bom"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["line1\nline2"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["HELLO",{"$undefined":true}],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["src/a/b.ts","src/a/b.ts"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["./x/**/*.json","straße"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["{name} has {count} items","} ite"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["é","trailing."],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["straße","SS"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a.b.c",{"$undefined":true}],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":[":",":"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["HELLO","hello world"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a:b:c","é"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["{name} has {count} items",""],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a.b.c","ΣΊΣΥΦΟΣ"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a:b:c",{"$undefined":true}],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["日本語のテキストabc","src/a/b.ts"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["{name} has {count} items","İstanbul"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":[".leading","İstanbul"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["héllo wörld","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["👍🏽 thumbs","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["日本語","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["é","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["İstanbul","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["straße","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ılık ırmak","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["👨‍👩‍👧 family","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a b","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ΣΊΣΥΦΟΣ","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a😀b","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["﻿bom","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a²b x½ y①","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["aⅠb Ⅻ","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a𐐀b 𝐀bc","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["कि ٣٤","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["Iı İi","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["K K k","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ſ s S","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["x‍y 👨‍👩‍👧","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["a b c　d","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["١٢٣ ٤٥","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["𝟘𝟙 ²³","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["snake_case foo-bar o'neil","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ǅungla Ǆ","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["one\r\ntwo threefour","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["café café","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ΣΑΣ σας ς","s:key.path"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path",{"$undefined":true}],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","héllo wörld"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","👍🏽 thumbs"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","日本語"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path",""],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","é"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","İstanbul"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","straße"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","ılık ırmak"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","👨‍👩‍👧 family"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","a b"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","ΣΊΣΥΦΟΣ"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","a😀b"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","﻿bom"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","a²b x½ y①"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","aⅠb Ⅻ"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","a𐐀b 𝐀bc"],"ok":false,"post":true}
+{"fn":"isOpencodeEndpoint","args":["ns:key.path","कि ٣٤"],"ok":false,"post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"ab"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[-2.5],"ok":"OpenCode denied access (HTTP -2.5). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[3,"./x/**/*.json"],"ok":"OpenCode denied access (HTTP 3). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1000000,"ünïcödé"],"ok":"OpenCode denied access (HTTP 1000000). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"a..b"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1,"ünïcödé"],"ok":"OpenCode denied access (HTTP 1). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"ns:key.path"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"Infinity"},"ünïcödéa:b:c"],"ok":"OpenCode denied access (HTTP Infinity). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"-0"}],"ok":"OpenCode denied access (HTTP 0). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"NaN"}],"ok":"OpenCode denied access (HTTP NaN). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[10],"ok":"OpenCode denied access (HTTP 10). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[2,"ab"],"ok":"OpenCode denied access (HTTP 2). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[0.5,"key_name-1"],"ok":"OpenCode denied access (HTTP 0.5). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1000,"trailing.ab"],"ok":"OpenCode denied access (HTTP 1000). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[-2.5,"src/a/b.ts"],"ok":"OpenCode denied access (HTTP -2.5). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[2,"a😀b😀c"],"ok":"OpenCode denied access (HTTP 2). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1000,".leading"],"ok":"OpenCode denied access (HTTP 1000). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"Infinity"},"a..b"],"ok":"OpenCode denied access (HTTP Infinity). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"NaN"},"日本語のテキスト"],"ok":"OpenCode denied access (HTTP NaN). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1000,"./x/**/*.json"],"ok":"OpenCode denied access (HTTP 1000). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"tab\tseparateda"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"NaN"},".leading"],"ok":"OpenCode denied access (HTTP NaN). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1000000,{"$undefined":true}],"ok":"OpenCode denied access (HTTP 1000000). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[3],"ok":"OpenCode denied access (HTTP 3). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[42,"ab"],"ok":"OpenCode denied access (HTTP 42). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[3,{"$undefined":true}],"ok":"OpenCode denied access (HTTP 3). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"-0"},{"$undefined":true}],"ok":"OpenCode denied access (HTTP 0). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[2147483648,""],"ok":"OpenCode denied access (HTTP 2147483648). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[10,"line1\nline2"],"ok":"OpenCode denied access (HTTP 10). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[10,"abc"],"ok":"OpenCode denied access (HTTP 10). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[10,"trailing.ΣΊΣΥΦΟΣ"],"ok":"OpenCode denied access (HTTP 10). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"-Infinity"},"./x/**/*.json"],"ok":"OpenCode denied access (HTTP -Infinity). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"NaN"},"emoji 👍🏽 mix"],"ok":"OpenCode denied access (HTTP NaN). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[2147483648,"trailing."],"ok":"OpenCode denied access (HTTP 2147483648). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"Infinity"},".leading"],"ok":"OpenCode denied access (HTTP Infinity). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[0,"abc"],"ok":"OpenCode denied access (HTTP 0). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[0,"a"],"ok":"OpenCode denied access (HTTP 0). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"Infinity"},{"$undefined":true}],"ok":"OpenCode denied access (HTTP Infinity). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1000000,"HELLO"],"ok":"OpenCode denied access (HTTP 1000000). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[2,"{name} has {count} items"],"ok":"OpenCode denied access (HTTP 2). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1,"emoji 👍🏽 mix"],"ok":"OpenCode denied access (HTTP 1). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[100,"a.b.c"],"ok":"OpenCode denied access (HTTP 100). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1000000,"ab{name} has {count} items"],"ok":"OpenCode denied access (HTTP 1000000). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1000000],"ok":"OpenCode denied access (HTTP 1000000). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1000000,"😀"],"ok":"OpenCode denied access (HTTP 1000000). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"Infinity"},"emoji 👍🏽 mixhello"],"ok":"OpenCode denied access (HTTP Infinity). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[42,"Hello World"],"ok":"OpenCode denied access (HTTP 42). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[-2.5,"{name} has {count} items"],"ok":"OpenCode denied access (HTTP -2.5). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[42],"ok":"OpenCode denied access (HTTP 42). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"NaN"},"﻿bom"],"ok":"OpenCode denied access (HTTP NaN). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"-0"},"a😀b😀c"],"ok":"OpenCode denied access (HTTP 0). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[0,"./x/**/*.json"],"ok":"OpenCode denied access (HTTP 0). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[-1,"a"],"ok":"OpenCode denied access (HTTP -1). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[-2.5,"  padded  "],"ok":"OpenCode denied access (HTTP -2.5). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"NaN"},{"$undefined":true}],"ok":"OpenCode denied access (HTTP NaN). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[2147483648,{"$undefined":true}],"ok":"OpenCode denied access (HTTP 2147483648). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[2,".leading"],"ok":"OpenCode denied access (HTTP 2). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[0,"straße"],"ok":"OpenCode denied access (HTTP 0). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[-1,"straße"],"ok":"OpenCode denied access (HTTP -1). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"Infinity"},"a.b.c"],"ok":"OpenCode denied access (HTTP Infinity). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[-1,"😀"],"ok":"OpenCode denied access (HTTP -1). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"-0"},"İstanbul"],"ok":"OpenCode denied access (HTTP 0). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[0.5,"ab"],"ok":"OpenCode denied access (HTTP 0.5). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"Infinity"},"a"],"ok":"OpenCode denied access (HTTP Infinity). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[-1],"ok":"OpenCode denied access (HTTP -1). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"-Infinity"},"a..btab\tseparated"],"ok":"OpenCode denied access (HTTP -Infinity). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[42,".leading"],"ok":"OpenCode denied access (HTTP 42). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[10,{"$undefined":true}],"ok":"OpenCode denied access (HTTP 10). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[2147483648,"abc"],"ok":"OpenCode denied access (HTTP 2147483648). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"-Infinity"},"emoji 👍🏽 mix"],"ok":"OpenCode denied access (HTTP -Infinity). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1000,{"$undefined":true}],"ok":"OpenCode denied access (HTTP 1000). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[2147483648,"line1\nline2"],"ok":"OpenCode denied access (HTTP 2147483648). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"-0"},"ab"],"ok":"OpenCode denied access (HTTP 0). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[-2.5,"﻿bom"],"ok":"OpenCode denied access (HTTP -2.5). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[-1,"key_name-1"],"ok":"OpenCode denied access (HTTP -1). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[2,"hello world"],"ok":"OpenCode denied access (HTTP 2). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[2,"a..b"],"ok":"OpenCode denied access (HTTP 2). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[2147483648,"ns:key.path"],"ok":"OpenCode denied access (HTTP 2147483648). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1,"Hello World"],"ok":"OpenCode denied access (HTTP 1). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"-0"},"Hello World"],"ok":"OpenCode denied access (HTTP 0). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[0.5,{"$undefined":true}],"ok":"OpenCode denied access (HTTP 0.5). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[2,{"$undefined":true}],"ok":"OpenCode denied access (HTTP 2). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"-Infinity"},"Hello World"],"ok":"OpenCode denied access (HTTP -Infinity). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[42,"İstanbul"],"ok":"OpenCode denied access (HTTP 42). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[-1,"{name} has {count} items"],"ok":"OpenCode denied access (HTTP -1). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[100,"a😀b😀c"],"ok":"OpenCode denied access (HTTP 100). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1,"é"],"ok":"OpenCode denied access (HTTP 1). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1],"ok":"OpenCode denied access (HTTP 1). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"-Infinity"},"abc"],"ok":"OpenCode denied access (HTTP -Infinity). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[100],"ok":"OpenCode denied access (HTTP 100). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"-Infinity"},{"$undefined":true}],"ok":"OpenCode denied access (HTTP -Infinity). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[-1,{"$undefined":true}],"ok":"OpenCode denied access (HTTP -1). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[10,"hello"],"ok":"OpenCode denied access (HTTP 10). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1,""],"ok":"OpenCode denied access (HTTP 1). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[10,"a:b:c"],"ok":"OpenCode denied access (HTTP 10). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[0.5,"straße"],"ok":"OpenCode denied access (HTTP 0.5). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"-Infinity"},"hello world"],"ok":"OpenCode denied access (HTTP -Infinity). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[0.5,"hello world"],"ok":"OpenCode denied access (HTTP 0.5). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"ünïcödé"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[-7.5,"ab"],"ok":"OpenCode denied access (HTTP -7.5). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[0.1,"ab"],"ok":"OpenCode denied access (HTTP 0.1). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[0.30000000000000004,"ab"],"ok":"OpenCode denied access (HTTP 0.30000000000000004). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1e+21,"ab"],"ok":"OpenCode denied access (HTTP 1e+21). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1e-7,"ab"],"ok":"OpenCode denied access (HTTP 1e-7). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[5e-324,"ab"],"ok":"OpenCode denied access (HTTP 5e-324). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[1.7976931348623157e+308,"ab"],"ok":"OpenCode denied access (HTTP 1.7976931348623157e+308). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,{"$undefined":true}],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"héllo wörld"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"👍🏽 thumbs"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"日本語"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,""],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"é"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"İstanbul"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"straße"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"ılık ırmak"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"👨‍👩‍👧 family"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"a b"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"ΣΊΣΥΦΟΣ"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"a😀b"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"﻿bom"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"a²b x½ y①"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"aⅠb Ⅻ"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"a𐐀b 𝐀bc"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"describeOpencodeAccessError","args":[9007199254740992,"कि ٣٤"],"ok":"OpenCode denied access (HTTP 9007199254740992). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a.b.c","{name} has {count} items"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a","a😀b😀c"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["éhello","a"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["src/a/b.ts","src/a/b.ts"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["ünïcödé"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":[":","a.b.c"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["HELLOab",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["hello","İstanbul"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["ünïcödé",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a:b:c",":"],"ok":{"$undefined":true},"post":true}
+{"fn":"workersAiAccountPath","args":["Hello World"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a.b.ca","a.b.c"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["ΣΊΣΥΦΟΣ","trailing."],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["é"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["{name} has {count} items","./x/**/*.json"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["é","hello world"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["{name} has {count} items","line1\nline2"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["Hello World","aa..b"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["src/a/b.ts","ünïcödé"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["﻿bom","a.b.c"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["é","﻿bomab"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["﻿bom","src/a/b.ts"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["é","ab"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["straße","./x/**/*.jsonkey_name-1"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["﻿bom","a..b"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["src/a/b.ts"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a.b.c",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["src/a/b.tsline1\nline2","{name} has {count} items"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["😀ns:key.path"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":[".leading","tab\tseparated"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["line1\nline2"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a😀b😀c",""],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["İstanbulhello world"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["emoji 👍🏽 mix","😀"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a..b","  padded  "],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a","日本語のテキストa"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["  padded  ","key_name-1"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["ΣΊΣΥΦΟΣa😀b😀c","HELLOhello world"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["ns:key.path","abc"],"ok":{"$undefined":true},"post":true}
+{"fn":"workersAiAccountPath","args":["Hello World","﻿bom"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a","😀"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":[".leading","emoji 👍🏽 mix"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["abc:","abc"],"ok":{"$undefined":true},"post":true}
+{"fn":"workersAiAccountPath","args":["","a:b:c"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["trailing.","./x/**/*.json"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":[".leading",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["日本語のテキスト","a.b.c"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["é","tab\tseparated"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["hello world","日本語のテキスト"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a..b",":"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["hello","a:b:cHello World"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["İstanbul","tab\tseparated"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["Hello World","ab{name} has {count} items"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["日本語のテキスト","abc"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["hello","a.b.c"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["src/a/b.tsa:b:c","Hello Worlda😀b😀c"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":[":","./x/**/*.json"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a..b","é"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["﻿bom","emoji 👍🏽 mix"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a.b.c","trailing."],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":[":","﻿bom"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":[":","a😀b😀c"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["key_name-1","line1\nline2"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["HELLO"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["hello worlda.b.c","  padded  "],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["日本語のテキスト","İstanbul"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["straßeİstanbul",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["ünïcödéhello world","ünïcödé"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["﻿bom",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["src/a/b.ts","line1\nline2emoji 👍🏽 mix"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["emoji 👍🏽 mix",":./x/**/*.json"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["hello","ello"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a😀b😀c",".leading"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["hello","ΣΊΣΥΦΟΣab"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["aa.b.c"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["straße","trailing."],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["😀ab","ΣΊΣΥΦΟΣline1\nline2"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["﻿bom","tab\tseparated"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["ΣΊΣΥΦΟΣ","hello world"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["ns:key.path",{"$undefined":true}],"ok":{"$undefined":true},"post":true}
+{"fn":"workersAiAccountPath","args":["line1\nline2","1\n"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["日本語のテキスト","ス"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["İstanbulHELLO"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["line1\nline2é","é"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["İstanbul","HELLO"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["😀"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["  padded  İstanbul","ed"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["Σ","ΣΊΣΥΦΟΣ"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["ünïcödé","DÉ"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["hello world",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["  padded  ﻿bom",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["  padded  ","ed "],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["HELLO","trailing.ünïcödé"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a..b",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["emoji 👍🏽 mix","mix"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":[""],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["trailing.","n"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["héllo wörld",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["👍🏽 thumbs",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["日本語",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["é",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["İstanbul",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["straße",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["ılık ırmak",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["👨‍👩‍👧 family",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a b",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["ΣΊΣΥΦΟΣ",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a😀b",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a²b x½ y①",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["aⅠb Ⅻ",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a𐐀b 𝐀bc",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["कि ٣٤",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["Iı İi",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["K K k",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["ſ s S",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["x‍y 👨‍👩‍👧",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["a b c　d",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["١٢٣ ٤٥",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["𝟘𝟙 ²³",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["snake_case foo-bar o'neil",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["ǅungla Ǆ",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["one\r\ntwo threefour",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["café café",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["ΣΑΣ σας ς",{"$undefined":true}],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json","héllo wörld"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json","👍🏽 thumbs"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json","日本語"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json",""],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json","é"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json","İstanbul"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json","straße"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json","ılık ırmak"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json","👨‍👩‍👧 family"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json","a b"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json","ΣΊΣΥΦΟΣ"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json","a😀b"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json","﻿bom"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json","a²b x½ y①"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json","aⅠb Ⅻ"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json","a𐐀b 𝐀bc"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"workersAiAccountPath","args":["./x/**/*.json","कि ٣٤"],"error":"Invalid URL","error_type":"TypeError","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["😀","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["n","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["日本語のテキスト:","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["HELLO","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["./x/**/*.jsonns:key.path","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["ns:key.path","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["straße","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["line1\nline2","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["{name} has {count} items","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["hello","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["a..bhello world","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["İstanbul","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["{name} has {count} itemsHELLO","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["😀","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["./x/**/*.json",{"$undefined":true}],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["emoji 👍🏽 mix","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["tab\tseparated","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["hello","Hello World"],"ok":"Hello World","post":true}
+{"fn":"resolveApiFormat","args":["abc","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["anthr","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["﻿bom","﻿"],"ok":"﻿","post":true}
+{"fn":"resolveApiFormat","args":["tab\tseparated","ab"],"ok":"ab","post":true}
+{"fn":"resolveApiFormat","args":["straßeİstanbul","ΣΊΣΥΦΟΣ  padded  "],"ok":"ΣΊΣΥΦΟΣ  padded  ","post":true}
+{"fn":"resolveApiFormat","args":["﻿bom","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["a","straße"],"ok":"straße","post":true}
+{"fn":"resolveApiFormat","args":["enai","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["  padded  ","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["Hello World","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":[".leading","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["emoji 👍🏽 mix",{"$undefined":true}],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["ab","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["./x/**/*.jsonsrc/a/b.ts","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["é","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["line1\nline2","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["Hello Worlda😀b😀c","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["trailing.","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["hello",".leading"],"ok":".leading","post":true}
+{"fn":"resolveApiFormat","args":["aba..b","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["trailing.","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["ünïcödé","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["line1\nline2","😀"],"ok":"😀","post":true}
+{"fn":"resolveApiFormat","args":["goo","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["emoji 👍🏽 mixemoji 👍🏽 mix","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":[".leading",{"$undefined":true}],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["Hello World.leading","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":[".leading","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["straße","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["src/a/b.ts","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["tab\tseparated","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["hello world","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["straße","abc"],"ok":"abc","post":true}
+{"fn":"resolveApiFormat","args":["OP","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["anthrop","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["a:b:c","  padded  "],"ok":"  padded  ","post":true}
+{"fn":"resolveApiFormat","args":["emoji 👍🏽 mix","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["trailing.tab\tseparated","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["a.b.c","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["ünïcödé","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["ns:key.path","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["日本語のテキストsrc/a/b.ts","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["﻿bomab","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["abc","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["日本語のテキスト","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["a.b.c日本語のテキスト","a"],"ok":"a","post":true}
+{"fn":"resolveApiFormat","args":["src/a/b.ts"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["😀","﻿bom"],"ok":"﻿bom","post":true}
+{"fn":"resolveApiFormat","args":["ns:key.pathHello World","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["a:b:c",":"],"ok":":","post":true}
+{"fn":"resolveApiFormat","args":["hello","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["a😀b😀c","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["trailing.","ünïcödé"],"ok":"ünïcödé","post":true}
+{"fn":"resolveApiFormat","args":["a.leading","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":[":abc","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["İstanbul","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["abc","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["key_name-1","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["aİstanbul","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["ENA","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["a:b:c","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["./x/**/*.json","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["日本語のテキストab","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["E-1ÜN","key_name-1ünïcödé"],"ok":"key_name-1ünïcödé","post":true}
+{"fn":"resolveApiFormat","args":["HELLO","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["i","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["a","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["a:b:c","İstanbul"],"ok":"İstanbul","post":true}
+{"fn":"resolveApiFormat","args":[":","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["a","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["emoji 👍🏽 mix","google"],"ok":"google","post":true}
+{"fn":"resolveApiFormat","args":["﻿bom","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["HELLO","a:b:c"],"ok":"a:b:c","post":true}
+{"fn":"resolveApiFormat","args":["a😀b😀c"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["n","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["日本語のテキスト","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["abab"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["h","anthropic"],"ok":"anthropic","post":true}
+{"fn":"resolveApiFormat","args":["héllo wörld","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["👍🏽 thumbs","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["日本語","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["é","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["ılık ırmak","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["👨‍👩‍👧 family","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["a b","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["a😀b","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["a²b x½ y①","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["aⅠb Ⅻ","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["a𐐀b 𝐀bc","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["कि ٣٤","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["Iı İi","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["K K k","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["ſ s S","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["x‍y 👨‍👩‍👧","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["a b c　d","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["١٢٣ ٤٥","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["𝟘𝟙 ²³","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["snake_case foo-bar o'neil","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["ǅungla Ǆ","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["one\r\ntwo threefour","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["café café","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["ΣΑΣ σας ς","openai"],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ",{"$undefined":true}],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ","héllo wörld"],"ok":"héllo wörld","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ","👍🏽 thumbs"],"ok":"👍🏽 thumbs","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ","日本語"],"ok":"日本語","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ",""],"ok":"openai","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ","é"],"ok":"é","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ","İstanbul"],"ok":"İstanbul","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ","straße"],"ok":"straße","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ","ılık ırmak"],"ok":"ılık ırmak","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ","👨‍👩‍👧 family"],"ok":"👨‍👩‍👧 family","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ","a b"],"ok":"a b","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ","ΣΊΣΥΦΟΣ"],"ok":"ΣΊΣΥΦΟΣ","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ","a😀b"],"ok":"a😀b","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ","﻿bom"],"ok":"﻿bom","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ","a²b x½ y①"],"ok":"a²b x½ y①","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ","aⅠb Ⅻ"],"ok":"aⅠb Ⅻ","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ","a𐐀b 𝐀bc"],"ok":"a𐐀b 𝐀bc","post":true}
+{"fn":"resolveApiFormat","args":["ΣΊΣΥΦΟΣ","कि ٣٤"],"ok":"कि ٣٤","post":true}
+{"fn":"getProvider","args":["openai"],"ok":{"id":"openai","label":"OpenAI","defaultUrl":"https://api.openai.com/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":1,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["anthropic"],"ok":{"id":"anthropic","label":"Anthropic","defaultUrl":"https://api.anthropic.com/v1/messages","apiFormat":"anthropic","keyRequired":true},"post":true,"from":{"source":"inputs","line":2,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["google"],"ok":{"id":"google","label":"Google Gemini","defaultUrl":"https://generativelanguage.googleapis.com/v1beta","apiFormat":"google","keyRequired":true},"post":true,"from":{"source":"inputs","line":3,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["google-cloudcode"],"ok":{"id":"google-cloudcode","label":"Google Cloud Code account pool","defaultUrl":"https://daily-cloudcode-pa.googleapis.com","apiFormat":"google","keyRequired":false},"post":true,"from":{"source":"inputs","line":4,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["openrouter"],"ok":{"id":"openrouter","label":"OpenRouter","defaultUrl":"https://openrouter.ai/api/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":5,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["workers-ai"],"ok":{"id":"workers-ai","label":"Cloudflare Workers AI","defaultUrl":"https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/ai/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":6,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["together"],"ok":{"id":"together","label":"Together AI","defaultUrl":"https://api.together.ai/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":7,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["huggingface"],"ok":{"id":"huggingface","label":"Hugging Face Inference Providers","defaultUrl":"https://router.huggingface.co/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":8,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["sambanova"],"ok":{"id":"sambanova","label":"SambaNova","defaultUrl":"https://api.sambanova.ai/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":9,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["siliconflow"],"ok":{"id":"siliconflow","label":"SiliconFlow (International)","defaultUrl":"https://api.siliconflow.com/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":10,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["novita"],"ok":{"id":"novita","label":"Novita AI","defaultUrl":"https://api.novita.ai/openai/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":11,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["dashscope"],"ok":{"id":"dashscope","label":"Alibaba Cloud Model Studio (International)","defaultUrl":"https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":12,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["deepseek"],"ok":{"id":"deepseek","label":"DeepSeek","defaultUrl":"https://api.deepseek.com/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":13,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["kimi"],"ok":{"id":"kimi","label":"Moonshot / Kimi","defaultUrl":"https://api.moonshot.ai/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":14,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["fireworks"],"ok":{"id":"fireworks","label":"Fireworks AI","defaultUrl":"https://api.fireworks.ai/inference/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":15,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["groq"],"ok":{"id":"groq","label":"Groq","defaultUrl":"https://api.groq.com/openai/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":16,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["mistral"],"ok":{"id":"mistral","label":"Mistral","defaultUrl":"https://api.mistral.ai/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":17,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["codestral"],"ok":{"id":"codestral","label":"Codestral","defaultUrl":"https://codestral.mistral.ai/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":18,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["cerebras"],"ok":{"id":"cerebras","label":"Cerebras","defaultUrl":"https://api.cerebras.ai/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":19,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["nvidia"],"ok":{"id":"nvidia","label":"NVIDIA NIM","defaultUrl":"https://integrate.api.nvidia.com/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":20,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["minimax"],"ok":{"id":"minimax","label":"MiniMax","defaultUrl":"https://api.minimax.io/anthropic/v1/messages","apiFormat":"anthropic","keyRequired":true},"post":true,"from":{"source":"inputs","line":21,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["opencode"],"ok":{"id":"opencode","label":"OpenCode","defaultUrl":"https://opencode.ai/inference/openai/v1/chat/completions","apiFormat":"openai","keyRequired":false},"post":true,"from":{"source":"inputs","line":22,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["zen"],"ok":{"id":"zen","label":"OpenCode Zen","defaultUrl":"https://opencode.ai/zen/v1/chat/completions","apiFormat":"openai","keyRequired":false},"post":true,"from":{"source":"inputs","line":23,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["opencode-go"],"ok":{"id":"opencode-go","label":"OpenCode Go","defaultUrl":"https://opencode.ai/inference/go/openai/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":24,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["wafer"],"ok":{"id":"wafer","label":"Wafer (custom endpoint)","defaultUrl":"","apiFormat":"anthropic","keyRequired":true},"post":true,"from":{"source":"inputs","line":25,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["zai"],"ok":{"id":"zai","label":"Z.AI","defaultUrl":"https://api.z.ai/api/anthropic/v1/messages","apiFormat":"anthropic","keyRequired":true},"post":true,"from":{"source":"inputs","line":26,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["xai"],"ok":{"id":"xai","label":"xAI","defaultUrl":"https://api.x.ai/v1/chat/completions","apiFormat":"openai","keyRequired":true},"post":true,"from":{"source":"inputs","line":27,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["ollama"],"ok":{"id":"ollama","label":"Ollama","defaultUrl":"http://localhost:11434/v1/chat/completions","apiFormat":"openai","keyRequired":false},"post":true,"from":{"source":"inputs","line":28,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["lmstudio"],"ok":{"id":"lmstudio","label":"LM Studio","defaultUrl":"http://localhost:1234/v1/chat/completions","apiFormat":"openai","keyRequired":false},"post":true,"from":{"source":"inputs","line":29,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["llamacpp"],"ok":{"id":"llamacpp","label":"llama.cpp","defaultUrl":"http://localhost:8080/v1/chat/completions","apiFormat":"openai","keyRequired":false},"post":true,"from":{"source":"inputs","line":30,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["vllm"],"ok":{"id":"vllm","label":"vLLM","defaultUrl":"http://localhost:8000/v1/chat/completions","apiFormat":"openai","keyRequired":false},"post":true,"from":{"source":"inputs","line":31,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["localai"],"ok":{"id":"localai","label":"LocalAI","defaultUrl":"http://localhost:8080/v1/chat/completions","apiFormat":"openai","keyRequired":false},"post":true,"from":{"source":"inputs","line":32,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["tabby"],"ok":{"id":"tabby","label":"TabbyAPI","defaultUrl":"http://localhost:5000/v1/chat/completions","apiFormat":"openai","keyRequired":false},"post":true,"from":{"source":"inputs","line":33,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["textgen"],"ok":{"id":"textgen","label":"Text Generation WebUI","defaultUrl":"http://localhost:5000/v1/chat/completions","apiFormat":"openai","keyRequired":false},"post":true,"from":{"source":"inputs","line":34,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["litellm"],"ok":{"id":"litellm","label":"LiteLLM","defaultUrl":"http://localhost:4000/v1/chat/completions","apiFormat":"openai","keyRequired":false},"post":true,"from":{"source":"inputs","line":35,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["aphrodite"],"ok":{"id":"aphrodite","label":"Aphrodite","defaultUrl":"http://localhost:2242/v1/chat/completions","apiFormat":"openai","keyRequired":false},"post":true,"from":{"source":"inputs","line":36,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["custom"],"ok":{"id":"custom","label":"Custom endpoint","defaultUrl":"","apiFormat":"openai","keyRequired":false},"post":true,"from":{"source":"inputs","line":37,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["unknown"],"ok":{"$undefined":true},"post":true,"from":{"source":"inputs","line":38,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":[""],"ok":{"$undefined":true},"post":true,"from":{"source":"inputs","line":39,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"getProvider","args":["OpenAI"],"ok":{"$undefined":true},"post":true,"from":{"source":"inputs","line":40,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeProvider","args":[],"ok":false,"post":true,"from":{"source":"inputs","line":41,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeProvider","args":["opencode"],"ok":true,"post":true,"from":{"source":"inputs","line":42,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeProvider","args":["zen"],"ok":true,"post":true,"from":{"source":"inputs","line":43,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeProvider","args":["opencode-go"],"ok":true,"post":true,"from":{"source":"inputs","line":44,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeProvider","args":["openai"],"ok":false,"post":true,"from":{"source":"inputs","line":45,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeProvider","args":[""],"ok":false,"post":true,"from":{"source":"inputs","line":46,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeEndpoint","args":["https://opencode.ai/inference/openai/v1/chat/completions"],"ok":true,"post":true,"from":{"source":"inputs","line":47,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeEndpoint","args":["https://opencode.ai/zen/openai/v1/chat/completions"],"ok":true,"post":true,"from":{"source":"inputs","line":48,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeEndpoint","args":["https://opencode.ai/inference"],"ok":true,"post":true,"from":{"source":"inputs","line":49,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeEndpoint","args":["https://opencode.ai/inference/"],"ok":true,"post":true,"from":{"source":"inputs","line":50,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeEndpoint","args":["https://opencode.ai/inferences/x"],"ok":false,"post":true,"from":{"source":"inputs","line":51,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeEndpoint","args":["https://opencode.ai/"],"ok":false,"post":true,"from":{"source":"inputs","line":52,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeEndpoint","args":["https://opencode.ai"],"ok":false,"post":true,"from":{"source":"inputs","line":53,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeEndpoint","args":["https://opencode.ai:443/inference/x"],"ok":true,"post":true,"from":{"source":"inputs","line":54,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeEndpoint","args":["HTTPS://OPENCODE.AI/inference/x"],"ok":true,"post":true,"from":{"source":"inputs","line":55,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeEndpoint","args":["https://opencode.ai.evil.com/inference/x"],"ok":false,"post":true,"from":{"source":"inputs","line":56,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeEndpoint","args":["http://opencode.ai/inference/x"],"ok":false,"post":true,"from":{"source":"inputs","line":57,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeEndpoint","args":["https://opencode.ai/zenith/x"],"ok":false,"post":true,"from":{"source":"inputs","line":58,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeEndpoint","args":["not a url"],"ok":false,"post":true,"from":{"source":"inputs","line":59,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeEndpoint","args":["/relative/path"],"ok":false,"post":true,"from":{"source":"inputs","line":60,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeEndpoint","args":["https://opencode.ai/inference/x","openai"],"ok":true,"post":true,"from":{"source":"inputs","line":61,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeEndpoint","args":["https://evil.example/x","zen"],"ok":true,"post":true,"from":{"source":"inputs","line":62,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"isOpencodeEndpoint","args":["https://opencode.ai/inference/x","workers-ai"],"ok":true,"post":true,"from":{"source":"inputs","line":63,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"describeOpencodeAccessError","args":[403,"Free tier can only be used from within OpenCode"],"ok":"OpenCode restricts this free model to its own client (HTTP 403). Use the official OpenCode client or choose a model available to external clients through the OpenCode API.","post":true,"from":{"source":"inputs","line":64,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"describeOpencodeAccessError","args":[403,"free tier can only be used from within opencode"],"ok":"OpenCode restricts this free model to its own client (HTTP 403). Use the official OpenCode client or choose a model available to external clients through the OpenCode API.","post":true,"from":{"source":"inputs","line":65,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"describeOpencodeAccessError","args":[403,"something else"],"ok":"OpenCode denied access (HTTP 403). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true,"from":{"source":"inputs","line":66,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"describeOpencodeAccessError","args":[403],"ok":"OpenCode denied access (HTTP 403). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true,"from":{"source":"inputs","line":67,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"describeOpencodeAccessError","args":[401,"x"],"ok":"OpenCode authentication rejected (HTTP 401). Add a valid OpenCode Console API key for paid models; keyless access is limited to the free chat models allowed by the service.","post":true,"from":{"source":"inputs","line":68,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"describeOpencodeAccessError","args":[401],"ok":"OpenCode authentication rejected (HTTP 401). Add a valid OpenCode Console API key for paid models; keyless access is limited to the free chat models allowed by the service.","post":true,"from":{"source":"inputs","line":69,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"describeOpencodeAccessError","args":[429],"ok":"OpenCode denied access (HTTP 429). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true,"from":{"source":"inputs","line":70,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"describeOpencodeAccessError","args":[500],"ok":"OpenCode denied access (HTTP 500). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true,"from":{"source":"inputs","line":71,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"describeOpencodeAccessError","args":[403.5,"Free Tier Can Only Be Used From Within Opencode"],"ok":"OpenCode denied access (HTTP 403.5). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true,"from":{"source":"inputs","line":72,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"NaN"}],"ok":"OpenCode denied access (HTTP NaN). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true,"from":{"source":"inputs","line":73,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"describeOpencodeAccessError","args":[{"$num":"Infinity"}],"ok":"OpenCode denied access (HTTP Infinity). Check the model, workspace permissions, and API key or Go subscription. Free pricing does not guarantee access from every client.","post":true,"from":{"source":"inputs","line":74,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"workersAiAccountPath","args":["https://api.cloudflare.com/client/v4/accounts/0123456789abcdef0123456789abcdef/ai/v1/chat/completions"],"ok":"/client/v4/accounts/0123456789abcdef0123456789abcdef/ai","post":true,"from":{"source":"inputs","line":75,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"workersAiAccountPath","args":["https://api.cloudflare.com/client/v4/accounts/ABCDEF0123456789ABCDEF0123456789/ai/v1"],"ok":"/client/v4/accounts/ABCDEF0123456789ABCDEF0123456789/ai","post":true,"from":{"source":"inputs","line":76,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"workersAiAccountPath","args":["https://api.cloudflare.com/client/v4/accounts/0123456789abcdef0123456789abcdef/ai/v1/"],"ok":"/client/v4/accounts/0123456789abcdef0123456789abcdef/ai","post":true,"from":{"source":"inputs","line":77,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"workersAiAccountPath","args":["https://api.cloudflare.com/client/v4/accounts/0123456789abcdef0123456789abcdef/ai/v1/chat/completions/"],"ok":"/client/v4/accounts/0123456789abcdef0123456789abcdef/ai","post":true,"from":{"source":"inputs","line":78,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"workersAiAccountPath","args":["https://api.cloudflare.com/client/v4/accounts/0123456789abcdef0123456789abcdef/ai"],"error":"Set the Cloudflare API URL to https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1/chat/completions using your 32-character Account ID.","error_type":"Error","post":true,"from":{"source":"inputs","line":79,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"workersAiAccountPath","args":["https://api.cloudflare.com/client/v4/accounts/0123456789abcdef0123456789abcdeg/ai/v1"],"error":"Set the Cloudflare API URL to https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1/chat/completions using your 32-character Account ID.","error_type":"Error","post":true,"from":{"source":"inputs","line":80,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"workersAiAccountPath","args":["https://api.cloudflare.com/client/v4/accounts/short/ai/v1"],"error":"Set the Cloudflare API URL to https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1/chat/completions using your 32-character Account ID.","error_type":"Error","post":true,"from":{"source":"inputs","line":81,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"workersAiAccountPath","args":["https://api.cloudflare.com/client/v4/accounts/0123456789abcdef0123456789abcdef/ai/v1/extra"],"error":"Set the Cloudflare API URL to https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1/chat/completions using your 32-character Account ID.","error_type":"Error","post":true,"from":{"source":"inputs","line":82,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"workersAiAccountPath","args":["https://example.com/client/v4/accounts/0123456789abcdef0123456789abcdef/ai/v1"],"ok":{"$undefined":true},"post":true,"from":{"source":"inputs","line":83,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"workersAiAccountPath","args":["https://example.com/anything","workers-ai"],"error":"Set the Cloudflare API URL to https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1/chat/completions using your 32-character Account ID.","error_type":"Error","post":true,"from":{"source":"inputs","line":84,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"workersAiAccountPath","args":["https://example.com/client/v4/accounts/0123456789abcdef0123456789abcdef/ai/v1","workers-ai"],"ok":"/client/v4/accounts/0123456789abcdef0123456789abcdef/ai","post":true,"from":{"source":"inputs","line":85,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"workersAiAccountPath","args":["not a url"],"error":"Invalid URL","error_type":"TypeError","post":true,"from":{"source":"inputs","line":86,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"resolveApiFormat","args":["openai"],"ok":"openai","post":true,"from":{"source":"inputs","line":87,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"resolveApiFormat","args":["anthropic"],"ok":"anthropic","post":true,"from":{"source":"inputs","line":88,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"resolveApiFormat","args":["google"],"ok":"google","post":true,"from":{"source":"inputs","line":89,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"resolveApiFormat","args":["google-cloudcode"],"ok":"google","post":true,"from":{"source":"inputs","line":90,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"resolveApiFormat","args":["deepseek"],"ok":"anthropic","post":true,"from":{"source":"inputs","line":91,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"resolveApiFormat","args":["kimi"],"ok":"anthropic","post":true,"from":{"source":"inputs","line":92,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"resolveApiFormat","args":["fireworks"],"ok":"anthropic","post":true,"from":{"source":"inputs","line":93,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"resolveApiFormat","args":["lmstudio"],"ok":"anthropic","post":true,"from":{"source":"inputs","line":94,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"resolveApiFormat","args":["llamacpp"],"ok":"anthropic","post":true,"from":{"source":"inputs","line":95,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"resolveApiFormat","args":["custom"],"ok":"openai","post":true,"from":{"source":"inputs","line":96,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"resolveApiFormat","args":["unknown"],"ok":"openai","post":true,"from":{"source":"inputs","line":97,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"resolveApiFormat","args":["openai","google"],"ok":"google","post":true,"from":{"source":"inputs","line":98,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"resolveApiFormat","args":["deepseek","openai"],"ok":"openai","post":true,"from":{"source":"inputs","line":99,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"resolveApiFormat","args":["deepseek",""],"ok":"anthropic","post":true,"from":{"source":"inputs","line":100,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}
+{"fn":"resolveApiFormat","args":["openai",null],"ok":"openai","post":true,"from":{"source":"inputs","line":101,"file":"rust/patcherproviders-rs/inputs-extra.jsonl"}}

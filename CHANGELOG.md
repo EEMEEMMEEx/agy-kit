@@ -2,6 +2,97 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.12.20] - 2026-12-14
+
+### Added
+- **Incremental Rust porting via `rust-anything`** (`rust/modelstore-rs/`, `rust/googleaccesserrors-rs/`, `rust/patcherproviders-rs/`, `rust/googlepoolpolicy-rs/`, `packages/patcher/src/`):
+  - Added gated napi-rs ports of `modelStore.ts` (`normalizeModelConfig`, `readModelConfig`, `isMaskedSecret`, `redactModel`; 339/339), `googleAccessErrors.ts` (`describeGoogleAccessError`; 147/147), `providers.ts` (6 provider helpers; 894/894), and `googlePoolPolicy.ts` (`classifyGoogleRateLimit`; 209/209).
+  - Kept `ModelStore`, `writeJsonAtomic`, `decodeSecret`, `cryptoStore.ts`, and `diagnostics.ts` in TypeScript due to stateful handles, Electron/OS keychain dependencies, or void side effects.
+  - Enabled all 4 ports with reversible CJS/ESLint-clean blocks; set `RUST_ANYTHING_UNIT_<NAME>=original` (or `RUST_ANYTHING_MODE=old`) to fall back to TypeScript.
+
+## [1.12.19] - 2026-12-14
+
+### Added
+- **Incremental Rust porting via `rust-anything`** (`rust/modelidentity-rs/`, `packages/patcher/src/modelIdentity.ts`):
+  - Added a gated napi-rs port of `legacyPlaceholderId` and `placeholderIndex` with 133 recorded cases and 133/133 behavior matches.
+  - Kept `allocateModelIdentities` in TypeScript because it reads `process.pid`.
+  - Enabled with a reversible block; `RUST_ANYTHING_UNIT_MODELIDENTITY=original` falls back to TypeScript.
+
+## [1.12.18] - 2026-12-14
+
+### Added
+- **Incremental Rust porting via `rust-anything`** (`rust/providers-rs/`, `rust/node-rs/`, `packages/shared/src/providers.mjs`, `packages/shared/src/node/`):
+  - Added a gated napi-rs port of the 4 public provider helpers (`normalizeModelKey`, `getUnifiedProvider`, `getProviderPreset`, `resolveUnifiedPricing`) with 97 recorded cases and 97/97 behavior matches; the provider catalog is reconstructed from source-level definitions in Rust.
+  - Added a gated napi-rs port of 8 path/config helpers (`kitConfigPath`, `readKitConfig`, `writeKitConfig`, `resolveAbsoluteEnvPath`, `devToolsPortFile`, `kitPaths`, `legacyPowertoolsPaths`, `normalizeNativePath`) with 309 recorded cases and 309/309 behavior matches.
+  - Kept `createFileModelStore`, `getRootDir`, `getKitVersion`, and the environment-bound path helpers in JavaScript because their results depend on machine state or method-bearing return values.
+  - Enabled both ports with reversible `rust-anything` blocks; `RUST_ANYTHING_UNIT_PROVIDERS=original` and `RUST_ANYTHING_UNIT_NODE=original` fall back to JavaScript.
+
+### Fixed
+- **Shared package packaging** (`packages/shared/scripts/build.mjs`): Rust bridge blocks now resolve their module paths correctly from bundled `dist/esm` and `dist/cjs` output, including the deeper `node/` entries, and CJS no longer receives an empty `import.meta.dirname` shim.
+
+## [1.12.17] - 2026-12-14
+
+### Added
+- **Incremental Rust porting via `rust-anything`** (`rust/schemavalidator-rs/`, `packages/patcher/src/schemaValidator.ts`):
+  - Added a gated napi-rs port of all 8 schema validators (`validateCandidate`, `validateGenerateContentResponse`, `validateCloudCodeEnvelope`, `validateCustomModel`, `validateCustomModels`, `validateGenerateContentRequest`, `validateOpenAiChunk`, `validateAnthropicEvent`) with 193 recorded cases and 193/193 behavior matches.
+  - Enabled the port for CJS and Vitest callers using `__dirname` resolution with a reversible `rust-anything` block; `RUST_ANYTHING_UNIT_SCHEMAVALIDATOR=original` falls back to TypeScript/JavaScript.
+
+## [1.12.16] - 2026-12-14
+
+### Added
+- **Incremental Rust porting via `rust-anything`** (`rust/node-runtime-rs/`, `packages/shared/src/node-runtime.mjs`):
+  - Added a gated napi-rs port of `parseNodeVersion`, `isSupportedNodeVersion`, `bundledAgyNodeCandidates`, and `findBundledAgyNode` with 78 recorded cases and 78/78 behavior matches (`assertNodeVersion` remains in JS as `js_only`).
+  - Enabled the port for all callers with a reversible `rust-anything` block; `RUST_ANYTHING_UNIT_NODE_RUNTIME=original` falls back to JavaScript.
+
+## [1.12.15] - 2026-12-14
+
+### Added
+- **Incremental Rust porting via `rust-anything`** (`rust/fs-resilience-rs/`, `packages/shared/src/fs-resilience.mjs`):
+  - Added a gated napi-rs port of `isProcessAlive` and `isLockActive` with 138 pinned-clock recorded cases and 138/138 behavior matches (`renameWithRetry`, `atomicWriteFileSync`, and `acquireFileLock` remain in JS as `js_only`).
+  - Enabled the port for all callers with a reversible `rust-anything` block; `RUST_ANYTHING_UNIT_FS_RESILIENCE=original` falls back to JavaScript.
+
+## [1.12.14] - 2026-12-14
+
+### Added
+- **Incremental Rust porting via `rust-anything`** (`rust/model-store-rs/`, `packages/shared/src/model-store.mjs`):
+  - Added a gated napi-rs port of 9 model-store helpers (`isMaskedSecret`, `maskApiKey`, `createCustomModelRecord`, `redactModelRecord`, `toPatcherModelEntry`, `fromPatcherModelEntry`, `toPluginModelRecord`, `toPluginPublicModel`, `toGatewayProviderRoute`) with 345 pinned-clock recorded cases and 345/345 behavior matches.
+  - Enabled the port for all callers with a reversible `rust-anything` block; `RUST_ANYTHING_UNIT_MODEL_STORE=original` falls back to JavaScript.
+
+## [1.12.13] - 2026-12-12
+
+### Added
+- **Incremental Rust porting via `rust-anything`** (`rust/schema-rs/`, `packages/shared/src/schema.mjs`):
+  - Added a gated napi-rs port of 7 schema validators (`isSafeKey`, `hasUnsafeKey`, `validateHttpUrl`, `validateProviderConfig`, `validateCustomModelRecord`, `validateKitConfig`, `validateGatewayModelsMap`) with 206 recorded cases, 100% original-line coverage, and 206/206 behavior matches.
+  - Enabled the port for all callers with a reversible `rust-anything` block; `RUST_ANYTHING_UNIT_SCHEMA=original` falls back to JavaScript.
+
+## [1.12.12] - 2026-12-12
+
+### Added
+- **Incremental Rust porting via `rust-anything`** (`rust/icons-rs/`, `packages/shared/src/icons.mjs`):
+  - Added a gated napi-rs port of `renderIcon` with 127 recorded cases, 100% original-line coverage, and 127/127 behavior matches.
+  - Enabled the port for all callers with a reversible `rust-anything` block; `RUST_ANYTHING_UNIT_ICONS=original` falls back to JavaScript.
+
+## [1.12.11] - 2026-12-12
+
+### Added
+- **Incremental Rust porting via `rust-anything`** (`rust/design-tokens-rs/`, `packages/shared/src/design-tokens.mjs`):
+  - Added a gated napi-rs port of `renderDesignTokensCss` with 40 recorded cases, 100% original-line coverage, and 40/40 behavior matches.
+  - Enabled the port for all callers with a reversible `rust-anything` block; `RUST_ANYTHING_UNIT_DESIGN_TOKENS=original` falls back to JavaScript.
+
+## [1.12.10] - 2026-12-11
+
+### Fixed
+- **Antigravity 2.39.0 IIFE-Wrapped `main.js` Native UI Compatibility** (`packages/plugin/lib/native-host.mjs`, `packages/plugin/lib/native-bindings.js`, `packages/plugin/tests/native-ui.test.mjs`):
+  - Added `hydrateClosureScope()` in `native-host.mjs` to inspect `globalThis.createFileRoute`'s V8 `[[Scopes]]` closure via CDP `Runtime.getProperties` and expose closure-scoped functions/objects to `globalThis.__agyClosureScope` (with object-group cleanup) before mounting/restoring the native UI.
+  - Updated `native-bindings.js` to read `globalThis.__agyClosureScope` and deduplicate aliased protobuf schema objects by reference, fixing the missing Agy Kit sidebar menu and `Antigravity compatibility: HC (missing)...` failure on Antigravity 2.39.0 where `/main.js` is wrapped in `(function(){'use strict';...}).call(this);`.
+
+## [1.12.9] - 2026-12-11
+
+### Fixed
+- **Windows `install.ps1 --all` `EBUSY` on `app.asar`** (`packages/plugin/lib/lifecycle.mjs`, `packages/plugin/tests/packaging.test.mjs`):
+  - Prevented `resolveWindowsSidecarNodeCommand()` from executing `%APPDATA%\Antigravity\bin\agy-node.cmd` when the wrapper invokes `Antigravity.exe` / `ELECTRON_RUN_AS_NODE`. On Windows Antigravity builds where probing `agy-node.cmd --version` launches the Electron GUI app, the plugin step previously spawned `Antigravity.exe` and locked `resources\app.asar`, causing the subsequent patcher deploy step to fail with `EBUSY`.
+  - When an Electron-wrapping `agy-node.cmd` is detected, the installer now skips probing it and prefers a verified local pure-ASCII `node.exe` (`>= 22.13`) directly without launching Antigravity.
+
 ## [1.12.8] - 2026-12-10
 
 ### Fixed

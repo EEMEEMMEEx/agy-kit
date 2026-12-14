@@ -1,0 +1,83 @@
+{
+  "unit": "packages/shared/src/node-runtime.mjs",
+  "files": 3,
+  "fingerprint": "090a20e31d28f2e9",
+  "file_sha256": {
+    "packages/shared/src/node-runtime.mjs": "e6133fbf96b3305931b8d786bee49acbe948f73c619022ad5b5361c8146c2589",
+    "packages/shared/src/node/paths.mjs": "f06605850d89463afabb1296356c55a8fb558c82805db130e7de6bb0550010e2",
+    "packages/shared/src/paths.mjs": "bd5d01e2f7a80ea7922481ca5d0adc3d2d753c347f1aec5b99fd8b495a4053be"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 78,
+  "cases_hash": "68d2056a6d5e90a9",
+  "coverage": {
+    "lines": 148,
+    "reached": 75,
+    "files": [
+      {
+        "file": "packages/shared/src/node/paths.mjs",
+        "lines": 101,
+        "reached": 38,
+        "missed": "37-39, 42-43, 46-48, 51-63, 66-75, 78-100, 103-109, 112-113"
+      },
+      {
+        "file": "packages/shared/src/node-runtime.mjs",
+        "lines": 46,
+        "reached": 36,
+        "missed": "21-28, 48-49"
+      },
+      {
+        "file": "packages/shared/src/paths.mjs",
+        "lines": 1,
+        "reached": 1,
+        "missed": ""
+      }
+    ]
+  },
+  "generated": 78,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/shared/src/node/paths.mjs",
+    "packages/shared/src/node-runtime.mjs",
+    "packages/shared/src/paths.mjs"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v26.12.1",
+    "v8": "14.6.202.34-node.40",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/node-runtime-rs",
+      "--count",
+      "100",
+      "--inputs",
+      "rust/node-runtime-rs/inputs-extra.jsonl"
+    ],
+    "cwd": "../.."
+  }
+}

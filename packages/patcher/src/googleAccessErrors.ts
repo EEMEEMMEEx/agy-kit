@@ -1,3 +1,8 @@
+// >>> rust-anything: googleaccesserrors-rs is on. `rust-anything disable ../../../rust/googleaccesserrors-rs` removes this block.
+const __rustAnything_googleaccesserrors_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_GOOGLEACCESSERRORS !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module') as { createRequire: (p: string) => NodeRequire }; const at = (p.getBuiltinModule('node:path') as { join: (...a: string[]) => string }).join(__dirname, '../../../rust/googleaccesserrors-rs/index.cjs'); return m.createRequire(at)(at); } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e; } })())(globalThis.process);
+// @ts-expect-error rust-anything CJS/Vitest live binding reassignment
+if (__rustAnything_googleaccesserrors_rs) { describeGoogleAccessError = __rustAnything_googleaccesserrors_rs.describeGoogleAccessError; }
+// <<< rust-anything: googleaccesserrors-rs
 /** Fixed Google error guidance. Never accepts or returns provider response bodies or credentials. */
 export type GoogleAccessErrorCategory =
   | 'authentication'

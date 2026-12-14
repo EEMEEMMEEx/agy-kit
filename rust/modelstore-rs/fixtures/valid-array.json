@@ -1,0 +1,1 @@
+[{"name":"models/alpha","provider":"openai","apiUrl":"https://api.example.com/v1","extraHeaders":{"X-A":"1"},"useRawBaseUrl":true,"supportsImages":false,"fallbackModel":"models/beta"}]

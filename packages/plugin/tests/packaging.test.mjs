@@ -286,6 +286,57 @@ test('Issue #138: installPlugin patches sidecar.json when %APPDATA%\\Antigravity
   }
 });
 
+test('Windows Electron-wrapper agy-node.cmd is never executed during install and prefers local ASCII node.exe', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'agy-electron-wrapper-'));
+  try {
+    const appData = join(dir, 'AppData', 'Roaming');
+    const binDir = join(appData, 'Antigravity', 'bin');
+    const agyNodeCmd = join(binDir, 'agy-node.cmd');
+    mkdirSync(binDir, { recursive: true });
+    writeFileSync(
+      agyNodeCmd,
+      '@echo off\nset ELECTRON_RUN_AS_NODE=1\n"C:\\Users\\Alice\\AppData\\Local\\Programs\\antigravity\\Antigravity.exe" %*\n'
+    );
+
+    const probed = [];
+    const res = resolveWindowsSidecarNodeCommand({
+      platform: 'win32',
+      home: join(dir, 'home'),
+      env: { USERPROFILE: join(dir, 'home'), APPDATA: appData },
+      execPath: 'C:\\Program Files\\nodejs\\node.exe',
+      probeNode: cmd => {
+        probed.push(cmd);
+        assert.notEqual(cmd, agyNodeCmd, 'Must never execute Antigravity.exe-wrapping agy-node.cmd');
+        return { exit: 0, version: 'v22.15.0\r\n' };
+      },
+      findNodeInPath: () => []
+    });
+    assert.deepEqual(probed, ['C:\\Program Files\\nodejs\\node.exe']);
+    assert.deepEqual(res, {
+      patched: true,
+      command: 'C:\\Program Files\\nodejs\\node.exe',
+      reason: 'ascii-node',
+      trigger: 'electron-wrapper-agy-node'
+    });
+
+    // Without a local ASCII node.exe, skip probing cleanly without a false broken-node warning
+    const fallback = resolveWindowsSidecarNodeCommand({
+      platform: 'win32',
+      home: join(dir, 'home'),
+      env: { USERPROFILE: join(dir, 'home'), APPDATA: appData },
+      execPath: 'C:\\Program Files\\Antigravity\\Antigravity.exe',
+      probeNode: cmd => {
+        assert.notEqual(cmd, agyNodeCmd, 'Must never execute Antigravity.exe-wrapping agy-node.cmd');
+        return { exit: 1, version: '' };
+      },
+      findNodeInPath: () => []
+    });
+    assert.deepEqual(fallback, { patched: false, command: 'node', reason: 'not-needed' });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('Issue #138: installPlugin keeps command "node" and returns a clean Chinese sidecarNodeWarning when no ASCII node >= 22.13 exists', async () => {
   const s = createSandbox('非ASCII用户');
   try {

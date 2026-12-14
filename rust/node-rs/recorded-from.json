@@ -1,0 +1,125 @@
+{
+  "unit": "packages/shared/src/node/",
+  "files": 10,
+  "fingerprint": "d4e3791a56367d1c",
+  "file_sha256": {
+    "packages/shared/src/fs-resilience.mjs": "a7750185269d4273283f58bd6426ad7c587887fa66a5b67db68c1becfe050961",
+    "packages/shared/src/generated-version.mjs": "6fd11e10ec2844801593b6f63cb77f4c3ad7dfc79963c4159642b6abaf3bac0a",
+    "packages/shared/src/model-store.mjs": "df75628adf3bdf865b8c8d6a68ac2d8503acb4215f21f1393cfbb4199129f008",
+    "packages/shared/src/node/config-sync.mjs": "85607b23212831c9c4b7dc5abdf67caf6b810524d94595b5768b1b8d13e7174a",
+    "packages/shared/src/node/fs.mjs": "4249d211de39085645ec447e9a92e314ac4507dee95f6e1646dec9f774d6bf3d",
+    "packages/shared/src/node/model-store.mjs": "68655c79aa0a142e629bda66e0f80d82765c7451196462a63d9b6bd840ec79d7",
+    "packages/shared/src/node/paths.mjs": "f06605850d89463afabb1296356c55a8fb558c82805db130e7de6bb0550010e2",
+    "packages/shared/src/node/version.mjs": "ffd263873aa5c94a8c9269b023b4fe608cb91d476c6b1519fa5080c8f396d9f4",
+    "packages/shared/src/providers.mjs": "0bebd2e16c53ece20ff690cadc6c718e6b49ff684b6a0b6be35fd75026580104",
+    "packages/shared/src/schema.mjs": "ed2a0821946af185fae5830f39bd03b01eab45a8d8703ed9bae96028b1fa35e0"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 309,
+  "cases_hash": "cdad264934dabaa1",
+  "coverage": {
+    "lines": 1303,
+    "reached": 622,
+    "files": [
+      {
+        "file": "packages/shared/src/fs-resilience.mjs",
+        "lines": 104,
+        "reached": 32,
+        "missed": "13-15, 24-27, 29, 41-47, 51-58, 61-70, 73-79, 81-112"
+      },
+      {
+        "file": "packages/shared/src/model-store.mjs",
+        "lines": 206,
+        "reached": 36,
+        "missed": "32-42, 45-51, 54-74, 77-80, 82-112, 115-143, 146-175, 178-188, 191-203, 206-218"
+      },
+      {
+        "file": "packages/shared/src/node/config-sync.mjs",
+        "lines": 144,
+        "reached": 50,
+        "missed": "56-68, 70-84, 86-109, 111-118, 120-135, 137, 139-142, 144-156"
+      },
+      {
+        "file": "packages/shared/src/node/fs.mjs",
+        "lines": 1,
+        "reached": 1,
+        "missed": ""
+      },
+      {
+        "file": "packages/shared/src/node/model-store.mjs",
+        "lines": 127,
+        "reached": 13,
+        "missed": "15-23, 26-32, 34-44, 46-48, 50-55, 57-60, 62-135"
+      },
+      {
+        "file": "packages/shared/src/node/paths.mjs",
+        "lines": 107,
+        "reached": 77,
+        "missed": "84-106, 109-115"
+      },
+      {
+        "file": "packages/shared/src/providers.mjs",
+        "lines": 453,
+        "reached": 398,
+        "missed": "16-28, 416-426, 429-433, 436-438, 441-443, 446-465"
+      },
+      {
+        "file": "packages/shared/src/schema.mjs",
+        "lines": 161,
+        "reached": 15,
+        "missed": "11-12, 14-18, 21-32, 35-55, 58-73, 76-103, 106-117, 120-169"
+      }
+    ]
+  },
+  "generated": 309,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/shared/src/fs-resilience.mjs",
+    "packages/shared/src/model-store.mjs",
+    "packages/shared/src/node/config-sync.mjs",
+    "packages/shared/src/node/fs.mjs",
+    "packages/shared/src/node/model-store.mjs",
+    "packages/shared/src/node/paths.mjs",
+    "packages/shared/src/providers.mjs",
+    "packages/shared/src/schema.mjs"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v26.12.1",
+    "v8": "14.6.202.34-node.40",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/node-rs",
+      "--count",
+      "100",
+      "--inputs",
+      "rust/node-rs/inputs-extra.jsonl"
+    ],
+    "cwd": "../.."
+  }
+}

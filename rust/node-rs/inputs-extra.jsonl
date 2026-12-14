@@ -1,0 +1,31 @@
+{"fn":"resolveAbsoluteEnvPath","args":["C:\\Apps", "C:\\fallback", "win32"]}
+{"fn":"resolveAbsoluteEnvPath","args":["C:\\a\\..\\b", "C:\\fallback", "win32"]}
+{"fn":"resolveAbsoluteEnvPath","args":["/opt/tools", "/home/demo/fallback", "linux"]}
+{"fn":"resolveAbsoluteEnvPath","args":["  /usr/local  ", "/home/demo/fallback", "linux"]}
+{"fn":"resolveAbsoluteEnvPath","args":["relative/path", "/home/demo/fallback", "linux"]}
+{"fn":"resolveAbsoluteEnvPath","args":["C:relative", "C:\\fallback", "win32"]}
+{"fn":"resolveAbsoluteEnvPath","args":["\\\\server\\share", "C:\\fallback", "win32"]}
+{"fn":"resolveAbsoluteEnvPath","args":["", "/home/demo/fallback", "linux"]}
+{"fn":"resolveAbsoluteEnvPath","args":[123, "/home/demo/fallback", "linux"]}
+{"fn":"resolveAbsoluteEnvPath","args":[null, "/home/demo/fallback", "linux"]}
+{"fn":"resolveAbsoluteEnvPath","args":["/a/b/../c/./d/", "/fallback", "linux"]}
+{"fn":"normalizeNativePath","args":["/a/b/../c"]}
+{"fn":"normalizeNativePath","args":["C:\\a\\..\\b"]}
+{"fn":"normalizeNativePath","args":["/a//b/./c/"]}
+{"fn":"normalizeNativePath","args":[""]}
+{"fn":"normalizeNativePath","args":["."]}
+{"fn":"normalizeNativePath","args":[".."]}
+{"fn":"devToolsPortFile","args":[{"platform":"win32","home":"C:\\Users\\demo","env":{"APPDATA":"C:\\Users\\demo\\AppData\\Roaming"}}]}
+{"fn":"devToolsPortFile","args":[{"platform":"darwin","home":"/Users/demo","env":{}}]}
+{"fn":"devToolsPortFile","args":[{"platform":"linux","home":"/home/demo","env":{"XDG_CONFIG_HOME":"/home/demo/.config"}}]}
+{"fn":"kitPaths","args":[{"platform":"win32","home":"C:\\Users\\demo","env":{"APPDATA":"C:\\Users\\demo\\AppData\\Roaming","ANTIGRAVITY_APP_DATA_DIR":"D:\\agydata"}}]}
+{"fn":"kitPaths","args":[{"platform":"darwin","home":"/Users/demo","env":{}}]}
+{"fn":"kitPaths","args":[{"platform":"linux","home":"/home/demo","env":{"XDG_CONFIG_HOME":"/home/demo/.config","ANTIGRAVITY_APP_DATA_DIR":"/tmp/agydata"}}]}
+{"fn":"legacyPowertoolsPaths","args":[{"platform":"win32","home":"C:\\Users\\demo","env":{"APPDATA":"C:\\Users\\demo\\AppData\\Roaming"}}]}
+{"fn":"legacyPowertoolsPaths","args":[{"platform":"darwin","home":"/Users/demo","env":{}}]}
+{"fn":"legacyPowertoolsPaths","args":[{"platform":"linux","home":"/home/demo","env":{"XDG_CONFIG_HOME":"/home/demo/.config"}}]}
+{"fn":"kitConfigPath","args":[{"platform":"linux","home":"/home/demo","env":{"XDG_CONFIG_HOME":"/home/demo/.config"}}]}
+{"fn":"kitConfigPath","args":[{"platform":"win32","home":"C:\\Users\\demo","env":{"APPDATA":"C:\\Users\\demo\\AppData\\Roaming"}}]}
+{"fn":"readKitConfig","args":[{"platform":"linux","home":"/home/demo","env":{"XDG_CONFIG_HOME":"/home/demo/.config","ANTIGRAVITY_APP_DATA_DIR":"/tmp/agy-kit-rec"}}]}
+{"fn":"readKitConfig","args":[{"platform":"win32","home":"C:\\Users\\demo","env":{"APPDATA":"C:\\Users\\demo\\AppData\\Roaming","ANTIGRAVITY_APP_DATA_DIR":"C:\\Temp\\agy-kit-rec"}}]}
+{"fn":"writeKitConfig","args":[{"providers":[{"id":"openai"}]},{"platform":"linux","home":"/tmp/agy-kit-rec-home","env":{"XDG_CONFIG_HOME":"/tmp/agy-kit-rec-home/.config","ANTIGRAVITY_APP_DATA_DIR":"/tmp/agy-kit-rec-home/data"}}]}

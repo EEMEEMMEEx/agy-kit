@@ -1,0 +1,104 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/patcher/src/modelStore.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "modelstore-rs",
+  "exports": [
+    {
+      "name": "normalizeModelConfig",
+      "file": "packages/patcher/src/modelStore.ts",
+      "line": 75,
+      "params": [
+        {
+          "name": "payload",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "ModelEntry[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "readModelConfig",
+      "file": "packages/patcher/src/modelStore.ts",
+      "line": 130,
+      "params": [
+        {
+          "name": "filename",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "ModelEntry[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isMaskedSecret",
+      "file": "packages/patcher/src/modelStore.ts",
+      "line": 144,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "redactModel",
+      "file": "packages/patcher/src/modelStore.ts",
+      "line": 156,
+      "params": [
+        {
+          "name": "model",
+          "ts_type": "ModelEntry",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "ModelEntry",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "ModelStore",
+      "file": "packages/patcher/src/modelStore.ts",
+      "line": 163,
+      "reason": "class: public parameter properties"
+    },
+    {
+      "name": "writeJsonAtomic",
+      "file": "packages/patcher/src/modelStore.ts",
+      "line": 139,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    },
+    {
+      "name": "decodeSecret",
+      "file": "packages/patcher/src/modelStore.ts",
+      "line": 148,
+      "reason": "uses `SecretCodec`, which has function members"
+    }
+  ],
+  "end_state": "bindings"
+}

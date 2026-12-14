@@ -1,0 +1,345 @@
+{"fn":"isMaskedSecret","args":[[]],"ok":false,"post":true}
+{"fn":"isMaskedSecret","args":[true],"ok":false,"post":true}
+{"fn":"isMaskedSecret","args":[{}],"ok":false,"post":true}
+{"fn":"isMaskedSecret","args":[["a",1]],"ok":false,"post":true}
+{"fn":"isMaskedSecret","args":[{"a":{"b":"c"}}],"ok":false,"post":true}
+{"fn":"isMaskedSecret","args":[{"a":"b"}],"ok":false,"post":true}
+{"fn":"isMaskedSecret","args":[0],"ok":false,"post":true}
+{"fn":"isMaskedSecret","args":[null],"ok":false,"post":true}
+{"fn":"isMaskedSecret","args":["x"],"ok":false,"post":true}
+{"fn":"isMaskedSecret","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":false,"post":true}
+{"fn":"isMaskedSecret","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":false,"post":true}
+{"fn":"isMaskedSecret","args":[[3,1,2]],"ok":false,"post":true}
+{"fn":"maskApiKey","args":[true],"ok":"","post":true}
+{"fn":"maskApiKey","args":[null],"ok":"","post":true}
+{"fn":"maskApiKey","args":[{"a":"b"}],"ok":"","post":true}
+{"fn":"maskApiKey","args":[0],"ok":"","post":true}
+{"fn":"maskApiKey","args":[{}],"ok":"","post":true}
+{"fn":"maskApiKey","args":["x"],"ok":"****","post":true}
+{"fn":"maskApiKey","args":[{"a":{"b":"c"}}],"ok":"","post":true}
+{"fn":"maskApiKey","args":[["a",1]],"ok":"","post":true}
+{"fn":"maskApiKey","args":[[]],"ok":"","post":true}
+{"fn":"maskApiKey","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":"","post":true}
+{"fn":"maskApiKey","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":"","post":true}
+{"fn":"maskApiKey","args":[[3,1,2]],"ok":"","post":true}
+{"fn":"createCustomModelRecord","args":["x"],"error":"Invalid custom model record: Model record must be an object","error_type":"Error","post":true}
+{"fn":"createCustomModelRecord","args":[["a",1]],"error":"Invalid custom model record: Model record must be an object","error_type":"Error","post":true}
+{"fn":"createCustomModelRecord","args":[null],"error":"Invalid custom model record: Model record must be an object","error_type":"Error","post":true}
+{"fn":"createCustomModelRecord","args":[{}],"error":"Invalid custom model record: id is required; provider is required; modelId is required; apiUrl: URL is required","error_type":"Error","post":true}
+{"fn":"createCustomModelRecord","args":[{"a":"b"}],"error":"Invalid custom model record: id is required; provider is required; modelId is required; apiUrl: URL is required","error_type":"Error","post":true}
+{"fn":"createCustomModelRecord","args":[[]],"error":"Invalid custom model record: Model record must be an object","error_type":"Error","post":true}
+{"fn":"createCustomModelRecord","args":[true],"error":"Invalid custom model record: Model record must be an object","error_type":"Error","post":true}
+{"fn":"createCustomModelRecord","args":[0],"error":"Invalid custom model record: Model record must be an object","error_type":"Error","post":true}
+{"fn":"createCustomModelRecord","args":[{"a":{"b":"c"}}],"error":"Invalid custom model record: id is required; provider is required; modelId is required; apiUrl: URL is required","error_type":"Error","post":true}
+{"fn":"createCustomModelRecord","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"error":"Invalid custom model record: id is required; provider is required; modelId is required; apiUrl: URL is required","error_type":"Error","post":true}
+{"fn":"createCustomModelRecord","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"error":"Invalid custom model record: id is required; provider is required; modelId is required; apiUrl: URL is required","error_type":"Error","post":true}
+{"fn":"createCustomModelRecord","args":[[3,1,2]],"error":"Invalid custom model record: Model record must be an object","error_type":"Error","post":true}
+{"fn":"redactModelRecord","args":[0,0],"ok":0,"post":true}
+{"fn":"redactModelRecord","args":[0,{}],"ok":0,"post":true}
+{"fn":"redactModelRecord","args":[{"a":"b"},["a",1]],"ok":{"a":"b","apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[true,[]],"ok":true,"post":true}
+{"fn":"redactModelRecord","args":["x",0],"ok":"x","post":true}
+{"fn":"redactModelRecord","args":[{"a":"b"},{"$undefined":true}],"ok":{"a":"b","apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":["x","x"],"ok":"x","post":true}
+{"fn":"redactModelRecord","args":[{"a":{"b":"c"}},["a",1]],"ok":{"a":{"b":"c"},"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[true,0],"ok":true,"post":true}
+{"fn":"redactModelRecord","args":[0,{"$undefined":true}],"ok":0,"post":true}
+{"fn":"redactModelRecord","args":[null,"x"],"ok":null,"post":true}
+{"fn":"redactModelRecord","args":[null,null],"error":"Cannot read properties of null (reading 'placeholder')","error_type":"TypeError","post":true}
+{"fn":"redactModelRecord","args":[0,true],"ok":0,"post":true}
+{"fn":"redactModelRecord","args":["x"],"ok":"x","post":true}
+{"fn":"redactModelRecord","args":[{"a":{"b":"c"}},[]],"ok":{"a":{"b":"c"},"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[["a",1],"x"],"ok":{"0":"a","1":1,"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{"a":{"b":"c"}},{"$undefined":true}],"ok":{"a":{"b":"c"},"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[[],{"$undefined":true}],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{"a":{"b":"c"}},true],"ok":{"a":{"b":"c"},"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[["a",1],null],"error":"Cannot read properties of null (reading 'placeholder')","error_type":"TypeError","post":true}
+{"fn":"redactModelRecord","args":[{},{"a":{"b":"c"}}],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{},null],"error":"Cannot read properties of null (reading 'placeholder')","error_type":"TypeError","post":true}
+{"fn":"redactModelRecord","args":[null],"ok":null,"post":true}
+{"fn":"redactModelRecord","args":[{},true],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[[],true],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[["a",1],{"a":{"b":"c"}}],"ok":{"0":"a","1":1,"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{"a":"b"},{"a":"b"}],"ok":{"a":"b","apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":["x",true],"ok":"x","post":true}
+{"fn":"redactModelRecord","args":["x",null],"error":"Cannot read properties of null (reading 'placeholder')","error_type":"TypeError","post":true}
+{"fn":"redactModelRecord","args":[null,["a",1]],"ok":null,"post":true}
+{"fn":"redactModelRecord","args":[[]],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{"a":"b"},null],"error":"Cannot read properties of null (reading 'placeholder')","error_type":"TypeError","post":true}
+{"fn":"redactModelRecord","args":[["a",1],[]],"ok":{"0":"a","1":1,"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{"a":"b"},{}],"ok":{"a":"b","apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{"a":{"b":"c"}},0],"ok":{"a":{"b":"c"},"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":["x",[]],"ok":"x","post":true}
+{"fn":"redactModelRecord","args":[["a",1],true],"ok":{"0":"a","1":1,"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[[],[]],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{"a":{"b":"c"}},{"a":"b"}],"ok":{"a":{"b":"c"},"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[0,["a",1]],"ok":0,"post":true}
+{"fn":"redactModelRecord","args":[null,{}],"ok":null,"post":true}
+{"fn":"redactModelRecord","args":[{"a":{"b":"c"}},"x"],"ok":{"a":{"b":"c"},"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[null,{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"redactModelRecord","args":[{},{"a":"b"}],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":["x",{"a":{"b":"c"}}],"ok":"x","post":true}
+{"fn":"redactModelRecord","args":[["a",1],0],"ok":{"0":"a","1":1,"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[true,{"a":"b"}],"ok":true,"post":true}
+{"fn":"redactModelRecord","args":[{},["a",1]],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[null,{"$undefined":true}],"ok":null,"post":true}
+{"fn":"redactModelRecord","args":[0,"x"],"ok":0,"post":true}
+{"fn":"redactModelRecord","args":[[],{}],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[0],"ok":0,"post":true}
+{"fn":"redactModelRecord","args":[null,[]],"ok":null,"post":true}
+{"fn":"redactModelRecord","args":[0,null],"error":"Cannot read properties of null (reading 'placeholder')","error_type":"TypeError","post":true}
+{"fn":"redactModelRecord","args":[{},0],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[0,{"a":{"b":"c"}}],"ok":0,"post":true}
+{"fn":"redactModelRecord","args":[{"a":"b"},true],"ok":{"a":"b","apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[["a",1],["a",1]],"ok":{"0":"a","1":1,"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{"a":"b"},0],"ok":{"a":"b","apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[true,"x"],"ok":true,"post":true}
+{"fn":"redactModelRecord","args":[true,{}],"ok":true,"post":true}
+{"fn":"redactModelRecord","args":[{},{}],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{"a":{"b":"c"}}],"ok":{"a":{"b":"c"},"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[["a",1],{"a":"b"}],"ok":{"0":"a","1":1,"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{},[]],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{},"x"],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{"a":{"b":"c"}},null],"error":"Cannot read properties of null (reading 'placeholder')","error_type":"TypeError","post":true}
+{"fn":"redactModelRecord","args":[{}],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{"a":"b"},"x"],"ok":{"a":"b","apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{"a":"b"}],"ok":{"a":"b","apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[0,{"a":"b"}],"ok":0,"post":true}
+{"fn":"redactModelRecord","args":[true,["a",1]],"ok":true,"post":true}
+{"fn":"redactModelRecord","args":[[],["a",1]],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{"a":"b"},{"a":{"b":"c"}}],"ok":{"a":"b","apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[[],{"a":{"b":"c"}}],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[null,{"a":"b"}],"ok":null,"post":true}
+{"fn":"redactModelRecord","args":[true],"ok":true,"post":true}
+{"fn":"redactModelRecord","args":[{"a":"b"},[]],"ok":{"a":"b","apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[["a",1],{}],"ok":{"0":"a","1":1,"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[null,true],"ok":null,"post":true}
+{"fn":"redactModelRecord","args":[true,null],"error":"Cannot read properties of null (reading 'placeholder')","error_type":"TypeError","post":true}
+{"fn":"redactModelRecord","args":[{},{"$undefined":true}],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[["a",1],{"$undefined":true}],"ok":{"0":"a","1":1,"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":["x",{}],"ok":"x","post":true}
+{"fn":"redactModelRecord","args":[true,{"$undefined":true}],"ok":true,"post":true}
+{"fn":"redactModelRecord","args":["x",{"a":"b"}],"ok":"x","post":true}
+{"fn":"redactModelRecord","args":[0,[]],"ok":0,"post":true}
+{"fn":"redactModelRecord","args":[[],"x"],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{"a":{"b":"c"}},{"a":{"b":"c"}}],"ok":{"a":{"b":"c"},"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":["x",["a",1]],"ok":"x","post":true}
+{"fn":"redactModelRecord","args":[true,true],"ok":true,"post":true}
+{"fn":"redactModelRecord","args":[[],null],"error":"Cannot read properties of null (reading 'placeholder')","error_type":"TypeError","post":true}
+{"fn":"redactModelRecord","args":[["a",1]],"ok":{"0":"a","1":1,"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{"a":{"b":"c"}},{}],"ok":{"a":{"b":"c"},"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[[],0],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":["x",{"$undefined":true}],"ok":"x","post":true}
+{"fn":"redactModelRecord","args":[true,{"a":{"b":"c"}}],"ok":true,"post":true}
+{"fn":"redactModelRecord","args":[[],{"a":"b"}],"ok":{"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[null,0],"ok":null,"post":true}
+{"fn":"redactModelRecord","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},0],"ok":{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6,"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},0],"ok":{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7,"apiKey":""},"post":true}
+{"fn":"redactModelRecord","args":[[3,1,2],0],"ok":{"0":3,"1":1,"2":2,"apiKey":""},"post":true}
+{"fn":"toPatcherModelEntry","args":[{"a":"b"}],"ok":{"name":"models/","externalModelName":"","provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"apiKey":"","enabled":true,"customHeaders":{},"nativeRoles":[],"googleAccounts":[],"updatedAt":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"toPatcherModelEntry","args":[true],"ok":{"name":"models/","externalModelName":"","provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"apiKey":"","enabled":true,"customHeaders":{},"nativeRoles":[],"googleAccounts":[],"updatedAt":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"toPatcherModelEntry","args":[["a",1]],"ok":{"name":"models/","externalModelName":"","provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"apiKey":"","enabled":true,"customHeaders":{},"nativeRoles":[],"googleAccounts":[],"updatedAt":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"toPatcherModelEntry","args":[null],"error":"Cannot read properties of null (reading 'modelId')","error_type":"TypeError","post":true}
+{"fn":"toPatcherModelEntry","args":[{"a":{"b":"c"}}],"ok":{"name":"models/","externalModelName":"","provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"apiKey":"","enabled":true,"customHeaders":{},"nativeRoles":[],"googleAccounts":[],"updatedAt":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"toPatcherModelEntry","args":[0],"ok":{"name":"models/","externalModelName":"","provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"apiKey":"","enabled":true,"customHeaders":{},"nativeRoles":[],"googleAccounts":[],"updatedAt":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"toPatcherModelEntry","args":[[]],"ok":{"name":"models/","externalModelName":"","provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"apiKey":"","enabled":true,"customHeaders":{},"nativeRoles":[],"googleAccounts":[],"updatedAt":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"toPatcherModelEntry","args":["x"],"ok":{"name":"models/","externalModelName":"","provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"apiKey":"","enabled":true,"customHeaders":{},"nativeRoles":[],"googleAccounts":[],"updatedAt":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"toPatcherModelEntry","args":[{}],"ok":{"name":"models/","externalModelName":"","provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"apiKey":"","enabled":true,"customHeaders":{},"nativeRoles":[],"googleAccounts":[],"updatedAt":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"toPatcherModelEntry","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":{"name":"models/","externalModelName":"","provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"apiKey":"","enabled":true,"customHeaders":{},"nativeRoles":[],"googleAccounts":[],"updatedAt":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"toPatcherModelEntry","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":{"name":"models/","externalModelName":"","provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"apiKey":"","enabled":true,"customHeaders":{},"nativeRoles":[],"googleAccounts":[],"updatedAt":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"toPatcherModelEntry","args":[[3,1,2]],"ok":{"name":"models/","externalModelName":"","provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"apiKey":"","enabled":true,"customHeaders":{},"nativeRoles":[],"googleAccounts":[],"updatedAt":"2023-11-14T22:13:20.000Z"},"post":true}
+{"fn":"fromPatcherModelEntry","args":[0],"ok":null,"post":true}
+{"fn":"fromPatcherModelEntry","args":[[]],"error":"Invalid custom model record: modelId is required; apiUrl: URL is required","error_type":"Error","post":true}
+{"fn":"fromPatcherModelEntry","args":[["a",1]],"error":"Invalid custom model record: modelId is required; apiUrl: URL is required","error_type":"Error","post":true}
+{"fn":"fromPatcherModelEntry","args":[{"a":{"b":"c"}}],"error":"Invalid custom model record: modelId is required; apiUrl: URL is required","error_type":"Error","post":true}
+{"fn":"fromPatcherModelEntry","args":["x"],"ok":null,"post":true}
+{"fn":"fromPatcherModelEntry","args":[{"a":"b"}],"error":"Invalid custom model record: modelId is required; apiUrl: URL is required","error_type":"Error","post":true}
+{"fn":"fromPatcherModelEntry","args":[true],"ok":null,"post":true}
+{"fn":"fromPatcherModelEntry","args":[{}],"error":"Invalid custom model record: modelId is required; apiUrl: URL is required","error_type":"Error","post":true}
+{"fn":"fromPatcherModelEntry","args":[null],"ok":null,"post":true}
+{"fn":"fromPatcherModelEntry","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"error":"Invalid custom model record: modelId is required; apiUrl: URL is required","error_type":"Error","post":true}
+{"fn":"fromPatcherModelEntry","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"error":"Invalid custom model record: modelId is required; apiUrl: URL is required","error_type":"Error","post":true}
+{"fn":"fromPatcherModelEntry","args":[[3,1,2]],"error":"Invalid custom model record: modelId is required; apiUrl: URL is required","error_type":"Error","post":true}
+{"fn":"toPluginModelRecord","args":[{}],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"protocol":"openai","baseUrl":{"$undefined":true},"apiKey":"","models":[{"$undefined":true}],"modelMeta":{"displayName":{"$undefined":true},"capabilities":{}}},"post":true}
+{"fn":"toPluginModelRecord","args":[{"a":{"b":"c"}}],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"protocol":"openai","baseUrl":{"$undefined":true},"apiKey":"","models":[{"$undefined":true}],"modelMeta":{"displayName":{"$undefined":true},"capabilities":{}}},"post":true}
+{"fn":"toPluginModelRecord","args":[0],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"protocol":"openai","baseUrl":{"$undefined":true},"apiKey":"","models":[{"$undefined":true}],"modelMeta":{"displayName":{"$undefined":true},"capabilities":{}}},"post":true}
+{"fn":"toPluginModelRecord","args":["x"],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"protocol":"openai","baseUrl":{"$undefined":true},"apiKey":"","models":[{"$undefined":true}],"modelMeta":{"displayName":{"$undefined":true},"capabilities":{}}},"post":true}
+{"fn":"toPluginModelRecord","args":[null],"error":"Cannot read properties of null (reading 'id')","error_type":"TypeError","post":true}
+{"fn":"toPluginModelRecord","args":[[]],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"protocol":"openai","baseUrl":{"$undefined":true},"apiKey":"","models":[{"$undefined":true}],"modelMeta":{"displayName":{"$undefined":true},"capabilities":{}}},"post":true}
+{"fn":"toPluginModelRecord","args":[{"a":"b"}],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"protocol":"openai","baseUrl":{"$undefined":true},"apiKey":"","models":[{"$undefined":true}],"modelMeta":{"displayName":{"$undefined":true},"capabilities":{}}},"post":true}
+{"fn":"toPluginModelRecord","args":[["a",1]],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"protocol":"openai","baseUrl":{"$undefined":true},"apiKey":"","models":[{"$undefined":true}],"modelMeta":{"displayName":{"$undefined":true},"capabilities":{}}},"post":true}
+{"fn":"toPluginModelRecord","args":[true],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"protocol":"openai","baseUrl":{"$undefined":true},"apiKey":"","models":[{"$undefined":true}],"modelMeta":{"displayName":{"$undefined":true},"capabilities":{}}},"post":true}
+{"fn":"toPluginModelRecord","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"protocol":"openai","baseUrl":{"$undefined":true},"apiKey":"","models":[{"$undefined":true}],"modelMeta":{"displayName":{"$undefined":true},"capabilities":{}}},"post":true}
+{"fn":"toPluginModelRecord","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"protocol":"openai","baseUrl":{"$undefined":true},"apiKey":"","models":[{"$undefined":true}],"modelMeta":{"displayName":{"$undefined":true},"capabilities":{}}},"post":true}
+{"fn":"toPluginModelRecord","args":[[3,1,2]],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"protocol":"openai","baseUrl":{"$undefined":true},"apiKey":"","models":[{"$undefined":true}],"modelMeta":{"displayName":{"$undefined":true},"capabilities":{}}},"post":true}
+{"fn":"toPluginPublicModel","args":[{"a":{"b":"c"}}],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"modelId":{"$undefined":true},"hasApiKey":false,"apiKeyPreview":"","enabled":true,"updatedAt":null},"post":true}
+{"fn":"toPluginPublicModel","args":[null],"error":"Cannot read properties of null (reading 'id')","error_type":"TypeError","post":true}
+{"fn":"toPluginPublicModel","args":[0],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"modelId":{"$undefined":true},"hasApiKey":false,"apiKeyPreview":"","enabled":true,"updatedAt":null},"post":true}
+{"fn":"toPluginPublicModel","args":[true],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"modelId":{"$undefined":true},"hasApiKey":false,"apiKeyPreview":"","enabled":true,"updatedAt":null},"post":true}
+{"fn":"toPluginPublicModel","args":[{"a":"b"}],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"modelId":{"$undefined":true},"hasApiKey":false,"apiKeyPreview":"","enabled":true,"updatedAt":null},"post":true}
+{"fn":"toPluginPublicModel","args":["x"],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"modelId":{"$undefined":true},"hasApiKey":false,"apiKeyPreview":"","enabled":true,"updatedAt":null},"post":true}
+{"fn":"toPluginPublicModel","args":[{}],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"modelId":{"$undefined":true},"hasApiKey":false,"apiKeyPreview":"","enabled":true,"updatedAt":null},"post":true}
+{"fn":"toPluginPublicModel","args":[[]],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"modelId":{"$undefined":true},"hasApiKey":false,"apiKeyPreview":"","enabled":true,"updatedAt":null},"post":true}
+{"fn":"toPluginPublicModel","args":[["a",1]],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"modelId":{"$undefined":true},"hasApiKey":false,"apiKeyPreview":"","enabled":true,"updatedAt":null},"post":true}
+{"fn":"toPluginPublicModel","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"modelId":{"$undefined":true},"hasApiKey":false,"apiKeyPreview":"","enabled":true,"updatedAt":null},"post":true}
+{"fn":"toPluginPublicModel","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"modelId":{"$undefined":true},"hasApiKey":false,"apiKeyPreview":"","enabled":true,"updatedAt":null},"post":true}
+{"fn":"toPluginPublicModel","args":[[3,1,2]],"ok":{"id":{"$undefined":true},"name":{"$undefined":true},"provider":{"$undefined":true},"apiFormat":"openai","apiUrl":{"$undefined":true},"modelId":{"$undefined":true},"hasApiKey":false,"apiKeyPreview":"","enabled":true,"updatedAt":null},"post":true}
+{"fn":"toGatewayProviderRoute","args":[true],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[0],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":["x",0],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":{"b":"c"}},{"a":{"b":"c"}}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[[],["a",1]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":"b"},[]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[[]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":["x",{"a":{"b":"c"}}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":{"b":"c"}},[]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[["a",1],{"a":{"b":"c"}}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[null,{"$undefined":true}],"error":"Cannot read properties of null (reading 'provider')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":{"b":"c"}},"x"],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{},null],"error":"Cannot read properties of null (reading 'includeApiKey')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":[["a",1],[]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":"b"},{"$undefined":true}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[["a",1],["a",1]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[0,null],"error":"Cannot read properties of null (reading 'includeApiKey')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":[true,{}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":["x",null],"error":"Cannot read properties of null (reading 'includeApiKey')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":[[],[]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[true,"x"],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[null,{}],"error":"Cannot read properties of null (reading 'provider')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":[null,["a",1]],"error":"Cannot read properties of null (reading 'provider')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":["x","x"],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[[],"x"],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[0,["a",1]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":{"b":"c"}}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":{"b":"c"}},true],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[["a",1],{"a":"b"}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[null],"error":"Cannot read properties of null (reading 'provider')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":[{},true],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[null,0],"error":"Cannot read properties of null (reading 'provider')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":[null,true],"error":"Cannot read properties of null (reading 'provider')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":["x",[]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":"b"}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":["x",{"$undefined":true}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[true,{"$undefined":true}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{},"x"],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{},{"$undefined":true}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[0,{}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[["a",1],{"$undefined":true}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[null,"x"],"error":"Cannot read properties of null (reading 'provider')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":{"b":"c"}},{}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[0,{"$undefined":true}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[0,0],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[["a",1],0],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":["x",["a",1]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":"b"},"x"],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{},{"a":"b"}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":"b"},{"a":"b"}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[null,[]],"error":"Cannot read properties of null (reading 'provider')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":[{},{"a":{"b":"c"}}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[0,{"a":"b"}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{},{}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[true,["a",1]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":"b"},true],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[[],{"a":"b"}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":"b"},null],"error":"Cannot read properties of null (reading 'includeApiKey')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":[0,[]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[0,"x"],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[["a",1],{}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[true,{"a":{"b":"c"}}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{},[]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[null,null],"error":"Cannot read properties of null (reading 'includeApiKey')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":"b"},{"a":{"b":"c"}}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":["x",{}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":["x",{"a":"b"}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":["x",true],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":"b"},0],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[[],0],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[0,{"a":{"b":"c"}}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":["x"],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":{"b":"c"}},0],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[[],true],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[["a",1],null],"error":"Cannot read properties of null (reading 'includeApiKey')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":[0,true],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{},["a",1]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[true,true],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[true,null],"error":"Cannot read properties of null (reading 'includeApiKey')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":[null,{"a":"b"}],"error":"Cannot read properties of null (reading 'provider')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":"b"},{}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[[],{}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[[],{"$undefined":true}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":{"b":"c"}},["a",1]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[true,{"a":"b"}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[["a",1]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[[],{"a":{"b":"c"}}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":{"b":"c"}},{"a":"b"}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[true,[]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[[],null],"error":"Cannot read properties of null (reading 'includeApiKey')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":{"b":"c"}},null],"error":"Cannot read properties of null (reading 'includeApiKey')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":[{},0],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":{"b":"c"}},{"$undefined":true}],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[["a",1],"x"],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[null,{"a":{"b":"c"}}],"error":"Cannot read properties of null (reading 'provider')","error_type":"TypeError","post":true}
+{"fn":"toGatewayProviderRoute","args":[true,0],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[["a",1],true],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"toGatewayProviderRoute","args":[{"a":"b"},["a",1]],"ok":{"undefined::undefined":{"provider":{"$undefined":true},"model":{"$undefined":true},"apiFormat":"openai","baseUrl":{"$undefined":true}}},"post":true}
+{"fn":"isMaskedSecret","args":[null],"ok":false,"post":true,"from":{"source":"inputs","line":1,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"isMaskedSecret","args":[123],"ok":false,"post":true,"from":{"source":"inputs","line":2,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"isMaskedSecret","args":[""],"ok":false,"post":true,"from":{"source":"inputs","line":3,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"isMaskedSecret","args":["   "],"ok":false,"post":true,"from":{"source":"inputs","line":4,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"isMaskedSecret","args":["__REDACTED__"],"ok":true,"post":true,"from":{"source":"inputs","line":5,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"isMaskedSecret","args":["  __REDACTED__  "],"ok":true,"post":true,"from":{"source":"inputs","line":6,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"isMaskedSecret","args":["[redacted]"],"ok":true,"post":true,"from":{"source":"inputs","line":7,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"isMaskedSecret","args":["********"],"ok":true,"post":true,"from":{"source":"inputs","line":8,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"isMaskedSecret","args":["***abc"],"ok":true,"post":true,"from":{"source":"inputs","line":9,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"isMaskedSecret","args":["****"],"ok":true,"post":true,"from":{"source":"inputs","line":10,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"isMaskedSecret","args":["sk-1...abcd"],"ok":true,"post":true,"from":{"source":"inputs","line":11,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"isMaskedSecret","args":["sk-real-secret-key"],"ok":false,"post":true,"from":{"source":"inputs","line":12,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"maskApiKey","args":[null],"ok":"","post":true,"from":{"source":"inputs","line":13,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"maskApiKey","args":[123],"ok":"","post":true,"from":{"source":"inputs","line":14,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"maskApiKey","args":[""],"ok":"","post":true,"from":{"source":"inputs","line":15,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"maskApiKey","args":["   "],"ok":"","post":true,"from":{"source":"inputs","line":16,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"maskApiKey","args":["sk-1...abcd"],"ok":"sk-1...abcd","post":true,"from":{"source":"inputs","line":17,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"maskApiKey","args":["__REDACTED__"],"ok":"__REDACTED__","post":true,"from":{"source":"inputs","line":18,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"maskApiKey","args":["short123"],"ok":"****","post":true,"from":{"source":"inputs","line":19,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"maskApiKey","args":["a"],"ok":"****","post":true,"from":{"source":"inputs","line":20,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"maskApiKey","args":["sk-1234567890abcd"],"ok":"sk-1...abcd","post":true,"from":{"source":"inputs","line":21,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"maskApiKey","args":["  sk-1234567890abcd  "],"ok":"sk-1...abcd","post":true,"from":{"source":"inputs","line":22,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"maskApiKey","args":["abc😀defghij"],"ok":{"$utf16":[97,98,99,55357,46,46,46,103,104,105,106]},"post":true,"from":{"source":"inputs","line":23,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"maskApiKey","args":["abcdefgh😀ij"],"ok":"abcd...😀ij","post":true,"from":{"source":"inputs","line":24,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"maskApiKey","args":["😀😀😀😀😀"],"ok":"😀😀...😀😀","post":true,"from":{"source":"inputs","line":25,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"createCustomModelRecord","args":[null],"error":"Invalid custom model record: Model record must be an object","error_type":"Error","post":true,"from":{"source":"inputs","line":26,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"createCustomModelRecord","args":[{}],"error":"Invalid custom model record: id is required; provider is required; modelId is required; apiUrl: URL is required","error_type":"Error","post":true,"from":{"source":"inputs","line":27,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"createCustomModelRecord","args":[{"id":"cm_1","name":"My Model","provider":"openai","apiFormat":"openai","apiUrl":"https://api.openai.com/v1/chat/completions","modelId":"gpt-4o"}],"ok":{"schema":2,"id":"cm_1","name":"My Model","provider":"openai","apiFormat":"openai","apiUrl":"https://api.openai.com/v1/chat/completions","modelId":"gpt-4o","displayName":"My Model","apiKey":"","enabled":true,"customHeaders":{},"capabilities":{"roles":[]},"extensions":{},"updatedAt":"2023-11-14T22:13:20.000Z"},"post":true,"from":{"source":"inputs","line":28,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"createCustomModelRecord","args":[{"id":"cm_2","name":"My Model","displayName":"Custom Display","description":"Desc","provider":"openai","apiFormat":"anthropic","apiUrl":"https://api.openai.com/v1","modelId":"gpt-4o","apiKey":"sk-1234567890","enabled":false,"customHeaders":{"X-Org":"acme"},"capabilities":{"vision":true},"extensions":{"foo":"bar"},"updatedAt":"2026-12-09T00:00:00.000Z"}],"ok":{"schema":2,"id":"cm_2","name":"My Model","provider":"openai","apiFormat":"anthropic","apiUrl":"https://api.openai.com/v1","modelId":"gpt-4o","displayName":"Custom Display","description":"Desc","apiKey":"sk-1234567890","enabled":false,"customHeaders":{"X-Org":"acme"},"capabilities":{"roles":[],"vision":true},"extensions":{"foo":"bar"},"updatedAt":"2026-12-09T00:00:00.000Z"},"post":true,"from":{"source":"inputs","line":29,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"createCustomModelRecord","args":[{"id":"cm_3","name":"My Model","description":"","provider":"openai","apiFormat":"openai","apiUrl":"https://api.openai.com/v1","modelId":"gpt-4o","apiKey":123,"capabilities":{"roles":["a"],"extra":1},"extensions":null,"updatedAt":"2026-12-09T00:00:00.000Z"}],"ok":{"schema":2,"id":"cm_3","name":"My Model","provider":"openai","apiFormat":"openai","apiUrl":"https://api.openai.com/v1","modelId":"gpt-4o","displayName":"My Model","description":"","apiKey":"","enabled":true,"customHeaders":{},"capabilities":{"roles":["a"],"extra":1},"extensions":{},"updatedAt":"2026-12-09T00:00:00.000Z"},"post":true,"from":{"source":"inputs","line":30,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"redactModelRecord","args":[null],"ok":null,"post":true,"from":{"source":"inputs","line":31,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"redactModelRecord","args":["str"],"ok":"str","post":true,"from":{"source":"inputs","line":32,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"redactModelRecord","args":[{"id":"m1","apiKey":"sk-super-secret-9999"},null],"error":"Cannot read properties of null (reading 'placeholder')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":33,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"redactModelRecord","args":[{"id":"m1","name":"Test","apiKey":"sk-super-secret-9999","customHeaders":{"X-Auth":"Bearer xyz","X-Two":"val"},"googleAccounts":[null,"bad",{"id":"g1","email":"a@b.c","accessToken":"tok-1","refreshToken":"ref-1","clientSecret":"sec-1"},{"id":"g2","accessToken":""}],"extensions":{"keep":1,"googleAccounts":[null,{"accessToken":"t2","refreshToken":"","clientSecret":"s2"}]}}],"ok":{"id":"m1","name":"Test","apiKey":"sk-s...9999","customHeaders":{"X-Auth":"********","X-Two":"********"},"googleAccounts":[null,"bad",{"id":"g1","email":"a@b.c","accessToken":"********","refreshToken":"********","clientSecret":"********"},{"id":"g2","accessToken":""}],"extensions":{"keep":1,"googleAccounts":[null,{"accessToken":"********","refreshToken":"","clientSecret":"********"}]}},"post":true,"from":{"source":"inputs","line":34,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"redactModelRecord","args":[{"id":"m1","apiKey":"sk-super-secret-9999","customHeaders":{"X-Auth":"Bearer xyz"},"googleAccounts":[{"accessToken":"tok-1"}]},{"placeholder":"********"}],"ok":{"id":"m1","apiKey":"********","customHeaders":{"X-Auth":"********"},"googleAccounts":[{"accessToken":"********"}]},"post":true,"from":{"source":"inputs","line":35,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"redactModelRecord","args":[{"id":"m1","apiKey":"none","customHeaders":["not-obj"],"extensions":{"googleAccounts":[{"accessToken":"t2"}]}},{"redactHeaders":false,"redactGoogleAccounts":false}],"ok":{"id":"m1","apiKey":"","customHeaders":["not-obj"],"extensions":{"googleAccounts":[{"accessToken":"t2"}]}},"post":true,"from":{"source":"inputs","line":36,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"redactModelRecord","args":[{"id":"m1","apiKey":"","customHeaders":null,"extensions":null}],"ok":{"id":"m1","apiKey":"","customHeaders":null,"extensions":null},"post":true,"from":{"source":"inputs","line":37,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"redactModelRecord","args":[{"id":"m1","apiKey":"abc😀defghij"}],"ok":{"id":"m1","apiKey":{"$utf16":[97,98,99,55357,46,46,46,103,104,105,106]}},"post":true,"from":{"source":"inputs","line":38,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"toPatcherModelEntry","args":[null],"error":"Cannot read properties of null (reading 'modelId')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":39,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"toPatcherModelEntry","args":[{"name":"gpt-4o","modelId":"models/gpt-4o","displayName":"GPT-4o","description":"Primary","provider":"openai","apiFormat":"openai","apiUrl":"https://api.openai.com/v1","apiKey":"sk-123","enabled":false,"customHeaders":{"X-A":"1"},"capabilities":{"roles":["orch"]},"extensions":{"patcherName":"models/custom-gpt4o","googleAccounts":[{"id":"g1"}],"patcherFields":{"supportsVision":true,"name":"ignored"}},"updatedAt":"2026-12-09T00:00:00.000Z"}],"ok":{"supportsVision":true,"name":"models/custom-gpt4o","externalModelName":"gpt-4o","provider":"openai","apiFormat":"openai","apiUrl":"https://api.openai.com/v1","apiKey":"sk-123","enabled":false,"customHeaders":{"X-A":"1"},"nativeRoles":["orch"],"googleAccounts":[{"id":"g1"}],"updatedAt":"2026-12-09T00:00:00.000Z","displayName":"GPT-4o","description":"Primary"},"post":true,"from":{"source":"inputs","line":40,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"toPatcherModelEntry","args":[{"name":"models/direct","provider":"openai","apiUrl":"https://api.openai.com/v1","description":123}],"ok":{"name":"models/direct","externalModelName":"direct","provider":"openai","apiFormat":"openai","apiUrl":"https://api.openai.com/v1","apiKey":"","enabled":true,"customHeaders":{},"nativeRoles":[],"googleAccounts":[],"updatedAt":"2023-11-14T22:13:20.000Z"},"post":true,"from":{"source":"inputs","line":41,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"toPatcherModelEntry","args":[{"externalModelName":"models/ext-only","provider":"openai","apiUrl":"https://api.openai.com/v1","description":""}],"ok":{"name":"models/ext-only","externalModelName":"ext-only","provider":"openai","apiFormat":"openai","apiUrl":"https://api.openai.com/v1","apiKey":"","enabled":true,"customHeaders":{},"nativeRoles":[],"googleAccounts":[],"updatedAt":"2023-11-14T22:13:20.000Z","description":""},"post":true,"from":{"source":"inputs","line":42,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"toPatcherModelEntry","args":[{"name":"plain-name","provider":"openai","apiUrl":"https://api.openai.com/v1"}],"ok":{"name":"models/plain-name","externalModelName":"plain-name","provider":"openai","apiFormat":"openai","apiUrl":"https://api.openai.com/v1","apiKey":"","enabled":true,"customHeaders":{},"nativeRoles":[],"googleAccounts":[],"updatedAt":"2023-11-14T22:13:20.000Z"},"post":true,"from":{"source":"inputs","line":43,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"fromPatcherModelEntry","args":[null],"ok":null,"post":true,"from":{"source":"inputs","line":44,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"fromPatcherModelEntry","args":["str"],"ok":null,"post":true,"from":{"source":"inputs","line":45,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"fromPatcherModelEntry","args":[{"name":"models/custom-gpt4o","externalModelName":"gpt-4o","displayName":"GPT-4o Custom","description":"Primary","provider":"openai","apiFormat":"openai","apiUrl":"https://api.openai.com/v1/chat/completions","apiKey":"sk-test-1234567890","enabled":true,"customHeaders":{"X-Org":"acme"},"nativeRoles":["orchestrator"],"googleAccounts":[{"id":"g1"}],"supportsVision":true,"fallbackModels":["models/f1"],"updatedAt":"2026-12-09T00:00:00.000Z"}],"ok":{"schema":2,"id":"openai::gpt-4o","name":"gpt-4o","provider":"openai","apiFormat":"openai","apiUrl":"https://api.openai.com/v1/chat/completions","modelId":"gpt-4o","displayName":"GPT-4o Custom","description":"Primary","apiKey":"sk-test-1234567890","enabled":true,"customHeaders":{"X-Org":"acme"},"capabilities":{"roles":["orchestrator"]},"extensions":{"patcherName":"models/custom-gpt4o","googleAccounts":[{"id":"g1"}],"patcherFields":{"supportsVision":true,"fallbackModels":["models/f1"]}},"updatedAt":"2026-12-09T00:00:00.000Z"},"post":true,"from":{"source":"inputs","line":46,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"fromPatcherModelEntry","args":[{"name":"models/only-name","apiUrl":"https://api.openai.com/v1","enabled":false}],"ok":{"schema":2,"id":"custom::only-name","name":"only-name","provider":"custom","apiFormat":"openai","apiUrl":"https://api.openai.com/v1","modelId":"only-name","displayName":"only-name","apiKey":"","enabled":false,"customHeaders":{},"capabilities":{"roles":[]},"extensions":{"patcherName":"models/only-name","googleAccounts":[]},"updatedAt":"2023-11-14T22:13:20.000Z"},"post":true,"from":{"source":"inputs","line":47,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"fromPatcherModelEntry","args":[{"externalModelName":"ext-id","apiUrl":"https://api.openai.com/v1","nativeRoles":"not-arr","googleAccounts":"not-arr"}],"ok":{"schema":2,"id":"custom::ext-id","name":"ext-id","provider":"custom","apiFormat":"openai","apiUrl":"https://api.openai.com/v1","modelId":"ext-id","displayName":"ext-id","apiKey":"","enabled":true,"customHeaders":{},"capabilities":{"roles":[]},"extensions":{"patcherName":"models/ext-id","googleAccounts":[]},"updatedAt":"2023-11-14T22:13:20.000Z"},"post":true,"from":{"source":"inputs","line":48,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"fromPatcherModelEntry","args":[{"id":"explicit-id","externalModelName":"m1","apiUrl":"not-a-url"}],"error":"Invalid custom model record: apiUrl: Invalid URL: Invalid URL","error_type":"Error","post":true,"from":{"source":"inputs","line":49,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"toPluginModelRecord","args":[null],"error":"Cannot read properties of null (reading 'id')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":50,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"toPluginModelRecord","args":[{"id":"m1","name":"N","displayName":"DN","provider":"openai","apiFormat":"anthropic","apiUrl":"https://a.test","apiKey":"sk-1","modelId":"gpt-4o","capabilities":{"roles":["a"]}}],"ok":{"id":"m1","name":"N","provider":"openai","protocol":"anthropic","baseUrl":"https://a.test","apiKey":"sk-1","models":["gpt-4o"],"modelMeta":{"displayName":"DN","capabilities":{"roles":["a"]}}},"post":true,"from":{"source":"inputs","line":51,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"toPluginModelRecord","args":[{"id":"m1","name":"N","provider":"openai","apiUrl":"https://a.test","modelId":"gpt-4o"}],"ok":{"id":"m1","name":"N","provider":"openai","protocol":"openai","baseUrl":"https://a.test","apiKey":"","models":["gpt-4o"],"modelMeta":{"displayName":"N","capabilities":{}}},"post":true,"from":{"source":"inputs","line":52,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"toPluginPublicModel","args":[null],"error":"Cannot read properties of null (reading 'id')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":53,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"toPluginPublicModel","args":[{"id":"m1","name":"N","provider":"openai","apiFormat":"anthropic","apiUrl":"https://a.test","modelId":"gpt-4o","apiKey":"sk-1234567890","enabled":false,"updatedAt":"2026-12-09T00:00:00.000Z"}],"ok":{"id":"m1","name":"N","provider":"openai","apiFormat":"anthropic","apiUrl":"https://a.test","modelId":"gpt-4o","hasApiKey":true,"apiKeyPreview":"sk-1...7890","enabled":false,"updatedAt":"2026-12-09T00:00:00.000Z"},"post":true,"from":{"source":"inputs","line":54,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"toPluginPublicModel","args":[{"id":"m1","name":"N","provider":"openai","apiUrl":"https://a.test","modelId":"gpt-4o"}],"ok":{"id":"m1","name":"N","provider":"openai","apiFormat":"openai","apiUrl":"https://a.test","modelId":"gpt-4o","hasApiKey":false,"apiKeyPreview":"","enabled":true,"updatedAt":null},"post":true,"from":{"source":"inputs","line":55,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"toGatewayProviderRoute","args":[null],"error":"Cannot read properties of null (reading 'provider')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":56,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"toGatewayProviderRoute","args":[{"provider":"openai","modelId":"gpt-4o","apiUrl":"https://a.test"},null],"error":"Cannot read properties of null (reading 'includeApiKey')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":57,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"toGatewayProviderRoute","args":[{"provider":"openai","modelId":"gpt-4o","apiFormat":"anthropic","apiUrl":"https://a.test","apiKey":"sk-123"}],"ok":{"openai::gpt-4o":{"provider":"openai","model":"gpt-4o","apiFormat":"anthropic","baseUrl":"https://a.test"}},"post":true,"from":{"source":"inputs","line":58,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"toGatewayProviderRoute","args":[{"provider":"openai","modelId":"gpt-4o","apiUrl":"https://a.test","apiKey":"sk-123"},{"includeApiKey":true}],"ok":{"openai::gpt-4o":{"provider":"openai","model":"gpt-4o","apiFormat":"openai","baseUrl":"https://a.test","apiKey":"sk-123"}},"post":true,"from":{"source":"inputs","line":59,"file":"rust/model-store-rs/inputs-extra.jsonl"}}
+{"fn":"toGatewayProviderRoute","args":[{"provider":"openai","modelId":"gpt-4o","apiUrl":"https://a.test","apiKey":""},{"includeApiKey":true}],"ok":{"openai::gpt-4o":{"provider":"openai","model":"gpt-4o","apiFormat":"openai","baseUrl":"https://a.test"}},"post":true,"from":{"source":"inputs","line":60,"file":"rust/model-store-rs/inputs-extra.jsonl"}}

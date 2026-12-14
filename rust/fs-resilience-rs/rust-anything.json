@@ -1,0 +1,74 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/shared/src/fs-resilience.mjs",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "fs-resilience-rs",
+  "exports": [
+    {
+      "name": "isProcessAlive",
+      "file": "packages/shared/src/fs-resilience.mjs",
+      "line": 44,
+      "params": [
+        {
+          "name": "pid",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isLockActive",
+      "file": "packages/shared/src/fs-resilience.mjs",
+      "line": 54,
+      "params": [
+        {
+          "name": "lockPath",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "arg1",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "renameWithRetry",
+      "file": "packages/shared/src/fs-resilience.mjs",
+      "line": 11,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    },
+    {
+      "name": "atomicWriteFileSync",
+      "file": "packages/shared/src/fs-resilience.mjs",
+      "line": 26,
+      "reason": "reads the environment (`process.pid`): the recording would hold this machine's value"
+    },
+    {
+      "name": "acquireFileLock",
+      "file": "packages/shared/src/fs-resilience.mjs",
+      "line": 66,
+      "reason": "reads the environment (`process.pid`): the recording would hold this machine's value"
+    }
+  ],
+  "end_state": "bindings"
+}

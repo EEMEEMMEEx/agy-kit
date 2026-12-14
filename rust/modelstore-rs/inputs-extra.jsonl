@@ -1,0 +1,41 @@
+{"fn":"normalizeModelConfig","args":[[{"name":"models/alpha","provider":"openai","apiUrl":"https://api.example.com","extraHeaders":{"X-Test":"1"},"useRawBaseUrl":true,"supportsImages":false,"fallbackModel":"models/fb"}]]}
+{"fn":"normalizeModelConfig","args":[[{"name":"models/keep","externalModelName":"ext-1","extraHeaders":{"X-New":"1"},"customHeaders":{"X-Old":"2"},"useRawBaseUrl":true,"rawUrl":false,"supportsImages":true,"supportsVision":false,"fallbackModel":"fb1","fallbackModels":["fb2"]}]]}
+{"fn":"normalizeModelConfig","args":[[{"name":"models/empty-fb","fallbackModel":"","extraHeaders":null,"useRawBaseUrl":false,"supportsImages":null}]]}
+{"fn":"normalizeModelConfig","args":[[{"name":"models/models/nested"}]]}
+{"fn":"normalizeModelConfig","args":[[{"name":123,"externalModelName":""}]]}
+{"fn":"normalizeModelConfig","args":[{"models":[{"name":"models/a","apiUrl":"https://example.com"}]}]}
+{"fn":"normalizeModelConfig","args":[{"providers":[{"id":"p1","provider":"openai","apiUrl":"https://example.com","apiKey":"sk-1","enabled":true,"models":["m1",{"id":"m2","enabled":false},{"name":"models/custom","externalModelName":"ext-x","provider":"anthropic"}]}]}]}
+{"fn":"normalizeModelConfig","args":[{"providers":[{"provider":"groq","enabled":false,"models":["llama"]}]}]}
+{"fn":"normalizeModelConfig","args":[{"providers":[{"models":[{"name":"models/no-prov"}]}]}]}
+{"fn":"normalizeModelConfig","args":["  [{\"name\":\"models/from-json-str\"}]  "]}
+{"fn":"normalizeModelConfig","args":["W3sibmFtZSI6Im1vZGVscy9mcm9tLWJhc2U2NCJ9XQ=="]}
+{"fn":"normalizeModelConfig","args":["W3sibmFtZSI6Im1vZGVscy9uby1wYWQifV0"]}
+{"fn":"normalizeModelConfig","args":["not-json-or-base64"]}
+{"fn":"normalizeModelConfig","args":[""]}
+{"fn":"normalizeModelConfig","args":[null]}
+{"fn":"normalizeModelConfig","args":[42]}
+{"fn":"normalizeModelConfig","args":[{}]}
+{"fn":"normalizeModelConfig","args":[{"providers":[{"id":"p1","models":"not-array"}]}]}
+{"fn":"normalizeModelConfig","args":[["not-an-object"]]}
+{"fn":"readModelConfig","args":["D:\\APP\\agy-kit\\rust\\modelstore-rs\\fixtures\\valid-array.json"]}
+{"fn":"readModelConfig","args":["D:\\APP\\agy-kit\\rust\\modelstore-rs\\fixtures\\valid-providers.json"]}
+{"fn":"readModelConfig","args":["D:\\APP\\agy-kit\\rust\\modelstore-rs\\fixtures\\invalid.json"]}
+{"fn":"readModelConfig","args":["D:\\APP\\agy-kit\\rust\\modelstore-rs\\fixtures\\does-not-exist.json"]}
+{"fn":"readModelConfig","args":[""]}
+{"fn":"isMaskedSecret","args":["__REDACTED__"]}
+{"fn":"isMaskedSecret","args":["[redacted]"]}
+{"fn":"isMaskedSecret","args":["********"]}
+{"fn":"isMaskedSecret","args":["***secret"]}
+{"fn":"isMaskedSecret","args":["sk-1...abcd"]}
+{"fn":"isMaskedSecret","args":["  ********  "]}
+{"fn":"isMaskedSecret","args":["real-api-key"]}
+{"fn":"isMaskedSecret","args":[""]}
+{"fn":"isMaskedSecret","args":["   "]}
+{"fn":"isMaskedSecret","args":[null]}
+{"fn":"isMaskedSecret","args":[123]}
+{"fn":"redactModel","args":[{"name":"models/a","apiKey":"sk-secret","customHeaders":{"Authorization":"Bearer 1","X-Key":"2"},"googleAccounts":[{"email":"a@b.com","accessToken":"tok","refreshToken":"ref","clientSecret":"sec"},{"email":"c@d.com","accessToken":""},null],"extensions":{"extra":1,"googleAccounts":[{"accessToken":"ext-tok"}]}}]}
+{"fn":"redactModel","args":[{"name":"models/b","apiKey":"none","customHeaders":{}}]}
+{"fn":"redactModel","args":[{"name":"models/c","apiKey":""}]}
+{"fn":"redactModel","args":[null]}
+{"fn":"redactModel","args":["str"]}
+{"fn":"redactModel","args":[["arr-item"]]}

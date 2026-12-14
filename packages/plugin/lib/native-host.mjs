@@ -203,7 +203,7 @@ export function connectCdp(url) {
           if (socket.readyState !== WebSocket.OPEN) return Promise.reject(new Error('调试接口已断开'));
           return new Promise((resolve, reject) => {
             const id = ++sequence;
-            const timeoutMs = ['Page.captureScreenshot', 'Runtime.evaluate'].includes(method) ? 15000 : 5000;
+            const timeoutMs = ['Page.captureScreenshot', 'Runtime.evaluate', 'Runtime.getProperties', 'Runtime.callFunctionOn'].includes(method) ? 15000 : 5000;
             const timer = setTimeout(() => { pending.delete(id); reject(new Error(`${method} 超时`)); }, timeoutMs);
             pending.set(id, { resolve, reject, timer });
             socket.send(JSON.stringify({ id, method, params }));
@@ -212,6 +212,70 @@ export function connectCdp(url) {
       });
     });
   });
+}
+
+export async function hydrateClosureScope(client, { probeExpressions = ['globalThis.createFileRoute', 'globalThis.createLazyFileRoute'], chunkSize = 500 } = {}) {
+  const objectGroup = `agy-closure-scope-${randomUUID().slice(0, 8)}`;
+  try {
+    let closureObjectIds = [];
+    for (const expression of probeExpressions) {
+      const evaluated = await client.send('Runtime.evaluate', { expression, objectGroup });
+      const fnId = evaluated?.result?.type === 'function' ? evaluated.result.objectId : null;
+      if (!fnId) continue;
+      const props = await client.send('Runtime.getProperties', { objectId: fnId, ownProperties: false });
+      const scopesProp = (props?.internalProperties || []).find(p => p.name === '[[Scopes]]');
+      const scopesId = scopesProp?.value?.objectId;
+      if (!scopesId) continue;
+      const scopes = await client.send('Runtime.getProperties', { objectId: scopesId, ownProperties: true });
+      const closures = (scopes?.result || []).filter(
+        p => p.value?.objectId && p.value?.subtype === 'internal#scope' && /^Closure\b/.test(p.value?.description || '')
+      );
+      if (closures.length) {
+        closureObjectIds = closures.map(c => c.value.objectId);
+        break;
+      }
+    }
+    if (!closureObjectIds.length) return { hydrated: false, count: 0 };
+
+    const seen = new Set();
+    const entries = [];
+    for (const closureId of closureObjectIds) {
+      const vars = await client.send('Runtime.getProperties', { objectId: closureId, ownProperties: true });
+      for (const prop of vars?.result || []) {
+        const name = prop?.name;
+        const val = prop?.value;
+        if (!name || seen.has(name) || !/^[A-Za-z_$][\w$]*$/.test(name)) continue;
+        if (!val?.objectId) continue;
+        if (val.type !== 'function' && (val.type !== 'object' || val.subtype === 'null')) continue;
+        seen.add(name);
+        entries.push({ name, objectId: val.objectId });
+      }
+    }
+    if (!entries.length) return { hydrated: false, count: 0 };
+
+    const mapEval = await client.send('Runtime.evaluate', {
+      expression: '(globalThis.__agyClosureScope = Object.create(null))',
+      objectGroup,
+    });
+    const mapObjectId = mapEval?.result?.objectId;
+    if (!mapObjectId) return { hydrated: false, count: 0 };
+
+    const step = Math.max(1, Math.min(1000, Number(chunkSize) || 500));
+    for (let i = 0; i < entries.length; i += step) {
+      const slice = entries.slice(i, i + step);
+      const names = slice.map(e => e.name);
+      await client.send('Runtime.callFunctionOn', {
+        objectId: mapObjectId,
+        functionDeclaration: `function(){var n=${JSON.stringify(names)};for(var i=0;i<n.length;i++)this[n[i]]=arguments[i];}`,
+        arguments: slice.map(e => ({ objectId: e.objectId })),
+      });
+    }
+    return { hydrated: true, count: entries.length };
+  } catch {
+    return { hydrated: false, count: 0 };
+  } finally {
+    await client.send('Runtime.releaseObjectGroup', { objectGroup }).catch(() => {});
+  }
 }
 
 export function findIdentifier(result, keys = ['conversationId', 'conversation_id', 'cascadeId', 'cascade_id']) {
@@ -2328,6 +2392,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
     if (forceReload) {
       await client.send('Runtime.evaluate', { expression: 'try { globalThis.__agyPowertools?.dispose(); } catch {}' }).catch(() => {});
     }
+    await hydrateClosureScope(client);
     const result = await client.send('Runtime.evaluate', { expression: source });
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.text);
     status('已接入原生输入框');
@@ -2389,6 +2454,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
             const cur = settings.get();
             const active = customCssActive(cur);
             if (v?.restore) {
+              await hydrateClosureScope(client);
               const restoreFxRates = readFxRates();
               const restored = await client.send('Runtime.evaluate', { expression: nativeSource(client.origin,client.declaredNames,{dataDir,settingsObj:cur,fxRate:restoreFxRates.CNY,fxRates:restoreFxRates,customCss:active?loadCustomCss(dataDir):'',customCssRevision,bundle:bootBundle}) });
               if (restored.exceptionDetails) throw new Error(restored.exceptionDetails.text);

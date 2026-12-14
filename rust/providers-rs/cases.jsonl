@@ -1,0 +1,97 @@
+{"fn":"normalizeModelKey","args":[["a",1]],"ok":"a,1","post":true}
+{"fn":"normalizeModelKey","args":[[]],"ok":"","post":true}
+{"fn":"normalizeModelKey","args":[{}],"ok":"[object-object]","post":true}
+{"fn":"normalizeModelKey","args":[null],"ok":"","post":true}
+{"fn":"normalizeModelKey","args":[{"a":{"b":"c"}}],"ok":"[object-object]","post":true}
+{"fn":"normalizeModelKey","args":["x"],"ok":"x","post":true}
+{"fn":"normalizeModelKey","args":[{"a":"b"}],"ok":"[object-object]","post":true}
+{"fn":"normalizeModelKey","args":[0],"ok":"","post":true}
+{"fn":"normalizeModelKey","args":[true],"ok":"true","post":true}
+{"fn":"normalizeModelKey","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":"[object-object]","post":true}
+{"fn":"normalizeModelKey","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":"[object-object]","post":true}
+{"fn":"normalizeModelKey","args":[[3,1,2]],"ok":"3,1,2","post":true}
+{"fn":"getUnifiedProvider","args":[{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"getUnifiedProvider","args":[true],"ok":null,"post":true}
+{"fn":"getUnifiedProvider","args":["x"],"ok":null,"post":true}
+{"fn":"getUnifiedProvider","args":[0],"ok":null,"post":true}
+{"fn":"getUnifiedProvider","args":[null],"ok":null,"post":true}
+{"fn":"getUnifiedProvider","args":[["a",1]],"ok":null,"post":true}
+{"fn":"getUnifiedProvider","args":[[]],"ok":null,"post":true}
+{"fn":"getUnifiedProvider","args":[{"a":"b"}],"ok":null,"post":true}
+{"fn":"getUnifiedProvider","args":[{}],"ok":null,"post":true}
+{"fn":"getUnifiedProvider","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":null,"post":true}
+{"fn":"getUnifiedProvider","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":null,"post":true}
+{"fn":"getUnifiedProvider","args":[[3,1,2]],"ok":null,"post":true}
+{"fn":"getProviderPreset","args":[{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"getProviderPreset","args":["x"],"ok":null,"post":true}
+{"fn":"getProviderPreset","args":[{"a":"b"}],"ok":null,"post":true}
+{"fn":"getProviderPreset","args":[["a",1]],"ok":null,"post":true}
+{"fn":"getProviderPreset","args":[null],"ok":null,"post":true}
+{"fn":"getProviderPreset","args":[{}],"ok":null,"post":true}
+{"fn":"getProviderPreset","args":[0],"ok":null,"post":true}
+{"fn":"getProviderPreset","args":[true],"ok":null,"post":true}
+{"fn":"getProviderPreset","args":[[]],"ok":null,"post":true}
+{"fn":"getProviderPreset","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":null,"post":true}
+{"fn":"getProviderPreset","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":null,"post":true}
+{"fn":"getProviderPreset","args":[[3,1,2]],"ok":null,"post":true}
+{"fn":"resolveUnifiedPricing","args":[[]],"ok":null,"post":true}
+{"fn":"resolveUnifiedPricing","args":[{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"resolveUnifiedPricing","args":[["a",1]],"ok":null,"post":true}
+{"fn":"resolveUnifiedPricing","args":[{}],"ok":null,"post":true}
+{"fn":"resolveUnifiedPricing","args":[0],"ok":null,"post":true}
+{"fn":"resolveUnifiedPricing","args":[{"a":"b"}],"ok":null,"post":true}
+{"fn":"resolveUnifiedPricing","args":[null],"error":"Cannot read properties of null (reading 'model')","error_type":"TypeError","post":true}
+{"fn":"resolveUnifiedPricing","args":[{"$undefined":true}],"ok":null,"post":true}
+{"fn":"resolveUnifiedPricing","args":[],"ok":null,"post":true}
+{"fn":"resolveUnifiedPricing","args":["x"],"ok":null,"post":true}
+{"fn":"resolveUnifiedPricing","args":[true],"ok":null,"post":true}
+{"fn":"normalizeModelKey","args":["Gemini 4 Neon (Medium)"],"ok":"gemini-4-neon","post":true,"from":{"source":"inputs","line":1,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"normalizeModelKey","args":["Claude Opus 4.5 (Thinking)"],"ok":"claude-opus-4-5","post":true,"from":{"source":"inputs","line":2,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"normalizeModelKey","args":["claude-sonnet-4.5"],"ok":"claude-sonnet-4-5","post":true,"from":{"source":"inputs","line":3,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"normalizeModelKey","args":["  GPT-4o   (latest)  "],"ok":"gpt-4o","post":true,"from":{"source":"inputs","line":4,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"normalizeModelKey","args":["Claude Haiku 3.5"],"ok":"claude-haiku-3-5","post":true,"from":{"source":"inputs","line":5,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"normalizeModelKey","args":["claude-opus-5-5"],"ok":"claude-opus-5-5","post":true,"from":{"source":"inputs","line":6,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"normalizeModelKey","args":["a  b\t c"],"ok":"a-b-c","post":true,"from":{"source":"inputs","line":7,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"normalizeModelKey","args":["(only)"],"ok":"","post":true,"from":{"source":"inputs","line":8,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"normalizeModelKey","args":["x(y)z"],"ok":"xz","post":true,"from":{"source":"inputs","line":9,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"normalizeModelKey","args":[""],"ok":"","post":true,"from":{"source":"inputs","line":10,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"normalizeModelKey","args":[null],"ok":"","post":true,"from":{"source":"inputs","line":11,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"normalizeModelKey","args":[123],"ok":"123","post":true,"from":{"source":"inputs","line":12,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getUnifiedProvider","args":["openai"],"ok":{"id":"openai","label":"OpenAI","apiFormat":"openai","defaultUrl":"https://api.openai.com/v1/chat/completions","keyRequired":true,"defaultPricing":{"input":2.5,"output":10}},"post":true,"from":{"source":"inputs","line":13,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getUnifiedProvider","args":[" OPENAI "],"ok":{"id":"openai","label":"OpenAI","apiFormat":"openai","defaultUrl":"https://api.openai.com/v1/chat/completions","keyRequired":true,"defaultPricing":{"input":2.5,"output":10}},"post":true,"from":{"source":"inputs","line":14,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getUnifiedProvider","args":[" zen "],"ok":{"id":"zen","label":"Zen (OpenCode)","apiFormat":"openai","defaultUrl":"https://opencode.ai/zen/v1/chat/completions","keyRequired":false,"defaultPricing":{"input":3,"output":15}},"post":true,"from":{"source":"inputs","line":15,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getUnifiedProvider","args":["opencode-go"],"ok":{"id":"opencode-go","label":"OpenCode Go","apiFormat":"openai","defaultUrl":"https://opencode.ai/inference/go/openai/v1/chat/completions","keyRequired":true,"defaultPricing":{"input":0,"output":0}},"post":true,"from":{"source":"inputs","line":16,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getUnifiedProvider","args":["wafer"],"ok":null,"post":true,"from":{"source":"inputs","line":17,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getUnifiedProvider","args":["google-cloudcode"],"ok":null,"post":true,"from":{"source":"inputs","line":18,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getUnifiedProvider","args":["custom"],"ok":null,"post":true,"from":{"source":"inputs","line":19,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getUnifiedProvider","args":["unknown-provider"],"ok":null,"post":true,"from":{"source":"inputs","line":20,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getUnifiedProvider","args":[""],"ok":null,"post":true,"from":{"source":"inputs","line":21,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getUnifiedProvider","args":[null],"ok":null,"post":true,"from":{"source":"inputs","line":22,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getUnifiedProvider","args":[123],"ok":null,"post":true,"from":{"source":"inputs","line":23,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getProviderPreset","args":["openai"],"ok":{"id":"openai","label":"OpenAI","name":"OpenAI","apiFormat":"openai","adapterType":"openai","defaultUrl":"https://api.openai.com/v1/chat/completions","chatEndpoint":"https://api.openai.com/v1/chat/completions","baseUrl":"https://api.openai.com/v1","keyRequired":true,"envKey":"OPENAI_API_KEY","baseUrlEnv":"OPENAI_BASE_URL","capabilities":{"supportsReasoning":true,"supportsImages":true,"supportsSystemMessages":true},"defaultPricing":{"input":2.5,"output":10},"gatewayBuiltin":true,"gatewayOrder":1,"unifiedDefaultUrl":"https://api.openai.com/v1/chat/completions"},"post":true,"from":{"source":"inputs","line":24,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getProviderPreset","args":[" OPENAI "],"ok":{"id":"openai","label":"OpenAI","name":"OpenAI","apiFormat":"openai","adapterType":"openai","defaultUrl":"https://api.openai.com/v1/chat/completions","chatEndpoint":"https://api.openai.com/v1/chat/completions","baseUrl":"https://api.openai.com/v1","keyRequired":true,"envKey":"OPENAI_API_KEY","baseUrlEnv":"OPENAI_BASE_URL","capabilities":{"supportsReasoning":true,"supportsImages":true,"supportsSystemMessages":true},"defaultPricing":{"input":2.5,"output":10},"gatewayBuiltin":true,"gatewayOrder":1,"unifiedDefaultUrl":"https://api.openai.com/v1/chat/completions"},"post":true,"from":{"source":"inputs","line":25,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getProviderPreset","args":["opencode-go"],"ok":{"id":"opencode-go","label":"OpenCode Go","name":"OpenCode Go","apiFormat":"openai","adapterType":"openai","defaultUrl":"https://opencode.ai/inference/go/openai/v1/chat/completions","chatEndpoint":"https://opencode.ai/inference/go/openai/v1/chat/completions","baseUrl":"https://opencode.ai/zen/go/v1","keyRequired":true,"envKey":"OPENCODE_GO_API_KEY","baseUrlEnv":"OPENCODE_GO_BASE_URL","capabilities":{"supportsReasoning":true,"supportsImages":false},"defaultPricing":{"input":0,"output":0},"gatewayBuiltin":true,"gatewayOrder":8,"unifiedDefaultUrl":"https://opencode.ai/inference/go/openai/v1/chat/completions"},"post":true,"from":{"source":"inputs","line":26,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getProviderPreset","args":["wafer"],"ok":{"id":"wafer","label":"Wafer (custom endpoint)","name":"Wafer (custom endpoint)","apiFormat":"anthropic","adapterType":"anthropic","defaultUrl":"","chatEndpoint":"","baseUrl":"","keyRequired":true,"envKey":"WAFER_API_KEY","baseUrlEnv":"WAFER_BASE_URL","defaultPricing":{"input":0,"output":0},"gatewayBuiltin":false,"gatewayOrder":null,"unifiedDefaultUrl":null},"post":true,"from":{"source":"inputs","line":27,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getProviderPreset","args":["google-cloudcode"],"ok":{"id":"google-cloudcode","label":"Google Cloud Code account pool","name":"Google Cloud Code account pool","apiFormat":"google","adapterType":"google","defaultUrl":"https://daily-cloudcode-pa.googleapis.com","chatEndpoint":"https://daily-cloudcode-pa.googleapis.com","baseUrl":"https://daily-cloudcode-pa.googleapis.com","keyRequired":false,"envKey":"","baseUrlEnv":"GOOGLE_CLOUDCODE_BASE_URL","defaultPricing":{"input":0,"output":0},"gatewayBuiltin":false,"gatewayOrder":null,"unifiedDefaultUrl":null},"post":true,"from":{"source":"inputs","line":28,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getProviderPreset","args":["custom"],"ok":{"id":"custom","label":"Custom endpoint","name":"Custom endpoint","apiFormat":"openai","adapterType":"openai","defaultUrl":"","chatEndpoint":"","baseUrl":"","keyRequired":false,"envKey":"","baseUrlEnv":"CUSTOM_BASE_URL","defaultPricing":{"input":0,"output":0},"gatewayBuiltin":false,"gatewayOrder":null,"unifiedDefaultUrl":null},"post":true,"from":{"source":"inputs","line":29,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getProviderPreset","args":["xai"],"ok":{"id":"xai","label":"xAI","name":"xAI","apiFormat":"openai","adapterType":"openai","defaultUrl":"https://api.x.ai/v1/chat/completions","chatEndpoint":"https://api.x.ai/v1/chat/completions","baseUrl":"https://api.x.ai/v1","keyRequired":true,"envKey":"XAI_API_KEY","baseUrlEnv":"XAI_BASE_URL","defaultPricing":{"input":3,"output":15},"gatewayBuiltin":true,"gatewayOrder":20,"unifiedDefaultUrl":"https://api.x.ai/v1/chat/completions"},"post":true,"from":{"source":"inputs","line":30,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getProviderPreset","args":["unknown-provider"],"ok":null,"post":true,"from":{"source":"inputs","line":31,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getProviderPreset","args":[""],"ok":null,"post":true,"from":{"source":"inputs","line":32,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getProviderPreset","args":[null],"ok":null,"post":true,"from":{"source":"inputs","line":33,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"getProviderPreset","args":[123],"ok":null,"post":true,"from":{"source":"inputs","line":34,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"resolveUnifiedPricing","args":[{"model":"gemini-4-neon"}],"ok":{"source":"model-baseline","model":"gemini-4-neon","provider":"google","input":3,"output":15,"cache":0.15},"post":true,"from":{"source":"inputs","line":35,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"resolveUnifiedPricing","args":[{"model":"Gemini 4 Neon (Medium)"}],"ok":{"source":"model-baseline","model":"gemini-4-neon","provider":"google","input":3,"output":15,"cache":0.15},"post":true,"from":{"source":"inputs","line":36,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"resolveUnifiedPricing","args":[{"model":"gemini-4-neon","provider":"openai"}],"ok":{"source":"model-baseline","model":"gemini-4-neon","provider":"openai","input":3,"output":15,"cache":0.15},"post":true,"from":{"source":"inputs","line":37,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"resolveUnifiedPricing","args":[{"model":"gemini-4-neon","overrides":{"gemini-4-neon":{"input":1,"output":5}}}],"ok":{"source":"user-override","model":"gemini-4-neon","provider":null,"input":1,"output":5},"post":true,"from":{"source":"inputs","line":38,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"resolveUnifiedPricing","args":[{"model":"llama-3.3-70b","provider":"groq"}],"ok":{"source":"provider-default","model":"llama-3.3-70b","provider":"groq","input":0.2,"output":0.2},"post":true,"from":{"source":"inputs","line":39,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"resolveUnifiedPricing","args":[{"model":"claude-opus-5-5"}],"ok":{"source":"model-baseline","model":"claude-opus-5-5","provider":"google","input":4,"output":20,"cache":0.2},"post":true,"from":{"source":"inputs","line":40,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"resolveUnifiedPricing","args":[{"model":"claude-opus-5-5-thinking"}],"ok":{"source":"model-baseline","model":"claude-opus-5-5","provider":"google","input":4,"output":20,"cache":0.2},"post":true,"from":{"source":"inputs","line":41,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"resolveUnifiedPricing","args":[{"model":"claude-sonnet-5-5 (Fast)"}],"ok":{"source":"model-baseline","model":"claude-sonnet-5-5","provider":"google","input":2,"output":10,"cache":0.1},"post":true,"from":{"source":"inputs","line":42,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"resolveUnifiedPricing","args":[{"provider":"zen"}],"ok":{"source":"provider-default","model":"default","provider":"zen","input":3,"output":15},"post":true,"from":{"source":"inputs","line":43,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"resolveUnifiedPricing","args":[{"provider":"unknown-provider"}],"ok":null,"post":true,"from":{"source":"inputs","line":44,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"resolveUnifiedPricing","args":[{"model":"","provider":""}],"ok":null,"post":true,"from":{"source":"inputs","line":45,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"resolveUnifiedPricing","args":[{}],"ok":null,"post":true,"from":{"source":"inputs","line":46,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"resolveUnifiedPricing","args":[null],"error":"Cannot read properties of null (reading 'model')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":47,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"resolveUnifiedPricing","args":[{"model":123,"provider":456,"overrides":{"123":{"input":1}}}],"ok":{"source":"user-override","model":"123","provider":"456","input":1},"post":true,"from":{"source":"inputs","line":48,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"resolveUnifiedPricing","args":[{"model":"gemini-4-neon","overrides":null}],"ok":{"source":"model-baseline","model":"gemini-4-neon","provider":"google","input":3,"output":15,"cache":0.15},"post":true,"from":{"source":"inputs","line":49,"file":"rust/providers-rs/inputs-extra.jsonl"}}
+{"fn":"resolveUnifiedPricing","args":[{"model":"gemini-4-neon","overrides":{"gemini-4-neon":null}}],"ok":{"source":"model-baseline","model":"gemini-4-neon","provider":"google","input":3,"output":15,"cache":0.15},"post":true,"from":{"source":"inputs","line":50,"file":"rust/providers-rs/inputs-extra.jsonl"}}

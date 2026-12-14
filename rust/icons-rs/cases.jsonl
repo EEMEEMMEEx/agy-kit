@@ -1,0 +1,127 @@
+{"fn":"renderIcon","args":[0,{}],"error":"Unknown agy-kit icon: 0","error_type":"Error","post":true}
+{"fn":"renderIcon","args":["x",{"$undefined":true}],"error":"Unknown agy-kit icon: x","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[0,"x"],"error":"Unknown agy-kit icon: 0","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[true,{"$undefined":true}],"error":"Unknown agy-kit icon: true","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":"b"},true],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":["x",null],"error":"Cannot read properties of null (reading 'size')","error_type":"TypeError","post":true}
+{"fn":"renderIcon","args":["x","x"],"error":"Unknown agy-kit icon: x","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[["a",1],[]],"error":"Unknown agy-kit icon: a,1","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[null,{}],"error":"Unknown agy-kit icon: null","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[null,"x"],"error":"Unknown agy-kit icon: null","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[[]],"error":"Unknown agy-kit icon: ","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":"b"},null],"error":"Cannot read properties of null (reading 'size')","error_type":"TypeError","post":true}
+{"fn":"renderIcon","args":[{},{"a":"b"}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[null,true],"error":"Unknown agy-kit icon: null","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{},null],"error":"Cannot read properties of null (reading 'size')","error_type":"TypeError","post":true}
+{"fn":"renderIcon","args":[{"a":"b"},"x"],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[0,{"$undefined":true}],"error":"Unknown agy-kit icon: 0","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[null,null],"error":"Cannot read properties of null (reading 'size')","error_type":"TypeError","post":true}
+{"fn":"renderIcon","args":["x",{}],"error":"Unknown agy-kit icon: x","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[true,{}],"error":"Unknown agy-kit icon: true","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[null,{"a":"b"}],"error":"Unknown agy-kit icon: null","error_type":"Error","post":true}
+{"fn":"renderIcon","args":["x",true],"error":"Unknown agy-kit icon: x","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{},["a",1]],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{},"x"],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{},0],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[[],{"a":{"b":"c"}}],"error":"Unknown agy-kit icon: ","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[["a",1],["a",1]],"error":"Unknown agy-kit icon: a,1","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[["a",1],{"a":{"b":"c"}}],"error":"Unknown agy-kit icon: a,1","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[true,["a",1]],"error":"Unknown agy-kit icon: true","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[null,{"a":{"b":"c"}}],"error":"Unknown agy-kit icon: null","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[0,{"a":"b"}],"error":"Unknown agy-kit icon: 0","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[0],"error":"Unknown agy-kit icon: 0","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":{"b":"c"}}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":{"b":"c"}},null],"error":"Cannot read properties of null (reading 'size')","error_type":"TypeError","post":true}
+{"fn":"renderIcon","args":[{"a":{"b":"c"}},[]],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[true],"error":"Unknown agy-kit icon: true","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":{"b":"c"}},true],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":{"b":"c"}},["a",1]],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[[],{}],"error":"Unknown agy-kit icon: ","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":{"b":"c"}},"x"],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[["a",1]],"error":"Unknown agy-kit icon: a,1","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":"b"}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[null,{"$undefined":true}],"error":"Unknown agy-kit icon: null","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[null,0],"error":"Unknown agy-kit icon: null","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[0,["a",1]],"error":"Unknown agy-kit icon: 0","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[[],null],"error":"Cannot read properties of null (reading 'size')","error_type":"TypeError","post":true}
+{"fn":"renderIcon","args":[["a",1],{"a":"b"}],"error":"Unknown agy-kit icon: a,1","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[["a",1],true],"error":"Unknown agy-kit icon: a,1","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[[],"x"],"error":"Unknown agy-kit icon: ","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{},[]],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[["a",1],{"$undefined":true}],"error":"Unknown agy-kit icon: a,1","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{},{"a":{"b":"c"}}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[["a",1],"x"],"error":"Unknown agy-kit icon: a,1","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[0,true],"error":"Unknown agy-kit icon: 0","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[[],{"$undefined":true}],"error":"Unknown agy-kit icon: ","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[true,[]],"error":"Unknown agy-kit icon: true","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[["a",1],0],"error":"Unknown agy-kit icon: a,1","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[0,0],"error":"Unknown agy-kit icon: 0","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[true,0],"error":"Unknown agy-kit icon: true","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":"b"},["a",1]],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[[],[]],"error":"Unknown agy-kit icon: ","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":{"b":"c"}},{}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[[],0],"error":"Unknown agy-kit icon: ","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[null],"error":"Unknown agy-kit icon: null","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[[],{"a":"b"}],"error":"Unknown agy-kit icon: ","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":{"b":"c"}},0],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{},{"$undefined":true}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":["x",{"a":"b"}],"error":"Unknown agy-kit icon: x","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":"b"},{}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":["x",0],"error":"Unknown agy-kit icon: x","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[0,[]],"error":"Unknown agy-kit icon: 0","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":{"b":"c"}},{"a":{"b":"c"}}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":"b"},0],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":{"b":"c"}},{"$undefined":true}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[null,[]],"error":"Unknown agy-kit icon: null","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[true,true],"error":"Unknown agy-kit icon: true","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[0,{"a":{"b":"c"}}],"error":"Unknown agy-kit icon: 0","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[true,null],"error":"Cannot read properties of null (reading 'size')","error_type":"TypeError","post":true}
+{"fn":"renderIcon","args":[{},{}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[true,{"a":"b"}],"error":"Unknown agy-kit icon: true","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":"b"},[]],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[null,["a",1]],"error":"Unknown agy-kit icon: null","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[true,"x"],"error":"Unknown agy-kit icon: true","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{},true],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[["a",1],{}],"error":"Unknown agy-kit icon: a,1","error_type":"Error","post":true}
+{"fn":"renderIcon","args":["x",[]],"error":"Unknown agy-kit icon: x","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":"b"},{"$undefined":true}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":"b"},{"a":{"b":"c"}}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":["x",["a",1]],"error":"Unknown agy-kit icon: x","error_type":"Error","post":true}
+{"fn":"renderIcon","args":["x",{"a":{"b":"c"}}],"error":"Unknown agy-kit icon: x","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":{"b":"c"}},{"a":"b"}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"a":"b"},{"a":"b"}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[true,{"a":{"b":"c"}}],"error":"Unknown agy-kit icon: true","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[[],true],"error":"Unknown agy-kit icon: ","error_type":"Error","post":true}
+{"fn":"renderIcon","args":["x"],"error":"Unknown agy-kit icon: x","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[[],["a",1]],"error":"Unknown agy-kit icon: ","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[["a",1],null],"error":"Cannot read properties of null (reading 'size')","error_type":"TypeError","post":true}
+{"fn":"renderIcon","args":[0,null],"error":"Cannot read properties of null (reading 'size')","error_type":"TypeError","post":true}
+{"fn":"renderIcon","args":["x","X"],"error":"Unknown agy-kit icon: x","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6},{}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7},{}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true}
+{"fn":"renderIcon","args":[[3,1,2],{}],"error":"Unknown agy-kit icon: 3,1,2","error_type":"Error","post":true}
+{"fn":"renderIcon","args":["dashboard"],"ok":"<svg class=\"agy-kit-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"9\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"5\" rx=\"1\"/><rect x=\"14\" y=\"12\" width=\"7\" height=\"9\" rx=\"1\"/><rect x=\"3\" y=\"16\" width=\"7\" height=\"5\" rx=\"1\"/></svg>","post":true,"from":{"source":"inputs","line":1,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["models"],"ok":"<svg class=\"agy-kit-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"/><polyline points=\"3.27 6.96 12 12.01 20.73 6.96\"/><line x1=\"12\" y1=\"22.08\" x2=\"12\" y2=\"12\"/></svg>","post":true,"from":{"source":"inputs","line":2,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["accounts"],"ok":"<svg class=\"agy-kit-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/></svg>","post":true,"from":{"source":"inputs","line":3,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["gateway"],"ok":"<svg class=\"agy-kit-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"8\" rx=\"2\"/><rect x=\"2\" y=\"14\" width=\"20\" height=\"8\" rx=\"2\"/><line x1=\"6\" y1=\"6\" x2=\"6.01\" y2=\"6\"/><line x1=\"6\" y1=\"18\" x2=\"6.01\" y2=\"18\"/></svg>","post":true,"from":{"source":"inputs","line":4,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["shield"],"ok":"<svg class=\"agy-kit-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z\"/></svg>","post":true,"from":{"source":"inputs","line":5,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["settings"],"ok":"<svg class=\"agy-kit-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z\"/></svg>","post":true,"from":{"source":"inputs","line":6,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["refresh"],"ok":"<svg class=\"agy-kit-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"23 4 23 10 17 10\"/><path d=\"M20.49 15a9 9 0 1 1-2.12-9.36L23 10\"/></svg>","post":true,"from":{"source":"inputs","line":7,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["check"],"ok":"<svg class=\"agy-kit-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"20 6 9 17 4 12\"/></svg>","post":true,"from":{"source":"inputs","line":8,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["alert"],"ok":"<svg class=\"agy-kit-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"16\" x2=\"12.01\" y2=\"16\"/></svg>","post":true,"from":{"source":"inputs","line":9,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["sun"],"ok":"<svg class=\"agy-kit-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41\"/></svg>","post":true,"from":{"source":"inputs","line":10,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["moon"],"ok":"<svg class=\"agy-kit-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z\"/></svg>","post":true,"from":{"source":"inputs","line":11,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["terminal"],"ok":"<svg class=\"agy-kit-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"4 17 10 11 4 5\"/><line x1=\"12\" y1=\"19\" x2=\"20\" y2=\"19\"/></svg>","post":true,"from":{"source":"inputs","line":12,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["gateway",{"size":24,"strokeWidth":2,"className":"my-icon","title":"Gateway"}],"ok":"<svg class=\"my-icon\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" role=\"img\" aria-label=\"Gateway\"><rect x=\"2\" y=\"2\" width=\"20\" height=\"8\" rx=\"2\"/><rect x=\"2\" y=\"14\" width=\"20\" height=\"8\" rx=\"2\"/><line x1=\"6\" y1=\"6\" x2=\"6.01\" y2=\"6\"/><line x1=\"6\" y1=\"18\" x2=\"6.01\" y2=\"18\"/></svg>","post":true,"from":{"source":"inputs","line":13,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["check",{"title":"","size":32}],"ok":"<svg class=\"agy-kit-icon\" width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"20 6 9 17 4 12\"/></svg>","post":true,"from":{"source":"inputs","line":14,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["shield",null],"error":"Cannot read properties of null (reading 'size')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":15,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["nope"],"error":"Unknown agy-kit icon: nope","error_type":"Error","post":true,"from":{"source":"inputs","line":16,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":[7],"error":"Unknown agy-kit icon: 7","error_type":"Error","post":true,"from":{"source":"inputs","line":17,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":[{}],"error":"Unknown agy-kit icon: [object Object]","error_type":"Error","post":true,"from":{"source":"inputs","line":18,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["dashboard",{"size":{"$undefined":true}}],"ok":"<svg class=\"agy-kit-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"7\" height=\"9\" rx=\"1\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"5\" rx=\"1\"/><rect x=\"14\" y=\"12\" width=\"7\" height=\"9\" rx=\"1\"/><rect x=\"3\" y=\"16\" width=\"7\" height=\"5\" rx=\"1\"/></svg>","post":true,"from":{"source":"inputs","line":19,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["alert",{"size":null}],"ok":"<svg class=\"agy-kit-icon\" width=\"null\" height=\"null\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"16\" x2=\"12.01\" y2=\"16\"/></svg>","post":true,"from":{"source":"inputs","line":20,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["sun",{"title":0}],"ok":"<svg class=\"agy-kit-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41\"/></svg>","post":true,"from":{"source":"inputs","line":21,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["moon",{"title":["a","b"]}],"ok":"<svg class=\"agy-kit-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" role=\"img\" aria-label=\"a,b\"><path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z\"/></svg>","post":true,"from":{"source":"inputs","line":22,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["terminal",{"size":"32"}],"ok":"<svg class=\"agy-kit-icon\" width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"4 17 10 11 4 5\"/><line x1=\"12\" y1=\"19\" x2=\"20\" y2=\"19\"/></svg>","post":true,"from":{"source":"inputs","line":23,"file":"rust/icons-rs/inputs-extra.jsonl"}}
+{"fn":"renderIcon","args":["check",{"title":"<img src=x onerror=1>"}],"ok":"<svg class=\"agy-kit-icon\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" role=\"img\" aria-label=\"<img src=x onerror=1>\"><polyline points=\"20 6 9 17 4 12\"/></svg>","post":true,"from":{"source":"inputs","line":24,"file":"rust/icons-rs/inputs-extra.jsonl"}}

@@ -1,0 +1,77 @@
+{
+  "unit": "packages/shared/src/model-store.mjs",
+  "files": 2,
+  "fingerprint": "7f93fdd9efa8a464",
+  "file_sha256": {
+    "packages/shared/src/model-store.mjs": "df75628adf3bdf865b8c8d6a68ac2d8503acb4215f21f1393cfbb4199129f008",
+    "packages/shared/src/schema.mjs": "ed2a0821946af185fae5830f39bd03b01eab45a8d8703ed9bae96028b1fa35e0"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": "UTC",
+    "pinned": true
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 345,
+  "cases_hash": "b2c07f248645346f",
+  "coverage": {
+    "lines": 361,
+    "reached": 215,
+    "files": [
+      {
+        "file": "packages/shared/src/model-store.mjs",
+        "lines": 200,
+        "reached": 200,
+        "missed": ""
+      },
+      {
+        "file": "packages/shared/src/schema.mjs",
+        "lines": 161,
+        "reached": 15,
+        "missed": "11-12, 14-18, 21-32, 35-55, 58-73, 76-103, 106-117, 120-169"
+      }
+    ]
+  },
+  "generated": 345,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/shared/src/model-store.mjs",
+    "packages/shared/src/schema.mjs"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v26.12.1",
+    "v8": "14.6.202.34-node.40",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/model-store-rs",
+      "--pin-clock",
+      "--count",
+      "100",
+      "--inputs",
+      "rust/model-store-rs/inputs-extra.jsonl"
+    ],
+    "cwd": "../.."
+  }
+}

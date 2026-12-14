@@ -1,0 +1,78 @@
+{"fn":"parseNodeVersion","args":[[]],"ok":null,"post":true}
+{"fn":"parseNodeVersion","args":[0],"ok":null,"post":true}
+{"fn":"parseNodeVersion","args":[{}],"ok":null,"post":true}
+{"fn":"parseNodeVersion","args":[null],"ok":null,"post":true}
+{"fn":"parseNodeVersion","args":["x"],"ok":null,"post":true}
+{"fn":"parseNodeVersion","args":[true],"ok":null,"post":true}
+{"fn":"parseNodeVersion","args":[{"a":"b"}],"ok":null,"post":true}
+{"fn":"parseNodeVersion","args":[{"a":{"b":"c"}}],"ok":null,"post":true}
+{"fn":"parseNodeVersion","args":[["a",1]],"ok":null,"post":true}
+{"fn":"parseNodeVersion","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":null,"post":true}
+{"fn":"parseNodeVersion","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":null,"post":true}
+{"fn":"parseNodeVersion","args":[[3,1,2]],"ok":null,"post":true}
+{"fn":"isSupportedNodeVersion","args":[{}],"ok":false,"post":true}
+{"fn":"isSupportedNodeVersion","args":["x"],"ok":false,"post":true}
+{"fn":"isSupportedNodeVersion","args":[["a",1]],"ok":false,"post":true}
+{"fn":"isSupportedNodeVersion","args":[0],"ok":false,"post":true}
+{"fn":"isSupportedNodeVersion","args":[null],"ok":false,"post":true}
+{"fn":"isSupportedNodeVersion","args":[[]],"ok":false,"post":true}
+{"fn":"isSupportedNodeVersion","args":[{"a":{"b":"c"}}],"ok":false,"post":true}
+{"fn":"isSupportedNodeVersion","args":[{"a":"b"}],"ok":false,"post":true}
+{"fn":"isSupportedNodeVersion","args":[true],"ok":false,"post":true}
+{"fn":"isSupportedNodeVersion","args":[{"2":4,"10":3,"zebra":1,"apple":2,"é":5,"Apple":6}],"ok":false,"post":true}
+{"fn":"isSupportedNodeVersion","args":[{"n":9007199254740992,"f":1e+21,"t":0.1,"neg":-7}],"ok":false,"post":true}
+{"fn":"isSupportedNodeVersion","args":[[3,1,2]],"ok":false,"post":true}
+{"fn":"bundledAgyNodeCandidates","args":[true],"ok":["C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.exe","C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd"],"post":true}
+{"fn":"bundledAgyNodeCandidates","args":[[]],"ok":["C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.exe","C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd"],"post":true}
+{"fn":"bundledAgyNodeCandidates","args":[{"a":{"b":"c"}}],"ok":["C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.exe","C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd"],"post":true}
+{"fn":"bundledAgyNodeCandidates","args":[["a",1]],"ok":["C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.exe","C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd"],"post":true}
+{"fn":"bundledAgyNodeCandidates","args":[{"a":"b"}],"ok":["C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.exe","C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd"],"post":true}
+{"fn":"bundledAgyNodeCandidates","args":["x"],"ok":["C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.exe","C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd"],"post":true}
+{"fn":"bundledAgyNodeCandidates","args":[{"$undefined":true}],"ok":["C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.exe","C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd"],"post":true}
+{"fn":"bundledAgyNodeCandidates","args":[],"ok":["C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.exe","C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd"],"post":true}
+{"fn":"bundledAgyNodeCandidates","args":[0],"ok":["C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.exe","C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd"],"post":true}
+{"fn":"bundledAgyNodeCandidates","args":[null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true}
+{"fn":"bundledAgyNodeCandidates","args":[{}],"ok":["C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.exe","C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd"],"post":true}
+{"fn":"findBundledAgyNode","args":[{"$undefined":true}],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd","post":true}
+{"fn":"findBundledAgyNode","args":["x"],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd","post":true}
+{"fn":"findBundledAgyNode","args":[["a",1]],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd","post":true}
+{"fn":"findBundledAgyNode","args":[{"a":"b"}],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd","post":true}
+{"fn":"findBundledAgyNode","args":[true],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd","post":true}
+{"fn":"findBundledAgyNode","args":[0],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd","post":true}
+{"fn":"findBundledAgyNode","args":[],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd","post":true}
+{"fn":"findBundledAgyNode","args":[null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true}
+{"fn":"findBundledAgyNode","args":[{"a":{"b":"c"}}],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd","post":true}
+{"fn":"findBundledAgyNode","args":[[]],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd","post":true}
+{"fn":"findBundledAgyNode","args":[{}],"ok":"C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd","post":true}
+{"fn":"parseNodeVersion","args":["22.13.0"],"ok":{"major":22,"minor":13,"patch":0},"post":true,"from":{"source":"inputs","line":1,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"parseNodeVersion","args":["v24.0.1"],"ok":{"major":24,"minor":0,"patch":1},"post":true,"from":{"source":"inputs","line":2,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"parseNodeVersion","args":["  v22.13.5-nightly.1  "],"ok":{"major":22,"minor":13,"patch":5},"post":true,"from":{"source":"inputs","line":3,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"parseNodeVersion","args":["v22.13"],"ok":null,"post":true,"from":{"source":"inputs","line":4,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"parseNodeVersion","args":["abc"],"ok":null,"post":true,"from":{"source":"inputs","line":5,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"parseNodeVersion","args":[""],"ok":null,"post":true,"from":{"source":"inputs","line":6,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"parseNodeVersion","args":[null],"ok":null,"post":true,"from":{"source":"inputs","line":7,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"parseNodeVersion","args":[123],"ok":null,"post":true,"from":{"source":"inputs","line":8,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"parseNodeVersion","args":["v9999999999999999999999.0.0"],"ok":{"major":1e+22,"minor":0,"patch":0},"post":true,"from":{"source":"inputs","line":9,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"isSupportedNodeVersion","args":["22.13.0"],"ok":true,"post":true,"from":{"source":"inputs","line":10,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"isSupportedNodeVersion","args":["v22.13.1"],"ok":true,"post":true,"from":{"source":"inputs","line":11,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"isSupportedNodeVersion","args":["v23.0.0"],"ok":true,"post":true,"from":{"source":"inputs","line":12,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"isSupportedNodeVersion","args":["22.12.9"],"ok":false,"post":true,"from":{"source":"inputs","line":13,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"isSupportedNodeVersion","args":["20.18.0"],"ok":false,"post":true,"from":{"source":"inputs","line":14,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"isSupportedNodeVersion","args":["invalid"],"ok":false,"post":true,"from":{"source":"inputs","line":15,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"isSupportedNodeVersion","args":[null],"ok":false,"post":true,"from":{"source":"inputs","line":16,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"bundledAgyNodeCandidates","args":[{"platform":"win32","home":"C:\\Users\\demo","env":{"APPDATA":"C:\\Users\\demo\\AppData\\Roaming"}}],"ok":["C:\\Users\\demo\\AppData\\Roaming\\Antigravity\\bin\\agy-node.exe","C:\\Users\\demo\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd"],"post":true,"from":{"source":"inputs","line":17,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"bundledAgyNodeCandidates","args":[{"platform":"win32","home":"C:\\Users\\demo","env":{"APPDATA":"relative/path"}}],"ok":["C:\\Users\\demo\\AppData\\Roaming\\Antigravity\\bin\\agy-node.exe","C:\\Users\\demo\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd"],"post":true,"from":{"source":"inputs","line":18,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"bundledAgyNodeCandidates","args":[{"platform":"win32","home":"C:\\Users\\demo","env":{}}],"ok":["C:\\Users\\demo\\AppData\\Roaming\\Antigravity\\bin\\agy-node.exe","C:\\Users\\demo\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd"],"post":true,"from":{"source":"inputs","line":19,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"bundledAgyNodeCandidates","args":[{"platform":"darwin","home":"/Users/demo","env":{}}],"ok":["/Users/demo/Library/Application Support/Antigravity/bin/agy-node"],"post":true,"from":{"source":"inputs","line":20,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"bundledAgyNodeCandidates","args":[{"platform":"linux","home":"/home/demo","env":{}}],"ok":["/home/demo/.config/Antigravity/bin/agy-node"],"post":true,"from":{"source":"inputs","line":21,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"bundledAgyNodeCandidates","args":[{"platform":"linux","home":"/home/demo","env":{"XDG_CONFIG_HOME":"/custom/cfg"}}],"ok":["/custom/cfg/Antigravity/bin/agy-node"],"post":true,"from":{"source":"inputs","line":22,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"bundledAgyNodeCandidates","args":[{"platform":"linux","home":"/home/demo","env":{"XDG_CONFIG_HOME":"relative/cfg"}}],"ok":["/home/demo/.config/Antigravity/bin/agy-node"],"post":true,"from":{"source":"inputs","line":23,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"bundledAgyNodeCandidates","args":[{}],"ok":["C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.exe","C:\\Users\\WATCHARA MANADEE\\AppData\\Roaming\\Antigravity\\bin\\agy-node.cmd"],"post":true,"from":{"source":"inputs","line":24,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"bundledAgyNodeCandidates","args":[null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":25,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"bundledAgyNodeCandidates","args":[{"platform":"win32","home":"C:\\Users\\demo","env":null}],"error":"Cannot read properties of null (reading 'APPDATA')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":26,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"bundledAgyNodeCandidates","args":[{"platform":"win32","home":123,"env":{}}],"error":"The \"path\" argument must be of type string. Received type number (123)","error_type":"TypeError","post":true,"from":{"source":"inputs","line":27,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"bundledAgyNodeCandidates","args":[{"platform":"","home":"/home/demo","env":{}}],"ok":["\\home\\demo\\.config\\Antigravity\\bin\\agy-node.exe","\\home\\demo\\.config\\Antigravity\\bin\\agy-node.cmd"],"post":true,"from":{"source":"inputs","line":28,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"findBundledAgyNode","args":[{"platform":"win32","home":"D:\\APP\\agy-kit\\rust\\node-runtime-rs\\fixtures","env":{"APPDATA":"D:\\APP\\agy-kit\\rust\\node-runtime-rs\\fixtures"}}],"ok":"D:\\APP\\agy-kit\\rust\\node-runtime-rs\\fixtures\\Antigravity\\bin\\agy-node.cmd","post":true,"from":{"source":"inputs","line":29,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"findBundledAgyNode","args":[{"platform":"win32","home":"D:\\APP\\agy-kit\\rust\\node-runtime-rs\\fixtures\\missing","env":{"APPDATA":"D:\\APP\\agy-kit\\rust\\node-runtime-rs\\fixtures\\missing"}}],"ok":null,"post":true,"from":{"source":"inputs","line":30,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"findBundledAgyNode","args":[{"platform":"darwin","home":"/nonexistent-agy-kit-home","env":{}}],"ok":null,"post":true,"from":{"source":"inputs","line":31,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}
+{"fn":"findBundledAgyNode","args":[null],"error":"Cannot read properties of null (reading 'platform')","error_type":"TypeError","post":true,"from":{"source":"inputs","line":32,"file":"rust/node-runtime-rs/inputs-extra.jsonl"}}

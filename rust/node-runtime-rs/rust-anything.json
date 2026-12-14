@@ -1,0 +1,92 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/shared/src/node-runtime.mjs",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "node-runtime-rs",
+  "exports": [
+    {
+      "name": "parseNodeVersion",
+      "file": "packages/shared/src/node-runtime.mjs",
+      "line": 8,
+      "params": [
+        {
+          "name": "versionString",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isSupportedNodeVersion",
+      "file": "packages/shared/src/node-runtime.mjs",
+      "line": 14,
+      "params": [
+        {
+          "name": "versionString",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "bundledAgyNodeCandidates",
+      "file": "packages/shared/src/node-runtime.mjs",
+      "line": 30,
+      "params": [
+        {
+          "name": "options",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "findBundledAgyNode",
+      "file": "packages/shared/src/node-runtime.mjs",
+      "line": 43,
+      "params": [
+        {
+          "name": "options",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "assertNodeVersion",
+      "file": "packages/shared/src/node-runtime.mjs",
+      "line": 20,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    }
+  ],
+  "end_state": "bindings"
+}

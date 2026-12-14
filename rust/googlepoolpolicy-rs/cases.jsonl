@@ -1,0 +1,209 @@
+{"fn":"classifyGoogleRateLimit","args":["Hello World﻿bom",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a",{"$undefined":true},0],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["straße",["line1\nline2a:b:c"],null],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["HELLO","ünïcödé",{}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["İstanbul",["trailing.","İstanbul"],["a",1]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a",{},"A"],"error":"(intermediate value)(intermediate value)(intermediate value)?.trim is not a function","error_type":"TypeError","post":true}
+{"fn":"classifyGoogleRateLimit","args":[".leading",["a:b:c","hello","  padded  "],true],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a..b",{"$undefined":true},{"$undefined":true}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["key_name-1",["src/a/b.ts","src/a/b.ts"],null],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["  padded  ","x","x"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["abc","abc"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["./x/**/*.json",{},true],"error":"(intermediate value)(intermediate value)(intermediate value)?.trim is not a function","error_type":"TypeError","post":true}
+{"fn":"classifyGoogleRateLimit","args":[".leadingsrc/a/b.ts",[":"],{}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a..b","HELLOhello",true],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["aba:b:c",[],["a",1]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["line1\nline2",{"$undefined":true},"x"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":[".leading","EADIN"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["é",[],{"$undefined":true}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["src/a/b.ts",{"$undefined":true}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["  padded  ",["line1\nline2"],null],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["trailing.hello",{"$undefined":true},0],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["emoji 👍🏽 mix","x",{"$undefined":true}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":[":","a:b:c",[]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["X","ΣΊΣΥΦΟΣ","x"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["  padded  ",["a",1]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["😀a.b.c",true],"error":"(intermediate value)(intermediate value)(intermediate value)?.trim is not a function","error_type":"TypeError","post":true}
+{"fn":"classifyGoogleRateLimit","args":["key_name-1emoji 👍🏽 mix","key_name-1",["a",1]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["oji 👍","emoji 👍🏽 mix",0],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["trailing.",{"$undefined":true},0],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["trailing.","ΣΊΣΥΦΟΣ",{}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["line1\nline2",["a..bİstanbul",".leading"],[]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":[":",[],{"$undefined":true}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["日本語のテキスト","ΣΊΣΥΦΟΣ",[]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["src/a/b.ts",[],{"a":"b"}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a","a.b.c",["a",1]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a..b",["tab\tseparated","ns:key.path"],0],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["./x/**/*.json",{"$undefined":true},true],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a😀b😀cstraße",[],0],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["/A/B.TS","src/a/b.ts",{"a":"b"}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["bc","abc"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{name} has {count} itemstab\tseparated",[],[]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a:b:c{name} has {count} items",{"a":{"b":"c"}},{}],"error":"(intermediate value)(intermediate value)(intermediate value)?.trim is not a function","error_type":"TypeError","post":true}
+{"fn":"classifyGoogleRateLimit","args":[":",{"$undefined":true},"x"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["lda","hello worlda",null],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["line1\nline2",{"$undefined":true},{}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["src/a/b.ts",true,[]],"error":"(intermediate value)(intermediate value)(intermediate value)?.trim is not a function","error_type":"TypeError","post":true}
+{"fn":"classifyGoogleRateLimit","args":["line1\nline2",["tab\tseparated"],0],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["HELLO","hello",null],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["-","key_name-1"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["HELLO",true,null],"error":"(intermediate value)(intermediate value)(intermediate value)?.trim is not a function","error_type":"TypeError","post":true}
+{"fn":"classifyGoogleRateLimit","args":[".leading","😀tab\tseparated",0],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["Hello World",[],[]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["tab\tseparated",{"$undefined":true},{"a":"b"}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a😀b😀c",["line1\nline2"],{"$undefined":true}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["emoji 👍🏽 mix","x",true],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a  padded  ",{"$undefined":true},[]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["日本語のテキスト",["./x/**/*.json{name} has {count} items","hello world"],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["😀",{"$undefined":true},{}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["hello",["line1\nline2","a.b.c","a:b:c"],"x"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["emoji 👍🏽 mix","Hello World",{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["aß","straße",true],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["😀",{"$undefined":true},{"$undefined":true}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["hello world","straße",true],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":[":",["a😀b😀c","ns:key.path"],{"$undefined":true}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["İstanbul./x/**/*.json",["ΣΊΣΥΦΟΣ.leading"],["a",1]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["ab"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["abc",":trailing.",{}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["./x/**/*.json","a:b:c"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["aa..b","src/a/b.ts",0],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":[".leading",[]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["ns:key.path.leading",{"$undefined":true},null],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["line1\nline2emoji 👍🏽 mix","I",[]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["HELLOtab\tseparated","x",{"$undefined":true}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":[":",["é","😀","a..b"]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["src/a/b.ts",["a.b.c"],0],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["./x/**/*.json",{"a":"b"},[]],"error":"(intermediate value)(intermediate value)(intermediate value)?.trim is not a function","error_type":"TypeError","post":true}
+{"fn":"classifyGoogleRateLimit","args":["a..b",{"$undefined":true},0],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["ΣΊΣΥΦΟΣ","straße","x"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a😀b😀c./x/**/*.json",["a",1],{"a":"b"}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["trailing.","hello",{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["tab\tseparated","straße","x"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a",null,{"a":"b"}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["hello",{"a":{"b":"c"}},[]],"error":"(intermediate value)(intermediate value)(intermediate value)?.trim is not a function","error_type":"TypeError","post":true}
+{"fn":"classifyGoogleRateLimit","args":["tab\tseparated",["İstanbul"],[]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["key_name-1",["😀line1\nline2","a","key_name-1"],true],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["日本語のテキスト","trailing."],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["😀",{"a":"b"},true],"error":"(intermediate value)(intermediate value)(intermediate value)?.trim is not a function","error_type":"TypeError","post":true}
+{"fn":"classifyGoogleRateLimit","args":["abc",[".leading","ns:key.pathkey_name-1",":"],{"$undefined":true}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["ab",["./x/**/*.jsoné","./x/**/*.jsonΣΊΣΥΦΟΣ","日本語のテキスト"],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["key_name-1",{"a":"b"},{}],"error":"(intermediate value)(intermediate value)(intermediate value)?.trim is not a function","error_type":"TypeError","post":true}
+{"fn":"classifyGoogleRateLimit","args":["ns:key.path:",["a"],0],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["key_name-1﻿bom",["a.b.c"],{}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["Hello World",["Hello World.leading","tab\tseparated"],0],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["日本語のテキスト","İstanbul","x"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a",{"$undefined":true},true],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["İstanbulİstanbul",[],["a",1]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["tab\tseparated",{},null],"error":"(intermediate value)(intermediate value)(intermediate value)?.trim is not a function","error_type":"TypeError","post":true}
+{"fn":"classifyGoogleRateLimit","args":["line1\nline2",["key_name-1é"],true],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["emoji 👍🏽 mix","emoji 👍🏽 mix",["a",1]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["emoji 👍🏽 mix",["line1\nline2"],["a",1]],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["héllo wörld",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["👍🏽 thumbs",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["日本語",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["é",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["İstanbul",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["straße",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["ılık ırmak",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["👨‍👩‍👧 family",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a b",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["ΣΊΣΥΦΟΣ",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a😀b",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["﻿bom",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a²b x½ y①",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["aⅠb Ⅻ",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a𐐀b 𝐀bc",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["कि ٣٤",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["Iı İi",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["K K k",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["ſ s S",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["x‍y 👨‍👩‍👧",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["a b c　d",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["١٢٣ ٤٥",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["𝟘𝟙 ²³",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["snake_case foo-bar o'neil",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["ǅungla Ǆ",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["one\r\ntwo threefour",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["café café",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["ΣΑΣ σας ς",[],{"a":{"b":"c"}}],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{}"],"ok":{"reason":"rate-limited"},"post":true,"from":{"source":"inputs","line":1,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":[""],"ok":{"reason":"rate-limited"},"post":true,"from":{"source":"inputs","line":2,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["not json"],"ok":{"reason":"rate-limited"},"post":true,"from":{"source":"inputs","line":3,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["null"],"ok":{"reason":"rate-limited"},"post":true,"from":{"source":"inputs","line":4,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"message\":\"Quota exhausted\"}}"],"ok":{"reason":"quota-exhausted"},"post":true,"from":{"source":"inputs","line":5,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"message\":\"Weekly limit reached\"}}"],"ok":{"reason":"quota-exhausted"},"post":true,"from":{"source":"inputs","line":6,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"message\":\"Quota exceeded per_minute\"}}"],"ok":{"reason":"rate-limited"},"post":true,"from":{"source":"inputs","line":7,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"message\":\"Rate limit exceeded, daily limit reached\"}}"],"ok":{"reason":"rate-limited"},"post":true,"from":{"source":"inputs","line":8,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"message\":\"Resets in 5m. Please retry\"}}"],"ok":{"reason":"rate-limited","retryAfterMs":300000},"post":true,"from":{"source":"inputs","line":9,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"message\":\"reset after 1h 30m!\"}}"],"ok":{"reason":"rate-limited","retryAfterMs":5400000},"post":true,"from":{"source":"inputs","line":10,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"30s\"}]}}"],"ok":{"reason":"rate-limited","retryAfterMs":30000},"post":true,"from":{"source":"inputs","line":11,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"1m30s\"}]}}"],"ok":{"reason":"rate-limited","retryAfterMs":90000},"post":true,"from":{"source":"inputs","line":12,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"2h\"}]}}"],"ok":{"reason":"rate-limited","retryAfterMs":7200000},"post":true,"from":{"source":"inputs","line":13,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"1d\"}]}}"],"ok":{"reason":"rate-limited","retryAfterMs":86400000},"post":true,"from":{"source":"inputs","line":14,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"1.5s\"}]}}"],"ok":{"reason":"rate-limited","retryAfterMs":1500},"post":true,"from":{"source":"inputs","line":15,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":{\"seconds\":\"60\",\"nanos\":500000000}}]}}"],"ok":{"reason":"rate-limited","retryAfterMs":60500},"post":true,"from":{"source":"inputs","line":16,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":{\"seconds\":\"01\"}}]}}"],"ok":{"reason":"rate-limited"},"post":true,"from":{"source":"inputs","line":17,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":{\"seconds\":60,\"nanos\":1000000000}}]}}"],"ok":{"reason":"rate-limited"},"post":true,"from":{"source":"inputs","line":18,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"INSUFFICIENT_CREDITS\",\"metadata\":{\"quotaResetDelay\":\"1h\"}}]}}"],"ok":{"reason":"quota-exhausted","retryAfterMs":3600000},"post":true,"from":{"source":"inputs","line":19,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"quota exhausted\",\"metadata\":{\"quotaResetTimeStamp\":\"2026-12-14T00:00:00.000Z\"}}]}}",null,1765670400000],"ok":{"reason":"quota-exhausted","retryAfterMs":2678400000},"post":true,"from":{"source":"inputs","line":20,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"individual quota\",\"metadata\":{\"quotaResetTimestamp\":\"2026-12-14T00:00:00Z\"}}]}}",null,1765670400000],"ok":{"reason":"quota-exhausted","retryAfterMs":2678400000},"post":true,"from":{"source":"inputs","line":21,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{}","120"],"ok":{"reason":"rate-limited","retryAfterMs":120000},"post":true,"from":{"source":"inputs","line":22,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{}","1.5"],"ok":{"reason":"rate-limited","retryAfterMs":1500},"post":true,"from":{"source":"inputs","line":23,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{}",""],"ok":{"reason":"rate-limited"},"post":true,"from":{"source":"inputs","line":24,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{}","  "],"ok":{"reason":"rate-limited"},"post":true,"from":{"source":"inputs","line":25,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{}","not-a-date"],"ok":{"reason":"rate-limited"},"post":true,"from":{"source":"inputs","line":26,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{}",["120","60"]],"ok":{"reason":"rate-limited","retryAfterMs":120000},"post":true,"from":{"source":"inputs","line":27,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{}",[]],"ok":{"reason":"rate-limited"},"post":true,"from":{"source":"inputs","line":28,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{}","Wed, 21 Oct 2015 07:28:00 GMT",0],"ok":{"reason":"rate-limited","retryAfterMs":2678400000},"post":true,"from":{"source":"inputs","line":29,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{}","2026-12-14T00:00:00Z",1765670400000],"ok":{"reason":"rate-limited","retryAfterMs":2678400000},"post":true,"from":{"source":"inputs","line":30,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{}","2026-12-14",1765670400000],"ok":{"reason":"rate-limited","retryAfterMs":2678400000},"post":true,"from":{"source":"inputs","line":31,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{}","120",0],"ok":{"reason":"rate-limited","retryAfterMs":120000},"post":true,"from":{"source":"inputs","line":32,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"message\":\"Resets in 5m\"}}","120"],"ok":{"reason":"rate-limited","retryAfterMs":120000},"post":true,"from":{"source":"inputs","line":33,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"message\":\"quota reached\"}}","120"],"ok":{"reason":"quota-exhausted","retryAfterMs":120000},"post":true,"from":{"source":"inputs","line":34,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"9999999d\"}]}}"],"ok":{"reason":"rate-limited","retryAfterMs":2678400000},"post":true,"from":{"source":"inputs","line":35,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"1s\",\"reason\":\"x\"}]}}"],"ok":{"reason":"rate-limited","retryAfterMs":1000},"post":true,"from":{"source":"inputs","line":36,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[null,5,\"x\",{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"2s\"}]}}"],"ok":{"reason":"rate-limited","retryAfterMs":2000},"post":true,"from":{"source":"inputs","line":37,"file":"rust/googlepoolpolicy-rs/inputs-extra.jsonl"}}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"message\":\"héllo wörld\"}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"retryDelay\":\"30s\"}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"retryDelay\":\"1m30s\"}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"retryDelay\":\"2h\"}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"retryDelay\":\"1d\"}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"retryDelay\":\"1.5s\"}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"retryDelay\":{\"seconds\":\"60\",\"nanos\":500000000}}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"retryDelay\":{\"seconds\":\"01\"}}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"retryDelay\":{\"seconds\":60,\"nanos\":1000000000}}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"reason\":\"INSUFFICIENT_CREDITS\",\"metadata\":{\"quotaResetDelay\":\"1h\"}}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"reason\":\"quota exhausted\",\"metadata\":{\"quotaResetTimeStamp\":\"2026-12-14T00:00:00.000Z\"}}]}}",null,1765670400000],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"reason\":\"individual quota\",\"metadata\":{\"quotaResetTimestamp\":\"2026-12-14T00:00:00Z\"}}]}}",null,1765670400000],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"message\":\"héllo wörld\"}}","120"],"ok":{"reason":"rate-limited","retryAfterMs":120000},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"retryDelay\":\"9999999d\"}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"retryDelay\":\"1s\",\"reason\":\"x\"}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[true,5,\"x\",{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"2s\"}]}}"],"ok":{"reason":"rate-limited","retryAfterMs":2000},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"message\":\"👍🏽 thumbs\"}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"héllo wörld\"}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":{\"seconds\":\"héllo wörld\",\"nanos\":500000000}}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":{\"seconds\":\"héllo wörld\"}}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":{\"seconds\":-7,\"nanos\":1000000000}}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"héllo wörld\",\"metadata\":{\"quotaResetDelay\":\"1h\"}}]}}"],"ok":{"reason":"rate-limited","retryAfterMs":3600000},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"héllo wörld\",\"metadata\":{\"quotaResetTimeStamp\":\"2026-12-14T00:00:00.000Z\"}}]}}",null,1765670400000],"ok":{"reason":"rate-limited","retryAfterMs":2678400000},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"héllo wörld\",\"metadata\":{\"quotaResetTimestamp\":\"2026-12-14T00:00:00Z\"}}]}}",null,1765670400000],"ok":{"reason":"rate-limited","retryAfterMs":2678400000},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"message\":\"👍🏽 thumbs\"}}","120"],"ok":{"reason":"rate-limited","retryAfterMs":120000},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"héllo wörld\",\"reason\":\"x\"}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[null,-7,\"x\",{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"2s\"}]}}"],"ok":{"reason":"rate-limited","retryAfterMs":2000},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"message\":\"日本語\"}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"👍🏽 thumbs\",\"retryDelay\":\"30s\"}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"👍🏽 thumbs\",\"retryDelay\":\"1m30s\"}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"👍🏽 thumbs\",\"retryDelay\":\"2h\"}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"👍🏽 thumbs\",\"retryDelay\":\"1d\"}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"👍🏽 thumbs\",\"retryDelay\":\"1.5s\"}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":{\"seconds\":\"60\",\"nanos\":-7}}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"👍🏽 thumbs\",\"retryDelay\":{\"seconds\":\"01\"}}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":{\"seconds\":60,\"nanos\":-7}}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"INSUFFICIENT_CREDITS\",\"metadata\":{\"quotaResetDelay\":\"héllo wörld\"}}]}}"],"ok":{"reason":"quota-exhausted"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"quota exhausted\",\"metadata\":{\"quotaResetTimeStamp\":\"2026-12-14T00:00:00Z\"}}]}}",null,1765670400000],"ok":{"reason":"quota-exhausted","retryAfterMs":2678400000},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"individual quota\",\"metadata\":{\"quotaResetTimestamp\":\"2026-12-14T00:00:00.000Z\"}}]}}",null,1765670400000],"ok":{"reason":"quota-exhausted","retryAfterMs":2678400000},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"message\":\"日本語\"}}","120"],"ok":{"reason":"rate-limited","retryAfterMs":120000},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"👍🏽 thumbs\",\"retryDelay\":\"9999999d\"}]}}"],"ok":{"reason":"rate-limited"},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"1s\",\"reason\":\"héllo wörld\"}]}}"],"ok":{"reason":"rate-limited","retryAfterMs":1000},"post":true}
+{"fn":"classifyGoogleRateLimit","args":["{\"error\":{\"details\":[null,5,\"héllo wörld\",{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"2s\"}]}}"],"ok":{"reason":"rate-limited","retryAfterMs":2000},"post":true}

@@ -1,0 +1,1 @@
+{"providers":[{"id":"prov1","provider":"openai","apiUrl":"https://api.example.com/v1","apiKey":"sk-123","models":["gpt-4o",{"id":"gpt-4o-mini","enabled":false,"supportsImages":true}]}]}

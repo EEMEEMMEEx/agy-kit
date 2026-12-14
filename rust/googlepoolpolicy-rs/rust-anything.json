@@ -1,0 +1,43 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/patcher/src/googlePoolPolicy.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "googlepoolpolicy-rs",
+  "exports": [
+    {
+      "name": "classifyGoogleRateLimit",
+      "file": "packages/patcher/src/googlePoolPolicy.ts",
+      "line": 37,
+      "params": [
+        {
+          "name": "body",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "retryAfter",
+          "ts_type": "string | string[]",
+          "optional": true,
+          "rest": false
+        },
+        {
+          "name": "now",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "GoogleRateLimitDecision",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [],
+  "end_state": "bindings"
+}
