@@ -79,6 +79,75 @@ test('atomicWriteFileSync and acquireFileLock manage writes and lock contention 
     assert.throws(() => acquireFileLock(lockPath), { code: 'LOCK_BUSY' });
     lock.release();
     assert.equal(isLockActive(lockPath), false);
+
+    // Fresh unreadable/empty lock inside grace window must be treated as active (LOCK_BUSY).
+    const emptyLock = path.join(tmp, 'empty.lock');
+    fs.writeFileSync(emptyLock, '');
+    assert.throws(() => acquireFileLock(emptyLock, { unreadableGraceMs: 5000 }), { code: 'LOCK_BUSY' });
+    // Aged unreadable lock outside grace window is broken atomically and acquired.
+    const past = new Date(Date.now() - 10_000);
+    fs.utimesSync(emptyLock, past, past);
+    const recovered = acquireFileLock(emptyLock, { unreadableGraceMs: 1000 });
+    assert.equal(isLockActive(emptyLock), true);
+    recovered.release();
+
+    // Dead-PID stale lock is replaced cleanly and stale tomb files are cleaned up.
+    const staleLock = path.join(tmp, 'stale.lock');
+    fs.writeFileSync(staleLock, JSON.stringify({ pid: 99999999, createdAt: Date.now() }));
+    const reacquired = acquireFileLock(staleLock);
+    assert.equal(isLockActive(staleLock), true);
+    reacquired.release();
+    assert.equal(fs.readdirSync(tmp).some((name) => name.includes('.stale') || name.endsWith('.recover')), false);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('acquireFileLock serializes concurrent two-process stale-lock recovery without stealing fresh lock', async () => {
+  const { spawn } = await import('node:child_process');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-kit-lock-race-'));
+  try {
+    const lockPath = path.join(tmp, 'race.lock');
+    fs.writeFileSync(lockPath, JSON.stringify({ pid: 99999999, createdAt: Date.now() }));
+
+    const moduleUrl = new URL('../src/fs-resilience.mjs', import.meta.url).href;
+    const workerCode = [
+      `import { acquireFileLock } from ${JSON.stringify(moduleUrl)};`,
+      `const lockPath = process.argv[1];`,
+      `try {`,
+      `  const lock = acquireFileLock(lockPath, { purpose: 'race-worker' });`,
+      `  await new Promise((r) => setTimeout(r, 400));`,
+      `  const alive = lock.lockPath === lockPath;`,
+      `  process.stdout.write(JSON.stringify({ status: 'acquired', pid: process.pid, alive }));`,
+      `  lock.release();`,
+      `} catch (err) {`,
+      `  process.stdout.write(JSON.stringify({ status: err.code || 'ERR', pid: process.pid }));`,
+      `}`,
+    ].join('\n');
+
+    const runWorker = () =>
+      new Promise((resolve, reject) => {
+        const child = spawn(process.execPath, ['--input-type=module', '-e', workerCode, lockPath], {
+          stdio: ['ignore', 'pipe', 'pipe'],
+        });
+        let stdout = '';
+        let stderr = '';
+        child.stdout.on('data', (d) => { stdout += d; });
+        child.stderr.on('data', (d) => { stderr += d; });
+        child.on('error', reject);
+        child.on('close', (code) => {
+          if (code !== 0) reject(new Error(`worker exited ${code}: ${stderr}`));
+          else resolve(JSON.parse(stdout.trim()));
+        });
+      });
+
+    const results = await Promise.all([runWorker(), runWorker()]);
+    const acquired = results.filter((r) => r.status === 'acquired');
+    const busy = results.filter((r) => r.status === 'LOCK_BUSY');
+    assert.equal(acquired.length, 1, `expected exactly 1 winner, got ${JSON.stringify(results)}`);
+    assert.equal(busy.length, 1, `expected exactly 1 LOCK_BUSY loser, got ${JSON.stringify(results)}`);
+    assert.equal(fs.existsSync(lockPath), false);
+    assert.equal(fs.existsSync(`${lockPath}.recover`), false);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

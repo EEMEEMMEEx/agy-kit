@@ -1,10 +1,10 @@
 {
   "unit": "packages/shared/src/node/",
   "files": 11,
-  "fingerprint": "9dbb515c9d40f0f2",
+  "fingerprint": "8b38a04fcd30cb32",
   "file_sha256": {
-    "packages/shared/src/fs-resilience.mjs": "a7750185269d4273283f58bd6426ad7c587887fa66a5b67db68c1becfe050961",
-    "packages/shared/src/generated-version.mjs": "e9fed9093bda71e51244c48867e241067304aedd1b188adfa9550eb881eda486",
+    "packages/shared/src/fs-resilience.mjs": "3b27bd90261f387c855309ed1e4a33364cbe741f33fc65c9f5d82825929ea8a6",
+    "packages/shared/src/generated-version.mjs": "27085e1a398428b1ed69db1d027fcd4407059d9231e5ae1973fccfb35232a00c",
     "packages/shared/src/model-store.mjs": "df75628adf3bdf865b8c8d6a68ac2d8503acb4215f21f1393cfbb4199129f008",
     "packages/shared/src/node/config-sync.mjs": "85607b23212831c9c4b7dc5abdf67caf6b810524d94595b5768b1b8d13e7174a",
     "packages/shared/src/node/fs.mjs": "4249d211de39085645ec447e9a92e314ac4507dee95f6e1646dec9f774d6bf3d",
@@ -34,14 +34,14 @@
   "cases": 377,
   "cases_hash": "aad2371861a90549",
   "coverage": {
-    "lines": 1369,
-    "reached": 632,
+    "lines": 1521,
+    "reached": 634,
     "files": [
       {
         "file": "packages/shared/src/fs-resilience.mjs",
-        "lines": 104,
-        "reached": 32,
-        "missed": "13-15, 24-27, 29, 41-47, 51-58, 61-70, 73-79, 81-112"
+        "lines": 256,
+        "reached": 34,
+        "missed": "13-15, 24-27, 29, 41-47, 51-58, 61-70, 75-82, 84-122, 124-142, 144-153, 155-170, 172-180, 182-204, 206-218, 221-230, 232-237, 239-246, 248-275"
       },
       {
         "file": "packages/shared/src/model-store.mjs",

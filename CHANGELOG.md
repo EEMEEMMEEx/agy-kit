@@ -2,6 +2,13 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.13.3] - 2026-12-14
+
+### Security
+- **Lockfile race & installer target hardening** (`packages/shared/src/fs-resilience.mjs`, `install.sh`, `install.ps1`):
+  - Hardened `acquireFileLock` to refuse symlink targets (`LOCK_SYMLINK`), write lock payloads via exclusive sibling `linkSync` (with `O_CREAT|O_EXCL` fallback), respect an unreadable-lock grace window (`unreadableGraceMs`, default `5000 ms`), and claim stale locks atomically via `renameSync` before removal.
+  - Added `AGY_KIT_HOME` symlink/reparse-point refusal and marker verification (`.agy-kit-install` or legacy `agy-kit` package layout) before modifying or deleting existing directories in `install.sh` and `install.ps1`, plus transactional `.new`/`.old` swaps with rollback and regression tests in `packages/cli/tests/release.test.mjs`.
+
 ## [1.13.2] - 2026-12-14
 
 ### Changed

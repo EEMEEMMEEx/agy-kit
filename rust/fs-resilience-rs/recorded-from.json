@@ -1,9 +1,9 @@
 {
   "unit": "packages/shared/src/fs-resilience.mjs",
   "files": 1,
-  "fingerprint": "d33fdef8eb68d49c",
+  "fingerprint": "a9cf292a105437d3",
   "file_sha256": {
-    "packages/shared/src/fs-resilience.mjs": "a7750185269d4273283f58bd6426ad7c587887fa66a5b67db68c1becfe050961"
+    "packages/shared/src/fs-resilience.mjs": "3b27bd90261f387c855309ed1e4a33364cbe741f33fc65c9f5d82825929ea8a6"
   },
   "closure": 2,
   "loosened": {
@@ -25,14 +25,14 @@
   "cases": 138,
   "cases_hash": "6a3d9ed3a586c4c7",
   "coverage": {
-    "lines": 98,
-    "reached": 27,
+    "lines": 256,
+    "reached": 35,
     "files": [
       {
         "file": "packages/shared/src/fs-resilience.mjs",
-        "lines": 98,
-        "reached": 27,
-        "missed": "7-9, 12-24, 27-42, 67-73, 75-106"
+        "lines": 256,
+        "reached": 35,
+        "missed": "13-15, 18-30, 33-48, 75-82, 84-122, 124-142, 144-153, 155-170, 172-180, 182-204, 206-218, 221-230, 232-237, 239-246, 248-275"
       }
     ]
   },

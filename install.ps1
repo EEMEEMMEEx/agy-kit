@@ -63,6 +63,153 @@ function Resolve-NodeRuntime {
   return $null
 }
 
+# Collapses trailing separators without corrupting filesystem roots such as
+# "/" or "C:\".
+function Normalize-InstallPath {
+  param([string]$Path)
+  if ([string]::IsNullOrWhiteSpace($Path)) { return $Path }
+  $value = $Path.Trim()
+  $trimmed = $value.TrimEnd('\', '/')
+  if ([string]::IsNullOrEmpty($trimmed)) { return $value.Substring(0, 1) }
+  if ($trimmed -match '^[A-Za-z]:$') { return $trimmed + '\' }
+  return $trimmed
+}
+
+function Test-ReparsePoint {
+  param([string]$Path)
+  $item = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+  if (-not $item) { return $false }
+  return (($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)
+}
+
+function Test-DirectoryEmpty {
+  param([string]$Path)
+  if (-not (Test-Path -LiteralPath $Path -PathType Container)) { return $false }
+  try {
+    $children = @(Get-ChildItem -LiteralPath $Path -Force -ErrorAction Stop)
+    return ($children.Count -eq 0)
+  } catch {
+    return $false
+  }
+}
+
+function Test-AgyKitInstallation {
+  param([string]$Path)
+  if (Test-Path -LiteralPath (Join-Path $Path '.agy-kit-install')) { return $true }
+  $cliEntry = Join-Path $Path 'packages\cli\bin\agy-kit.mjs'
+  $pkgFile = Join-Path $Path 'package.json'
+  if (-not (Test-Path -LiteralPath $cliEntry -PathType Leaf)) { return $false }
+  if (-not (Test-Path -LiteralPath $pkgFile -PathType Leaf)) { return $false }
+  try {
+    $meta = Get-Content -LiteralPath $pkgFile -Raw -ErrorAction Stop | ConvertFrom-Json
+  } catch {
+    return $false
+  }
+  if (-not $meta) { return $false }
+  return ($meta.name -eq 'agy-kit')
+}
+
+# Refuses to touch an existing directory that is not an agy-kit installation.
+# Runs before anything is deleted or moved.
+function Assert-ReplaceableInstallDir {
+  param([string]$Path)
+  if (Test-ReparsePoint -Path $Path) {
+    Fail-Installer "AGY_KIT_HOME ($Path) is a symbolic link or reparse point. Refusing to install into it; point AGY_KIT_HOME at a real directory."
+  }
+  if (-not (Test-Path -LiteralPath $Path)) { return }
+  if (Test-DirectoryEmpty -Path $Path) { return }
+  if (Test-AgyKitInstallation -Path $Path) { return }
+  Fail-Installer "AGY_KIT_HOME ($Path) already exists and is not an agy-kit installation. Refusing to delete it; set AGY_KIT_HOME to another directory or remove it manually."
+}
+
+function Write-InstallMarker {
+  param([string]$PayloadDir, [string]$Version)
+  $stamp = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+  $lines = @(
+    '# agy-kit installation marker. Do not edit.',
+    'name=agy-kit',
+    "version=$Version",
+    "installed_at=$stamp"
+  )
+  Set-Content -LiteralPath (Join-Path $PayloadDir '.agy-kit-install') -Value $lines -Encoding ASCII
+}
+
+# Transactional swap: stage the payload as <dir>.new.<id>, move the previous
+# installation to <dir>.old.<id>, activate the new payload, then drop .old.
+# Any failure after the previous installation moved aside restores it.
+function Install-PayloadAtomically {
+  param([string]$PayloadDir, [string]$InstallDir)
+  $id = '{0}-{1}' -f $PID, ([DateTime]::UtcNow.ToString('yyyyMMddHHmmssfff'))
+  $newPath = "$InstallDir.new.$id"
+  $oldPath = "$InstallDir.old.$id"
+  $parent = Split-Path -Parent $InstallDir
+  if ($parent -and -not (Test-Path -LiteralPath $parent)) {
+    New-Item -ItemType Directory -Path $parent -Force | Out-Null
+  }
+  foreach ($stale in @($newPath, $oldPath)) {
+    if (Test-Path -LiteralPath $stale) {
+      Remove-Item -LiteralPath $stale -Recurse -Force
+    }
+  }
+
+  try {
+    Move-Item -LiteralPath $PayloadDir -Destination $newPath -ErrorAction Stop
+  } catch {
+    if (Test-Path -LiteralPath $newPath) {
+      Remove-Item -LiteralPath $newPath -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    Fail-Installer "Unable to stage the new installation at $newPath. $($_.Exception.Message)"
+  }
+
+  if (-not (Test-Path -LiteralPath $InstallDir) -and -not (Test-ReparsePoint -Path $InstallDir)) {
+    try {
+      Move-Item -LiteralPath $newPath -Destination $InstallDir -ErrorAction Stop
+      return
+    } catch {
+      if (Test-Path -LiteralPath $newPath) {
+        Remove-Item -LiteralPath $newPath -Recurse -Force -ErrorAction SilentlyContinue
+      }
+      Fail-Installer "Unable to move the new installation into $InstallDir. $($_.Exception.Message)"
+    }
+  }
+
+  # Revalidate immediately before moving in case the target changed during download/extraction.
+  Assert-ReplaceableInstallDir -Path $InstallDir
+
+  try {
+    Move-Item -LiteralPath $InstallDir -Destination $oldPath -ErrorAction Stop
+  } catch {
+    Remove-Item -LiteralPath $newPath -Recurse -Force -ErrorAction SilentlyContinue
+    Fail-Installer "Unable to move the existing installation aside to $oldPath; nothing was changed. $($_.Exception.Message)"
+  }
+
+  try {
+    Move-Item -LiteralPath $newPath -Destination $InstallDir -ErrorAction Stop
+  } catch {
+    $activateError = $_.Exception.Message
+    $restored = $false
+    if (Test-Path -LiteralPath $oldPath) {
+      try {
+        Move-Item -LiteralPath $oldPath -Destination $InstallDir -ErrorAction Stop
+        $restored = $true
+      } catch {
+        $restored = $false
+      }
+    }
+    Remove-Item -LiteralPath $newPath -Recurse -Force -ErrorAction SilentlyContinue
+    if ($restored) {
+      Fail-Installer "Unable to activate the new installation at $InstallDir; the previous installation was restored. $activateError"
+    }
+    Fail-Installer "Unable to activate the new installation at $InstallDir and rollback failed; the previous installation is preserved at $oldPath. $activateError"
+  }
+
+  if (-not (Test-ReparsePoint -Path $oldPath) -and ((Test-DirectoryEmpty -Path $oldPath) -or (Test-AgyKitInstallation -Path $oldPath))) {
+    Remove-Item -LiteralPath $oldPath -Recurse -Force -ErrorAction SilentlyContinue
+  } else {
+    Write-Warning "Preserved unexpected backup directory at $oldPath."
+  }
+}
+
 $runtime = Resolve-NodeRuntime
 if (-not $runtime) {
   Fail-Installer 'Node.js (>= 22.13) was not found in PATH and no bundled Antigravity Node runtime was detected.'
@@ -102,7 +249,9 @@ if ($localCli -and (Test-Path -LiteralPath $localCli -PathType Leaf)) {
   $archiveName = "agy-kit-$tag.zip"
   $baseUrl = "https://github.com/$repo/releases/download/$tag"
   $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("agy-kit-install-" + [System.Guid]::NewGuid().ToString('N'))
-  $installDir = if ($env:AGY_KIT_HOME) { $env:AGY_KIT_HOME } else { Join-Path $HOME '.agy-kit' }
+  $rawInstallDir = if ($env:AGY_KIT_HOME) { $env:AGY_KIT_HOME } else { Join-Path $HOME '.agy-kit' }
+  $installDir = Normalize-InstallPath -Path $rawInstallDir
+  Assert-ReplaceableInstallDir -Path $installDir
 
   New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
   try {
@@ -137,11 +286,11 @@ if ($localCli -and (Test-Path -LiteralPath $localCli -PathType Leaf)) {
       $payloadDir = $extractDir
     }
 
-    if (Test-Path -LiteralPath $installDir) {
-      Remove-Item -LiteralPath $installDir -Recurse -Force
+    Write-InstallMarker -PayloadDir $payloadDir -Version $tag
+    if ((Test-Path -LiteralPath $installDir) -and -not (Test-DirectoryEmpty -Path $installDir)) {
+      Write-Host "[agy-kit] Replacing existing installation at $installDir ..."
     }
-    New-Item -ItemType Directory -Path (Split-Path -Parent $installDir) -Force | Out-Null
-    Move-Item -LiteralPath $payloadDir -Destination $installDir
+    Install-PayloadAtomically -PayloadDir $payloadDir -InstallDir $installDir
 
     $npmCmd = Get-Command npm.cmd -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $npmCmd) {
