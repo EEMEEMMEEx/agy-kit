@@ -1,16 +1,16 @@
 {
   "unit": "packages/patcher/src/schemaValidator.ts",
   "files": 11,
-  "fingerprint": "17fc2ceacc462edb",
+  "fingerprint": "d9a5452ddeccefbf",
   "file_sha256": {
     "packages/patcher/dist/providers.js": "6a72512059f6eeb6ec03a53bb2950fd10fc0d537ff645a5029ded241acbe348c",
     "packages/patcher/dist/proxy/modelUtils.js": "16568f90a81bbcc36db881d3b5f7b089a647a77e5b9c9193da6c98522b1c8ee6",
     "packages/patcher/dist/schemaValidator.js": "cdbb79635146fe503adcdc4cda50f9c7a3f731939f5dbdd867bb3eca8088ad22",
-    "packages/patcher/dist/shared.js": "3aa1241d4130a200a5a0a1b9299e9170be9e3a45c93ad16208fd8495596442a8",
+    "packages/patcher/dist/shared.js": "ccc72f40e6ef7953d3a32675508dd566aa84dfab3125ecf1b55ee7e0332a72d1",
     "packages/patcher/src/providers.ts": "39a1c0769e27660c4fa6082940d7a71cf7707e0b621e02de9b1687f582e03113",
     "packages/patcher/src/proxy/modelUtils.ts": "55d91032a5c630cfc46dfada94c54e670fd3db475c50bb9687de4aa4c5caf398",
     "packages/patcher/src/schemaValidator.ts": "3a79dba7e86811c80d31777c4dba963ad8d7df03478d9e8e78933f22f77a3323",
-    "packages/shared/src/generated-version.mjs": "3f3ac662c209d13cd7c9bc9f6785f5a449165d3ea927a33b6261f53b6d353215",
+    "packages/shared/src/generated-version.mjs": "917d8427ab15757ba79fed8436d9051c5cd2b2a00499569777ed345dad52f93c",
     "packages/shared/src/providers.mjs": "0bebd2e16c53ece20ff690cadc6c718e6b49ff684b6a0b6be35fd75026580104",
     "packages/shared/src/schema.mjs": "ed2a0821946af185fae5830f39bd03b01eab45a8d8703ed9bae96028b1fa35e0",
     "packages/shared/src/version.mjs": "24764092c05d0181a0ff220178e841eab276dc1f011604203c63336709a4f820"
@@ -35,13 +35,13 @@
   "cases_hash": "7141e1c7e45f8f3c",
   "coverage": {
     "lines": 1828,
-    "reached": 833,
+    "reached": 770,
     "files": [
       {
         "file": "packages/patcher/dist/shared.js",
         "lines": 1828,
-        "reached": 833,
-        "missed": "125, 131, 136-151, 167-172, 176-271, 288-290, 292-383, 399-403, 406-445, 459-460, 570-624, 638-639, 655-660, 674-678, 686-698, 1079-1119, 1133-1140, 1143-1145, 1166-1167, 1182-1183, 1186-1295, 1309-1318, 1339-1503, 1516-1627, 1641-1771, 1774-1841"
+        "reached": 770,
+        "missed": "125, 131, 136-151, 158-164, 167-172, 176-271, 279-285, 288-290, 292-383, 390-396, 399-403, 406-445, 450-456, 459-460, 570-624, 629-635, 638-639, 655-660, 665-671, 674-678, 686-698, 1079-1119, 1124-1130, 1133-1140, 1143-1145, 1166-1167, 1182-1183, 1186-1295, 1300-1306, 1309-1318, 1339-1503, 1516-1627, 1632-1638, 1641-1771, 1774-1841"
       }
     ]
   },

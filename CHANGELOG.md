@@ -2,6 +2,14 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.12.23] - 2026-12-14
+
+### Added
+- **Incremental Rust porting via `rust-anything`** (`rust/token-estimator-rs/`, `rust/opencode-endpoints-rs/`, `rust/provider-catalog-rs/`, `packages/gateway/src/`):
+  - Added gated napi-rs ports of `token-estimator.ts` (`estimateTokens`, `estimateSystemTokens`, `estimateMessageTokens`, `estimateToolTokens`; 440/440), `opencode-endpoints.ts` (`getGoEndpoint`, `isGoChatCompatible`, `getZenEndpoint`, `findEndpointMismatches`, `findGoEndpointMismatches`; 587/587), and `provider-catalog.ts` (`getProviderDefinition`; 122/122).
+  - Kept `endpointError` (`Error` instance), `getProviderApiKey` (`process.env`), `context-windows.ts` (shared `Map` state + `void` mutators/logging), `session-store.ts` (shared `Map` state + `void` mutators + `setInterval`), and `tool-normalizer.ts` (`ToolCapabilityRegistry` class instances with methods) in TypeScript.
+  - Enabled all 3 ports with reversible ESM blocks; set `RUST_ANYTHING_UNIT_<NAME>=original` (or `RUST_ANYTHING_MODE=old`) to fall back to TypeScript.
+
 ## [1.12.22] - 2026-12-14
 
 ### Added

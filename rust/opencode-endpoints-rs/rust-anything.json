@@ -1,0 +1,109 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/gateway/src/opencode-endpoints.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "opencode-endpoints-rs",
+  "exports": [
+    {
+      "name": "getGoEndpoint",
+      "file": "packages/gateway/src/opencode-endpoints.ts",
+      "line": 38,
+      "params": [
+        {
+          "name": "modelId",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "('chat/completions' | 'responses' | 'messages' | 'unknown')",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "isGoChatCompatible",
+      "file": "packages/gateway/src/opencode-endpoints.ts",
+      "line": 46,
+      "params": [
+        {
+          "name": "modelId",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "getZenEndpoint",
+      "file": "packages/gateway/src/opencode-endpoints.ts",
+      "line": 81,
+      "params": [
+        {
+          "name": "modelId",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "('chat' | 'responses' | 'messages' | 'google-native' | 'unknown')",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "findEndpointMismatches",
+      "file": "packages/gateway/src/opencode-endpoints.ts",
+      "line": 108,
+      "params": [
+        {
+          "name": "providerMap",
+          "ts_type": "Record<string, Record<string, string | string[]>>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "findGoEndpointMismatches",
+      "file": "packages/gateway/src/opencode-endpoints.ts",
+      "line": 137,
+      "params": [
+        {
+          "name": "providerMap",
+          "ts_type": "Record<string, Record<string, string | string[]>>",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string[]",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "endpointError",
+      "file": "packages/gateway/src/opencode-endpoints.ts",
+      "line": 94,
+      "reason": "returns an Error instance"
+    }
+  ]
+}

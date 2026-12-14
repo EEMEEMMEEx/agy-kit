@@ -1,0 +1,18 @@
+{"fn":"estimateTokens","args":[]}
+{"fn":"estimateTokens","args":[""]}
+{"fn":"estimateTokens","args":["hello"]}
+{"fn":"estimateTokens","args":["1234"]}
+{"fn":"estimateTokens","args":["12345"]}
+{"fn":"estimateTokens","args":["🚀✨"]}
+{"fn":"estimateSystemTokens","args":[]}
+{"fn":"estimateSystemTokens","args":[""]}
+{"fn":"estimateSystemTokens","args":["You are a helpful assistant."]}
+{"fn":"estimateMessageTokens","args":[[]]}
+{"fn":"estimateMessageTokens","args":[[{"role":"user","content":"hello"},{"role":"assistant","content":"world"}]]}
+{"fn":"estimateMessageTokens","args":[[{"role":"assistant","content":"response","reasoning_content":"thinking process"}]]}
+{"fn":"estimateMessageTokens","args":[[{"role":"assistant","content":null,"tool_calls":[{"id":"call_1","type":"function","function":{"name":"test","arguments":"{}"}}]}]]}
+{"fn":"estimateMessageTokens","args":[[{"role":"user","content":["abc",{"type":"text","text":"hello"},{"type":"image_url","image_url":{"url":"http://example.com/img.png"}},null,42]}]]}
+{"fn":"estimateMessageTokens","args":[[{"role":"user","content":"hi","tool_calls":"not-an-array","reasoning_content":""}]]}
+{"fn":"estimateToolTokens","args":[]}
+{"fn":"estimateToolTokens","args":[{}]}
+{"fn":"estimateToolTokens","args":[{"view_file":{"description":"View file contents","parameters":{"type":"object","properties":{"path":{"type":"string"}}}}}]}

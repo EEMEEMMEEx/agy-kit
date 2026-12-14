@@ -1,3 +1,9 @@
+// >>> rust-anything: provider-catalog-rs is on. `rust-anything disable ../../../rust/provider-catalog-rs` removes this block.
+// @ts-ignore
+const __rustAnything_provider_catalog_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_PROVIDER_CATALOG !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../../../rust/provider-catalog-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
+// @ts-ignore
+if (__rustAnything_provider_catalog_rs) { getProviderDefinition = __rustAnything_provider_catalog_rs.getProviderDefinition }
+// <<< rust-anything: provider-catalog-rs
 import { PROVIDER_CATALOG } from '@agy-kit/shared/providers';
 import type { ProviderCapabilities } from './provider-plugin.js';
 

@@ -1,0 +1,58 @@
+{
+  "unit": "packages/gateway/src/token-estimator.ts",
+  "files": 2,
+  "fingerprint": "ebf344bb3dc30861",
+  "file_sha256": {
+    "packages/gateway/dist/token-estimator.js": "dde20cf0a700f757e70b2f0b02279eef338527858a9b89253d723cf2685d3f17",
+    "packages/gateway/src/token-estimator.ts": "21faffbdfdb1059b34b9d995a98f9fea9a6863886c31a88b6e5feb1ef58880c0"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 440,
+  "cases_hash": "42eb63fb742aa28a",
+  "generated": 440,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/gateway/dist/token-estimator.js"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v26.12.1",
+    "v8": "14.6.202.34-node.40",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/token-estimator-rs",
+      "--module",
+      "packages/gateway/dist/token-estimator.js",
+      "--count",
+      "100",
+      "--inputs",
+      "rust/token-estimator-rs/inputs-extra.jsonl"
+    ],
+    "cwd": "../.."
+  }
+}

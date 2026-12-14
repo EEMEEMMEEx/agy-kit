@@ -1,3 +1,9 @@
+// >>> rust-anything: opencode-endpoints-rs is on. `rust-anything disable ../../../rust/opencode-endpoints-rs` removes this block.
+// @ts-ignore
+const __rustAnything_opencode_endpoints_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_OPENCODE_ENDPOINTS !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../../../rust/opencode-endpoints-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
+// @ts-ignore
+if (__rustAnything_opencode_endpoints_rs) { getGoEndpoint = __rustAnything_opencode_endpoints_rs.getGoEndpoint; isGoChatCompatible = __rustAnything_opencode_endpoints_rs.isGoChatCompatible; getZenEndpoint = __rustAnything_opencode_endpoints_rs.getZenEndpoint; findEndpointMismatches = __rustAnything_opencode_endpoints_rs.findEndpointMismatches; findGoEndpointMismatches = __rustAnything_opencode_endpoints_rs.findGoEndpointMismatches }
+// <<< rust-anything: opencode-endpoints-rs
 /**
  * OpenCode Go endpoint requirements.
  *
