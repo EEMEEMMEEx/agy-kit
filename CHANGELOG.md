@@ -2,6 +2,18 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.12.24] - 2026-12-14
+
+### Added
+- **Incremental Rust porting via `rust-anything`** (`rust/compaction-rs/`, `rust/provider-endpoints-rs/`, `rust/utils-rs/`, `packages/gateway/src/`):
+  - Added gated napi-rs ports of `compaction.ts` (`needsCompaction`, `selectMessagesToCompact`, `buildSummarizationPrompt`; 357/357), `provider-endpoints.ts` (`openAIEndpoint`; 164/164), and `utils/parse-tool-args.ts` (`parseToolArgs`; 179/179).
+  - Kept `compactIfNeeded` (async `Router`/stream/`AbortSignal`/`logger`), `getCompactionConfig` (`process.env`/`modelResolver`), `providerUrl`/`workersAIBaseUrl` (live `URL` objects), `formatErrorResponse` (`instanceof Error`), `safeWrite` (HTTP `WritableResponse` handle), `settings.ts` (`.env` filesystem I/O, `randomBytes`, `process.env`), and `pricing.ts` (`pricing.json` filesystem I/O and shared mutable module state) in TypeScript.
+
+### Changed
+- **Benchmark-driven napi-rs bridge tuning (`rust-anything bench`)**:
+  - Kept active only the Rust ports and functions that beat V8 end-to-end across the NAPI boundary (`utils-rs` `parseToolArgs` 1.35x, `fs-resilience-rs` 1.18x, `node-rs` 6/8 path/config helpers up to 2.95x, `node-runtime-rs` `bundledAgyNodeCandidates` 2.33x / `findBundledAgyNode` 1.37x, `patcherproviders-rs` `isOpencodeEndpoint` 5.43x, `schemavalidator-rs` `validateCustomModel` 1.84x, `modelstore-rs` `isMaskedSecret` 1.21x / `redactModel` 1.11x, and `model-store-rs` `fromPatcherModelEntry` 1.39x / `redactModelRecord` 1.25x).
+  - Disabled the 17 slower crates (`artifactmetadata-rs`, `compaction-rs`, `design-tokens-rs`, `googleaccesserrors-rs`, `googlepoolfailover-rs`, `googlepoolpolicy-rs`, `icons-rs`, `modelcatalog-rs`, `modelidentity-rs`, `modelutils-rs`, `opencode-endpoints-rs`, `provider-catalog-rs`, `provider-endpoints-rs`, `providers-rs`, `requestoptions-rs`, `schema-rs`, `token-estimator-rs`) and trimmed slower functions in the mixed crates so NAPI crossing overhead never regresses runtime performance (Rust crates/recordings remain in `rust/`).
+
 ## [1.12.23] - 2026-12-14
 
 ### Added

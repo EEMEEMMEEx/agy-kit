@@ -1,12 +1,12 @@
 {
   "unit": "packages/patcher/src/providers.ts",
   "files": 6,
-  "fingerprint": "12e9780653ea6542",
+  "fingerprint": "cbadb36fe01b7426",
   "file_sha256": {
-    "packages/patcher/dist/providers.js": "6a72512059f6eeb6ec03a53bb2950fd10fc0d537ff645a5029ded241acbe348c",
-    "packages/patcher/dist/shared.js": "ccc72f40e6ef7953d3a32675508dd566aa84dfab3125ecf1b55ee7e0332a72d1",
+    "packages/patcher/dist/providers.js": "69448793b1e589d3d1ff2bef2a28d2f308829d8d2113033d04a980fb403a5b2c",
+    "packages/patcher/dist/shared.js": "5b3309cf2025dd1ffe2f8167cc7930f7d3966afa83503f8a311ec754976db5b2",
     "packages/patcher/src/providers.ts": "39a1c0769e27660c4fa6082940d7a71cf7707e0b621e02de9b1687f582e03113",
-    "packages/shared/src/generated-version.mjs": "917d8427ab15757ba79fed8436d9051c5cd2b2a00499569777ed345dad52f93c",
+    "packages/shared/src/generated-version.mjs": "6b570ec61bdda6041d3168aee254b5eb2eab13e4c6a92d6dc3250310f441be0c",
     "packages/shared/src/providers.mjs": "0bebd2e16c53ece20ff690cadc6c718e6b49ff684b6a0b6be35fd75026580104",
     "packages/shared/src/version.mjs": "24764092c05d0181a0ff220178e841eab276dc1f011604203c63336709a4f820"
   },
@@ -29,14 +29,14 @@
   "cases": 894,
   "cases_hash": "93d01e6d29db9f39",
   "coverage": {
-    "lines": 1828,
-    "reached": 734,
+    "lines": 1756,
+    "reached": 718,
     "files": [
       {
         "file": "packages/patcher/dist/shared.js",
-        "lines": 1828,
-        "reached": 734,
-        "missed": "125, 131, 136-151, 158-164, 167-172, 176-271, 279-285, 288-290, 292-383, 390-396, 399-403, 406-445, 450-456, 459-460, 570-624, 629-635, 638-639, 655-660, 665-671, 674-678, 686-698, 1079-1119, 1124-1130, 1133-1140, 1143-1295, 1300-1306, 1309-1318, 1339-1503, 1516-1627, 1632-1638, 1641-1771, 1774-1841"
+        "lines": 1756,
+        "reached": 718,
+        "missed": "125, 131, 136-151, 158-164, 167-170, 174-269, 277-283, 286-288, 290-381, 388-394, 397-399, 402-441, 553-607, 625-630, 640-652, 1033-1073, 1078-1230, 1235-1241, 1244-1246, 1267-1431, 1444-1555, 1560-1566, 1569-1699, 1702-1769"
       }
     ]
   },

@@ -1,7 +1,7 @@
 // >>> rust-anything: modelstore-rs is on. `rust-anything disable ../../../rust/modelstore-rs` removes this block.
 const __rustAnything_modelstore_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_MODELSTORE !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module') as { createRequire: (p: string) => NodeRequire }; const at = (p.getBuiltinModule('node:path') as { join: (...a: string[]) => string }).join(__dirname, '../../../rust/modelstore-rs/index.cjs'); return m.createRequire(at)(at); } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e; } })())(globalThis.process);
 // @ts-expect-error rust-anything CJS/Vitest live binding reassignment
-if (__rustAnything_modelstore_rs) { normalizeModelConfig = __rustAnything_modelstore_rs.normalizeModelConfig; readModelConfig = __rustAnything_modelstore_rs.readModelConfig; isMaskedSecret = __rustAnything_modelstore_rs.isMaskedSecret; redactModel = __rustAnything_modelstore_rs.redactModel; }
+if (__rustAnything_modelstore_rs) { isMaskedSecret = __rustAnything_modelstore_rs.isMaskedSecret; redactModel = __rustAnything_modelstore_rs.redactModel; }
 // <<< rust-anything: modelstore-rs
 /** Backward-compatible model storage shared by the addon and proxy. */
 import * as fs from 'node:fs';

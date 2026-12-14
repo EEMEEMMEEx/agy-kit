@@ -1,0 +1,43 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/gateway/src/utils/",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "utils-rs",
+  "exports": [
+    {
+      "name": "parseToolArgs",
+      "file": "packages/gateway/src/utils/parse-tool-args.ts",
+      "line": 1,
+      "params": [
+        {
+          "name": "raw",
+          "ts_type": "string | object | null | undefined",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "formatErrorResponse",
+      "file": "packages/gateway/src/utils/error-response.ts",
+      "line": 8,
+      "reason": "checks `instanceof`: class identity does not survive the bridge"
+    },
+    {
+      "name": "safeWrite",
+      "file": "packages/gateway/src/utils/safe-write.ts",
+      "line": 9,
+      "reason": "writes to HTTP WritableResponse stream handle"
+    }
+  ]
+}

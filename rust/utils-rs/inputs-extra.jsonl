@@ -1,0 +1,9 @@
+{"fn":"parseToolArgs","args":["{\"key\": \"value\"}"]}
+{"fn":"parseToolArgs","args":[{"key":"value"}]}
+{"fn":"parseToolArgs","args":["invalid json"]}
+{"fn":"parseToolArgs","args":[null]}
+{"fn":"parseToolArgs","args":[]}
+{"fn":"parseToolArgs","args":["{\"nested\":{\"key\":\"value\"}}"]}
+{"fn":"parseToolArgs","args":["[\"item1\", \"item2\"]"]}
+{"fn":"parseToolArgs","args":["123"]}
+{"fn":"parseToolArgs","args":[""]}

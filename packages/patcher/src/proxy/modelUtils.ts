@@ -1,8 +1,3 @@
-// >>> rust-anything: modelutils-rs is on. `rust-anything disable ../../../../rust/modelutils-rs` removes this block.
-const __rustAnything_modelutils_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_MODELUTILS !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module') as { createRequire: (p: string) => NodeRequire }; const at = (p.getBuiltinModule('node:path') as { join: (...a: string[]) => string }).join(__dirname, '../../../../rust/modelutils-rs/index.cjs'); return m.createRequire(at)(at); } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e; } })())(globalThis.process);
-// @ts-expect-error rust-anything CJS/Vitest live binding reassignment
-if (__rustAnything_modelutils_rs) { nativeCheckpointConfig = __rustAnything_modelutils_rs.nativeCheckpointConfig; nativeModelExperiments = __rustAnything_modelutils_rs.nativeModelExperiments; nativeCatalogCapabilities = __rustAnything_modelutils_rs.nativeCatalogCapabilities; detectModelCapabilities = __rustAnything_modelutils_rs.detectModelCapabilities; detectModelCapabilitiesByName = __rustAnything_modelutils_rs.detectModelCapabilitiesByName }
-// <<< rust-anything: modelutils-rs
 /**
  * Centralized model capability detection.
  * Replaces ~9 duplicate regex blocks across proxy.js.

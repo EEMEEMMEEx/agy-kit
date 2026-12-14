@@ -1,13 +1,13 @@
 {
   "unit": "packages/patcher/src/proxy/googlePoolFailover.ts",
   "files": 18,
-  "fingerprint": "dddd917341cfa864",
+  "fingerprint": "991dbfc64c5d15e1",
   "file_sha256": {
-    "packages/patcher/dist/googleAccessErrors.js": "681977b9b54a82900d0a6ce8426af636566b21450b05122893cd43cbecf0d8d9",
+    "packages/patcher/dist/googleAccessErrors.js": "d00bd33e9e768b01d145949f3afdf161e20d8cb4920f1efef5d3e2fd5d696c12",
     "packages/patcher/dist/googleAccounts.js": "3436efa871480f0fac87b7194aa6373e9b0a3138a27c68adaed2536b2f413a3a",
     "packages/patcher/dist/googleNativeClient.js": "6a254a37e1f9161bd9ccd819f37be034b79fc72869371b6656c599aea3d54244",
     "packages/patcher/dist/googleOAuth.js": "817c864d7ecdd71d370a194cf417c7e1a71bb09ab41527add1cf49236e21f0f4",
-    "packages/patcher/dist/googlePoolPolicy.js": "71fd6a9bcff62a04ad6956fe833d304cd3163c442e3235bc4b6f4fbd05ed32c2",
+    "packages/patcher/dist/googlePoolPolicy.js": "aa42b1862cddb6f2e800018018f61dcad450d8726d791c737fa66e541e241977",
     "packages/patcher/dist/proxy/googlePoolFailover.js": "9cd3978140441d8d920651cff389c75e323534ebf465aa0af077451a3e069368",
     "packages/patcher/dist/proxy/nativeSubagentResponse.js": "89e7c752e8adc1166017227c19bd6973402eaf467f1e68cf6e4b4096520291a8",
     "packages/patcher/dist/proxy/shared.js": "80f88d9bc73cb3b0d968987e235417d6212a485ca0d46e89aa9772fa824e588d",

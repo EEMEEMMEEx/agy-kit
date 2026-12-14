@@ -1,0 +1,116 @@
+{
+  "unit": "packages/gateway/src/compaction.ts",
+  "files": 28,
+  "fingerprint": "69d9eebf95225ca6",
+  "file_sha256": {
+    "packages/gateway/dist/compaction-options.js": "d71f4780a48e2807d5d60ea5520883090322e5d6d9d32721e9f0ad157e8680cc",
+    "packages/gateway/dist/compaction.js": "ab382a7b886d9e70a8faa5213502e915e690164374f6529749d5c965e3ee48e6",
+    "packages/gateway/dist/config.js": "7e4e84e4b1c8f6714ac0303451adb0ba0e79bba499cbdb260a3899416817a0f4",
+    "packages/gateway/dist/context-windows.js": "877e9f935f515976204ef593d5a9f70807a2ced4d1e925bd43da4c857ad13c63",
+    "packages/gateway/dist/data-paths.js": "c292972337638e27585405ddf788272f4ddea9bdd25ce531ded2bd68fc8a0e8e",
+    "packages/gateway/dist/db.js": "7ad1c7e129fc33d379d37863d0f8308cc3c8cbd56a1eedded2067408f93ff0e6",
+    "packages/gateway/dist/logger.js": "070751cb98786fea63279adbf9048c1653408f2e97c7a589160e308a497b1ad5",
+    "packages/gateway/dist/model-capabilities.js": "a996204ed65f146b4e5f0d00be760ed589f6f13b09788484c006bce2932735f3",
+    "packages/gateway/dist/models.js": "ec0b4bdb28d8bb87c61f7aa4c033321aba667f4ffa557e6638a76f88fd772882",
+    "packages/gateway/dist/provider-catalog.js": "8c391926b12995355d64f1d20f61bd3cce414b22b20d368158d5ed43b1e199a8",
+    "packages/gateway/dist/provider-endpoints.js": "73a5086546ceeee2b164ae5c84727432e2639cd8b0d2c569b8d99144eeabdcb5",
+    "packages/gateway/dist/settings.js": "8d1dc0e17e463f50109c6beb8b80e7b553ef38e42414c7a59fbf23aaf31d8639",
+    "packages/gateway/dist/token-estimator.js": "e4ece41b906e6870e139e123908e8daec79da9c578529b2779710eac812793c3",
+    "packages/gateway/src/compaction-options.ts": "4f28303829869e95f1ebb575653fc5ca963eee49b05841da01a88aca8864cd79",
+    "packages/gateway/src/compaction.ts": "0bda7c754861f0d3956ca5641409fa45bee000ea787a48438cb9a06cd4334b9a",
+    "packages/gateway/src/config.ts": "00a9b2392adc4efe3383057b7ed704041b97976fbd8e46ece1f09ebd9c8feba0",
+    "packages/gateway/src/context-windows.ts": "466b2d6f60f22029a6ac424cc123c471246ac1fa182152b45cf0faffb50ee2db",
+    "packages/gateway/src/data-paths.ts": "40a7be1e115dd7157786ebc5e3dec674155fa67ec19735e5515625f5aae76477",
+    "packages/gateway/src/db.ts": "81e5ea0c89d73c4b8eb5c41ae35b79ffcd3868f6763009501022ede6f20a9ff3",
+    "packages/gateway/src/logger.ts": "6afa2bcc6a3de6bd9d3b427640fa98b5a6ffdf23f5419b5dd0bca5621064eb87",
+    "packages/gateway/src/model-capabilities.ts": "a3530da3f7a7d5546f7df4ddd75eb20100ee590fab2af2be0b7f187d8209d306",
+    "packages/gateway/src/models.ts": "90c84cde33a66f75f3b12fc4226ac778120f29157ce62440082530e958cbe473",
+    "packages/gateway/src/provider-catalog.ts": "d861567ead9689f11229f32c532b312d3002e5044f6603a701e56628bd92ae4e",
+    "packages/gateway/src/provider-endpoints.ts": "e22527fc8a44fefd0ede45af00805d853d1bda7aa6478891ddc62ad17e259f5d",
+    "packages/gateway/src/settings.ts": "2de11d7cc4bebe2e8fa4fc30bbb05f40d164bf45f85fce65b5ec7e1de4aeee4b",
+    "packages/gateway/src/token-estimator.ts": "21faffbdfdb1059b34b9d995a98f9fea9a6863886c31a88b6e5feb1ef58880c0",
+    "packages/shared/src/providers.mjs": "0bebd2e16c53ece20ff690cadc6c718e6b49ff684b6a0b6be35fd75026580104",
+    "packages/shared/src/schema.mjs": "ed2a0821946af185fae5830f39bd03b01eab45a8d8703ed9bae96028b1fa35e0"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 357,
+  "cases_hash": "7675f7f818c0a6cd",
+  "coverage": {
+    "lines": 602,
+    "reached": 426,
+    "files": [
+      {
+        "file": "packages/shared/src/providers.mjs",
+        "lines": 447,
+        "reached": 392,
+        "missed": "10-22, 410-420, 423-427, 430-432, 435-437, 440-459"
+      },
+      {
+        "file": "packages/shared/src/schema.mjs",
+        "lines": 155,
+        "reached": 34,
+        "missed": "5-6, 22-23, 29-49, 52-67, 70-97, 100-111, 115-116, 118-119, 121-122, 124-137, 139-140, 142-143, 145-146, 148-161"
+      }
+    ]
+  },
+  "generated": 357,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/gateway/dist/compaction-options.js",
+    "packages/gateway/dist/compaction.js",
+    "packages/gateway/dist/config.js",
+    "packages/gateway/dist/context-windows.js",
+    "packages/gateway/dist/data-paths.js",
+    "packages/gateway/dist/db.js",
+    "packages/gateway/dist/logger.js",
+    "packages/gateway/dist/model-capabilities.js",
+    "packages/gateway/dist/models.js",
+    "packages/gateway/dist/provider-catalog.js",
+    "packages/gateway/dist/provider-endpoints.js",
+    "packages/gateway/dist/settings.js",
+    "packages/gateway/dist/token-estimator.js",
+    "packages/shared/src/providers.mjs",
+    "packages/shared/src/schema.mjs"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v26.12.1",
+    "v8": "14.6.202.34-node.40",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/compaction-rs",
+      "--module",
+      "packages/gateway/dist/compaction.js",
+      "--count",
+      "100",
+      "--inputs",
+      "rust/compaction-rs/inputs-extra.jsonl"
+    ],
+    "cwd": "../.."
+  }
+}

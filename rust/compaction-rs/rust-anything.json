@@ -1,0 +1,109 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/gateway/src/compaction.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "compaction-rs",
+  "exports": [
+    {
+      "name": "needsCompaction",
+      "file": "packages/gateway/src/compaction.ts",
+      "line": 35,
+      "params": [
+        {
+          "name": "system",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "messages",
+          "ts_type": "OpenAIMessage[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "tools",
+          "ts_type": "Record<string, unknown>",
+          "optional": true,
+          "rest": false
+        },
+        {
+          "name": "contextWindow",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false
+        },
+        {
+          "name": "threshold",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "selectMessagesToCompact",
+      "file": "packages/gateway/src/compaction.ts",
+      "line": 52,
+      "params": [
+        {
+          "name": "messages",
+          "ts_type": "OpenAIMessage[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "tailTurns",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "{ toCompact: OpenAIMessage[]; toPreserve: OpenAIMessage[] }",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "buildSummarizationPrompt",
+      "file": "packages/gateway/src/compaction.ts",
+      "line": 69,
+      "params": [
+        {
+          "name": "messages",
+          "ts_type": "OpenAIMessage[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "compactIfNeeded",
+      "file": "packages/gateway/src/compaction.ts",
+      "line": 82,
+      "reason": "async orchestration using Router, AbortSignal, and logger"
+    },
+    {
+      "name": "getCompactionConfig",
+      "file": "packages/gateway/src/compaction.ts",
+      "line": 155,
+      "reason": "reads process.env and live modelResolver"
+    }
+  ]
+}

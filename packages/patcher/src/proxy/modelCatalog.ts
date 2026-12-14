@@ -1,8 +1,3 @@
-// >>> rust-anything: modelcatalog-rs is on. `rust-anything disable ../../../../rust/modelcatalog-rs` removes this block.
-const __rustAnything_modelcatalog_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_MODELCATALOG !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module') as { createRequire: (p: string) => NodeRequire }; const at = (p.getBuiltinModule('node:path') as { join: (...a: string[]) => string }).join(__dirname, '../../../../rust/modelcatalog-rs/index.cjs'); return m.createRequire(at)(at); } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e; } })())(globalThis.process);
-// @ts-expect-error rust-anything CJS/Vitest live binding reassignment
-if (__rustAnything_modelcatalog_rs) { legacyModelSlug = __rustAnything_modelcatalog_rs.legacyModelSlug; localModelSlug = __rustAnything_modelcatalog_rs.localModelSlug; catalogModelSlug = __rustAnything_modelcatalog_rs.catalogModelSlug; matchesModelSlug = __rustAnything_modelcatalog_rs.matchesModelSlug; fallbackModelDisplayName = __rustAnything_modelcatalog_rs.fallbackModelDisplayName; catalogDisplayNames = __rustAnything_modelcatalog_rs.catalogDisplayNames; mergeCloudCodeCatalog = __rustAnything_modelcatalog_rs.mergeCloudCodeCatalog; }
-// <<< rust-anything: modelcatalog-rs
 import { createHash } from 'node:crypto';
 
 export interface CatalogIdentity {

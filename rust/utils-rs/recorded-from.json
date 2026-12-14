@@ -1,0 +1,69 @@
+{
+  "unit": "packages/gateway/src/utils/",
+  "files": 13,
+  "fingerprint": "905d83b568d2aa87",
+  "file_sha256": {
+    "packages/gateway/dist/utils/parse-tool-args.js": "a4c940507b0484716827ee39f7dec4f50b596c8e9ee133ff45d197e53643d37c",
+    "packages/gateway/src/compaction-options.ts": "4f28303829869e95f1ebb575653fc5ca963eee49b05841da01a88aca8864cd79",
+    "packages/gateway/src/config.ts": "00a9b2392adc4efe3383057b7ed704041b97976fbd8e46ece1f09ebd9c8feba0",
+    "packages/gateway/src/data-paths.ts": "40a7be1e115dd7157786ebc5e3dec674155fa67ec19735e5515625f5aae76477",
+    "packages/gateway/src/db.ts": "81e5ea0c89d73c4b8eb5c41ae35b79ffcd3868f6763009501022ede6f20a9ff3",
+    "packages/gateway/src/logger.ts": "6afa2bcc6a3de6bd9d3b427640fa98b5a6ffdf23f5419b5dd0bca5621064eb87",
+    "packages/gateway/src/provider-catalog.ts": "d861567ead9689f11229f32c532b312d3002e5044f6603a701e56628bd92ae4e",
+    "packages/gateway/src/provider-endpoints.ts": "e22527fc8a44fefd0ede45af00805d853d1bda7aa6478891ddc62ad17e259f5d",
+    "packages/gateway/src/settings.ts": "2de11d7cc4bebe2e8fa4fc30bbb05f40d164bf45f85fce65b5ec7e1de4aeee4b",
+    "packages/gateway/src/utils/error-response.ts": "493b6011443b9263736135dddbdfe707e630c0ce2b877330bf6fb2226d3d2f75",
+    "packages/gateway/src/utils/parse-tool-args.ts": "b39dde52880eebd77095da532aba3149f100594e5e66c7d48a2aa49c67195780",
+    "packages/gateway/src/utils/safe-write.ts": "3a88986f2afe8257c1cfc90a320a0e6577de4f9a41fb0e3dd18a3a507a9510f1",
+    "packages/shared/src/providers.mjs": "0bebd2e16c53ece20ff690cadc6c718e6b49ff684b6a0b6be35fd75026580104"
+  },
+  "closure": 2,
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false,
+    "no_messages": false
+  },
+  "time_zone": {
+    "TZ": null
+  },
+  "locale": {
+    "LC_ALL": null,
+    "LC_CTYPE": null,
+    "LC_MESSAGES": null,
+    "LANG": null
+  },
+  "cases": 179,
+  "cases_hash": "2914829982aa7302",
+  "generated": 179,
+  "dropped": 0,
+  "inapplicable": 0,
+  "explored": [],
+  "sources": true,
+  "ran": [
+    "packages/gateway/dist/utils/parse-tool-args.js"
+  ],
+  "runtime": {
+    "program": "node",
+    "version": "v26.12.1",
+    "v8": "14.6.202.34-node.40",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "tz": "2026e",
+    "cldr": "48.0",
+    "intl_locale": "en-US"
+  },
+  "invocation": {
+    "args": [
+      "record",
+      "rust/utils-rs",
+      "--module",
+      "packages/gateway/dist/utils/parse-tool-args.js",
+      "--count",
+      "100",
+      "--inputs",
+      "rust/utils-rs/inputs-extra.jsonl"
+    ],
+    "cwd": "../.."
+  }
+}

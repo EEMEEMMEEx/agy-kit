@@ -2,7 +2,7 @@
 // @ts-ignore
 const __rustAnything_node_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_NODE !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../../../../rust/node-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
 // @ts-ignore
-if (__rustAnything_node_rs) { resolveAbsoluteEnvPath = __rustAnything_node_rs.resolveAbsoluteEnvPath; devToolsPortFile = __rustAnything_node_rs.devToolsPortFile; kitPaths = __rustAnything_node_rs.kitPaths; legacyPowertoolsPaths = __rustAnything_node_rs.legacyPowertoolsPaths; normalizeNativePath = __rustAnything_node_rs.normalizeNativePath }
+if (__rustAnything_node_rs) { devToolsPortFile = __rustAnything_node_rs.devToolsPortFile; kitPaths = __rustAnything_node_rs.kitPaths; legacyPowertoolsPaths = __rustAnything_node_rs.legacyPowertoolsPaths }
 // <<< rust-anything: node-rs
 import os from 'node:os';
 import path, { posix, win32 } from 'node:path';

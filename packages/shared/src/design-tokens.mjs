@@ -1,9 +1,3 @@
-// >>> rust-anything: design-tokens-rs is on. `rust-anything disable ../../../rust/design-tokens-rs` removes this block.
-// @ts-ignore
-const __rustAnything_design_tokens_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_DESIGN_TOKENS !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../../../rust/design-tokens-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
-// @ts-ignore
-if (__rustAnything_design_tokens_rs) { renderDesignTokensCss = __rustAnything_design_tokens_rs.renderDesignTokensCss }
-// <<< rust-anything: design-tokens-rs
 export const AGY_KIT_TOKENS = Object.freeze({
   dark: Object.freeze({
     bg: '#07090e',

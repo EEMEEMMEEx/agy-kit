@@ -1,19 +1,19 @@
 {
   "unit": "packages/patcher/src/modelStore.ts",
   "files": 16,
-  "fingerprint": "fb6857fcd7a4f479",
+  "fingerprint": "42b6eecc8a3a4bb3",
   "file_sha256": {
     "packages/patcher/dist/modelStore.js": "487e56f7f8cac8efede9c9292cd796ce9435b5f08cf274c64c14e776e1616a84",
-    "packages/patcher/dist/providers.js": "6a72512059f6eeb6ec03a53bb2950fd10fc0d537ff645a5029ded241acbe348c",
-    "packages/patcher/dist/proxy/modelUtils.js": "16568f90a81bbcc36db881d3b5f7b089a647a77e5b9c9193da6c98522b1c8ee6",
+    "packages/patcher/dist/providers.js": "69448793b1e589d3d1ff2bef2a28d2f308829d8d2113033d04a980fb403a5b2c",
+    "packages/patcher/dist/proxy/modelUtils.js": "1f7dedeafe9bb618e4efdefccbb85f4dff85896d0629a449002fe4b10d492471",
     "packages/patcher/dist/schemaValidator.js": "cdbb79635146fe503adcdc4cda50f9c7a3f731939f5dbdd867bb3eca8088ad22",
-    "packages/patcher/dist/shared.js": "ccc72f40e6ef7953d3a32675508dd566aa84dfab3125ecf1b55ee7e0332a72d1",
+    "packages/patcher/dist/shared.js": "5b3309cf2025dd1ffe2f8167cc7930f7d3966afa83503f8a311ec754976db5b2",
     "packages/patcher/src/modelStore.ts": "388b15303424e663ac1d236850f116387abd4cf97f18f35efca05ec2af63db5a",
     "packages/patcher/src/providers.ts": "39a1c0769e27660c4fa6082940d7a71cf7707e0b621e02de9b1687f582e03113",
     "packages/patcher/src/proxy/modelUtils.ts": "55d91032a5c630cfc46dfada94c54e670fd3db475c50bb9687de4aa4c5caf398",
     "packages/patcher/src/schemaValidator.ts": "3a79dba7e86811c80d31777c4dba963ad8d7df03478d9e8e78933f22f77a3323",
     "packages/shared/src/fs-resilience.mjs": "a7750185269d4273283f58bd6426ad7c587887fa66a5b67db68c1becfe050961",
-    "packages/shared/src/generated-version.mjs": "917d8427ab15757ba79fed8436d9051c5cd2b2a00499569777ed345dad52f93c",
+    "packages/shared/src/generated-version.mjs": "6b570ec61bdda6041d3168aee254b5eb2eab13e4c6a92d6dc3250310f441be0c",
     "packages/shared/src/model-store.mjs": "df75628adf3bdf865b8c8d6a68ac2d8503acb4215f21f1393cfbb4199129f008",
     "packages/shared/src/node/fs.mjs": "4249d211de39085645ec447e9a92e314ac4507dee95f6e1646dec9f774d6bf3d",
     "packages/shared/src/providers.mjs": "0bebd2e16c53ece20ff690cadc6c718e6b49ff684b6a0b6be35fd75026580104",
@@ -39,14 +39,14 @@
   "cases": 339,
   "cases_hash": "f9f5221abfefab07",
   "coverage": {
-    "lines": 1828,
-    "reached": 776,
+    "lines": 1756,
+    "reached": 760,
     "files": [
       {
         "file": "packages/patcher/dist/shared.js",
-        "lines": 1828,
-        "reached": 776,
-        "missed": "125, 131, 136-151, 158-164, 167-172, 176-271, 279-285, 288-290, 292-383, 390-396, 399-403, 406-445, 450-456, 459-460, 570-624, 629-635, 638-639, 655-660, 665-671, 674-678, 686-698, 1079-1119, 1124-1130, 1133-1140, 1143-1295, 1300-1306, 1309-1318, 1345-1374, 1411-1503, 1516-1627, 1632-1638, 1641-1771, 1774-1841"
+        "lines": 1756,
+        "reached": 760,
+        "missed": "125, 131, 136-151, 158-164, 167-170, 174-269, 277-283, 286-288, 290-381, 388-394, 397-399, 402-441, 553-607, 625-630, 640-652, 1033-1073, 1078-1230, 1235-1241, 1244-1246, 1273-1302, 1339-1431, 1444-1555, 1560-1566, 1569-1699, 1702-1769"
       }
     ]
   },

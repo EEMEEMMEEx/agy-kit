@@ -1,9 +1,3 @@
-// >>> rust-anything: schema-rs is on. `rust-anything disable ../../../rust/schema-rs` removes this block.
-// @ts-ignore
-const __rustAnything_schema_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_SCHEMA !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../../../rust/schema-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
-// @ts-ignore
-if (__rustAnything_schema_rs) { isSafeKey = __rustAnything_schema_rs.isSafeKey; hasUnsafeKey = __rustAnything_schema_rs.hasUnsafeKey; validateHttpUrl = __rustAnything_schema_rs.validateHttpUrl; validateProviderConfig = __rustAnything_schema_rs.validateProviderConfig; validateCustomModelRecord = __rustAnything_schema_rs.validateCustomModelRecord; validateKitConfig = __rustAnything_schema_rs.validateKitConfig; validateGatewayModelsMap = __rustAnything_schema_rs.validateGatewayModelsMap }
-// <<< rust-anything: schema-rs
 export const UNSAFE_OBJECT_KEYS = Object.freeze(['__proto__', 'constructor', 'prototype']);
 const UNSAFE_KEY_SET = new Set(UNSAFE_OBJECT_KEYS);
 

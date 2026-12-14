@@ -1,9 +1,9 @@
 {
   "unit": "packages/patcher/src/googleAccessErrors.ts",
   "files": 2,
-  "fingerprint": "e8940f6019208ce7",
+  "fingerprint": "8a34d6b301e7be5d",
   "file_sha256": {
-    "packages/patcher/dist/googleAccessErrors.js": "681977b9b54a82900d0a6ce8426af636566b21450b05122893cd43cbecf0d8d9",
+    "packages/patcher/dist/googleAccessErrors.js": "d00bd33e9e768b01d145949f3afdf161e20d8cb4920f1efef5d3e2fd5d696c12",
     "packages/patcher/src/googleAccessErrors.ts": "d31be9c8321dd96d8e769292c16dc3c403c5f1b1905db26a9f7da1f6ed61994d"
   },
   "closure": 2,

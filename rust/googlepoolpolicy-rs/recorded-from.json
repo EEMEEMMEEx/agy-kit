@@ -1,9 +1,9 @@
 {
   "unit": "packages/patcher/src/googlePoolPolicy.ts",
   "files": 2,
-  "fingerprint": "8f9117d3075e5735",
+  "fingerprint": "a1b7eedbb2712636",
   "file_sha256": {
-    "packages/patcher/dist/googlePoolPolicy.js": "71fd6a9bcff62a04ad6956fe833d304cd3163c442e3235bc4b6f4fbd05ed32c2",
+    "packages/patcher/dist/googlePoolPolicy.js": "aa42b1862cddb6f2e800018018f61dcad450d8726d791c737fa66e541e241977",
     "packages/patcher/src/googlePoolPolicy.ts": "3f9f6553fd823d61ba880a7f09bccc56bab2b3495295e0a7600f2f0a68ff2122"
   },
   "closure": 2,

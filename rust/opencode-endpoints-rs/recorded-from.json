@@ -1,9 +1,9 @@
 {
   "unit": "packages/gateway/src/opencode-endpoints.ts",
   "files": 2,
-  "fingerprint": "e8d700fa2d60fac2",
+  "fingerprint": "fcf8bee8118b6837",
   "file_sha256": {
-    "packages/gateway/dist/opencode-endpoints.js": "0d04fe19f0311c0964b021a26d218584f94ac03c04be7aadba5e6834197ee293",
+    "packages/gateway/dist/opencode-endpoints.js": "4be2f83ab5152cd840aa4c0fbb19cb6beef7ababfdf732f71c5fa0d33e72a889",
     "packages/gateway/src/opencode-endpoints.ts": "a722d0ab8460365aaf48c1dac9909af96b657b1e2d0b4ffc476fd058336dd566"
   },
   "closure": 2,

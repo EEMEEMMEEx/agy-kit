@@ -1,9 +1,9 @@
 {
   "unit": "packages/gateway/src/token-estimator.ts",
   "files": 2,
-  "fingerprint": "ebf344bb3dc30861",
+  "fingerprint": "721f3c07cf406d06",
   "file_sha256": {
-    "packages/gateway/dist/token-estimator.js": "dde20cf0a700f757e70b2f0b02279eef338527858a9b89253d723cf2685d3f17",
+    "packages/gateway/dist/token-estimator.js": "e4ece41b906e6870e139e123908e8daec79da9c578529b2779710eac812793c3",
     "packages/gateway/src/token-estimator.ts": "21faffbdfdb1059b34b9d995a98f9fea9a6863886c31a88b6e5feb1ef58880c0"
   },
   "closure": 2,

@@ -1,0 +1,10 @@
+{"fn":"openAIEndpoint","args":["https://api.openai.com/v1","chat/completions"]}
+{"fn":"openAIEndpoint","args":["https://api.openai.com/v1/chat/completions","models"]}
+{"fn":"openAIEndpoint","args":["https://example.invalid/v3/openai/chat/completions","models"]}
+{"fn":"openAIEndpoint","args":["https://example.invalid/v1beta/models","chat/completions"]}
+{"fn":"openAIEndpoint","args":["http://localhost:11434","chat/completions"]}
+{"fn":"openAIEndpoint","args":["http://localhost:11434/","models"]}
+{"fn":"openAIEndpoint","args":["https://user:pass@example.invalid/v1","models"]}
+{"fn":"openAIEndpoint","args":["ftp://example.invalid/v1","models"]}
+{"fn":"openAIEndpoint","args":["not-a-url","models"]}
+{"fn":"openAIEndpoint","args":["https://api.openai.com/v1?foo=1#frag","chat/completions"]}

@@ -1,0 +1,49 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/gateway/src/provider-endpoints.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "provider-endpoints-rs",
+  "exports": [
+    {
+      "name": "openAIEndpoint",
+      "file": "packages/gateway/src/provider-endpoints.ts",
+      "line": 11,
+      "params": [
+        {
+          "name": "baseUrl",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "endpoint",
+          "ts_type": "'models' | 'chat/completions'",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "providerUrl",
+      "file": "packages/gateway/src/provider-endpoints.ts",
+      "line": 2,
+      "reason": "returns a live URL object"
+    },
+    {
+      "name": "workersAIBaseUrl",
+      "file": "packages/gateway/src/provider-endpoints.ts",
+      "line": 20,
+      "reason": "returns a live URL object"
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 {
   "unit": "packages/patcher/src/proxy/requestOptions.ts",
   "files": 2,
-  "fingerprint": "67ae0bbd6cf4f761",
+  "fingerprint": "31f7ebc2a91db6fb",
   "file_sha256": {
-    "packages/patcher/dist/proxy/requestOptions.js": "4d5446c0e93cfdf71eb04340bc81a694d81646ed9ccd883c7bcd220e815dcc8c",
+    "packages/patcher/dist/proxy/requestOptions.js": "55eba98f1343ba339837ec0abc76718f45fac661426a5841719494db385b3459",
     "packages/patcher/src/proxy/requestOptions.ts": "18be63a5217a25a2b96f70a29035f6bb44c078e2ca48fa4db9339b2287caea17"
   },
   "closure": 2,

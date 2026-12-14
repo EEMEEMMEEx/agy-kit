@@ -1,9 +1,3 @@
-// >>> rust-anything: providers-rs is on. `rust-anything disable ../../../rust/providers-rs` removes this block.
-// @ts-ignore
-const __rustAnything_providers_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_PROVIDERS !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../../../rust/providers-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
-// @ts-ignore
-if (__rustAnything_providers_rs) { normalizeModelKey = __rustAnything_providers_rs.normalizeModelKey; getUnifiedProvider = __rustAnything_providers_rs.getUnifiedProvider; getProviderPreset = __rustAnything_providers_rs.getProviderPreset; resolveUnifiedPricing = __rustAnything_providers_rs.resolveUnifiedPricing }
-// <<< rust-anything: providers-rs
 function envKeyFor(id, keyRequired) {
   if (!keyRequired) return '';
   return `${String(id).toUpperCase().replace(/[^A-Z0-9]+/g, '_')}_API_KEY`;

@@ -1,7 +1,7 @@
 // >>> rust-anything: schemavalidator-rs is on. `rust-anything disable ../../../rust/schemavalidator-rs` removes this block.
 const __rustAnything_schemavalidator_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_SCHEMAVALIDATOR !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module') as { createRequire: (p: string) => NodeRequire }; const at = (p.getBuiltinModule('node:path') as { join: (...a: string[]) => string }).join(__dirname, '../../../rust/schemavalidator-rs/index.cjs'); return m.createRequire(at)(at); } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e; } })())(globalThis.process);
 // @ts-expect-error rust-anything CJS/Vitest live binding reassignment
-if (__rustAnything_schemavalidator_rs) { validateCandidate = __rustAnything_schemavalidator_rs.validateCandidate; validateGenerateContentResponse = __rustAnything_schemavalidator_rs.validateGenerateContentResponse; validateCloudCodeEnvelope = __rustAnything_schemavalidator_rs.validateCloudCodeEnvelope; validateCustomModel = __rustAnything_schemavalidator_rs.validateCustomModel; validateCustomModels = __rustAnything_schemavalidator_rs.validateCustomModels; validateGenerateContentRequest = __rustAnything_schemavalidator_rs.validateGenerateContentRequest; validateOpenAiChunk = __rustAnything_schemavalidator_rs.validateOpenAiChunk; validateAnthropicEvent = __rustAnything_schemavalidator_rs.validateAnthropicEvent; }
+if (__rustAnything_schemavalidator_rs) { validateCustomModel = __rustAnything_schemavalidator_rs.validateCustomModel; }
 // <<< rust-anything: schemavalidator-rs
 /**
  * Schema Validator Module for Antigravity Proxy
