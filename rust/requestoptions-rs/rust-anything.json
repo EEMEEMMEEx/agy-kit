@@ -1,0 +1,134 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/patcher/src/proxy/requestOptions.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "requestoptions-rs",
+  "exports": [
+    {
+      "name": "isAntigravityCompactionRequest",
+      "file": "packages/patcher/src/proxy/requestOptions.ts",
+      "line": 29,
+      "params": [
+        {
+          "name": "body",
+          "ts_type": "GeminiBody",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "trimContext",
+      "file": "packages/patcher/src/proxy/requestOptions.ts",
+      "line": 216,
+      "params": [
+        {
+          "name": "body",
+          "ts_type": "GeminiBody",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "contextWindow",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false
+        },
+        {
+          "name": "maxOutputTokens",
+          "ts_type": "number",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "GeminiBody",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "applyRequestOptions",
+      "file": "packages/patcher/src/proxy/requestOptions.ts",
+      "line": 235,
+      "params": [
+        {
+          "name": "payload",
+          "ts_type": "Record<string, unknown>",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "model",
+          "ts_type": "CustomModel",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "format",
+          "ts_type": "('openai' | 'anthropic' | 'google')",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "stream",
+          "ts_type": "boolean",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "compactionEffort",
+          "ts_type": "NonNullable<CustomModel['compactionReasoningEffort']>",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "parseRetryAfter",
+      "file": "packages/patcher/src/proxy/requestOptions.ts",
+      "line": 279,
+      "params": [
+        {
+          "name": "value",
+          "ts_type": "string | string[] | undefined",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "now",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "number",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "appendModelSystemPrompt",
+      "file": "packages/patcher/src/proxy/requestOptions.ts",
+      "line": 15,
+      "reason": "preserves exact body object identity when systemPrompt is empty"
+    }
+  ],
+  "end_state": "bindings"
+}

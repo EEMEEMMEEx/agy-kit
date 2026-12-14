@@ -1,0 +1,175 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "packages/patcher/src/proxy/modelCatalog.ts",
+  "language": "ts",
+  "kind": "napi",
+  "crate_name": "modelcatalog-rs",
+  "exports": [
+    {
+      "name": "legacyModelSlug",
+      "file": "packages/patcher/src/proxy/modelCatalog.ts",
+      "line": 14,
+      "params": [
+        {
+          "name": "model",
+          "ts_type": "CatalogIdentity",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "localModelSlug",
+      "file": "packages/patcher/src/proxy/modelCatalog.ts",
+      "line": 18,
+      "params": [
+        {
+          "name": "model",
+          "ts_type": "CatalogIdentity",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "catalogModelSlug",
+      "file": "packages/patcher/src/proxy/modelCatalog.ts",
+      "line": 21,
+      "params": [
+        {
+          "name": "model",
+          "ts_type": "CatalogIdentity",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "models",
+          "ts_type": "CatalogIdentity[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "matchesModelSlug",
+      "file": "packages/patcher/src/proxy/modelCatalog.ts",
+      "line": 28,
+      "params": [
+        {
+          "name": "model",
+          "ts_type": "CatalogIdentity",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "value",
+          "ts_type": "string",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "models",
+          "ts_type": "CatalogIdentity[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "boolean",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "fallbackModelDisplayName",
+      "file": "packages/patcher/src/proxy/modelCatalog.ts",
+      "line": 33,
+      "params": [
+        {
+          "name": "model",
+          "ts_type": "CatalogIdentity",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "string",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "catalogDisplayNames",
+      "file": "packages/patcher/src/proxy/modelCatalog.ts",
+      "line": 46,
+      "params": [
+        {
+          "name": "models",
+          "ts_type": "CatalogIdentity[]",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "upstream",
+          "ts_type": "unknown",
+          "optional": true,
+          "rest": false
+        }
+      ],
+      "returns": "Map<string, string>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    },
+    {
+      "name": "mergeCloudCodeCatalog",
+      "file": "packages/patcher/src/proxy/modelCatalog.ts",
+      "line": 170,
+      "params": [
+        {
+          "name": "upstream",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "entries",
+          "ts_type": "CatalogEntry[]",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "Record<string, unknown>",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "mergeOrchestratorModelRoles",
+      "file": "packages/patcher/src/proxy/modelCatalog.ts",
+      "line": 92,
+      "reason": "preserves exact upstream object identity when unchanged"
+    }
+  ]
+}

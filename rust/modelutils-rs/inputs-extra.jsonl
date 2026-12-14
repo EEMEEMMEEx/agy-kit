@@ -1,0 +1,32 @@
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":85000,"compactionReasoningEffort":"low"}]}
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":85000,"compactionReasoningEffort":"xhigh","maxOutputTokens":4096}]}
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":85000,"compactionReasoningEffort":"invalid","maxOutputTokens":4096}]}
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":85000,"maxOutputTokens":8192,"compactionThresholdPercent":80}]}
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":85000,"compactionThresholdPercent":80}]}
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":85000,"maxOutputTokens":8192,"compactionThresholdPercent":90,"compactionReasoningEffort":"none"}]}
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":85000,"maxOutputTokens":4096,"compactionThresholdPercent":80}]}
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":16000,"maxOutputTokens":2048,"compactionThresholdPercent":80}]}
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":59216,"maxOutputTokens":8192,"compactionThresholdPercent":80}]}
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":59215,"maxOutputTokens":8192,"compactionThresholdPercent":80}]}
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":128000,"maxOutputTokens":8192,"compactionThresholdPercent":80}]}
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":85000,"maxOutputTokens":8192,"compactionThresholdPercent":10}]}
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":85000,"maxOutputTokens":8192,"compactionThresholdPercent":9}]}
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":85000,"maxOutputTokens":8192,"compactionThresholdPercent":91}]}
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":85000,"maxOutputTokens":8192,"compactionThresholdPercent":50.5}]}
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":85000,"maxOutputTokens":8192,"compactionThresholdPercent":"80"}]}
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":"85000","maxOutputTokens":8192,"compactionThresholdPercent":80}]}
+{"fn":"nativeCheckpointConfig","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":85000,"maxTokens":8192}]}
+{"fn":"nativeModelExperiments","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":85000,"maxOutputTokens":8192,"compactionThresholdPercent":80}]}
+{"fn":"nativeModelExperiments","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":85000,"compactionReasoningEffort":"low"}]}
+{"fn":"nativeCatalogCapabilities","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":85000,"maxOutputTokens":8192,"compactionThresholdPercent":80}]}
+{"fn":"nativeCatalogCapabilities","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":16000,"maxOutputTokens":2048,"compactionThresholdPercent":80}]}
+{"fn":"nativeCatalogCapabilities","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":59215,"maxOutputTokens":8192,"compactionThresholdPercent":80}]}
+{"fn":"nativeCatalogCapabilities","args":[{"name":"models/ollama/qwen3.8:27b","displayName":"Qwen 3.8 27B","provider":"ollama","externalModelName":"qwen3.8:27b","contextWindow":128000,"maxOutputTokens":8192,"compactionThresholdPercent":80}]}
+{"fn":"detectModelCapabilities","args":[{"name":"deepseek-vl2","provider":"custom"},false]}
+{"fn":"detectModelCapabilities","args":[{"name":"text","provider":"custom","externalModelName":"deepseek-vl2"},true]}
+{"fn":"detectModelCapabilities","args":[{"name":"models/gpt-4o","provider":"google","displayName":" reasoning "}]}
+{"fn":"detectModelCapabilities","args":[{"name":"","provider":"anthropic","supportsVision":false,"supportsThinking":false}]}
+{"fn":"detectModelCapabilities","args":[{"name":"claude-3-7-sonnet","provider":"custom","contextWindow":0,"maxOutputTokens":0}]}
+{"fn":"detectModelCapabilitiesByName","args":["Claude-3.7-Sonnet"]}
+{"fn":"detectModelCapabilitiesByName","args":["opus-4-2026"]}
+{"fn":"detectModelCapabilitiesByName","args":["sonnet-4"]}

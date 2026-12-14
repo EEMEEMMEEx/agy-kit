@@ -1,3 +1,8 @@
+// >>> rust-anything: requestoptions-rs is on. `rust-anything disable ../../../../rust/requestoptions-rs` removes this block.
+const __rustAnything_requestoptions_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_REQUESTOPTIONS !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module') as { createRequire: (p: string) => NodeRequire }; const at = (p.getBuiltinModule('node:path') as { join: (...a: string[]) => string }).join(__dirname, '../../../../rust/requestoptions-rs/index.cjs'); return m.createRequire(at)(at); } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e; } })())(globalThis.process);
+// @ts-expect-error rust-anything CJS/Vitest live binding reassignment
+if (__rustAnything_requestoptions_rs) { isAntigravityCompactionRequest = __rustAnything_requestoptions_rs.isAntigravityCompactionRequest; trimContext = __rustAnything_requestoptions_rs.trimContext; applyRequestOptions = __rustAnything_requestoptions_rs.applyRequestOptions; parseRetryAfter = __rustAnything_requestoptions_rs.parseRetryAfter; }
+// <<< rust-anything: requestoptions-rs
 import type { CustomModel } from '../proxy';
 import type { ApiFormat } from '../providers';
 

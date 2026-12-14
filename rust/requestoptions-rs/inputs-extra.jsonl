@@ -1,0 +1,33 @@
+{"fn":"isAntigravityCompactionRequest","args":[{"contents":[{"role":"user","parts":[{"text":"You have been working on the task described above but have not yet completed it. Write a continuation summary that will allow you (or another instance of yourself) to resume work efficiently in a future context window where the full conversation history will NOT be available. Do not call any tools, simply just provide the summary based on the information available in the current context window. 1. **Task Overview** 2. **Progress** 3. **Key Findings** 4. **Active Context** 5. **Next Steps** 6. **Commitments & Constraints** Wrap your response in <summary></summary> tags."}]}]}]}
+{"fn":"isAntigravityCompactionRequest","args":[{"contents":[{"role":"user","parts":[{"text":"Your main task now is to generate a continuation summary of this session. Another agent will read ONLY this summary to continue the work. 1. Outstanding User Requests 2. User Knowledge 3. Work Accomplished 4. Model Knowledge 5. Files and Code 6. Current Work and Next Steps Do not call any tools. You must respond directly with the summary without calling any tools or attempting further investigation."}]}]}]}
+{"fn":"isAntigravityCompactionRequest","args":[{"contents":[{"role":"user","parts":[{"text":"hi","extra":1}]}]}]}
+{"fn":"isAntigravityCompactionRequest","args":[{"contents":[{"role":"model","parts":[{"text":"hi"}]}]}]}
+{"fn":"isAntigravityCompactionRequest","args":[{"contents":[]}]}
+{"fn":"trimContext","args":[{"contents":[{"role":"user","parts":[{"text":"turn 1 hello world"}]},{"role":"model","parts":[{"text":"reply 1"}]},{"role":"user","parts":[{"text":"turn 2"}]}]},100,10]}
+{"fn":"trimContext","args":[{"contents":[{"role":"user","parts":[{"text":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]},{"role":"model","parts":[{"text":"ok"}]},{"role":"user","parts":[{"text":"hi"}]}]},80,0]}
+{"fn":"trimContext","args":[{"contents":[{"role":"user","parts":[{"inlineData":{"mimeType":"image/png","data":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}]}]},2000,0]}
+{"fn":"trimContext","args":[{"contents":[{"role":"user","parts":[{"functionResponse":{"parts":[{"fileData":{"mimeType":"application/octet-stream","fileUri":"data:image/jpeg;base64,AAAA"}}]}}]}]},2000,0]}
+{"fn":"trimContext","args":[{"contents":[{"role":"user","parts":[{"text":"too big for tiny window"}]}]},5,0]}
+{"fn":"trimContext","args":[{"contents":[{"role":"user","parts":[{"text":"no window"}]}]},0,0]}
+{"fn":"applyRequestOptions","args":[{"messages":[],"temperature":0.7},{"name":"models/gpt-4o","provider":"openai","apiUrl":"https://api.openai.com/v1","maxOutputTokens":4096,"reasoningEffort":"medium","extraBody":{"top_p":0.9}},"openai",true]}
+{"fn":"applyRequestOptions","args":[{"messages":[],"max_completion_tokens":1024},{"name":"models/o3","provider":"openai","apiUrl":"https://api.openai.com/v1","maxOutputTokens":2048},"openai",false,"high"]}
+{"fn":"applyRequestOptions","args":[{"messages":[],"reasoning":{"exclude":true,"effort":"high"},"output_config":{"effort":"low","keep":1}},{"name":"models/or","provider":"openrouter","apiUrl":"https://openrouter.ai/api/v1"},"openai",true,"none"]}
+{"fn":"applyRequestOptions","args":[{"messages":[],"temperature":0.5,"top_p":0.9,"top_k":40},{"name":"models/claude","provider":"anthropic","apiUrl":"https://api.anthropic.com","maxOutputTokens":8192,"thinkingBudget":2048},"anthropic",true]}
+{"fn":"applyRequestOptions","args":[{"messages":[],"temperature":0.5,"top_p":0.9,"top_k":40},{"name":"models/claude","provider":"anthropic","apiUrl":"https://api.anthropic.com","maxOutputTokens":8192},"anthropic",true,"medium"]}
+{"fn":"applyRequestOptions","args":[{"messages":[]},{"name":"models/claude","provider":"anthropic","apiUrl":"https://api.anthropic.com","maxOutputTokens":1024},"anthropic",true,"low"]}
+{"fn":"applyRequestOptions","args":[{"messages":[]},{"name":"models/claude","provider":"anthropic","apiUrl":"https://api.anthropic.com","maxOutputTokens":500,"thinkingBudget":1024},"anthropic",true]}
+{"fn":"applyRequestOptions","args":[{"messages":[]},{"name":"models/claude","provider":"anthropic","apiUrl":"https://api.anthropic.com","thinkingBudget":0},"anthropic",false]}
+{"fn":"applyRequestOptions","args":[{"contents":[],"stream":true},{"name":"models/gemini-3-flash-preview","provider":"google","apiUrl":"https://generativelanguage.googleapis.com","maxOutputTokens":4096,"thinkingBudget":512},"google",true,"minimal"]}
+{"fn":"applyRequestOptions","args":[{"contents":[]},{"name":"models/gemini-3-pro","provider":"google","apiUrl":"https://generativelanguage.googleapis.com"},"google",false,"medium"]}
+{"fn":"applyRequestOptions","args":[{"contents":[]},{"name":"models/gemini-2.5-pro","provider":"google","apiUrl":"https://generativelanguage.googleapis.com"},"google",false,"none"]}
+{"fn":"applyRequestOptions","args":[{"contents":[]},{"name":"models/gw","provider":"google","apiUrl":"https://gw.local","gateway":true},"google",false,"low"]}
+{"fn":"applyRequestOptions","args":[{"messages":[]},{"name":"models/x","provider":"openai","apiUrl":"https://api.openai.com","extraBody":{"model":"hijack"}},"openai",true]}
+{"fn":"parseRetryAfter","args":["5"]}
+{"fn":"parseRetryAfter","args":["1.5"]}
+{"fn":"parseRetryAfter","args":["60"]}
+{"fn":"parseRetryAfter","args":[["2.5","10"]]}
+{"fn":"parseRetryAfter","args":["Tue, 14 Nov 2023 22:13:30 GMT",1700000000000]}
+{"fn":"parseRetryAfter","args":["2023-11-14T22:13:25.000Z"]}
+{"fn":"parseRetryAfter","args":["invalid-date"]}
+{"fn":"parseRetryAfter","args":[""]}
+{"fn":"parseRetryAfter","args":[null]}

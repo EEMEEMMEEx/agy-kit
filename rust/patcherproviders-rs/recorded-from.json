@@ -1,12 +1,12 @@
 {
   "unit": "packages/patcher/src/providers.ts",
   "files": 6,
-  "fingerprint": "1193f3bf195d413e",
+  "fingerprint": "f4417262017085a6",
   "file_sha256": {
     "packages/patcher/dist/providers.js": "6a72512059f6eeb6ec03a53bb2950fd10fc0d537ff645a5029ded241acbe348c",
-    "packages/patcher/dist/shared.js": "58ce2ff8d8c05bf36b3bb11842f9b0d8878a78350ce5a9d177446fb9ea4882eb",
+    "packages/patcher/dist/shared.js": "3aa1241d4130a200a5a0a1b9299e9170be9e3a45c93ad16208fd8495596442a8",
     "packages/patcher/src/providers.ts": "39a1c0769e27660c4fa6082940d7a71cf7707e0b621e02de9b1687f582e03113",
-    "packages/shared/src/generated-version.mjs": "552d4020225f2144c5cd703ee2990a855e456bb633cd5fe77ae754ec94a7c16c",
+    "packages/shared/src/generated-version.mjs": "3f3ac662c209d13cd7c9bc9f6785f5a449165d3ea927a33b6261f53b6d353215",
     "packages/shared/src/providers.mjs": "0bebd2e16c53ece20ff690cadc6c718e6b49ff684b6a0b6be35fd75026580104",
     "packages/shared/src/version.mjs": "24764092c05d0181a0ff220178e841eab276dc1f011604203c63336709a4f820"
   },

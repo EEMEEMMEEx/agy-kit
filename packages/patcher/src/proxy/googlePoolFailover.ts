@@ -1,3 +1,8 @@
+// >>> rust-anything: googlepoolfailover-rs is on. `rust-anything disable ../../../../rust/googlepoolfailover-rs` removes this block.
+const __rustAnything_googlepoolfailover_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_GOOGLEPOOLFAILOVER !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module') as { createRequire: (p: string) => NodeRequire }; const at = (p.getBuiltinModule('node:path') as { join: (...a: string[]) => string }).join(__dirname, '../../../../rust/googlepoolfailover-rs/index.cjs'); return m.createRequire(at)(at); } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e; } })())(globalThis.process);
+// @ts-expect-error rust-anything CJS/Vitest live binding reassignment
+if (__rustAnything_googlepoolfailover_rs) { isGoogleQuotaFailure = __rustAnything_googlepoolfailover_rs.isGoogleQuotaFailure }
+// <<< rust-anything: googlepoolfailover-rs
 import * as http from 'node:http';
 import * as https from 'node:https';
 import type { CustomModel } from '../proxy';

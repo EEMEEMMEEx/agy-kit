@@ -1,6 +1,6 @@
 {
   "name": "@agy-kit/cli",
-  "version": "1.12.20",
+  "version": "1.12.22",
   "private": true,
   "type": "module",
   "bin": {

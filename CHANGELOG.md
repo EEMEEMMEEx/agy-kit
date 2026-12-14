@@ -2,6 +2,24 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.12.22] - 2026-12-14
+
+### Added
+- **Incremental Rust porting via `rust-anything`** (`rust/requestoptions-rs/`, `rust/modelutils-rs/`, `rust/googlepoolfailover-rs/`, `rust/artifactmetadata-rs/`, `packages/patcher/src/proxy/`):
+  - Added a gated napi-rs port of 4 request-option helpers in `requestOptions.ts` (`isAntigravityCompactionRequest`, `trimContext`, `applyRequestOptions`, `parseRetryAfter`; 481/481 matches); kept `appendModelSystemPrompt` in TypeScript because callers assert exact `Object.is` body identity when `systemPrompt` is empty.
+  - Added a gated napi-rs port of all 5 capability helpers in `modelUtils.ts` (`nativeCheckpointConfig`, `nativeModelExperiments`, `nativeCatalogCapabilities`, `detectModelCapabilities`, `detectModelCapabilitiesByName`; 1,055/1,055 matches).
+  - Added a gated napi-rs port of `isGoogleQuotaFailure` in `googlePoolFailover.ts` (421/421 matches); kept `resolveGoogleFailoverPool` (exact model identity) and `attemptGooglePoolFailover` (`IncomingMessage` handles) in TypeScript.
+  - Added a gated napi-rs port of all 3 artifact-metadata helpers in `artifactMetadata.ts` (`collectArtifactContext`, `normalizeArtifactCandidate`, `normalizeArtifactResponse`; 705/705 matches).
+  - Enabled all 4 ports with reversible CJS/ESLint-clean blocks (`RUST_ANYTHING_UNIT_<NAME>=original` or `RUST_ANYTHING_MODE=old` falls back to TypeScript) and refreshed recordings for `modelstore-rs`, `patcherproviders-rs`, `schemavalidator-rs`, and `node-rs` (19/19 gated ports in sync).
+
+## [1.12.21] - 2026-12-14
+
+### Added
+- **Incremental Rust porting via `rust-anything`** (`rust/modelcatalog-rs/`, `packages/patcher/src/proxy/modelCatalog.ts`):
+  - Added a gated napi-rs port of 7 catalog helpers (`legacyModelSlug`, `localModelSlug`, `catalogModelSlug`, `matchesModelSlug`, `fallbackModelDisplayName`, `catalogDisplayNames`, `mergeCloudCodeCatalog`) with 777 recorded cases and 777/777 behavior matches (plus 281 fresh + 50 perturbed held-out fuzz matches).
+  - Kept `mergeOrchestratorModelRoles` in TypeScript because callers assert exact upstream object identity (`payload === upstream`) when unchanged.
+  - Enabled with a reversible CJS/ESLint-clean block; set `RUST_ANYTHING_UNIT_MODELCATALOG=original` (or `RUST_ANYTHING_MODE=old`) to fall back to TypeScript.
+
 ## [1.12.20] - 2026-12-14
 
 ### Added

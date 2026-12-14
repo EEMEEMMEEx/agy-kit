@@ -1,0 +1,421 @@
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},":"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1,"ΣΊΣΥΦΟΣ:"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.5,"  padded  "],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0,"./x/**/*.json"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0,"﻿bom"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2,"ab"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"NaN"},"ns:key.path"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"Hello World"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000,"ns:key.path"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"Infinity"},"trailing."],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-Infinity"},"abc"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[100,"abc😀"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[42,":"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0,"ünïcödé"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0,"Hello World"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000,"{name} has {count} items"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1,"日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"emoji 👍🏽 mix"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[100,"a😀b😀c"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000,"ünïcödé"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0,"a"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"Infinity"},"  padded  ab"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-Infinity"},"./x/**/*.json"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"Infinity"},""],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.5,"emoji 👍🏽 mix"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0,"İstanbulHELLO"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2147483648,"emoji 👍🏽 mix"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[42,"İstanbul"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[10,"trailing."],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2,":"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[10,"hello"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[10,"{name} has {count} items"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-2.5,"{name} has {count} items"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[9007199254740992,"Hello WorldHello World"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000,"ünïcödé{name} has {count} items"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1,"  padded  日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-2.5,"emoji 👍🏽 mix"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[9007199254740992,"a..b😀"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000000,"a:b:c"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2147483648,"a"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[3,"tab\tseparated"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[9007199254740992,"ünïcödé"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000000,"emoji 👍🏽 mixhello world"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0,"straße"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2,""],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1,"😀"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0,"ns:key.path"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[42,"  padded  日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-2.5,"HELLO"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"Infinity"},"İstanbul"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.5,"a..bline1\nline2"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000000,"İstanbul"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"Infinity"},"ab"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-2.5,"a.b.c"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"NaN"},"a😀b😀c"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-Infinity"},"a..b"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-1,"trailing."],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1,"emoji 👍🏽 mix"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"Infinity"},"a..b"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000,"abc"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-1,".leading"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"Infinity"},"hello"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[3,"straße"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},""],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.5,""],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[100,"tab\tseparated"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2147483648,"{name} has {count} items"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[42,"hello"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000000,"a..b"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"😀HELLO"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"NaN"},"hellohello"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"Infinity"},"a:b:c"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"NaN"},".leading"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.5,"{name} has {count} items"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[3,"HELLO"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[3,"ab"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1,"aab"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2147483648,"hello"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1,"abc"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2,"hello"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000,"é"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-2.5,"trailing."],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[3,""],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-Infinity"},"hello"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1,"a:b:c"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-1,"Hello World"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000000,"ns:key.path"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[100,"a"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0,""],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"Infinity"},"HELLO"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"Infinity"},"ünïcödé"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[100,"İstanbul"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.5,"{name} has {count} itemsemoji 👍🏽 mix"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-1,"straße"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[42,"ab"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[42,"﻿bom"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[100,"straße"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[9007199254740992,"é"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0,"  padded  "],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[42,"abkey_name-1"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"NaN"},"{name} has {count} items"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000,"Hello World.leading"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.5,"a😀b😀cHello World"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[9007199254740992,"hello"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[9007199254740992,"日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2147483648,"hello world"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.5,"abcHello World"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.5,"ΣΊΣΥΦΟΣ"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[42,".leading"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000000,"key_name-1"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[3,"trailing."],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0,"a😀b😀c"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-1,"src/a/b.ts"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2147483648,"日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[10,"é"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.5,"hello world"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[9007199254740992,"éemoji 👍🏽 mix"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-1,"a:b:cline1\nline2"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[10,"İstanbula:b:c"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.5,"line1\nline2:"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-1,"hello"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.5,"HELLO"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2,"trailing."],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0,"İstanbulsrc/a/b.ts"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000000,"ünïcödé"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000000,"  padded  "],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[3,".leading"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-1,"./x/**/*.json"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-2.5,".leading"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"hello"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000000,"./x/**/*.json"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.5,"a..b"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[9007199254740992,"  padded  "],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2147483648,"abc"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[42,"aünïcödé"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000000,":"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-1,""],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2,"a..ba😀b😀c"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-Infinity"},"a"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000,"hello"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2,"./x/**/*.json"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-2.5,":"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-Infinity"},"src/a/b.ts"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[100,"emoji 👍🏽 mix"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-Infinity"},"a😀b😀cabc"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[3,"😀"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2,"abkey_name-1"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1,"{name} has {count} items"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000,"  padded  {name} has {count} items"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0,"ab"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000,"trailing."],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"NaN"},"  padded  "],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000,".leading"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-2.5,"a..b"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[10,"﻿bom"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[42,"ΣΊΣΥΦΟΣ"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000,"  padded  "],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.5,"ünïcödé"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-1,"😀"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[10,"a..b"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-2.5,"  padded  "],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"Infinity"},"hello world"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000000,"日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"Infinity"},"a"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2,"İstanbul"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000,"emoji 👍🏽 mix"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-2.5,"日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"Infinity"},"Hello World"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-2.5,"ns:key.patha😀b😀c"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[100,"日本語のテキストa😀b😀c"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2147483648,"  padded  "],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0,"src/a/b.ts"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[100,"ns:key.path"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[9007199254740992,"a😀b😀c日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-2.5,"﻿bom"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-Infinity"},"abΣΊΣΥΦΟΣ"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"Infinity"},":ns:key.path"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-2.5,"hello"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000,"a😀b😀c"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[42,"./x/**/*.json"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000,"HELLO﻿bom"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0,"é"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"ünïcödé"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1,"hello world"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-Infinity"},"a:b:c"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1,"éİstanbul"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2,"Hello Worldtrailing."],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.5,".leading"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.5,"a😀b😀c"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[10,"hello world"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"a:b:c"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[10,"日本語のテキスト"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[2147483648,"ns:key.pathab"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[3,"﻿bomabc"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[100,"abc"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000000,"./x/**/*.jsonabc"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-Infinity"},"hello world"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000000,"astraße"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1000000,"hello"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"tab\tseparated"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[-7.5,":"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.1,":"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[0.30000000000000004,":"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1e+21,":"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1e-7,":"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[5e-324,":"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[1.7976931348623157e+308,":"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[9007199254740992,":"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"héllo wörld"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"👍🏽 thumbs"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"日本語"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"é"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"İstanbul"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"straße"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"ılık ırmak"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"👨‍👩‍👧 family"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"a b"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"ΣΊΣΥΦΟΣ"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"a😀b"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"﻿bom"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"a²b x½ y①"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"aⅠb Ⅻ"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"a𐐀b 𝐀bc"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"कि ٣٤"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"Iı İi"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"K K k"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"ſ s S"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"x‍y 👨‍👩‍👧"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"a b c　d"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"١٢٣ ٤٥"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"𝟘𝟙 ²³"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"snake_case foo-bar o'neil"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"ǅungla Ǆ"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"one\r\ntwo threefour"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"café café"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[{"$num":"-0"},"ΣΑΣ σας ς"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[429,"unavailable"],"ok":true,"post":true,"from":{"source":"inputs","line":1,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"RESOURCE_EXHAUSTED\"}}"],"ok":true,"post":true,"from":{"source":"inputs","line":2,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"status\":\"RESOURCE_EXHAUSTED\"}}"],"ok":true,"post":true,"from":{"source":"inputs","line":3,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"message\":\"Prompt contains: quota exceeded\"}}"],"ok":false,"post":true,"from":{"source":"inputs","line":4,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"INVALID_ARGUMENT\"},\"request\":{\"prompt\":\"quota exceeded\"}}"],"ok":false,"post":true,"from":{"source":"inputs","line":5,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"message\":\"Permission denied to inspect quota\"}}"],"ok":false,"post":true,"from":{"source":"inputs","line":6,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"RATE_LIMIT_EXCEEDED\"}]}}"],"ok":true,"post":true,"from":{"source":"inputs","line":7,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"QUOTA_EXCEEDED\"}]}}"],"ok":true,"post":true,"from":{"source":"inputs","line":8,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"QUOTA_EXHAUSTED\"}]}}"],"ok":true,"post":true,"from":{"source":"inputs","line":9,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"DAILY_LIMIT_EXCEEDED\"}]}}"],"ok":true,"post":true,"from":{"source":"inputs","line":10,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"WEEKLY_LIMIT_EXCEEDED\"}]}}"],"ok":true,"post":true,"from":{"source":"inputs","line":11,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"OTHER\"}]}}"],"ok":false,"post":true,"from":{"source":"inputs","line":12,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[200,"{\"error\":{\"status\":\"RESOURCE_EXHAUSTED\"}}"],"ok":false,"post":true,"from":{"source":"inputs","line":13,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[401,"{\"error\":{\"status\":\"RESOURCE_EXHAUSTED\"}}"],"ok":false,"post":true,"from":{"source":"inputs","line":14,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[400,"not json"],"ok":false,"post":true,"from":{"source":"inputs","line":15,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":123}]}}"],"ok":false,"post":true,"from":{"source":"inputs","line":16,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":null}"],"ok":false,"post":true,"from":{"source":"inputs","line":17,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[400,"null"],"ok":false,"post":true,"from":{"source":"inputs","line":18,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[400,"[]"],"ok":false,"post":true,"from":{"source":"inputs","line":19,"file":"rust/googlepoolfailover-rs/inputs-extra.jsonl"}}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"héllo wörld\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"status\":\"héllo wörld\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"message\":\"héllo wörld\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"héllo wörld\"},\"request\":{\"prompt\":\"quota exceeded\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"message\":\"héllo wörld\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"reason\":\"RATE_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"reason\":\"QUOTA_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"reason\":\"QUOTA_EXHAUSTED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"reason\":\"DAILY_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"reason\":\"WEEKLY_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"reason\":\"OTHER\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[200,"{\"error\":{\"status\":\"héllo wörld\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[401,"{\"error\":{\"status\":\"héllo wörld\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"héllo wörld\",\"reason\":123}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":true}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"👍🏽 thumbs\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"status\":\"👍🏽 thumbs\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"message\":\"👍🏽 thumbs\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"INVALID_ARGUMENT\"},\"request\":{\"prompt\":\"héllo wörld\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"message\":\"👍🏽 thumbs\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"héllo wörld\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"héllo wörld\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[200,"{\"error\":{\"status\":\"👍🏽 thumbs\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[401,"{\"error\":{\"status\":\"👍🏽 thumbs\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":-7}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":0}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"日本語\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"status\":\"日本語\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"message\":\"日本語\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"👍🏽 thumbs\"},\"request\":{\"prompt\":\"quota exceeded\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"message\":\"日本語\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"👍🏽 thumbs\",\"reason\":\"RATE_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"👍🏽 thumbs\",\"reason\":\"QUOTA_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"👍🏽 thumbs\",\"reason\":\"QUOTA_EXHAUSTED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"👍🏽 thumbs\",\"reason\":\"DAILY_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"👍🏽 thumbs\",\"reason\":\"WEEKLY_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"👍🏽 thumbs\",\"reason\":\"OTHER\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[200,"{\"error\":{\"status\":\"日本語\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[401,"{\"error\":{\"status\":\"日本語\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"👍🏽 thumbs\",\"reason\":123}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":\"x\"}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"status\":\"\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"message\":\"\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"INVALID_ARGUMENT\"},\"request\":{\"prompt\":\"👍🏽 thumbs\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"message\":\"\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"👍🏽 thumbs\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"👍🏽 thumbs\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[200,"{\"error\":{\"status\":\"\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[401,"{\"error\":{\"status\":\"\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":-1}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":[]}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"é\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"status\":\"é\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"message\":\"é\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"日本語\"},\"request\":{\"prompt\":\"quota exceeded\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"message\":\"é\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"日本語\",\"reason\":\"RATE_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"日本語\",\"reason\":\"QUOTA_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"日本語\",\"reason\":\"QUOTA_EXHAUSTED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"日本語\",\"reason\":\"DAILY_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"日本語\",\"reason\":\"WEEKLY_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"日本語\",\"reason\":\"OTHER\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[200,"{\"error\":{\"status\":\"é\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[401,"{\"error\":{\"status\":\"é\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"日本語\",\"reason\":123}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"İstanbul\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"status\":\"İstanbul\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"message\":\"İstanbul\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"INVALID_ARGUMENT\"},\"request\":{\"prompt\":\"日本語\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"message\":\"İstanbul\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"日本語\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"日本語\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[200,"{\"error\":{\"status\":\"İstanbul\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[401,"{\"error\":{\"status\":\"İstanbul\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":0}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"a\":\"b\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"straße\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"status\":\"straße\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"message\":\"straße\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"\"},\"request\":{\"prompt\":\"quota exceeded\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"message\":\"straße\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"\",\"reason\":\"RATE_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"\",\"reason\":\"QUOTA_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"\",\"reason\":\"QUOTA_EXHAUSTED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"\",\"reason\":\"DAILY_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"\",\"reason\":\"WEEKLY_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"\",\"reason\":\"OTHER\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[200,"{\"error\":{\"status\":\"straße\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[401,"{\"error\":{\"status\":\"straße\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"\",\"reason\":123}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"a\":{\"b\":\"c\"}}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"ılık ırmak\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"status\":\"ılık ırmak\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"message\":\"ılık ırmak\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"INVALID_ARGUMENT\"},\"request\":{\"prompt\":\"\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"message\":\"ılık ırmak\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[200,"{\"error\":{\"status\":\"ılık ırmak\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[401,"{\"error\":{\"status\":\"ılık ırmak\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":2147483648}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":[\"a\",1]}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"👨‍👩‍👧 family\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"status\":\"👨‍👩‍👧 family\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"message\":\"👨‍👩‍👧 family\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"é\"},\"request\":{\"prompt\":\"quota exceeded\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"message\":\"👨‍👩‍👧 family\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"é\",\"reason\":\"RATE_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"é\",\"reason\":\"QUOTA_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"é\",\"reason\":\"QUOTA_EXHAUSTED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"é\",\"reason\":\"DAILY_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"é\",\"reason\":\"WEEKLY_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"é\",\"reason\":\"OTHER\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[200,"{\"error\":{\"status\":\"👨‍👩‍👧 family\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[401,"{\"error\":{\"status\":\"👨‍👩‍👧 family\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"é\",\"reason\":123}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"a b\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"status\":\"a b\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"message\":\"a b\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"INVALID_ARGUMENT\"},\"request\":{\"prompt\":\"é\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"message\":\"a b\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"é\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"é\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[200,"{\"error\":{\"status\":\"a b\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[401,"{\"error\":{\"status\":\"a b\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":-2147483649}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"ΣΊΣΥΦΟΣ\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"status\":\"ΣΊΣΥΦΟΣ\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"message\":\"ΣΊΣΥΦΟΣ\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"İstanbul\"},\"request\":{\"prompt\":\"quota exceeded\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"message\":\"ΣΊΣΥΦΟΣ\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"İstanbul\",\"reason\":\"RATE_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"İstanbul\",\"reason\":\"QUOTA_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"İstanbul\",\"reason\":\"QUOTA_EXHAUSTED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"İstanbul\",\"reason\":\"DAILY_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"İstanbul\",\"reason\":\"WEEKLY_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"İstanbul\",\"reason\":\"OTHER\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[200,"{\"error\":{\"status\":\"ΣΊΣΥΦΟΣ\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[401,"{\"error\":{\"status\":\"ΣΊΣΥΦΟΣ\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"İstanbul\",\"reason\":123}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"a😀b\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"status\":\"a😀b\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"message\":\"a😀b\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"INVALID_ARGUMENT\"},\"request\":{\"prompt\":\"İstanbul\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"message\":\"a😀b\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"İstanbul\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":\"İstanbul\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[200,"{\"error\":{\"status\":\"a😀b\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[401,"{\"error\":{\"status\":\"a😀b\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.ErrorInfo\",\"reason\":9007199254740993}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"﻿bom\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"status\":\"﻿bom\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"message\":\"﻿bom\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"status\":\"straße\"},\"request\":{\"prompt\":\"quota exceeded\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"message\":\"﻿bom\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"straße\",\"reason\":\"RATE_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"straße\",\"reason\":\"QUOTA_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"straße\",\"reason\":\"QUOTA_EXHAUSTED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"straße\",\"reason\":\"DAILY_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"straße\",\"reason\":\"WEEKLY_LIMIT_EXCEEDED\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[400,"{\"error\":{\"details\":[{\"@type\":\"straße\",\"reason\":\"OTHER\"}]}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[200,"{\"error\":{\"status\":\"﻿bom\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[401,"{\"error\":{\"status\":\"﻿bom\"}}"],"ok":false,"post":true}
+{"fn":"isGoogleQuotaFailure","args":[403,"{\"error\":{\"details\":[{\"@type\":\"straße\",\"reason\":123}]}}"],"ok":false,"post":true}
