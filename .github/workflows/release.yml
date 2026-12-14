@@ -25,6 +25,9 @@ jobs:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
             tag: linux-x64-gnu
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            tag: linux-arm64-gnu
           - os: macos-latest
             target: aarch64-apple-darwin
             tag: darwin-arm64
@@ -34,6 +37,9 @@ jobs:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             tag: win32-x64-msvc
+          - os: windows-11-arm
+            target: aarch64-pc-windows-msvc
+            tag: win32-arm64-msvc
     runs-on: ${{ matrix.os }}
     env:
       GIT_DEFAULT_HASH: sha256
@@ -110,6 +116,21 @@ jobs:
       - name: Package release archives and SHA-256 checksums
         run: |
           node scripts/release.mjs --package --require-prebuilds
+          node -e "
+            const fs = require('node:fs');
+            const m = JSON.parse(fs.readFileSync('dist/release/release-manifest.json', 'utf8'));
+            const expectedCrates = ['fs-resilience-rs','model-store-rs','modelstore-rs','node-rs','node-runtime-rs','patcherproviders-rs','schemavalidator-rs','utils-rs'];
+            const expectedTags = ['linux-x64-gnu','linux-arm64-gnu','darwin-arm64','darwin-x64','win32-x64-msvc','win32-arm64-msvc'];
+            const bins = new Set(m.nativePrebuilds?.binaries || []);
+            for (const crate of expectedCrates) {
+              const lib = crate.replace(/-/g, '_');
+              for (const tag of expectedTags) {
+                const key = crate + '/' + lib + '.' + tag + '.node';
+                if (!bins.has(key)) throw new Error('Missing expected release prebuild: ' + key);
+              }
+            }
+            console.log('Verified all ' + bins.size + ' prebuilt binaries across ' + expectedCrates.length + ' crates and ' + expectedTags.length + ' platforms');
+          "
           (cd dist/release && sha256sum -c SHA256SUMS.txt)
       - name: Publish GitHub Release
         env:

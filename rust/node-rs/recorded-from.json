@@ -1,10 +1,10 @@
 {
   "unit": "packages/shared/src/node/",
   "files": 11,
-  "fingerprint": "c91a85531e95f2f0",
+  "fingerprint": "7ec2232b3f881e5f",
   "file_sha256": {
     "packages/shared/src/fs-resilience.mjs": "a7750185269d4273283f58bd6426ad7c587887fa66a5b67db68c1becfe050961",
-    "packages/shared/src/generated-version.mjs": "84fb079d29813ebdf275c16c817ec5a90368d81175e6be8c24e2e46b410a054f",
+    "packages/shared/src/generated-version.mjs": "ae9bd8efa87756fa0e4c2f32908d24f8f5c43271d6884174a32a63914d37cc05",
     "packages/shared/src/model-store.mjs": "df75628adf3bdf865b8c8d6a68ac2d8503acb4215f21f1393cfbb4199129f008",
     "packages/shared/src/node/config-sync.mjs": "85607b23212831c9c4b7dc5abdf67caf6b810524d94595b5768b1b8d13e7174a",
     "packages/shared/src/node/fs.mjs": "4249d211de39085645ec447e9a92e314ac4507dee95f6e1646dec9f774d6bf3d",

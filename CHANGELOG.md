@@ -2,6 +2,17 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.13.1] - 2026-12-14
+
+### Fixed
+- **Vendored `neutral` bundle Rust bridge paths** (`scripts/vendor-shared.mjs`, `packages/cli/tests/release.test.mjs`):
+  - Rewrote relative `rust/` loader paths by output depth for both `node` and `neutral` bundles so `packages/plugin/lib/_shared/pure.mjs` resolves `../../../../rust/model-store-rs/index.cjs` at the repository root instead of `packages/rust/...`.
+  - Added a regression test verifying path resolution and Node ESM loading under `RUST_ANYTHING_MODE=new`.
+
+### Added
+- **ARM64 Linux & Windows prebuilt native binaries** (`.github/workflows/release.yml`):
+  - Expanded the `build-rust-prebuilds` Release CI matrix to 6 native targets by adding `linux-arm64-gnu` (`ubuntu-24.04-arm`) and `win32-arm64-msvc` (`windows-11-arm`), and asserted all 48 prebuilt `.node` binaries (`8 crates × 6 platforms`) in `release-manifest.json` before publishing.
+
 ## [1.13.0] - 2026-12-14
 
 ### Added

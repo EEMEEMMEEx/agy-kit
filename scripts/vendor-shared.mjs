@@ -66,17 +66,15 @@ async function bundle(entry, outfile, platform, format) {
     logLevel: 'warning',
   });
 
-  if (platform === 'node') {
-    const depth = relative(root, dirname(outfile)).split(/[\\/]+/).filter(Boolean).length;
-    const ups = '../'.repeat(depth);
-    const text = readFileSync(outfile, 'utf8');
-    let fixed = text.replace(/(?:\.\.\/)+rust\/([a-z0-9-]+-rs\/index\.cjs|load-native\.cjs)/g, `${ups}rust/$1`);
-    if (format === 'cjs') {
-      fixed = fixed.replace(/\bimport_meta\d*\.dirname\b/g, '__dirname');
-    }
-    if (fixed !== text) {
-      writeFileSync(outfile, fixed, 'utf8');
-    }
+  const depth = relative(root, dirname(outfile)).split(/[\\/]+/).filter(Boolean).length;
+  const ups = '../'.repeat(depth);
+  const text = readFileSync(outfile, 'utf8');
+  let fixed = text.replace(/(?:\.\.\/)+rust\/([a-z0-9-]+-rs\/index\.cjs|load-native\.cjs)/g, `${ups}rust/$1`);
+  if (format === 'cjs') {
+    fixed = fixed.replace(/\bimport_meta\d*\.dirname\b/g, '__dirname');
+  }
+  if (fixed !== text) {
+    writeFileSync(outfile, fixed, 'utf8');
   }
 }
 

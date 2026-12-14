@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
 import {
   buildReleaseManifest,
   checkVersionSync,
@@ -100,6 +101,45 @@ test('rust/load-native.cjs resolves platform candidates and throws MODULE_NOT_FO
     () => loadNative(os.tmpdir(), 'nonexistent_test_crate_rs'),
     (err) => err && err.code === 'MODULE_NOT_FOUND',
   );
+});
+
+test('plugin shared bundle resolves rust bridge paths from the repository root', async () => {
+  const rootDir = getRootDir();
+  const purePath = path.join(rootDir, 'packages', 'plugin', 'lib', '_shared', 'pure.mjs');
+  if (!fs.existsSync(purePath)) {
+    execFileSync(process.execPath, [path.join(rootDir, 'scripts', 'vendor-shared.mjs')], {
+      cwd: rootDir,
+      stdio: 'pipe',
+    });
+  }
+  const pureText = fs.readFileSync(purePath, 'utf8');
+  const bridgeMatch = pureText.match(/((?:\.\.\/)+rust\/model-store-rs\/index\.cjs)/);
+
+  assert.ok(bridgeMatch, 'plugin shared bundle must contain the model-store Rust bridge path');
+  assert.equal(bridgeMatch[1], '../../../../rust/model-store-rs/index.cjs');
+  const resolvedBridge = path.resolve(path.dirname(purePath), bridgeMatch[1]);
+  assert.equal(resolvedBridge, path.join(rootDir, 'rust', 'model-store-rs', 'index.cjs'));
+  assert.equal(fs.existsSync(resolvedBridge), true);
+
+  const { createRequire } = await import('node:module');
+  const req = createRequire(import.meta.url);
+  const loadNative = req(path.join(rootDir, 'rust', 'load-native.cjs'));
+  const crateDir = path.dirname(resolvedBridge);
+  const hasLocalNative = loadNative
+    .getPlatformCandidates('model_store_rs')
+    .some((candidate) => fs.existsSync(path.join(crateDir, candidate)));
+
+  const previousMode = process.env.RUST_ANYTHING_MODE;
+  if (hasLocalNative) {
+    process.env.RUST_ANYTHING_MODE = 'new';
+  }
+  try {
+    const mod = await import(`${pathToFileURL(purePath).href}?release-test`);
+    assert.equal(typeof mod.redactModelRecord, 'function');
+  } finally {
+    if (previousMode === undefined) delete process.env.RUST_ANYTHING_MODE;
+    else process.env.RUST_ANYTHING_MODE = previousMode;
+  }
 });
 
 test('one-liner installers pass syntax checks and enforce SHA-256 verification', () => {
