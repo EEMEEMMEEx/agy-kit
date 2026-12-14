@@ -2,6 +2,14 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.13.4] - 2026-12-14
+
+### Fixed
+- **Dual CJS/ESM shared runtime loading in patcher source modules** (`packages/patcher/src/sharedLoader.ts`, `providers.ts`, `modelStore.ts`, `schemaValidator.ts`, `sharedTokens.ts`, `packages/patcher/scripts/deploy.mjs`):
+  - Replaced bare `require('./shared')` / `require('@agy-kit/shared/...')` calls with `loadSharedRuntime`, which uses `createRequire` in ES module scope and `require` in compiled CommonJS output so `src/*.ts` loads cleanly in native Node ESM (including `rust-anything record` without `--module`) as well as deployed Electron CJS bundles.
+  - Added `sharedLoader.js` to `REQUIRED_BUILD_FILES` in `packages/patcher/scripts/deploy.mjs` and added CJS/ESM runtime loading regression tests in `packages/patcher/src/__tests__/utils.test.ts`.
+  - Cleared stale `rust-anything` status across `modelstore-rs`, `patcherproviders-rs`, and `schemavalidator-rs`.
+
 ## [1.13.3] - 2026-12-14
 
 ### Security

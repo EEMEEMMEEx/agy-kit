@@ -9,7 +9,7 @@
     {
       "name": "normalizeModelConfig",
       "file": "packages/patcher/src/modelStore.ts",
-      "line": 75,
+      "line": 69,
       "params": [
         {
           "name": "payload",
@@ -27,7 +27,7 @@
     {
       "name": "readModelConfig",
       "file": "packages/patcher/src/modelStore.ts",
-      "line": 130,
+      "line": 124,
       "params": [
         {
           "name": "filename",
@@ -45,7 +45,7 @@
     {
       "name": "isMaskedSecret",
       "file": "packages/patcher/src/modelStore.ts",
-      "line": 144,
+      "line": 138,
       "params": [
         {
           "name": "value",
@@ -63,7 +63,7 @@
     {
       "name": "redactModel",
       "file": "packages/patcher/src/modelStore.ts",
-      "line": 156,
+      "line": 150,
       "params": [
         {
           "name": "model",
@@ -84,19 +84,19 @@
     {
       "name": "ModelStore",
       "file": "packages/patcher/src/modelStore.ts",
-      "line": 163,
+      "line": 157,
       "reason": "class: public parameter properties"
     },
     {
       "name": "writeJsonAtomic",
       "file": "packages/patcher/src/modelStore.ts",
-      "line": 139,
+      "line": 133,
       "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
     },
     {
       "name": "decodeSecret",
       "file": "packages/patcher/src/modelStore.ts",
-      "line": 148,
+      "line": 142,
       "reason": "uses `SecretCodec`, which has function members"
     }
   ],

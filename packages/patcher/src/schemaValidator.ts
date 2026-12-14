@@ -17,6 +17,7 @@ if (__rustAnything_schemavalidator_rs) { validateCustomModel = __rustAnything_sc
  */
 
 import { PROVIDERS, workersAiAccountPath } from './providers';
+import { loadSharedRuntime } from './sharedLoader';
 
 interface SharedSchemaRuntime {
   validateHttpUrl: (
@@ -27,17 +28,10 @@ interface SharedSchemaRuntime {
 }
 
 function loadSharedSchema(): SharedSchemaRuntime {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-    const shared = require('./shared') as Partial<SharedSchemaRuntime>;
-    if (typeof shared?.validateHttpUrl === 'function' && typeof shared?.hasUnsafeKey === 'function') {
-      return shared as SharedSchemaRuntime;
-    }
-  } catch {
-    // Fallback when running tests directly from src/ without dist/shared.js adjacent.
-  }
-  // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-  return require('@agy-kit/shared/schema') as SharedSchemaRuntime;
+  return loadSharedRuntime<SharedSchemaRuntime>(
+    (shared) => typeof shared.validateHttpUrl === 'function' && typeof shared.hasUnsafeKey === 'function',
+    (req) => req('@agy-kit/shared/schema') as SharedSchemaRuntime,
+  );
 }
 
 const sharedSchema = loadSharedSchema();

@@ -1,24 +1,19 @@
 {
   "unit": "packages/patcher/src/modelStore.ts",
-  "files": 16,
-  "fingerprint": "42b6eecc8a3a4bb3",
+  "files": 11,
+  "fingerprint": "86798687841b47d2",
   "file_sha256": {
-    "packages/patcher/dist/modelStore.js": "487e56f7f8cac8efede9c9292cd796ce9435b5f08cf274c64c14e776e1616a84",
-    "packages/patcher/dist/providers.js": "69448793b1e589d3d1ff2bef2a28d2f308829d8d2113033d04a980fb403a5b2c",
-    "packages/patcher/dist/proxy/modelUtils.js": "1f7dedeafe9bb618e4efdefccbb85f4dff85896d0629a449002fe4b10d492471",
-    "packages/patcher/dist/schemaValidator.js": "cdbb79635146fe503adcdc4cda50f9c7a3f731939f5dbdd867bb3eca8088ad22",
-    "packages/patcher/dist/shared.js": "5b3309cf2025dd1ffe2f8167cc7930f7d3966afa83503f8a311ec754976db5b2",
-    "packages/patcher/src/modelStore.ts": "388b15303424e663ac1d236850f116387abd4cf97f18f35efca05ec2af63db5a",
-    "packages/patcher/src/providers.ts": "39a1c0769e27660c4fa6082940d7a71cf7707e0b621e02de9b1687f582e03113",
+    "packages/patcher/src/modelStore.ts": "daa946348e04c2c9cb03c21c6c3779479a8c8544a36736d82f4b052d3dfd7bd4",
+    "packages/patcher/src/providers.ts": "3550a0fe44f8e1e71bd540a20ab79f0da9885d71e4ca190f88c9ce227df89a61",
     "packages/patcher/src/proxy/modelUtils.ts": "55d91032a5c630cfc46dfada94c54e670fd3db475c50bb9687de4aa4c5caf398",
-    "packages/patcher/src/schemaValidator.ts": "3a79dba7e86811c80d31777c4dba963ad8d7df03478d9e8e78933f22f77a3323",
-    "packages/shared/src/fs-resilience.mjs": "a7750185269d4273283f58bd6426ad7c587887fa66a5b67db68c1becfe050961",
-    "packages/shared/src/generated-version.mjs": "6b570ec61bdda6041d3168aee254b5eb2eab13e4c6a92d6dc3250310f441be0c",
-    "packages/shared/src/model-store.mjs": "df75628adf3bdf865b8c8d6a68ac2d8503acb4215f21f1393cfbb4199129f008",
-    "packages/shared/src/node/fs.mjs": "4249d211de39085645ec447e9a92e314ac4507dee95f6e1646dec9f774d6bf3d",
-    "packages/shared/src/providers.mjs": "0bebd2e16c53ece20ff690cadc6c718e6b49ff684b6a0b6be35fd75026580104",
-    "packages/shared/src/schema.mjs": "ed2a0821946af185fae5830f39bd03b01eab45a8d8703ed9bae96028b1fa35e0",
-    "packages/shared/src/version.mjs": "24764092c05d0181a0ff220178e841eab276dc1f011604203c63336709a4f820"
+    "packages/patcher/src/schemaValidator.ts": "8b997102972dcdfab34e4f89b46f61a28fa7c03583316d059678dc5bede31fa0",
+    "packages/patcher/src/sharedLoader.ts": "0f92406387e89b330f118dc26f2f177c386143fc644b6096f120e913b95a921d",
+    "packages/shared/dist/cjs/model-store.cjs": "529561de054dd6c6969b50412a23ce23dd3c3f6853edd0c49b5b217f8446c313",
+    "packages/shared/dist/cjs/node/fs.cjs": "68b5bfe00a2d24a3487ff9118932805253799d999dc500fbbee26afd937fb852",
+    "packages/shared/dist/cjs/providers.cjs": "39b21e1ad1e3e414b4a81558be6debb3de4f86758ba20ed4ecb7091c13303802",
+    "packages/shared/dist/cjs/schema.cjs": "49aa06e38ca0ebd8cf33d46c13d407b824a0781d93732bf89c1024ed7abeb56a",
+    "packages/shared/dist/cjs/version.cjs": "9c9c2882d57cf281ea1817ee893fec6879ba128e37110d31a8312839463ec448",
+    "rust/load-native.cjs": "7a50e1baceda3ad800c095e530264a04aef2e36dc1f964d5aeb914c605650833"
   },
   "closure": 2,
   "loosened": {
@@ -39,14 +34,74 @@
   "cases": 339,
   "cases_hash": "f9f5221abfefab07",
   "coverage": {
-    "lines": 1756,
-    "reached": 760,
+    "lines": 2402,
+    "reached": 1054,
     "files": [
       {
-        "file": "packages/patcher/dist/shared.js",
-        "lines": 1756,
-        "reached": 760,
-        "missed": "125, 131, 136-151, 158-164, 167-170, 174-269, 277-283, 286-288, 290-381, 388-394, 397-399, 402-441, 553-607, 625-630, 640-652, 1033-1073, 1078-1230, 1235-1241, 1244-1246, 1273-1302, 1339-1431, 1444-1555, 1560-1566, 1569-1699, 1702-1769"
+        "file": "packages/patcher/src/modelStore.ts",
+        "lines": 327,
+        "reached": 138,
+        "missed": "30-35, 139-141, 148-153, 164, 166-180, 183-272, 274-295, 297-304, 306-321, 323-344"
+      },
+      {
+        "file": "packages/patcher/src/providers.ts",
+        "lines": 94,
+        "reached": 56,
+        "missed": "48-49, 59-60, 64-71, 75-82, 86-99, 103-106"
+      },
+      {
+        "file": "packages/patcher/src/proxy/modelUtils.ts",
+        "lines": 148,
+        "reached": 70,
+        "missed": "48-76, 80-84, 94-102, 122-124, 126-133, 135-138, 140, 142-143, 145-153, 155-156, 162-167"
+      },
+      {
+        "file": "packages/patcher/src/schemaValidator.ts",
+        "lines": 361,
+        "reached": 84,
+        "missed": "49-67, 73-90, 96-104, 121-124, 126-131, 133-137, 139-143, 145-169, 171-183, 185-293, 295-296, 302-303, 309-319, 325-342, 348-356, 362-383"
+      },
+      {
+        "file": "packages/patcher/src/sharedLoader.ts",
+        "lines": 52,
+        "reached": 49,
+        "missed": "27-28, 31"
+      },
+      {
+        "file": "packages/shared/dist/cjs/model-store.cjs",
+        "lines": 324,
+        "reached": 79,
+        "missed": "40-111, 121-122, 154-312, 315-326"
+      },
+      {
+        "file": "packages/shared/dist/cjs/node/fs.cjs",
+        "lines": 302,
+        "reached": 59,
+        "missed": "51-52, 59-111, 114-296, 299-303"
+      },
+      {
+        "file": "packages/shared/dist/cjs/providers.cjs",
+        "lines": 482,
+        "reached": 420,
+        "missed": "39-51, 432-472, 475-482"
+      },
+      {
+        "file": "packages/shared/dist/cjs/schema.cjs",
+        "lines": 196,
+        "reached": 35,
+        "missed": "34-186, 189-196"
+      },
+      {
+        "file": "packages/shared/dist/cjs/version.cjs",
+        "lines": 38,
+        "reached": 35,
+        "missed": "37-39"
+      },
+      {
+        "file": "rust/load-native.cjs",
+        "lines": 78,
+        "reached": 29,
+        "missed": "6-35, 43-47, 64-73, 75-78"
       }
     ]
   },
@@ -56,11 +111,17 @@
   "explored": [],
   "sources": true,
   "ran": [
-    "packages/patcher/dist/modelStore.js",
-    "packages/patcher/dist/providers.js",
-    "packages/patcher/dist/proxy/modelUtils.js",
-    "packages/patcher/dist/schemaValidator.js",
-    "packages/patcher/dist/shared.js"
+    "packages/patcher/src/modelStore.ts",
+    "packages/patcher/src/providers.ts",
+    "packages/patcher/src/proxy/modelUtils.ts",
+    "packages/patcher/src/schemaValidator.ts",
+    "packages/patcher/src/sharedLoader.ts",
+    "packages/shared/dist/cjs/model-store.cjs",
+    "packages/shared/dist/cjs/node/fs.cjs",
+    "packages/shared/dist/cjs/providers.cjs",
+    "packages/shared/dist/cjs/schema.cjs",
+    "packages/shared/dist/cjs/version.cjs",
+    "rust/load-native.cjs"
   ],
   "runtime": {
     "program": "node",
@@ -76,8 +137,6 @@
     "args": [
       "record",
       "rust/modelstore-rs",
-      "--module",
-      "packages/patcher/dist/modelStore.js",
       "--count",
       "100",
       "--inputs",

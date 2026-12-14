@@ -7,6 +7,7 @@ if (__rustAnything_modelstore_rs) { isMaskedSecret = __rustAnything_modelstore_r
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { validateCustomModel } from './schemaValidator';
+import { loadSharedRuntime } from './sharedLoader';
 
 type SharedModelStoreModule = {
   MASK_PLACEHOLDER: string;
@@ -25,27 +26,20 @@ type SharedModelStoreModule = {
 };
 
 function loadSharedModelStore(): SharedModelStoreModule {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-    const shared = require('./shared') as Partial<SharedModelStoreModule>;
-    if (
+  return loadSharedRuntime<SharedModelStoreModule>(
+    (shared) =>
       typeof shared.MASK_PLACEHOLDER === 'string' &&
       typeof shared.isMaskedSecret === 'function' &&
       typeof shared.redactModelRecord === 'function' &&
       typeof shared.toPatcherModelEntry === 'function' &&
       typeof shared.fromPatcherModelEntry === 'function' &&
-      typeof shared.atomicWriteFileSync === 'function'
-    ) {
-      return shared as SharedModelStoreModule;
-    }
-  } catch {
-    // Fallback to workspace package below
-  }
-  // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-  const pure = require('@agy-kit/shared/model-store');
-  // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-  const nodeFs = require('@agy-kit/shared/node/fs');
-  return { ...pure, ...nodeFs } as SharedModelStoreModule;
+      typeof shared.atomicWriteFileSync === 'function',
+    (req) => {
+      const pure = req('@agy-kit/shared/model-store') as SharedModelStoreModule;
+      const nodeFs = req('@agy-kit/shared/node/fs') as SharedModelStoreModule;
+      return { ...pure, ...nodeFs };
+    },
+  );
 }
 
 const sharedModelStore = loadSharedModelStore();

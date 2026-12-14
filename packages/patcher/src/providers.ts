@@ -3,6 +3,8 @@ const __rustAnything_patcherproviders_rs = ((p) => p && p.env.RUST_ANYTHING_MODE
 // @ts-expect-error rust-anything CJS/Vitest live binding reassignment
 if (__rustAnything_patcherproviders_rs) { isOpencodeEndpoint = __rustAnything_patcherproviders_rs.isOpencodeEndpoint; }
 // <<< rust-anything: patcherproviders-rs
+import { loadSharedRuntime } from './sharedLoader';
+
 /** Shared provider presets derived from @agy-kit/shared/providers. */
 export type ApiFormat = 'openai' | 'anthropic' | 'google';
 export interface ProviderPreset {
@@ -19,21 +21,17 @@ interface SharedProvidersRuntime {
 }
 
 function loadSharedProviders(): SharedProvidersRuntime {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-    const shared = require('./shared') as SharedProvidersRuntime;
-    if (Array.isArray(shared?.PROVIDER_CATALOG)) return shared;
-  } catch {
-    // Fallback when running tests directly from src/ without dist/shared.js adjacent.
-  }
-  // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-  const providers = require('@agy-kit/shared/providers') as SharedProvidersRuntime;
-  // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-  const version = require('@agy-kit/shared/version') as SharedProvidersRuntime;
-  return {
-    PROVIDER_CATALOG: providers.PROVIDER_CATALOG,
-    formatUserAgent: version.formatUserAgent,
-  };
+  return loadSharedRuntime<SharedProvidersRuntime>(
+    (shared) => Array.isArray(shared.PROVIDER_CATALOG),
+    (req) => {
+      const providers = req('@agy-kit/shared/providers') as SharedProvidersRuntime;
+      const version = req('@agy-kit/shared/version') as SharedProvidersRuntime;
+      return {
+        PROVIDER_CATALOG: providers.PROVIDER_CATALOG,
+        formatUserAgent: version.formatUserAgent,
+      };
+    },
+  );
 }
 
 const sharedRuntime = loadSharedProviders();

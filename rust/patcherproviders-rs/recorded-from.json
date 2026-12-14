@@ -1,14 +1,12 @@
 {
   "unit": "packages/patcher/src/providers.ts",
-  "files": 6,
-  "fingerprint": "cbadb36fe01b7426",
+  "files": 4,
+  "fingerprint": "bf7ee2abe45e0f83",
   "file_sha256": {
-    "packages/patcher/dist/providers.js": "69448793b1e589d3d1ff2bef2a28d2f308829d8d2113033d04a980fb403a5b2c",
-    "packages/patcher/dist/shared.js": "5b3309cf2025dd1ffe2f8167cc7930f7d3966afa83503f8a311ec754976db5b2",
-    "packages/patcher/src/providers.ts": "39a1c0769e27660c4fa6082940d7a71cf7707e0b621e02de9b1687f582e03113",
-    "packages/shared/src/generated-version.mjs": "6b570ec61bdda6041d3168aee254b5eb2eab13e4c6a92d6dc3250310f441be0c",
-    "packages/shared/src/providers.mjs": "0bebd2e16c53ece20ff690cadc6c718e6b49ff684b6a0b6be35fd75026580104",
-    "packages/shared/src/version.mjs": "24764092c05d0181a0ff220178e841eab276dc1f011604203c63336709a4f820"
+    "packages/patcher/src/providers.ts": "3550a0fe44f8e1e71bd540a20ab79f0da9885d71e4ca190f88c9ce227df89a61",
+    "packages/patcher/src/sharedLoader.ts": "0f92406387e89b330f118dc26f2f177c386143fc644b6096f120e913b95a921d",
+    "packages/shared/dist/cjs/providers.cjs": "39b21e1ad1e3e414b4a81558be6debb3de4f86758ba20ed4ecb7091c13303802",
+    "packages/shared/dist/cjs/version.cjs": "9c9c2882d57cf281ea1817ee893fec6879ba128e37110d31a8312839463ec448"
   },
   "closure": 2,
   "loosened": {
@@ -29,14 +27,32 @@
   "cases": 894,
   "cases_hash": "93d01e6d29db9f39",
   "coverage": {
-    "lines": 1756,
-    "reached": 718,
+    "lines": 666,
+    "reached": 598,
     "files": [
       {
-        "file": "packages/patcher/dist/shared.js",
-        "lines": 1756,
-        "reached": 718,
-        "missed": "125, 131, 136-151, 158-164, 167-170, 174-269, 277-283, 286-288, 290-381, 388-394, 397-399, 402-441, 553-607, 625-630, 640-652, 1033-1073, 1078-1230, 1235-1241, 1244-1246, 1267-1431, 1444-1555, 1560-1566, 1569-1699, 1702-1769"
+        "file": "packages/patcher/src/providers.ts",
+        "lines": 94,
+        "reached": 94,
+        "missed": ""
+      },
+      {
+        "file": "packages/patcher/src/sharedLoader.ts",
+        "lines": 52,
+        "reached": 49,
+        "missed": "27-28, 31"
+      },
+      {
+        "file": "packages/shared/dist/cjs/providers.cjs",
+        "lines": 482,
+        "reached": 420,
+        "missed": "39-51, 432-472, 475-482"
+      },
+      {
+        "file": "packages/shared/dist/cjs/version.cjs",
+        "lines": 38,
+        "reached": 35,
+        "missed": "37-39"
       }
     ]
   },
@@ -46,8 +62,10 @@
   "explored": [],
   "sources": true,
   "ran": [
-    "packages/patcher/dist/providers.js",
-    "packages/patcher/dist/shared.js"
+    "packages/patcher/src/providers.ts",
+    "packages/patcher/src/sharedLoader.ts",
+    "packages/shared/dist/cjs/providers.cjs",
+    "packages/shared/dist/cjs/version.cjs"
   ],
   "runtime": {
     "program": "node",
@@ -63,8 +81,6 @@
     "args": [
       "record",
       "rust/patcherproviders-rs",
-      "--module",
-      "packages/patcher/dist/providers.js",
       "--count",
       "100",
       "--inputs",

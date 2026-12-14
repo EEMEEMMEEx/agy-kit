@@ -1,19 +1,15 @@
 {
   "unit": "packages/patcher/src/schemaValidator.ts",
-  "files": 11,
-  "fingerprint": "92af8fbd4c31616d",
+  "files": 7,
+  "fingerprint": "18dbd40c64b59396",
   "file_sha256": {
-    "packages/patcher/dist/providers.js": "69448793b1e589d3d1ff2bef2a28d2f308829d8d2113033d04a980fb403a5b2c",
-    "packages/patcher/dist/proxy/modelUtils.js": "1f7dedeafe9bb618e4efdefccbb85f4dff85896d0629a449002fe4b10d492471",
-    "packages/patcher/dist/schemaValidator.js": "cdbb79635146fe503adcdc4cda50f9c7a3f731939f5dbdd867bb3eca8088ad22",
-    "packages/patcher/dist/shared.js": "5b3309cf2025dd1ffe2f8167cc7930f7d3966afa83503f8a311ec754976db5b2",
-    "packages/patcher/src/providers.ts": "39a1c0769e27660c4fa6082940d7a71cf7707e0b621e02de9b1687f582e03113",
+    "packages/patcher/src/providers.ts": "3550a0fe44f8e1e71bd540a20ab79f0da9885d71e4ca190f88c9ce227df89a61",
     "packages/patcher/src/proxy/modelUtils.ts": "55d91032a5c630cfc46dfada94c54e670fd3db475c50bb9687de4aa4c5caf398",
-    "packages/patcher/src/schemaValidator.ts": "3a79dba7e86811c80d31777c4dba963ad8d7df03478d9e8e78933f22f77a3323",
-    "packages/shared/src/generated-version.mjs": "6b570ec61bdda6041d3168aee254b5eb2eab13e4c6a92d6dc3250310f441be0c",
-    "packages/shared/src/providers.mjs": "0bebd2e16c53ece20ff690cadc6c718e6b49ff684b6a0b6be35fd75026580104",
-    "packages/shared/src/schema.mjs": "ed2a0821946af185fae5830f39bd03b01eab45a8d8703ed9bae96028b1fa35e0",
-    "packages/shared/src/version.mjs": "24764092c05d0181a0ff220178e841eab276dc1f011604203c63336709a4f820"
+    "packages/patcher/src/schemaValidator.ts": "8b997102972dcdfab34e4f89b46f61a28fa7c03583316d059678dc5bede31fa0",
+    "packages/patcher/src/sharedLoader.ts": "0f92406387e89b330f118dc26f2f177c386143fc644b6096f120e913b95a921d",
+    "packages/shared/dist/cjs/providers.cjs": "39b21e1ad1e3e414b4a81558be6debb3de4f86758ba20ed4ecb7091c13303802",
+    "packages/shared/dist/cjs/schema.cjs": "49aa06e38ca0ebd8cf33d46c13d407b824a0781d93732bf89c1024ed7abeb56a",
+    "packages/shared/dist/cjs/version.cjs": "9c9c2882d57cf281ea1817ee893fec6879ba128e37110d31a8312839463ec448"
   },
   "closure": 2,
   "loosened": {
@@ -34,14 +30,50 @@
   "cases": 193,
   "cases_hash": "7141e1c7e45f8f3c",
   "coverage": {
-    "lines": 1756,
-    "reached": 754,
+    "lines": 1371,
+    "reached": 1102,
     "files": [
       {
-        "file": "packages/patcher/dist/shared.js",
-        "lines": 1756,
-        "reached": 754,
-        "missed": "125, 131, 136-151, 158-164, 167-170, 174-269, 277-283, 286-288, 290-381, 388-394, 397-399, 402-441, 553-607, 625-630, 640-652, 1033-1073, 1078-1080, 1101-1102, 1117-1118, 1121-1230, 1235-1241, 1244-1246, 1267-1431, 1444-1555, 1560-1566, 1569-1699, 1702-1769"
+        "file": "packages/patcher/src/providers.ts",
+        "lines": 94,
+        "reached": 70,
+        "missed": "48-49, 59-60, 64-71, 75-82, 103-106"
+      },
+      {
+        "file": "packages/patcher/src/proxy/modelUtils.ts",
+        "lines": 148,
+        "reached": 98,
+        "missed": "48-76, 80-84, 94-102, 132, 162-167"
+      },
+      {
+        "file": "packages/patcher/src/schemaValidator.ts",
+        "lines": 361,
+        "reached": 359,
+        "missed": "224-225"
+      },
+      {
+        "file": "packages/patcher/src/sharedLoader.ts",
+        "lines": 52,
+        "reached": 49,
+        "missed": "27-28, 31"
+      },
+      {
+        "file": "packages/shared/dist/cjs/providers.cjs",
+        "lines": 482,
+        "reached": 420,
+        "missed": "39-51, 432-472, 475-482"
+      },
+      {
+        "file": "packages/shared/dist/cjs/schema.cjs",
+        "lines": 196,
+        "reached": 71,
+        "missed": "34-36, 57-58, 73-74, 77-186, 189-196"
+      },
+      {
+        "file": "packages/shared/dist/cjs/version.cjs",
+        "lines": 38,
+        "reached": 35,
+        "missed": "37-39"
       }
     ]
   },
@@ -51,10 +83,13 @@
   "explored": [],
   "sources": true,
   "ran": [
-    "packages/patcher/dist/providers.js",
-    "packages/patcher/dist/proxy/modelUtils.js",
-    "packages/patcher/dist/schemaValidator.js",
-    "packages/patcher/dist/shared.js"
+    "packages/patcher/src/providers.ts",
+    "packages/patcher/src/proxy/modelUtils.ts",
+    "packages/patcher/src/schemaValidator.ts",
+    "packages/patcher/src/sharedLoader.ts",
+    "packages/shared/dist/cjs/providers.cjs",
+    "packages/shared/dist/cjs/schema.cjs",
+    "packages/shared/dist/cjs/version.cjs"
   ],
   "runtime": {
     "program": "node",
@@ -70,8 +105,6 @@
     "args": [
       "record",
       "rust/schemavalidator-rs",
-      "--module",
-      "packages/patcher/dist/schemaValidator.js",
       "--count",
       "100",
       "--inputs",

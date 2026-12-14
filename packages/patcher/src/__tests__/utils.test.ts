@@ -2,6 +2,11 @@
  * Unit tests for shared translator utilities (utils.ts).
  */
 import { describe, it, expect } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   fixParamTypes,
   normalizeToolSchema,
@@ -495,5 +500,102 @@ describe('formatTranslatedResponse', () => {
   it('should fallback to string for string inputs', () => {
     const result = formatTranslatedResponse(info, 'plain text');
     expect(result).toBe('plain text');
+  });
+});
+
+// ─── shared runtime loading (CJS/ESM) ───────────────────────────────────────
+
+describe('shared runtime loading', () => {
+  const srcDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const distDir = path.resolve(srcDir, '..', 'dist');
+  const repoRoot = path.resolve(srcDir, '..', '..', '..');
+  const modules = ['providers', 'modelStore', 'schemaValidator', 'sharedTokens'];
+  const [major, minor] = process.versions.node.split('.').map(Number);
+  // Node strips TypeScript types by default from 22.18+ (LTS) and 23.6+, with registerHooks from 22.15+ / 23.5+.
+  const nativeTypeScript = (major === 22 && minor >= 18) || (major === 23 && minor >= 6) || major >= 24;
+
+  it.skipIf(!nativeTypeScript)('should import the shared-runtime modules as native ESM', () => {
+    const targets = modules.map((name) => pathToFileURL(path.join(srcDir, `${name}.ts`)).href);
+    const script = [
+      "import { existsSync } from 'node:fs';",
+      "import { registerHooks } from 'node:module';",
+      "import { fileURLToPath } from 'node:url';",
+      'registerHooks({',
+      '  resolve(specifier, context, nextResolve) {',
+      "    if ((specifier.startsWith('./') || specifier.startsWith('../')) && !/\\.[cm]?[jt]s$/.test(specifier) && context.parentURL) {",
+      "      const candidate = new URL(specifier + '.ts', context.parentURL);",
+      '      if (existsSync(fileURLToPath(candidate))) {',
+      '        return nextResolve(candidate.href, context);',
+      '      }',
+      '    }',
+      '    return nextResolve(specifier, context);',
+      '  },',
+      '});',
+      `const targets = ${JSON.stringify(targets)};`,
+      'for (const target of targets) {',
+      '  const mod = await import(target);',
+      "  if (Object.keys(mod).length === 0) throw new Error(`Empty module: ${target}`);",
+      '}',
+      "console.log('ESM_OK', targets.length);",
+    ].join('\n');
+    let stdout = '';
+    expect(() => {
+      stdout = execFileSync(process.execPath, ['--input-type=module', '--eval', script], {
+        cwd: repoRoot,
+        env: { ...process.env, RUST_ANYTHING_MODE: 'old' },
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+    }).not.toThrow();
+    expect(stdout).toContain(`ESM_OK ${targets.length}`);
+  });
+
+  it('should load the compiled shared-runtime modules as CommonJS', () => {
+    const targets = modules.map((name) => path.join(distDir, `${name}.js`));
+    const script = [
+      `const targets = ${JSON.stringify(targets)};`,
+      'for (const target of targets) {',
+      '  const mod = require(target);',
+      "  if (Object.keys(mod).length === 0) throw new Error(`Empty module: ${target}`);",
+      '}',
+      "console.log('CJS_OK', targets.length);",
+    ].join('\n');
+    const stdout = execFileSync(process.execPath, ['--eval', script], {
+      cwd: repoRoot,
+      env: { ...process.env, RUST_ANYTHING_MODE: 'old' },
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    expect(stdout).toContain(`CJS_OK ${targets.length}`);
+  });
+
+  it('should initialize deployed CommonJS bundles from adjacent shared.js outside the workspace', () => {
+    const isolatedDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-patcher-cjs-'));
+    try {
+      const filesToCopy = ['shared.js', 'sharedLoader.js', 'proxy/modelUtils.js', ...modules.map((m) => `${m}.js`)];
+      for (const relPath of filesToCopy) {
+        const dest = path.join(isolatedDir, relPath);
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.copyFileSync(path.join(distDir, relPath), dest);
+      }
+      const isolatedTargets = modules.map((name) => path.join(isolatedDir, `${name}.js`));
+      const script = [
+        `const targets = ${JSON.stringify(isolatedTargets)};`,
+        'for (const target of targets) {',
+        '  const mod = require(target);',
+        "  if (Object.keys(mod).length === 0) throw new Error(`Empty isolated module: ${target}`);",
+        '}',
+        "console.log('ISOLATED_CJS_OK', targets.length);",
+      ].join('\n');
+      const stdout = execFileSync(process.execPath, ['--eval', script], {
+        cwd: isolatedDir,
+        env: { ...process.env, RUST_ANYTHING_MODE: 'old' },
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      expect(stdout).toContain(`ISOLATED_CJS_OK ${isolatedTargets.length}`);
+    } finally {
+      fs.rmSync(isolatedDir, { recursive: true, force: true });
+    }
   });
 });

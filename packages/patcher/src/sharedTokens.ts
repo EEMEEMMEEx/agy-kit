@@ -1,3 +1,6 @@
+/** Design tokens shared with the plugin UI, loaded from the vendored bundle or workspace package. */
+import { loadSharedRuntime } from './sharedLoader';
+
 export interface SharedTokensModule {
   AGY_KIT_TOKENS: {
     dark: Readonly<Record<string, string>>;
@@ -14,17 +17,10 @@ export interface SharedTokensModule {
 }
 
 function loadSharedTokens(): SharedTokensModule {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-    const shared = require('./shared') as Partial<SharedTokensModule>;
-    if (shared?.AGY_KIT_TOKENS && typeof shared.renderDesignTokensCss === 'function') {
-      return shared as SharedTokensModule;
-    }
-  } catch {
-    // Fallback when running tests directly from src/ without dist/shared.js adjacent.
-  }
-  // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-  return require('@agy-kit/shared/tokens') as SharedTokensModule;
+  return loadSharedRuntime<SharedTokensModule>(
+    (shared) => Boolean(shared.AGY_KIT_TOKENS) && typeof shared.renderDesignTokensCss === 'function',
+    (req) => req('@agy-kit/shared/tokens') as SharedTokensModule,
+  );
 }
 
 const resolved = loadSharedTokens();
