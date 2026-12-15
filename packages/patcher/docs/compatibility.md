@@ -50,6 +50,10 @@ There are two variants of the layout:
 - 2.34 and later call it with three options. The CSRF flag is a conditional
   spread, the token travels in the environment, and the host-bridge token is
   read from stdin.
+- 2.40.1 adds a second conditional spread for `opts.httpServerPort`
+  (`--http_server_port`, `String(opts.httpServerPort)`). The validator accepts
+  that exact optional spread alongside the CSRF spread and still refuses other
+  spreads.
 
 Both are recognized by the same checks, and automated fixtures cover both. The
 2.32/2.33 variant was confirmed on real installations of 2.32.1 and 2.33.0

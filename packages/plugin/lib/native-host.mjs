@@ -158,14 +158,15 @@ const defaultPluginDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const HUB_TITLE_RE = /(?:(?:^| - |\(\d+\) )Antigravity(?:\s*(?:\([^)]+\)|\[[^\]]+\]))?|(?:\s|^)(?:\((?:SSH|WSL):\s*[^)]+\)|\[(?:SSH|WSL):\s*[^\]]+\]))$/;
 const HUB_PATH_RE = /^\/(?:c\/[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}|powertools|customizations|automations)(?:\/|$)/;
 const SWARM_TARGET_RE = /^plugin:\/\/swarm--swarm_board-/i;
-const isLoopbackHttpsPage = target => {
+// Antigravity 2.40+ serves the Hub over loopback HTTP; 2.39 and earlier used HTTPS.
+const isLoopbackPage = target => {
   try {
     const url = new URL(target.url);
-    return target.type === 'page' && url.protocol === 'https:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
+    return target.type === 'page' && (url.protocol === 'https:' || url.protocol === 'http:') && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
   } catch { return false; }
 };
 export const isHubTarget = target => {
-  if (!isLoopbackHttpsPage(target)) return false;
+  if (!isLoopbackPage(target)) return false;
   try {
     return HUB_TITLE_RE.test(target.title || '') || HUB_PATH_RE.test(new URL(target.url).pathname);
   } catch { return false; }
@@ -2434,8 +2435,8 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
       if (!Array.isArray(targets)) throw new Error('调试接口返回格式异常');
       debugPortReached = true;
       try { onDebugPortReady?.(); } catch {}
-      const hubs = targets.filter(t => isHubTarget(t) || (isLoopbackHttpsPage(t) && clients.get(t.id)?.origin === new URL(t.url).origin));
-      lastPageTargets = targets.filter(isLoopbackHttpsPage).map(t => ({ title: String(t.title || ''), matched: hubs.includes(t) }));
+      const hubs = targets.filter(t => isHubTarget(t) || (isLoopbackPage(t) && clients.get(t.id)?.origin === new URL(t.url).origin));
+      lastPageTargets = targets.filter(isLoopbackPage).map(t => ({ title: String(t.title || ''), matched: hubs.includes(t) }));
       for (const target of hubs) {
         let client = clients.get(target.id);
         try {

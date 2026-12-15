@@ -337,7 +337,7 @@ test('Windows Electron-wrapper agy-node.cmd is never executed during install and
   }
 });
 
-test('Issue #138: installPlugin keeps command "node" and returns a clean Chinese sidecarNodeWarning when no ASCII node >= 22.13 exists', async () => {
+test('Issue #138: installPlugin keeps command "node" and returns a clean English sidecarNodeWarning when no ASCII node >= 22.13 exists', async () => {
   const s = createSandbox('非ASCII用户');
   try {
     const result = await installPlugin({
@@ -398,6 +398,35 @@ test('Issue #138: scripts/install.mjs end-to-end CLI installs cleanly into a san
   }
 });
 
+test('scripts/install.mjs prints English success output and --quiet defers it', () => {
+  const normal = createSandbox('cli-english');
+  const quiet = createSandbox('cli-quiet');
+  try {
+    const script = join(repoRoot, 'scripts', 'install.mjs');
+    const normalRun = spawnSync(process.execPath, [script, '--home', normal.home], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      windowsHide: true
+    });
+    assert.equal(normalRun.status, 0, normalRun.stderr || normalRun.stdout);
+    assert.match(normalRun.stdout, /Installed Agy Kit /);
+    assert.match(normalRun.stdout, /Reopen Antigravity to finish\./);
+    assert.doesNotMatch(normalRun.stdout, /[\u4e00-\u9fff]/);
+
+    const quietRun = spawnSync(process.execPath, [script, '--home', quiet.home, '--quiet'], {
+      cwd: repoRoot,
+      encoding: 'utf8',
+      windowsHide: true
+    });
+    assert.equal(quietRun.status, 0, quietRun.stderr || quietRun.stdout);
+    assert.doesNotMatch(quietRun.stdout, /Installed Agy Kit/);
+    assert.doesNotMatch(quietRun.stdout, /Reopen Antigravity/);
+  } finally {
+    normal.clean();
+    quiet.clean();
+  }
+});
+
 
 
 const optionalPaths = [
@@ -452,7 +481,7 @@ test('checkout and worktree destinations keep source files during install and li
   const settings = createSettingsStore(s.paths.data);
   await updateInstalledComponentSettings({ home: s.home, pluginDir: s.paths.installed, dataDir: s.paths.data }, settings,
     () => settings.set({ externalSubagents: false, responseBranch: false, bundledRules: false }));
-  await assert.rejects(installPlugin({ bundle, home: s.home, stop: noopStop }), /源码仓库/);
+  await assert.rejects(installPlugin({ bundle, home: s.home, stop: noopStop }), /source repository/);
   for (const [path] of optionalPaths) {
     assert.equal(sha256(readFileSync(join(s.paths.installed, path))), bundle.files.find(file => file.path === path).sha256);
   }

@@ -80,9 +80,9 @@ test('legacy installer backups are purged only when registered and identified as
 test('invalid package paths, checksums, versions and symlink destinations cannot overwrite other files',async()=>{
   const s=sandbox();try{
     for(const path of ['../outside','lib/../../outside','lib/CON','lib/x.','lib/C:\\outside']){const broken=structuredClone(original);broken.files[0].path=path;assert.throws(()=>validatePackage(broken));}
-    const broken=structuredClone(original);broken.files[0].sha256='0'.repeat(64);assert.throws(()=>validatePackage(broken),/校验/);assert.throws(()=>decodePackage(encodePackage(original),'9.9.9'),/信息/);
+    const broken=structuredClone(original);broken.files[0].sha256='0'.repeat(64);assert.throws(()=>validatePackage(broken),/verification failed/i);assert.throws(()=>decodePackage(encodePackage(original),'9.9.9'),/metadata/);
     const external=join(s.root,'external');mkdirSync(external);mkdirSync(join(s.paths.root,'config','plugins'),{recursive:true});symlinkSync(external,s.paths.installed,process.platform==='win32'?'junction':'dir');
-    await assert.rejects(()=>installPlugin({bundle:original,home:s.home,stop}),/符号链接/);assert.deepEqual(readdirSync(external),[]);
+    await assert.rejects(()=>installPlugin({bundle:original,home:s.home,stop}),/symbolic link/i);assert.deepEqual(readdirSync(external),[]);
   }finally{s.clean();}
 });
 
@@ -128,7 +128,7 @@ test('install still protects ancestor Git repositories and worktrees', async t =
         writeFileSync(git, 'gitdir: ../repository/.git/worktrees/home\n');
       }
       const configBefore = readFileSync(s.paths.config);
-      await assert.rejects(installPlugin({ bundle: original, home: s.home, stop }), /源码仓库/);
+      await assert.rejects(installPlugin({ bundle: original, home: s.home, stop }), /source repository/);
       assert.deepEqual(readFileSync(s.paths.config), configBefore);
       assert.equal(existsSync(s.paths.installed), false);
     });
@@ -408,14 +408,14 @@ test('release includes locale modules, Beta AI runtime files, static Windows rel
   {
     const strippedTh = structuredClone(original);
     strippedTh.files = strippedTh.files.filter(f => f.path !== 'lib/locales/th.mjs');
-    assert.throws(() => validatePackage(strippedTh), /缺少必要文件/);
+    assert.throws(() => validatePackage(strippedTh), /missing required file/);
   }
   assert.ok(names.has('lib/atomic-fs.mjs'));
   for (const betaFile of ['lib/ai-provider.mjs','lib/model-context.mjs','lib/external-compaction.mjs','lib/relaunch-worker.mjs','lib/translator.mjs','lib/intent-predictor.mjs','lib/native-beta-ai.js']) {
     assert.ok(names.has(betaFile), `missing required Beta file ${betaFile}`);
     const stripped = structuredClone(original);
     stripped.files = stripped.files.filter(f => f.path !== betaFile);
-    assert.throws(() => validatePackage(stripped), /缺少必要文件/);
+    assert.throws(() => validatePackage(stripped), /missing required file/);
   }
   assert.ok(names.has('lib/relaunch-worker.mjs'));
   assert.ok(names.has('scripts/relaunch-worker.mjs'));
@@ -490,7 +490,7 @@ test('Issue #96: Windows relocated .gemini junction supports install, update han
         unlinkSync(s.paths.root);
         symlinkSync(swappedTarget, s.paths.root, 'junction');
       }
-    }), /目录已更改/);
+    }), /directory changed/);
     assert.equal(readFileSync(join(swappedTarget, 'sentinel.txt'), 'utf8'), 'untouched');
     // Restore original junction and verify uninstall leaves junction + marker intact
     unlinkSync(s.paths.root);
@@ -520,10 +520,10 @@ test('Issue #96 & PR #103: nested data links, home symlinks, dangling/volume-roo
     symlinkSync(external, join(s1.paths.root, 'antigravity'), linkType);
     assert.equal(updateStatus(s1.home, older.version).status, 'idle');
     assert.equal(existsSync(stateFile), true, 'updateStatus must not unlink through a nested symlink');
-    assert.throws(() => updateState(s1.home, { status: 'preparing' }), /符号链接/);
-    await assert.rejects(() => startUpdate({ home: s1.home }), /符号链接/);
-    await assert.rejects(() => installPlugin({ bundle: older, home: s1.home, stop }), /符号链接/);
-    await assert.rejects(() => uninstallPlugin({ home: s1.home, stop }), /符号链接/);
+    assert.throws(() => updateState(s1.home, { status: 'preparing' }), /symbolic link/i);
+    await assert.rejects(() => startUpdate({ home: s1.home }), /symbolic link/i);
+    await assert.rejects(() => installPlugin({ bundle: older, home: s1.home, stop }), /symbolic link/i);
+    await assert.rejects(() => uninstallPlugin({ home: s1.home, stop }), /symbolic link/i);
     assert.deepEqual(readdirSync(join(external, 'plugin_data', 'agy-powertools')), ['update-state.json']);
   } finally {
     s1.clean();
@@ -536,7 +536,7 @@ test('Issue #96 & PR #103: nested data links, home symlinks, dangling/volume-roo
     const job = join(s2.paths.data, 'jobs', 'example');
     mkdirSync(join(external, 'plugin_data', 'agy-powertools', 'jobs', 'example'), { recursive: true });
     symlinkSync(external, join(s2.paths.root, 'antigravity'), linkType);
-    await assert.rejects(() => runUpdateJob({ format: 1, home: s2.home, version: newer.version, asset: { name: 'bundle' }, job }), /符号链接/);
+    await assert.rejects(() => runUpdateJob({ format: 1, home: s2.home, version: newer.version, asset: { name: 'bundle' }, job }), /symbolic link/i);
     assert.equal(existsSync(job), true);
   } finally {
     s2.clean();
@@ -547,8 +547,8 @@ test('Issue #96 & PR #103: nested data links, home symlinks, dangling/volume-roo
   try {
     const linkedHome = join(s3.root, 'linked-home');
     symlinkSync(s3.home, linkedHome, linkType);
-    assert.throws(() => maintenancePaths(linkedHome), /符号链接/);
-    await assert.rejects(() => installPlugin({ bundle: older, home: linkedHome, stop }), /符号链接/);
+    assert.throws(() => maintenancePaths(linkedHome), /symbolic link/i);
+    await assert.rejects(() => installPlugin({ bundle: older, home: linkedHome, stop }), /symbolic link/i);
   } finally {
     s3.clean();
   }
@@ -562,19 +562,19 @@ test('Issue #96 & PR #103: nested data links, home symlinks, dangling/volume-roo
     mkdirSync(home, { recursive: true });
     const paths = installationPaths(home);
     symlinkSync(targetGemini, paths.root, linkType);
-    assert.throws(() => assertOwnedPath(paths.root, paths.installed), /符号链接/);
+    assert.throws(() => assertOwnedPath(paths.root, paths.installed), /symbolic link/i);
     const innerExternal = join(root, 'inner-external');
     mkdirSync(innerExternal, { recursive: true });
     const innerLink = join(paths.installed, 'evil-link');
     symlinkSync(innerExternal, innerLink, linkType);
-    assert.throws(() => assertOwnedPath(paths.root, join(innerLink, 'file.txt'), { allowRootLink: true }), /符号链接/);
+    assert.throws(() => assertOwnedPath(paths.root, join(innerLink, 'file.txt'), { allowRootLink: true }), /symbolic link/i);
     unlinkSync(innerLink);
 
     const danglingHome = join(root, 'dangling-home');
     mkdirSync(danglingHome, { recursive: true });
     const danglingPaths = installationPaths(danglingHome);
     symlinkSync(join(root, 'does-not-exist'), danglingPaths.root, linkType);
-    assert.throws(() => assertOwnedPath(danglingPaths.root, danglingPaths.installed, { allowRootLink: true }), /符号链接/);
+    assert.throws(() => assertOwnedPath(danglingPaths.root, danglingPaths.installed, { allowRootLink: true }), /symbolic link/i);
     unlinkSync(danglingPaths.root);
 
     const fsRootHome = join(root, 'fsroot-home');
@@ -583,8 +583,8 @@ test('Issue #96 & PR #103: nested data links, home symlinks, dangling/volume-roo
     const fsRoot = parsePath(resolve(root)).root;
     symlinkSync(fsRoot, fsRootPaths.root, linkType);
     try {
-      assert.throws(() => assertOwnedPath(fsRootPaths.root, fsRootPaths.installed, { allowRootLink: true }), /根目录/);
-      assert.throws(() => maintenancePaths(fsRootHome, { allowRootLink: true }), /根目录/);
+      assert.throws(() => assertOwnedPath(fsRootPaths.root, fsRootPaths.installed, { allowRootLink: true }), /filesystem root/);
+      assert.throws(() => maintenancePaths(fsRootHome, { allowRootLink: true }), /filesystem root/);
     } finally {
       unlinkSync(fsRootPaths.root);
     }
@@ -598,9 +598,9 @@ test('a POSIX .gemini symlink is still rejected', { skip: process.platform === '
   const s = sandbox();
   try {
     relocateGemini(s);
-    await assert.rejects(() => installPlugin({ bundle: older, home: s.home, stop }), /符号链接/);
-    await assert.rejects(() => uninstallPlugin({ home: s.home, stop }), /符号链接/);
-    assert.throws(() => updateState(s.home, { status: 'preparing' }), /符号链接/);
+    await assert.rejects(() => installPlugin({ bundle: older, home: s.home, stop }), /symbolic link/i);
+    await assert.rejects(() => uninstallPlugin({ home: s.home, stop }), /symbolic link/i);
+    assert.throws(() => updateState(s.home, { status: 'preparing' }), /symbolic link/i);
     assert.equal(updateStatus(s.home).status, 'idle');
   } finally {
     s.clean();
@@ -851,7 +851,7 @@ test('cross-version package validation allows future top-level entries and retir
       const bad = structuredClone(newer);
       const data = Buffer.from('x');
       bad.files.push({ path: unsafe, sha256: sha256(data), data: data.toString('base64') });
-      assert.throws(() => validatePackage(bad, newer.version), /路径/, `Expected unsafe path to be rejected: ${unsafe}`);
+      assert.throws(() => validatePackage(bad, newer.version), /invalid path/, `Expected unsafe path to be rejected: ${unsafe}`);
     }
 
     // NFC Unicode equivalent duplicate paths and file-vs-directory collisions are rejected
@@ -861,19 +861,19 @@ test('cross-version package validation allows future top-level entries and retir
       { path: 'extra/caf\u00e9.txt', sha256: sha256(sample), data: sample.toString('base64') },
       { path: 'extra/Cafe\u0301.txt', sha256: sha256(sample), data: sample.toString('base64') }
     );
-    assert.throws(() => validatePackage(nfcDup, newer.version), /重复路径/);
+    assert.throws(() => validatePackage(nfcDup, newer.version), /duplicate paths/);
 
     const dirConflict = structuredClone(newer);
     dirConflict.files.push(
       { path: 'extra/node', sha256: sha256(sample), data: sample.toString('base64') },
       { path: 'extra/node/child.txt', sha256: sha256(sample), data: sample.toString('base64') }
     );
-    assert.throws(() => validatePackage(dirConflict, newer.version), /文件与目录路径冲突/);
+    assert.throws(() => validatePackage(dirConflict, newer.version), /conflicting file and directory paths/);
 
     // Cross-version mode accepts retired internal modules while strict mode still enforces them
     const refactoredBundle = structuredClone(futureBundle);
     refactoredBundle.files = refactoredBundle.files.filter(f => f.path !== 'lib/translator.mjs');
-    assert.throws(() => validatePackage(refactoredBundle, newer.version), /缺少必要文件/);
+    assert.throws(() => validatePackage(refactoredBundle, newer.version), /missing required file/);
     assert.doesNotThrow(() => validatePackage(refactoredBundle, newer.version, { crossVersion: true }));
 
     // runUpdateJob installs a cross-version bundle containing new top-level files and retired internal modules
@@ -894,14 +894,14 @@ test('cross-version package validation allows future top-level entries and retir
     const linkType = process.platform === 'win32' ? 'junction' : 'dir';
     mkdirSync(external);
     symlinkSync(external, link, linkType);
-    assert.throws(() => writePackage(futureBundle, link), /符号链接/);
-    assert.throws(() => writePackage(futureBundle, join(link, 'stage')), /符号链接/);
+    assert.throws(() => writePackage(futureBundle, link), /symbolic link/i);
+    assert.throws(() => writePackage(futureBundle, join(link, 'stage')), /symbolic link/i);
     mkdirSync(stage);
     symlinkSync(external, join(stage, 'future_dir'), linkType);
-    assert.throws(() => writePackage(futureBundle, stage), /符号链接/);
+    assert.throws(() => writePackage(futureBundle, stage), /symbolic link/i);
     assert.deepEqual(readdirSync(external), []);
     mkdirSync(join(dirTarget, 'future_manifest.json'), { recursive: true });
-    assert.throws(() => writePackage(futureBundle, dirTarget), /不是文件/);
+    assert.throws(() => writePackage(futureBundle, dirTarget), /not a file/);
   } finally {
     s.clean();
   }

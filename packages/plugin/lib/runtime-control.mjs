@@ -65,14 +65,14 @@ export async function stopRuntimes(directory,{purge=false}={}){
     const pid=pidFromFile(record.file);
     try{
       const response=await fetch(`http://127.0.0.1:${record.port}/stop`,{method:'POST',headers:{authorization:`Bearer ${record.token}`,'x-agy-purge':String(purge)},signal:AbortSignal.timeout(8000)});
-      if(response.status!==200&&response.status!==403)throw Error('插件暂时无法停止');
+      if(response.status!==200&&response.status!==403)throw Error('The plugin could not be stopped');
       if(pid&&pid!==process.pid)stoppedPids.push(pid);
     }catch(error){
       const code=error?.cause?.code||error?.code||'';
       const socketClosed=['ECONNREFUSED','ECONNRESET','UND_ERR_SOCKET','EPIPE'].includes(code);
       if(!socketClosed){
         await pause(150);
-        if(!pid||pid===process.pid||isPidAlive(pid))throw Error('插件暂时无法停止，请重新打开客户端后重试');
+        if(!pid||pid===process.pid||isPidAlive(pid))throw Error('The plugin could not be stopped; reopen Antigravity and try again');
       }
     }
     try{unlinkSync(record.file);}catch{}

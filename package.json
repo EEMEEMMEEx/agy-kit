@@ -1,6 +1,6 @@
 {
   "name": "agy-kit",
-  "version": "1.13.5",
+  "version": "1.13.7",
   "private": true,
   "description": "Unified Antigravity toolkit: native plugin UI, sidecar, patcher, local proxy, and model gateway",
   "type": "module",
@@ -24,6 +24,7 @@
     "test:ui": "node --test tests/e2e/dashboard.playwright.test.mjs tests/e2e/sidecar.playwright.test.mjs",
     "test:a11y": "node --test tests/e2e/a11y.playwright.test.mjs",
     "test:all": "npm run test:shared && npm run test:cli && npm run test:plugin && npm run test:patcher && npm run test:gateway && npm run test:ui && npm run test:a11y",
+    "verify:sidebar": "node packages/patcher/scripts/verify-sidebar.mjs",
     "build:shared": "npm --workspace=packages/shared run build",
     "build:vendor": "node scripts/vendor-shared.mjs",
     "build:patcher": "npm --workspace=packages/patcher run build && npm run build:vendor",

@@ -5,6 +5,7 @@ import {
   devToolsPortFile,
   gatewayDataDir,
   getRootDir,
+  getKitVersion,
   isLockActive,
   kitPaths,
   legacyPowertoolsPaths,
@@ -162,19 +163,29 @@ export function createDefaultHandlers({ spawnNode = defaultSpawnNode } = {}) {
     const wantsPatch = args.includes('--patch');
     const wantsGateway = args.includes('--gateway');
     const wantsAll = args.includes('--all') || (!wantsPlugin && !wantsPatch && !wantsGateway);
+    const installPluginComponent = wantsAll || wantsPlugin;
+    const installPatchComponent = wantsAll || wantsPatch;
+    const componentCount = [installPluginComponent, installPatchComponent, wantsGateway].filter(Boolean).length;
+    const deferPluginSuccess = componentCount > 1;
     const passthrough = args.filter((a) => !['--all', '--plugin', '--patch', '--gateway'].includes(a));
 
-    if (wantsAll || wantsPlugin) {
-      const code = await pluginHandler(['install', ...passthrough], io);
+    if (installPluginComponent) {
+      const pluginArgs = ['install', ...passthrough];
+      if (deferPluginSuccess) pluginArgs.push('--quiet');
+      const code = await pluginHandler(pluginArgs, io);
       if (code !== 0) return code;
     }
-    if (wantsAll || wantsPatch) {
+    if (installPatchComponent) {
       const code = await patchHandler(['apply', ...passthrough], io);
       if (code !== 0) return code;
     }
     if (wantsGateway) {
       const code = await gatewayHandler(['setup', ...passthrough], io);
       if (code !== 0) return code;
+    }
+    if (deferPluginSuccess && installPluginComponent) {
+      io.stdout(`Installed Agy Kit ${getKitVersion()}.`);
+      io.stdout('Reopen Antigravity to finish. The installer did not close it.');
     }
     return 0;
   }

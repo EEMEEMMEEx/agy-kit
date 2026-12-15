@@ -1,5 +1,5 @@
 /** Custom-model UI, appended to the vendor preload. Sandboxed preloads require Electron only. */
-import { ipcRenderer } from 'electron';
+import { ipcRenderer, webFrame } from 'electron';
 
 // @agy-kit/shared/tokens:start (synced from AGY_KIT_TOKENS by scripts/vendor-shared.mjs)
 const KIT_DARK_TOKENS = {
@@ -127,6 +127,188 @@ const storageAPI = {
   discoverModels: (params: Partial<CustomModelEntry>): Promise<DiscoveryResult> =>
     ipcRenderer.invoke('storage:discover-models', params),
 };
+
+/**
+ * Antigravity reads Mendel feature flags once when the Hub renderer boots and
+ * only refreshes them every five minutes. If that first GetMendelFlags RPC
+ * lands before the language server has loaded its listExperiments response,
+ * the server returns an empty snapshot. Custom flags such as enable-plugins,
+ * enable-sidebar-redesign and extensibility then stay off until the next
+ * poll, hiding the Automations and Plugins sidebar entries.
+ *
+ * Patch the page-world WebSocket frame stream so an empty GetMendelFlags
+ * answer is retried for a few seconds instead of waiting five minutes. The
+ * RPC uses JSON frames ({streamId, type, procedure|payload}); every other
+ * frame and every non-empty response passes through untouched.
+ */
+const FEATURE_FLAG_RETRY_SCRIPT = `
+(() => {
+  try {
+    const win = window;
+    if (win.__agyKitMendelFlagRetry) return;
+    const NativeWebSocket = win.WebSocket;
+    if (typeof NativeWebSocket !== 'function' || typeof win.MessageEvent !== 'function') return;
+    const host = win.location && win.location.hostname;
+    if (!win.location || !/^https?:$/.test(win.location.protocol) || ['127.0.0.1', 'localhost', '[::1]'].indexOf(host) < 0) return;
+    const OPEN = NativeWebSocket.OPEN === undefined ? 1 : NativeWebSocket.OPEN;
+    const PROCEDURE = '/GetMendelFlags';
+    const MAX_RETRIES = 12;
+    const RETRY_DELAY_MS = 350;
+    const MAX_WAIT_MS = 6000;
+    const states = new Map();
+    const retryIds = new Map();
+    const deliverers = new WeakMap();
+    let retrySeq = 0;
+
+    function hasExperiments(payload) {
+      const config = payload && typeof payload === 'object' ? payload.experimentConfig : null;
+      const experiments = config && typeof config === 'object' ? config.experiments : null;
+      return Array.isArray(experiments) && experiments.length > 0;
+    }
+
+    function cleanup(state) {
+      if (state.timer) clearTimeout(state.timer);
+      state.timer = null;
+      if (state.deadline) clearTimeout(state.deadline);
+      state.deadline = null;
+      states.delete(state.origId);
+      for (const [retryId, origId] of Array.from(retryIds)) {
+        if (origId === state.origId) retryIds.delete(retryId);
+      }
+    }
+
+    function scheduleRetry(state) {
+      if (state.timer) return;
+      state.attempts += 1;
+      state.timer = setTimeout(() => {
+        state.timer = null;
+        if (!states.has(state.origId)) return;
+        if (!state.ws || state.ws.readyState !== OPEN) return;
+        const retryId = 'agy-mendel-retry-' + (++retrySeq) + '-' + Date.now();
+        const retry = Object.assign({}, state.start, { streamId: retryId });
+        retryIds.set(retryId, state.origId);
+        try {
+          NativeWebSocket.prototype.send.call(state.ws, JSON.stringify(retry));
+        } catch (error) {
+          cleanup(state);
+        }
+      }, RETRY_DELAY_MS);
+    }
+
+    function makeEvent(event, message) {
+      const data = JSON.stringify(message);
+      try {
+        return new win.MessageEvent('message', {
+          data: data,
+          origin: event && event.origin,
+          lastEventId: event && event.lastEventId,
+          source: event && event.source,
+          ports: event && event.ports ? Array.from(event.ports) : [],
+        });
+      } catch (error) {
+        return { data: data, origin: event && event.origin, lastEventId: event && event.lastEventId };
+      }
+    }
+
+    function handleIncoming(event) {
+      if (!event || typeof event.data !== 'string') return event;
+      let message;
+      try {
+        message = JSON.parse(event.data);
+      } catch (error) {
+        return event;
+      }
+      if (!message || typeof message !== 'object' || typeof message.streamId !== 'string') return event;
+      let state = states.get(message.streamId);
+      if (!state) {
+        const origId = retryIds.get(message.streamId);
+        if (origId) state = states.get(origId);
+        if (!state) return event;
+      }
+      const outgoing = message.streamId === state.origId ? message : Object.assign({}, message, { streamId: state.origId });
+      if (outgoing.type === 'data') {
+        if (hasExperiments(outgoing.payload)) {
+          state.ok = true;
+          return makeEvent(event, outgoing);
+        }
+        return null;
+      }
+      if (outgoing.type === 'end') {
+        if (outgoing.statusCode !== 200) {
+          cleanup(state);
+          return makeEvent(event, outgoing);
+        }
+        if (state.ok) {
+          cleanup(state);
+          return makeEvent(event, outgoing);
+        }
+        if (state.attempts < MAX_RETRIES) {
+          scheduleRetry(state);
+          return null;
+        }
+        cleanup(state);
+        return makeEvent(event, outgoing);
+      }
+      return makeEvent(event, outgoing);
+    }
+
+    class AgyWebSocket extends NativeWebSocket {
+      constructor(url, protocols) {
+        if (protocols === undefined) super(url);
+        else super(url, protocols);
+        let handler = null;
+        Object.defineProperty(this, 'onmessage', {
+          configurable: true,
+          get() { return handler; },
+          set(fn) { handler = typeof fn === 'function' ? fn : null; },
+        });
+        const deliver = (outgoing) => {
+          if (!outgoing || !handler) return;
+          try {
+            handler.call(this, outgoing);
+          } catch (error) {
+            setTimeout(() => { throw error; }, 0);
+          }
+        };
+        deliverers.set(this, deliver);
+        this.addEventListener('message', (event) => deliver(handleIncoming(event)));
+        this.addEventListener('close', () => {
+          for (const state of Array.from(states.values())) {
+            if (state.ws === this) cleanup(state);
+          }
+        });
+      }
+      send(data) {
+        let started = null;
+        if (typeof data === 'string') {
+          try {
+            const frame = JSON.parse(data);
+            if (frame && frame.type === 'start' && typeof frame.procedure === 'string' &&
+                frame.procedure.endsWith(PROCEDURE) && typeof frame.streamId === 'string') {
+              started = { start: frame, origId: frame.streamId, attempts: 0, ok: false, timer: null, deadline: null, ws: this };
+              started.deadline = setTimeout(() => {
+                if (!states.has(started.origId)) return;
+                cleanup(started);
+                const deliver = deliverers.get(started.ws);
+                if (deliver) deliver(makeEvent(null, { streamId: started.origId, type: 'end', statusCode: 200 }));
+              }, MAX_WAIT_MS);
+            }
+          } catch (error) {}
+        }
+        if (started) states.set(started.origId, started);
+        return NativeWebSocket.prototype.send.call(this, data);
+      }
+    }
+    win.__agyKitMendelFlagRetry = true;
+    win.WebSocket = AgyWebSocket;
+  } catch (error) {}
+})();
+`;
+
+const featureFlagBridge = webFrame as unknown as { executeJavaScript?: (code: string) => Promise<unknown> } | undefined;
+if (typeof featureFlagBridge?.executeJavaScript === 'function') {
+  void Promise.resolve(featureFlagBridge.executeJavaScript(FEATURE_FLAG_RETRY_SCRIPT)).catch(() => {});
+}
 
 window.addEventListener('DOMContentLoaded', () => {
   let modelList: CustomModelEntry[] = [];

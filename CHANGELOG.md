@@ -2,6 +2,26 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.13.7] - 2026-12-15
+
+### Fixed
+- **Sidebar Automations and Plugins entries disappearing after restart** (`packages/patcher/src/customPreload.ts`, `packages/patcher/src/__tests__/feature-flag-retry.test.ts`):
+  - Antigravity's Hub renderer requests Mendel feature flags once at startup and then only polls every five minutes. When the first `GetMendelFlags` RPC reaches the language server before its `listExperiments` response is loaded (observed on Antigravity 2.40.1 at ~1.1s after Hub load), the server returns an empty snapshot. Custom flags such as `enable-plugins`, `enable-sidebar-redesign` and `extensibility` then stay disabled until the next poll, hiding the **Automations** and **Plugins** sidebar entries while leaving **New Conversation** visible.
+  - Inject a page-world WebSocket frame guard from the preload: when a `GetMendelFlags` response contains no experiments, retry that RPC with a fresh stream ID for up to ~4 seconds and deliver only the populated snapshot (or the original empty result after the retry budget), leaving all other RPC traffic untouched.
+- **Agy Kit native UI not attaching on Antigravity 2.40+ HTTP Hub** (`packages/plugin/lib/native-host.mjs`, `packages/plugin/tests/session.test.mjs`):
+  - Accept loopback `http:` Hub targets in addition to `https:`; Antigravity 2.40+ serves the Hub over `http://127.0.0.1:<port>/`, so the previous HTTPS-only predicate left the sidecar stuck at `Waiting for Antigravity window` and removed the Agy Kit sidebar entry.
+  - Add `npm run verify:sidebar` (`packages/patcher/scripts/verify-sidebar.mjs`): a read-only CDP check that reports PASS/FAIL for **New Conversation**, **Automations**, and **Plugins** in the running Antigravity sidebar.
+
+## [1.13.6] - 2026-12-15
+
+### Fixed
+- **Antigravity 2.40.1 standalone runtime preflight** (`packages/patcher/scripts/runtime-patch.mjs`, `packages/patcher/src/__tests__/`):
+  - Accept the exact optional `httpServerPort` spread emitted by `dist/lsDefaults.js` (`...(opts.httpServerPort !== undefined ? ['--http_server_port', String(opts.httpServerPort)] : [])`) alongside the existing optional CSRF spread.
+  - Keep rejecting unknown spreads, altered flags or value expressions, non-empty fallback arrays, duplicate optional spreads and endpoint overrides without modifying application files.
+- **Installer success reporting and English output** (`packages/cli/src/handlers.mjs`, `packages/plugin/scripts/install.mjs`, `packages/plugin/scripts/uninstall.mjs`, `packages/plugin/lib/lifecycle.mjs`, `packages/plugin/lib/package.mjs`):
+  - Print the install-success message for multi-component installs (`--all` or default) only after the plugin and patch steps finish successfully; `install.mjs` now accepts `--quiet` so the CLI emits the final success message.
+  - Translate plugin installer/uninstaller output, install lifecycle and package errors, the sidecar Node warning, and runtime stop errors to English.
+
 ## [1.13.5] - 2026-12-14
 
 ### Added
