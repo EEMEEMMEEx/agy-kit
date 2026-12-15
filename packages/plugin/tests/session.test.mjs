@@ -102,8 +102,12 @@ test('native integration follows conversation titles and excludes external pages
   assert.ok(isHubTarget({type:'page',title:'Antigravity (SSH: prod-box)',url:'https://127.0.0.1:1234/'}));
   assert.ok(isHubTarget({type:'page',title:'Conversation - Project - Antigravity (SSH: prod-box)',url:'https://127.0.0.1:1234/c/fixture'}));
   assert.ok(isHubTarget({type:'page',title:'Conversation - Project - Antigravity [SSH: prod-box]',url:'https://127.0.0.1:1234/c/fixture'}));
+  // Antigravity 2.40+ serves the Hub on loopback HTTP instead of HTTPS.
+  assert.ok(isHubTarget({type:'page',title:'Conversation - Project - Antigravity',url:'http://127.0.0.1:41252/c/fixture'}));
+  assert.ok(isHubTarget({type:'page',title:'Antigravity',url:'http://localhost:41252/powertools'}));
   assert.ok(!isHubTarget({type:'page',title:'Antigravity Docs',url:'https://127.0.0.1:1234/'}));
   assert.ok(!isHubTarget({type:'page',title:'Antigravity',url:'https://example.com/'}));
+  assert.ok(!isHubTarget({type:'page',title:'Antigravity',url:'http://example.com/'}));
   assert.ok(!isHubTarget({type:'iframe',title:'Antigravity',url:'https://127.0.0.1:1234/'}));
   assert.equal(findIdentifier({events:[{response:{conversationId:'new-id'}}]}),'new-id');
   assert.equal(findIdentifier({events:[{metadata:{projectId:'source-project'}}]},['projectId']),'source-project');
@@ -353,4 +357,3 @@ test('parseSessionData and pricedSession count CHECKPOINT compaction tokens and 
     rmSync(root, { recursive: true, force: true });
   }
 });
-

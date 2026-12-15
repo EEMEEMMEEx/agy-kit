@@ -2,6 +2,16 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.13.7] - 2026-12-15
+
+### Fixed
+- **Sidebar Automations and Plugins entries disappearing after restart** (`packages/patcher/src/customPreload.ts`, `packages/patcher/src/__tests__/feature-flag-retry.test.ts`):
+  - Antigravity's Hub renderer requests Mendel feature flags once at startup and then only polls every five minutes. When the first `GetMendelFlags` RPC reaches the language server before its `listExperiments` response is loaded (observed on Antigravity 2.40.1 at ~1.1s after Hub load), the server returns an empty snapshot. Custom flags such as `enable-plugins`, `enable-sidebar-redesign` and `extensibility` then stay disabled until the next poll, hiding the **Automations** and **Plugins** sidebar entries while leaving **New Conversation** visible.
+  - Inject a page-world WebSocket frame guard from the preload: when a `GetMendelFlags` response contains no experiments, retry that RPC with a fresh stream ID for up to ~4 seconds and deliver only the populated snapshot (or the original empty result after the retry budget), leaving all other RPC traffic untouched.
+- **Agy Kit native UI not attaching on Antigravity 2.40+ HTTP Hub** (`packages/plugin/lib/native-host.mjs`, `packages/plugin/tests/session.test.mjs`):
+  - Accept loopback `http:` Hub targets in addition to `https:`; Antigravity 2.40+ serves the Hub over `http://127.0.0.1:<port>/`, so the previous HTTPS-only predicate left the sidecar stuck at `Waiting for Antigravity window` and removed the Agy Kit sidebar entry.
+  - Add `npm run verify:sidebar` (`packages/patcher/scripts/verify-sidebar.mjs`): a read-only CDP check that reports PASS/FAIL for **New Conversation**, **Automations**, and **Plugins** in the running Antigravity sidebar.
+
 ## [1.13.6] - 2026-12-15
 
 ### Fixed
