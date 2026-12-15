@@ -68,6 +68,33 @@ agy-kit update apply --dry-run
 agy-kit update apply
 ```
 
+## After an Antigravity Update
+
+The Antigravity updater replaces the patched `app.asar`; re-apply the patch from
+the local checkout. These commands never download, never stop or launch
+Antigravity, and never delete older backups:
+
+```powershell
+# Read-only drift/status check
+.\install.ps1 --reapply --check
+
+# Close Antigravity, then re-apply (idempotent: skips if already patched)
+.\install.ps1 --reapply
+# alias: .\install.ps1 --auto
+
+# Optional per-user logon trigger (hidden Startup-folder launcher, no admin)
+.\install.ps1 --reapply --install-autostart
+.\install.ps1 --reapply --autostart-status
+.\install.ps1 --reapply --remove-autostart
+```
+
+`--reapply` restores from the verified pristine backup for repeated patches of
+the same version, creates a fresh backup for a new Antigravity version, and runs
+a post-patch self-test (rolling back on failure). If Antigravity is still
+running it blocks with exit code `3` and writes nothing. See
+[Keeping the patch across Antigravity updates](Patch-Survival.md) for the full
+comparison, version-compatibility table and self-test details.
+
 ## Uninstalling
 
 ### Windows (PowerShell)

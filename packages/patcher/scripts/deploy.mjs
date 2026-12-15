@@ -4,11 +4,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { Script } from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import * as asar from '@electron/asar';
 import { planRuntimePatch } from './runtime-patch.mjs';
+import { compatibilityFor, formatCompatibility } from './compatibility.mjs';
 import { planLanguageServerBinary } from './language-server-binary-patch.mjs';
 import { acquireFileLock, renameWithRetry } from './lib/fs-resilience.mjs';
 import { assertNodeVersion, expandArgv, resolveAbsoluteEnvPath } from './lib/cli-utils.mjs';
@@ -17,6 +19,7 @@ const PROJECT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 // Where 2.0.x and earlier kept restore data: inside the installation. Still read, and moved out.
 const LEGACY_STATE_DIR = '.antigravity-model-patch';
 const STATE_HOME_ENV = 'ANTIGRAVITY_ADDON_STATE_DIR';
+const RUNTIME_MARKER = '/* antigravity-model-patch: vendor-runtime-v1 */';
 const ISSUE = 'https://github.com/vahapogut/antigravity-add-model/issues/2';
 const HASH = /^[a-f0-9]{64}$/;
 export const REQUIRED_BUILD_FILES = [
@@ -181,7 +184,7 @@ function backupId(version, original, schema = 2) {
   const hash = createHash('sha256').update(JSON.stringify(original)).digest('hex');
   return `v-${slug}-${schema === 1 ? hash : hash.slice(0, 16)}`;
 }
-function stateHome(options = {}) {
+export function stateHome(options = {}) {
   if (options.stateHome) return path.resolve(options.stateHome);
   if (process.env[STATE_HOME_ENV] && process.env[STATE_HOME_ENV].trim()) {
     return path.resolve(process.env[STATE_HOME_ENV].trim());
@@ -361,7 +364,18 @@ export function preflight(options = {}) {
       'The current app does not match this installer’s last patched archive, unpacked files, and binary. An app update or external change must not be overwritten.',
     );
   }
-  return { resources, files, ...info, state, current, dist, plan, vendorFiles, runtimePatch };
+  return {
+    resources,
+    files,
+    ...info,
+    compatibility: compatibilityFor(info.version),
+    state,
+    current,
+    dist,
+    plan,
+    vendorFiles,
+    runtimePatch,
+  };
 }
 function copyIfPresent(source, destination) {
   if (exists(source))
@@ -472,6 +486,13 @@ function verifyArchiveIntegrity(archive) {
 // Current archive, unpacked files, binary, and state participate in one reversible swap.
 // A replacement outside the installation (the state file) names its own root and a rollback path
 // next to it, because a rename cannot cross volumes.
+function rollbackSwap(steps) {
+  for (const step of [...steps].reverse()) {
+    if (step.installed) removeOwned(step.root, step.target);
+    if (step.moved) renameWithRetry(step.previous, step.target);
+  }
+}
+
 function swapTransaction(resources, staging, replacements, rename = fs.renameSync) {
   const steps = [];
   const move = (from, to) => renameWithRetry(from, to, { rename });
@@ -494,10 +515,7 @@ function swapTransaction(resources, staging, replacements, rename = fs.renameSyn
     }
   } catch (error) {
     try {
-      for (const step of steps.reverse()) {
-        if (step.installed) removeOwned(step.root, step.target);
-        if (step.moved) renameWithRetry(step.previous, step.target);
-      }
+      rollbackSwap(steps);
     } catch (rollbackError) {
       const failure = new Error(
         `ROLLBACK_REQUIRED: ${rollbackError.message}. Original files are retained in ${staging}. Initial error: ${error.message}`,
@@ -507,11 +525,286 @@ function swapTransaction(resources, staging, replacements, rename = fs.renameSyn
     }
     throw error;
   }
+  return steps;
 }
+function isPathInside(root, target) {
+  const relative = path.relative(path.resolve(root), path.resolve(target));
+  return relative === '' || (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative));
+}
+
+function modelDataDirectory(options = {}) {
+  const env = options.env || process.env;
+  const home = options.home || os.homedir();
+  const configured = typeof env.ANTIGRAVITY_APP_DATA_DIR === 'string' ? env.ANTIGRAVITY_APP_DATA_DIR.trim() : '';
+  if (configured && path.isAbsolute(configured)) return path.resolve(configured);
+  return path.join(home, '.gemini', 'antigravity');
+}
+
+function runtimeMarkers(archive) {
+  const sources = {};
+  for (const name of ['dist/main.js', 'dist/languageServer.js', 'dist/preload.js']) {
+    try {
+      sources[name] = extractFile(archive, name).toString('utf8');
+    } catch {
+      sources[name] = null;
+    }
+  }
+  return sources;
+}
+
+function syntaxProblem(source, filename) {
+  try {
+    new Script(source, { filename });
+    return null;
+  } catch (error) {
+    return error.message;
+  }
+}
+
+/**
+ * Read-only post-patch verification. It checks the installed archive and restore data,
+ * the three anchored runtime hooks, the packaged addon modules and their relative
+ * dependencies, the optional fixed-port marker, the compatibility table, and that
+ * user models/settings live outside the application directory.
+ */
+export function selfTest(options = {}) {
+  const resources = resolveResources(options.resources, options.platform, options.env);
+  if (exists(path.join(resources, 'app', 'out'))) unsupported();
+  const files = locations(resources);
+  for (const filename of Object.values(files)) assertNoLinks(resources, filename);
+  const info = inspectArchive(files.archive);
+  const compatibility = compatibilityFor(info.version);
+  const checks = [];
+  const add = (id, ok, detail, level = 'fail') => {
+    checks.push({ id, status: ok ? 'pass' : level, detail });
+  };
+  const dataDirectory = modelDataDirectory(options);
+  const appRoot = path.dirname(resources);
+  const checkUserData = () => {
+    const insideApp = isPathInside(appRoot, dataDirectory);
+    add(
+      'user-data-outside-app',
+      !insideApp,
+      insideApp
+        ? `User models/settings directory is inside the installation directory (${appRoot}): ${dataDirectory}`
+        : `User models/settings stay outside the installation directory (${appRoot}): ${dataDirectory}`,
+    );
+    const stateRoot = stateHome(options);
+    const restoreInsideApp = isPathInside(appRoot, stateRoot);
+    add(
+      'restore-data-outside-app',
+      !restoreInsideApp,
+      restoreInsideApp
+        ? `Restore data directory is inside the installation directory (${appRoot}): ${stateRoot}`
+        : `Restore data stays outside the installation directory (${appRoot}): ${stateRoot}`,
+    );
+  };
+  const compatibilityCheck = () => {
+    if (compatibility.status === 'verified' || compatibility.status === 'recognized') {
+      add('compatibility', true, formatCompatibility(compatibility));
+    } else {
+      add(
+        'compatibility',
+        false,
+        `${formatCompatibility(compatibility)}; anchored preflight must validate this runtime`,
+        'warn',
+      );
+    }
+  };
+  const baseResult = (status, extra = {}) => ({
+    ok: false,
+    status,
+    resources,
+    version: info.version,
+    compatibility,
+    dataDirectory,
+    checks,
+    ...extra,
+  });
+
+  let state;
+  let stateError = null;
+  try {
+    state = readState(resources, options);
+  } catch (error) {
+    stateError = error;
+  }
+  if (stateError) {
+    add('patch-state', false, stateError.message);
+    compatibilityCheck();
+    checkUserData();
+    return baseResult('invalid', { error: stateError.message });
+  }
+
+  const current = fingerprint(resources);
+  const markers = state ? null : runtimeMarkers(files.archive);
+  let status;
+  if (!state) {
+    const patchedWithoutState = Object.values(markers || {}).some((source) => source?.includes(RUNTIME_MARKER));
+    status = patchedWithoutState ? 'unmanaged' : 'unpatched';
+  } else if (equal(current, state.patched)) {
+    status = 'patched';
+  } else if (equal(current, state.original) && state.version === info.version) {
+    status = 'restored';
+  } else if (state.version !== info.version) {
+    status = 'updated';
+  } else {
+    status = 'drifted';
+  }
+
+  compatibilityCheck();
+  checkUserData();
+  if (status === 'unpatched') {
+    add('patch-state', false, `No verified patch state exists at ${stateDirectory(resources, options)}; patch is not applied`);
+    return baseResult(status);
+  }
+  if (status === 'unmanaged') {
+    add('patch-state', false, 'Runtime hooks are present but no verified restore state exists; refusing to guess how this install was patched');
+    return baseResult(status);
+  }
+  if (status === 'updated') {
+    add('patch-state', false, `Antigravity updated from ${state.version} to ${info.version}; reapply is required`);
+  } else if (status === 'restored') {
+    add('patch-state', false, 'Vendor files match the saved original; the patch is not active and reapply is required');
+  } else if (status === 'drifted') {
+    add(
+      'patch-state',
+      false,
+      `Antigravity ${info.version} changed outside the installer (same version, different bytes); refusing to overwrite it`,
+    );
+  } else {
+    add('patch-state', true, `Patch state matches the installed ${info.version} archive, unpacked files and binary`);
+  }
+
+  let backupOk = false;
+  let backupError = '';
+  try {
+    verifyBackup(state);
+    backupOk = true;
+  } catch (error) {
+    backupError = error.message;
+  }
+  add(
+    'original-backup',
+    backupOk,
+    backupOk ? `Verified original backup: ${path.join(state.location.directory, 'backups', state.backupId)}` : backupError,
+    status === 'patched' ? 'fail' : 'warn',
+  );
+
+  if (status !== 'patched') return baseResult(status, { backupId: state.backupId, stateVersion: state.version });
+
+  add(
+    'state-version',
+    state.version === info.version,
+    state.version === info.version
+      ? `Patch state version matches installed version ${info.version}`
+      : `Patch state version ${state.version} does not match installed version ${info.version}`,
+  );
+
+  try {
+    verifyArchiveIntegrity(files.archive);
+    add('archive-integrity', true, 'Every app.asar member matches its recorded integrity hash and size');
+  } catch (error) {
+    add('archive-integrity', false, error.message);
+  }
+
+  const sources = runtimeMarkers(files.archive);
+  for (const [name, expected] of [
+    ['dist/main.js', "require('./modelPatch/desktop').install("],
+    ['dist/languageServer.js', "require('./modelPatch/proxy').startProxy()"],
+    ['dist/preload.js', RUNTIME_MARKER],
+  ]) {
+    const source = sources[name];
+    if (source == null) {
+      add(`runtime-hook:${name}`, false, `Missing ${name}`);
+      continue;
+    }
+    const markerCount = source.split(RUNTIME_MARKER).length - 1;
+    const syntax = syntaxProblem(source, name);
+    const valid = markerCount === 1 && !syntax && source.includes(expected);
+    add(
+      `runtime-hook:${name}`,
+      valid,
+      valid
+        ? `One anchored runtime marker; valid JavaScript; expected hook present`
+        : `markerCount=${markerCount}, expectedHook=${source.includes(expected)}, syntax=${syntax || 'ok'}`,
+    );
+  }
+
+  const available = new Set(REQUIRED_BUILD_FILES);
+  const moduleProblems = [];
+  for (const file of REQUIRED_BUILD_FILES) {
+    let source;
+    try {
+      source = extractFile(files.archive, `dist/modelPatch/${file}`).toString('utf8');
+    } catch {
+      moduleProblems.push(`${file} is missing`);
+      continue;
+    }
+    if (!source.trim()) {
+      moduleProblems.push(`${file} is empty`);
+      continue;
+    }
+    const syntax = syntaxProblem(source, `dist/modelPatch/${file}`);
+    if (syntax) {
+      moduleProblems.push(`${file} does not parse: ${syntax}`);
+      continue;
+    }
+    for (const match of source.matchAll(/require\(["'](\.[^"']+)["']\)/g)) {
+      let dependency = path.posix.normalize(path.posix.join(path.posix.dirname(file), match[1]));
+      if (!dependency.endsWith('.js')) dependency += '.js';
+      if (!available.has(dependency)) moduleProblems.push(`${file} requires missing addon module ${dependency}`);
+    }
+  }
+  add(
+    'runtime-modules',
+    moduleProblems.length === 0,
+    moduleProblems.length === 0
+      ? `${REQUIRED_BUILD_FILES.length} packaged addon modules are present, parse, and resolve their relative dependencies`
+      : moduleProblems.join('; '),
+  );
+
+  if (archiveEntries(files.archive).some(({ name }) => name === 'antigravity-proxy.json')) {
+    try {
+      const proxyMarker = extractFile(files.archive, 'antigravity-proxy.json').toString('utf8');
+      const parsed = JSON.parse(proxyMarker);
+      add(
+        'binary-endpoint-marker',
+        parsed?.requiredPort === 50999,
+        parsed?.requiredPort === 50999
+          ? 'Fixed language-server endpoint marker requires local port 50999'
+          : `Unexpected proxy marker: ${proxyMarker.trim()}`,
+      );
+    } catch (error) {
+      add('binary-endpoint-marker', false, `Invalid antigravity-proxy.json: ${error.message}`);
+    }
+  }
+
+  const ok = checks.every((check) => check.status !== 'fail');
+  return {
+    ok,
+    status,
+    resources,
+    version: info.version,
+    compatibility,
+    dataDirectory,
+    backupId: state.backupId,
+    backupPath: path.join(state.location.directory, 'backups', state.backupId),
+    stateVersion: state.version,
+    checks,
+  };
+}
+
 export async function deploy(options = {}, operations = {}) {
   const info = preflight(options);
   if (options.check)
-    return { action: 'check', resources: info.resources, version: info.version, binaryMode: info.plan?.mode };
+    return {
+      action: 'check',
+      resources: info.resources,
+      version: info.version,
+      binaryMode: info.plan?.mode,
+      compatibility: info.compatibility,
+    };
   const { resources, files, state, current } = info;
   const home = stateHome(options);
   const meta = stateDirectory(resources, options);
@@ -548,6 +841,8 @@ export async function deploy(options = {}, operations = {}) {
   let staging;
   let keepStaging = false;
   let originalBackup;
+  let createdBackup = null;
+  let postSelfTest = null;
   let succeeded = false;
   let nextState = null;
   const previousState = path.join(meta, 'previous-state.json');
@@ -629,6 +924,7 @@ export async function deploy(options = {}, operations = {}) {
             fail('APP_CHANGED', 'The app changed while its original backup was being prepared.');
           fs.mkdirSync(path.dirname(originalBackup), { recursive: true });
           renameWithRetry(backupCandidate, originalBackup);
+          createdBackup = originalBackup;
         } finally {
           removeOwned(home, backupCandidate);
         }
@@ -652,7 +948,43 @@ export async function deploy(options = {}, operations = {}) {
       root: home,
       previous: previousState,
     });
-    swapTransaction(resources, staging, replacements, operations.rename);
+    const swapSteps = swapTransaction(resources, staging, replacements, operations.rename);
+    if (!options.restore) {
+      let report;
+      try {
+        report = (operations.selfTest || selfTest)({ ...options, resources });
+      } catch (error) {
+        report = {
+          ok: false,
+          status: 'invalid',
+          checks: [{ id: 'self-test', status: 'fail', detail: error.message }],
+        };
+      }
+      if (!report?.ok) {
+        try {
+          rollbackSwap(swapSteps);
+        } catch (rollbackError) {
+          const failure = new Error(
+            `ROLLBACK_REQUIRED: ${rollbackError.message}. Original files are retained in ${staging}. Post-patch self-test failed.`,
+          );
+          failure.keepStaging = true;
+          throw failure;
+        }
+        if (createdBackup && !state) {
+          removeOwned(home, createdBackup);
+          const backupsDir = path.dirname(createdBackup);
+          if (exists(backupsDir) && fs.readdirSync(backupsDir).length === 0) removeOwned(home, backupsDir);
+        }
+        const problems = (report?.checks || [])
+          .filter((check) => check.status === 'fail')
+          .map((check) => `${check.id}: ${check.detail}`);
+        fail(
+          'SELF_TEST_FAILED',
+          `Post-patch self-test failed (${problems.join('; ') || 'unknown failure'}). Automatic rollback restored the previous installation; no new patch is active.`,
+        );
+      }
+      postSelfTest = report;
+    }
     asar.uncache(files.archive);
     succeeded = true;
     return {
@@ -661,6 +993,8 @@ export async function deploy(options = {}, operations = {}) {
       version: info.version,
       binaryMode: info.plan?.mode,
       backup: originalBackup,
+      compatibility: info.compatibility,
+      selfTest: postSelfTest,
     };
   } catch (error) {
     keepStaging = Boolean(error.keepStaging);
@@ -681,18 +1015,15 @@ export async function deploy(options = {}, operations = {}) {
   }
 }
 /**
- * After a successful run: a restore leaves nothing behind, and a patch keeps only the backup of
- * the version now installed. Restore data that 2.0.x kept inside the installation is removed in
- * both cases; its backup was copied out before the swap when it was still needed.
+ * After a successful run: a restore leaves nothing behind, and a patch keeps every existing
+ * backup (including backups of earlier Antigravity versions) while dropping only the old state
+ * file. Restore data that 2.0.x kept inside the installation is removed in both cases; its backup
+ * was copied out before the swap when it was still needed.
  */
 function tidyRestoreData(resources, home, meta, legacyMeta, nextState, previousState) {
   if (!nextState) removeOwned(home, meta);
   else {
     removeOwned(home, previousState);
-    const backups = path.join(meta, 'backups');
-    for (const name of exists(backups) ? fs.readdirSync(backups) : []) {
-      if (name !== nextState.backupId) removeOwned(home, path.join(backups, name));
-    }
   }
   removeOwned(resources, legacyMeta);
 }
@@ -706,12 +1037,18 @@ export function parseArgs(argv) {
       options.resources = expanded[++index];
     } else if (arg === '--check') options.check = true;
     else if (arg === '--restore') options.restore = true;
+    else if (arg === '--self-test') options.selfTest = true;
+    else if (arg === '--json') options.json = true;
     else if (arg === '--patch-language-server') options.patchLanguageServer = true;
     else if (arg === '--help' || arg === '-h') options.help = true;
     else fail('USAGE', `Unknown argument: ${arg}`);
   }
-  if ((options.check && options.restore) || (options.restore && options.patchLanguageServer))
-    fail('USAGE', '--check/--restore and --restore/--patch-language-server cannot be combined.');
+  if (
+    (options.check && options.restore) ||
+    (options.restore && options.patchLanguageServer) ||
+    (options.selfTest && (options.check || options.restore || options.patchLanguageServer))
+  )
+    fail('USAGE', '--check/--restore, --restore/--patch-language-server and --self-test/--check cannot be combined.');
   return options;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
@@ -720,8 +1057,22 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     const options = parseArgs(process.argv.slice(2));
     if (options.help)
       console.log(
-        'Usage: node scripts/deploy.mjs [--resources PATH] [--check|--restore] [--patch-language-server]\nClose Antigravity before applying/restoring; reopen it manually afterward.',
+        'Usage: node scripts/deploy.mjs [--resources PATH] [--check|--restore|--self-test] [--patch-language-server] [--json]\nClose Antigravity before applying/restoring; reopen it manually afterward.',
       );
+    else if (options.selfTest) {
+      const report = selfTest(options);
+      if (options.json) console.log(JSON.stringify(report, null, 2));
+      else {
+        const label = report.ok ? 'SELF-TEST PASSED' : 'SELF-TEST FAILED';
+        console.log(`${label}: ${report.status} — standalone ${report.version} at ${report.resources}`);
+        console.log(`Compatibility: ${formatCompatibility(report.compatibility)}`);
+        console.log(`User data: ${report.dataDirectory}`);
+        for (const check of report.checks) {
+          console.log(`  [${check.status.toUpperCase()}] ${check.id}: ${check.detail}`);
+        }
+      }
+      process.exitCode = report.ok ? 0 : 1;
+    }
     else {
       if (!options.check)
         console.log('Close Antigravity before deploying. This installer does not stop or launch applications.');
@@ -734,14 +1085,23 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
           'WARNING: patching a macOS .app in place invalidates its code signature, so macOS may report the app as damaged. To leave the official app untouched, run "npm run mac:clone" to patch a separate, re-signed copy instead.',
         );
       const result = await deploy(options);
-      console.log(
-        `${result.action === 'check' ? 'CHECK PASSED (no files changed)' : result.action === 'restore' ? 'RESTORED' : 'PATCH INSTALLED'}: standalone ${result.version} at ${result.resources}`,
-      );
-      if (result.backup) console.log(`Original backup: ${result.backup}`);
-      if (result.binaryMode === 'fixed')
-        console.log('The recognized language-server endpoint requires local proxy port 50999.');
-      if (!options.check)
-        console.log('Reopen Antigravity manually. Runtime behavior still needs verification in the app.');
+      if (options.json) {
+        console.log(JSON.stringify(result, null, 2));
+      } else {
+        console.log(
+          `${result.action === 'check' ? 'CHECK PASSED (no files changed)' : result.action === 'restore' ? 'RESTORED' : 'PATCH INSTALLED'}: standalone ${result.version} at ${result.resources}`,
+        );
+        if (result.compatibility) console.log(`Compatibility: ${formatCompatibility(result.compatibility)}`);
+        if (result.compatibility && result.compatibility.status === 'untested')
+          console.warn('WARNING: this Antigravity version is outside the compatibility table; review anchored preflight output before relying on the patch.');
+        if (result.backup) console.log(`Original backup: ${result.backup}`);
+        if (result.selfTest?.ok)
+          console.log(`Post-patch self-test: PASSED (${result.selfTest.checks.length} checks).`);
+        if (result.binaryMode === 'fixed')
+          console.log('The recognized language-server endpoint requires local proxy port 50999.');
+        if (!options.check)
+          console.log('Reopen Antigravity manually. Runtime behavior still needs verification in the app.');
+      }
     }
   } catch (error) {
     console.error(error.message);

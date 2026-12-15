@@ -6,7 +6,7 @@ export const COMMANDS = Object.freeze({
   install: 'Install agy-kit components (--all | --plugin | --patch | --gateway)',
   uninstall: 'Uninstall agy-kit components (--all | --plugin | --patch)',
   plugin: 'Manage Antigravity plugin & sidecar (install|uninstall|status|sync|preview|fork-session)',
-  patch: 'Manage Electron app.asar & language server patch (apply|check|restore)',
+  patch: 'Manage app.asar & language server patch (apply|check|restore|reapply|self-test)',
   gateway: 'Manage optional model routing gateway (setup|start|stop|status)',
   proxy: 'Manage local desktop proxy service (start|stop|status)',
   ide: 'Manage IDE settings & launch integration (check|apply|restore|status|launch|mcp)',

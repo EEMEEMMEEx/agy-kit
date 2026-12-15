@@ -293,13 +293,21 @@ The addon appends its Settings controls and preserves the installed vendor runti
 
 ## Updates, diagnostics, and recovery
 
-After an Antigravity update, rebuild the addon and run the compatibility check again before redeploying.
+After an Antigravity update, rebuild the addon and run the compatibility check
+again before redeploying. `patch:reapply` is the local-only, idempotent path:
+it skips when already patched, preserves older backups, blocks without writing
+while Antigravity is running, and runs a post-patch self-test. See
+[keeping the patch across updates](../../docs/wiki/Patch-Survival.md) for the
+approach comparison, version-compatibility table and logon-trigger commands.
 
 | Need | Command |
 | --- | --- |
 | Check the build, model configuration, and local services | `npm run doctor` |
 | Get diagnostics as JSON | `npm run doctor -- --json` |
 | Check an explicit installation | `npm run patch:check -- --resources "/path/to/Resources"` |
+| Detect drift and re-apply idempotently after an update | `npm run patch:reapply -- --resources "/path/to/Resources"` |
+| Verify the installed patch without changing files | `npm run patch:self-test -- --resources "/path/to/Resources"` |
+| Re-apply and install the per-user logon trigger | `node scripts/reapply.mjs --install-autostart` |
 | Reapply the addon to a supported installation | `npm run doctor:repair -- --resources "/path/to/Resources"` |
 | Restore this installer's backup | `npm run patch:restore -- --resources "/path/to/Resources"` |
 | Inspect a Windows installation before updating | `node scripts/update-preflight.mjs check --resources "C:\path\to\Antigravity\resources" --json` |

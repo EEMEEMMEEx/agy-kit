@@ -32,11 +32,25 @@ export function safePackagePath(name){
 
 export function sanitizePluginReadme(content, version) {
   const summary = `<p>v${version} | MIT License | Antigravity 2.33+ | Node.js &gt;= 22.13 | Windows / macOS / Linux</p>`;
-  return content.replace(/<!--\s*plugin-badges:start\s*-->[\s\S]*?<!--\s*plugin-badges:end\s*-->/g, summary);
+  return content
+    .replace(/<!--\s*plugin-badges:start\s*-->[\s\S]*?<!--\s*plugin-badges:end\s*-->/g, summary)
+    .replace(/<p>\s*(?:(?:<strong>[^<]*<\/strong>)|(?:<a href="[^"]*">[^<]*<\/a>))(?:\s*\|\s*(?:(?:<strong>[^<]*<\/strong>)|(?:<a href="[^"]*">[^<]*<\/a>)))*\s*<\/p>/g, paragraph => {
+      const legacyLanguageLink = /docs\/README_(?:ZH_TW|FR|JA|KO|DE|ES|RU|VI|PT_BR|TR)\.md|README_(?:ZH_TW|FR|JA|KO|DE|ES|RU|VI|PT_BR|TR)\.md|简体中文|繁體中文|Français|日本語|한국어|Deutsch|Español|Русский|Tiếng Việt|Português \(BR\)|Türkçe/;
+      return legacyLanguageLink.test(paragraph) ? '' : paragraph;
+    });
+}
+
+export function sourceVersion(source) {
+  const pluginPkg = JSON.parse(readFileSync(join(source, 'package.json'), 'utf8'));
+  try {
+    const rootPkg = JSON.parse(readFileSync(join(source, '..', '..', 'package.json'), 'utf8'));
+    if (rootPkg?.name === 'agy-kit' && typeof rootPkg.version === 'string' && rootPkg.version) return rootPkg.version;
+  } catch {}
+  return pluginPkg.version;
 }
 
 export function collectPackage(source){
-  const pkg=JSON.parse(readFileSync(join(source,'package.json'),'utf8'));
+  const version=sourceVersion(source);
   const files=[];
   function visit(path){
     const stat=lstatSync(path);if(stat.isSymbolicLink())throw Error('Installation package must not contain symbolic links');
@@ -44,11 +58,11 @@ export function collectPackage(source){
     if(!stat.isFile())throw Error('Installation package contains an unsupported file');
     const name=relative(source,path).replaceAll('\\','/');if(name.startsWith('scripts/')&&!runtimeScripts.has(name.slice(8)))return;if(/^docs\/README_[A-Z_]+\.md$/.test(name))return;if(name.startsWith('docs/images/')||name.startsWith('docs/local-font/'))return;if(!safePackagePath(name))throw Error('Invalid path in installation package');
     let bytes=readFileSync(path);
-    if(name==='README.md'||name==='README_EN.md')bytes=Buffer.from(sanitizePluginReadme(bytes.toString('utf8'),pkg.version),'utf8');
+    if(name==='README.md'||name==='README_EN.md')bytes=Buffer.from(sanitizePluginReadme(bytes.toString('utf8'),version),'utf8');
     files.push({path:name,sha256:sha256(bytes),data:bytes.toString('base64')});
   }
   for(const item of PACKAGE_ITEMS){try{lstatSync(join(source,item));}catch(error){if(error.code==='ENOENT')continue;throw error;}visit(join(source,item));}
-  return validatePackage({format:1,id:PACKAGE_ID,version:pkg.version,files:files.sort((a,b)=>a.path.localeCompare(b.path))});
+  return validatePackage({format:1,id:PACKAGE_ID,version,files:files.sort((a,b)=>a.path.localeCompare(b.path))});
 }
 
 export function validatePackage(bundle,expectedVersion,{crossVersion=false}={}){

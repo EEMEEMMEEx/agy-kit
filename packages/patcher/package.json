@@ -45,6 +45,8 @@
     "workers-ai:setup": "node scripts/workers-ai.mjs",
     "patch:check": "node scripts/deploy.mjs --check",
     "patch:restore": "node scripts/deploy.mjs --restore",
+    "patch:reapply": "node scripts/reapply.mjs",
+    "patch:self-test": "node scripts/deploy.mjs --self-test",
     "test:integration": "node scripts/integration-smoke.mjs"
   },
   "dependencies": {

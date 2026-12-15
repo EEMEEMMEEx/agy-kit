@@ -80,7 +80,11 @@ export function createDefaultHandlers({ spawnNode = defaultSpawnNode } = {}) {
     if (sub === 'apply') return runScript('patcher', 'scripts/deploy.mjs', rest);
     if (sub === 'check') return runScript('patcher', 'scripts/deploy.mjs', ['--check', ...rest]);
     if (sub === 'restore') return runScript('patcher', 'scripts/deploy.mjs', ['--restore', ...rest]);
-    stderr('Usage: agy-kit patch <apply|check|restore> [--resources PATH] [--patch-language-server]');
+    if (sub === 'self-test') return runScript('patcher', 'scripts/deploy.mjs', ['--self-test', ...rest]);
+    if (sub === 'reapply') return runScript('patcher', 'scripts/reapply.mjs', rest);
+    stderr(
+      'Usage: agy-kit patch <apply|check|restore|reapply|self-test> [--resources PATH] [--patch-language-server] [--json]',
+    );
     return 1;
   }
 
@@ -159,6 +163,16 @@ export function createDefaultHandlers({ spawnNode = defaultSpawnNode } = {}) {
   }
 
   async function installHandler(args, io) {
+    if (args.includes('--reapply') || args.includes('--auto')) {
+      if (args.includes('--all') || args.includes('--plugin') || args.includes('--gateway')) {
+        io.stderr(
+          '--reapply/--auto only re-applies the app patch and cannot be combined with --all, --plugin or --gateway. Run a normal full install separately if needed.',
+        );
+        return 1;
+      }
+      const reapplyArgs = args.filter((a) => !['--reapply', '--auto', '--patch'].includes(a));
+      return runScript('patcher', 'scripts/reapply.mjs', reapplyArgs);
+    }
     const wantsPlugin = args.includes('--plugin');
     const wantsPatch = args.includes('--patch');
     const wantsGateway = args.includes('--gateway');

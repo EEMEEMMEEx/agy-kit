@@ -2,6 +2,33 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.14.0] - 2026-12-16
+
+### Added
+- **Update-surviving patch re-apply (`--reapply` / `--auto`)** (`packages/patcher/scripts/reapply.mjs`, `install.ps1`, `packages/cli/src/handlers.mjs`):
+  - `install.ps1 --reapply` (alias `--auto`) and `agy-kit patch reapply` are local-only and idempotent. They hash the installed archive, unpacked tree and language-server binary, compare the archive version and patch state, skip when already patched, and create a fresh backup for a new Antigravity version while preserving all older backups. Repeated patches of the same version start from the verified pristine backup, never from already-patched files.
+  - Running Antigravity or its language server blocks the write with exit code `3` and a close/reopen warning; the command never stops or launches the app. Process inspection failure also fails closed. Windows uses the existing CIM process identity check; no network or telemetry is used.
+  - `install.ps1 --reapply` refuses network fallback and requires a local checkout or `~/.agy-kit` installation.
+- **Per-user logon trigger** (`packages/patcher/scripts/reapply.mjs`): `--install-autostart` writes a hidden `agy-kit-patch-reapply.vbs` launcher into the current user's Startup folder (no administrator rights) that runs `reapply --auto --quiet --log`. `--autostart-status` and `--remove-autostart` manage it. An optional elevated `schtasks` command is documented in the wiki.
+- **Version compatibility table** (`packages/patcher/scripts/compatibility.mjs`): maps Antigravity `<=2.31.x`, `2.32-2.33.x`, `2.34-2.39.x`, `2.40.1-2.41.x` layouts to their anchored hooks and verified versions. `2.41.1` was verified against the installed standalone archive and its original backup. Untested versions warn; anchors still validate every run.
+- **Post-patch self-test** (`packages/patcher/scripts/deploy.mjs --self-test` and automatic after apply): verifies patch state and fingerprints, original backup, ASAR integrity, single runtime markers and valid JavaScript in the three vendor hooks, all packaged addon modules and relative dependencies, the fixed-port marker, compatibility, and that user models/settings and restore data stay outside the app directory. A failing self-test rolls the swap back automatically (`SELF_TEST_FAILED`).
+
+### Changed
+- **Existing backups are preserved** (`packages/patcher/scripts/deploy.mjs`, `packages/patcher/src/__tests__/deployment.test.ts`): patching a new Antigravity version no longer deletes older per-version backups under `deployments/<id>/backups`; only an explicit `patch restore` removes managed restore data.
+- **Clearer anchor failure** (`packages/patcher/scripts/runtime-patch.mjs`): missing/unknown AST anchors report `UNSUPPORTED_RUNTIME` plus `Automatic rollback: no application files were changed`; preflight is read-only and no backup is touched.
+- **CLI and docs**: added `agy-kit patch reapply`, `agy-kit patch self-test`, `patch:reapply`/`patch:self-test` scripts, and an update-survival comparison with version table, risk summary and exact commands in `docs/wiki/Patch-Survival.md`, linked from `README.md`, `docs/wiki/Installation.md`, `docs/wiki/CLI-Usage-and-Commands.md` and `packages/patcher/docs/compatibility.md`.
+
+## [1.13.8] - 2026-12-15
+
+### Fixed
+- **Antigravity plugin Overview showed the legacy Chinese README** (`packages/plugin/README.md`, `packages/plugin/README_EN.md`, `packages/plugin/lib/package.mjs`, `packages/plugin/plugin.json`):
+  - Antigravity renders the installed plugin's `README.md` under `~/.gemini/config/plugins/agy-powertools/`, while packaging only replaced the remote badge block. Every install copied the legacy Chinese overview with its language switcher links and stale feature text.
+  - Replaced both packaged overviews with an English overview plus a Thai summary, removed the Chinese and other non English/Thai language links, refreshed feature and CLI text, and made the package sanitizer strip legacy language-link rows if an old README is reused.
+- **Overview version now follows the root package version** (`packages/plugin/lib/package.mjs`):
+  - `collectPackage` resolves the version from the workspace root `package.json` when present (falling back to the plugin manifest for standalone copies) and injects it into the overview, while package validation still requires the plugin `package.json`, `plugin.json`, and sidecar manifest to match.
+- **Plugin Overview refresh on install** (`install.ps1`, `scripts/refresh-plugin-overview.mjs`):
+  - After a successful install, `install.ps1` atomically rewrites the installed overview files (`README.md`, `README_EN.md`) and their receipt hashes from the current source and version, so a cached or previously installed copy cannot leave the page stale. The existing verified-payload guard, atomic swap, and failure rollback checks are unchanged.
+
 ## [1.13.7] - 2026-12-15
 
 ### Fixed

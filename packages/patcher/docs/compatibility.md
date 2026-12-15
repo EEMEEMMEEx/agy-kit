@@ -187,10 +187,12 @@ Versions up to 2.0.x kept this data inside the installation, in
 Windows updater fail with "Could not close Antigravity" on paths longer than
 260 characters, and restoring did not remove it (issue #66). The installer
 still reads that directory. The next deployment moves it out, and a restore
-removes it. A successful restore also removes the per-user restore data, and a
-new deployment keeps only the backup of the version that is installed. After an
-app update the old restore data no longer blocks `update:check`; the next
-deployment replaces it.
+removes it. A successful restore also removes the managed state and backups. A
+new deployment keeps previous backups, so each app version that was patched has
+its own verified original under `deployments/<id>/backups`; repeated patches of
+the same version reuse the same pristine backup. After an app update the old
+restore data no longer blocks `update:check`; the next deployment creates a new
+backup for the new version while preserving the old one.
 
 To undo the last deployment:
 
@@ -210,6 +212,23 @@ original, so hooks do not accumulate. An old overlay without a valid restore poi
 requires a clean vendor reinstall; arbitrary `.backup` files are never guessed.
 
 After an upstream update, run `--check` again and rebuild before redeploying.
+For routine re-application use the local-only, idempotent entry points:
+
+```powershell
+.\install.ps1 --reapply
+node packages/patcher/scripts/reapply.mjs --auto
+node packages/patcher/scripts/deploy.mjs --self-test
+```
+
+`--reapply`/`--auto` skips when the verified state already matches, restores
+from the pristine backup for a repeated patch, creates a fresh backup for a new
+app version, blocks without writing when Antigravity is running, and runs a
+post-patch self-test (rolling the swap back if it fails). Missing AST anchors
+fail with `UNSUPPORTED_RUNTIME` before any file is written. See
+[Keeping the patch across Antigravity updates](../../../docs/wiki/Patch-Survival.md)
+for the version-compatibility table, the update-survival comparison, the
+logon-trigger commands and the external user-data paths.
+
 Report a new failure with the desktop/IDE distinction, app version, OS, installer
 output, and first application error. Do not include API keys or auth headers.
 

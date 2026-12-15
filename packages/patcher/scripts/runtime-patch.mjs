@@ -7,7 +7,7 @@ const LOCAL_URL = '__antigravityModelPatchUrl';
 
 function unsupported(file, reason) {
   const error = new Error(
-    `UNSUPPORTED_RUNTIME: ${file}: ${reason}. No application files changed. ` +
+    `UNSUPPORTED_RUNTIME: ${file}: ${reason}. Automatic rollback: no application files were changed. ` +
       'If an older patch replaced the runtime without a verified original backup, reinstall a clean vendor build.',
   );
   error.code = 'UNSUPPORTED_RUNTIME';

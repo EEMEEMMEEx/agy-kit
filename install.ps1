@@ -26,6 +26,7 @@ if (-not $modeExplicit -and $Arguments.Count -gt 0) {
 if (-not $modeExplicit -and $env:AGY_KIT_MODE -and ($env:AGY_KIT_MODE -eq 'Install' -or $env:AGY_KIT_MODE -eq 'Uninstall')) {
   $Mode = if ($env:AGY_KIT_MODE -eq 'Uninstall') { 'Uninstall' } else { 'Install' }
 }
+$reapplyRequested = @($Arguments | Where-Object { $_ -eq '--reapply' -or $_ -eq '--auto' }).Count -gt 0
 
 function Fail-Installer([string]$Message) {
   if ($isPiped) {
@@ -134,6 +135,27 @@ function Write-InstallMarker {
   Set-Content -LiteralPath (Join-Path $PayloadDir '.agy-kit-install') -Value $lines -Encoding ASCII
 }
 
+# Rewrites the installed plugin overview files and refreshes receipt hashes
+# after a successful install so Antigravity never shows a stale cached copy.
+function Update-PluginOverview {
+  param([string]$RepoRoot, [string]$Runtime, [string]$HomeDir)
+  if (-not $RepoRoot) { return }
+  $refreshScript = Join-Path $RepoRoot 'scripts\refresh-plugin-overview.mjs'
+  if (-not (Test-Path -LiteralPath $refreshScript -PathType Leaf)) { return }
+  $pluginManifest = Join-Path $HomeDir '.gemini\config\plugins\agy-powertools\plugin.json'
+  if (-not (Test-Path -LiteralPath $pluginManifest -PathType Leaf)) { return }
+  $refreshArgs = @($refreshScript)
+  if ($HomeDir) { $refreshArgs += @('--home', $HomeDir) }
+  try {
+    & $Runtime @refreshArgs | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+      Write-Warning 'Unable to refresh the installed plugin overview. Reinstall the plugin and reopen Antigravity.'
+    }
+  } catch {
+    Write-Warning "Unable to refresh the installed plugin overview: $($_.Exception.Message)"
+  }
+}
+
 # Transactional swap: stage the payload as <dir>.new.<id>, move the previous
 # installation to <dir>.old.<id>, activate the new payload, then drop .old.
 # Any failure after the previous installation moved aside restores it.
@@ -208,6 +230,45 @@ function Install-PayloadAtomically {
   } else {
     Write-Warning "Preserved unexpected backup directory at $oldPath."
   }
+}
+
+# --reapply / --auto is a local-only, idempotent patch re-application. It never downloads,
+# never touches the plugin/gateway, and never stops or launches Antigravity.
+if ($reapplyRequested) {
+  if ($Mode -eq 'Uninstall') {
+    Fail-Installer '--reapply/--auto cannot be combined with Uninstall.'
+  }
+  if ($Arguments -contains '--all' -or $Arguments -contains '--plugin' -or $Arguments -contains '--gateway') {
+    Fail-Installer '--reapply/--auto only re-applies the app patch and cannot be combined with --all, --plugin or --gateway. Run a normal full install separately if needed.'
+  }
+  $reapplyCli = ''
+  if (-not $isPiped -and $PSScriptRoot) {
+    $candidate = Join-Path $PSScriptRoot 'packages\cli\bin\agy-kit.mjs'
+    if (Test-Path -LiteralPath $candidate -PathType Leaf) { $reapplyCli = $candidate }
+  }
+  if (-not $reapplyCli -and $env:AGY_KIT_HOME) {
+    $candidate = Join-Path $env:AGY_KIT_HOME 'packages\cli\bin\agy-kit.mjs'
+    if (Test-Path -LiteralPath $candidate -PathType Leaf) { $reapplyCli = $candidate }
+  }
+  if (-not $reapplyCli -and $HOME) {
+    $candidate = Join-Path $HOME '.agy-kit\packages\cli\bin\agy-kit.mjs'
+    if (Test-Path -LiteralPath $candidate -PathType Leaf) { $reapplyCli = $candidate }
+  }
+  if (-not $reapplyCli) {
+    Fail-Installer 'Reapply requires an existing local agy-kit checkout or an installed agy-kit at AGY_KIT_HOME / ~/.agy-kit. No network download is performed for --reapply/--auto.'
+  }
+  $reapplyRuntime = Resolve-NodeRuntime
+  if (-not $reapplyRuntime) {
+    Fail-Installer 'Node.js (>= 22.13) was not found in PATH and no bundled Antigravity Node runtime was detected.'
+  }
+  $reapplyArgs = @($Arguments | Where-Object { $_ -ne '--reapply' -and $_ -ne '--auto' -and $_ -ne '--patch' })
+  & $reapplyRuntime $reapplyCli patch reapply @reapplyArgs
+  $reapplyExit = $LASTEXITCODE
+  if ($isPiped) {
+    if ($reapplyExit -ne 0) { throw "agy-kit patch reapply exited with code $reapplyExit" }
+    return
+  }
+  exit $reapplyExit
 }
 
 $runtime = Resolve-NodeRuntime
@@ -320,6 +381,12 @@ if ($localCli -and (Test-Path -LiteralPath $localCli -PathType Leaf)) {
 $subcommand = if ($Mode -eq 'Uninstall') { 'uninstall' } else { 'install' }
 & $runtime $cli $subcommand @Arguments
 $exitCode = $LASTEXITCODE
+if ($Mode -eq 'Install' -and $exitCode -eq 0) {
+  $overviewRoot = if ($isPiped -or -not $PSScriptRoot) { $installDir } else { $PSScriptRoot }
+  if ($overviewRoot) {
+    Update-PluginOverview -RepoRoot $overviewRoot -Runtime $runtime -HomeDir $HOME
+  }
+}
 if ($isPiped) {
   if ($exitCode -ne 0) {
     throw "agy-kit $subcommand exited with code $exitCode"

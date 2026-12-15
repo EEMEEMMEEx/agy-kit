@@ -17,7 +17,7 @@ Global Options:
 | `install` | `--all \| --plugin \| --patch \| --gateway` | Install selected `agy-kit` components |
 | `uninstall` | `--all \| --plugin \| --patch` | Uninstall and restore selected components |
 | `plugin` | `install \| uninstall \| status \| sync \| preview \| fork-session` | Manage the Antigravity plugin, sidecar UI, and session branching |
-| `patch` | `apply \| check \| restore` | Patch or restore Electron `app.asar` and language server |
+| `patch` | `apply \| check \| restore \| reapply \| self-test` | Patch, verify or restore Electron `app.asar` and language server; `reapply` is local-only/idempotent |
 | `gateway` | `setup \| start \| stop \| status` | Manage the optional model routing gateway (`:51000`) and dashboard |
 | `proxy` | `start \| stop \| status` | Manage the local desktop proxy service (`:50999`) |
 | `ide` | `check \| apply \| restore \| status \| launch \| mcp` | Configure Antigravity IDE integration and launch flags |
@@ -66,6 +66,16 @@ agy-kit patch apply
 
 # Restore original unpatched Electron app.asar
 agy-kit patch restore
+
+# After an Antigravity update: detect drift and re-apply idempotently (local-only)
+agy-kit patch reapply
+agy-kit patch reapply --check
+agy-kit patch self-test
+
+# Optional per-user logon trigger (hidden Startup-folder launcher)
+agy-kit patch reapply --install-autostart
+agy-kit patch reapply --autostart-status
+agy-kit patch reapply --remove-autostart
 ```
 
 ### Development Scripts (from Repository Root)

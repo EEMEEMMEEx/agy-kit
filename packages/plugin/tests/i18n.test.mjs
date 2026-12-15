@@ -913,8 +913,9 @@ test('sidebar menu-only labels translate only inside menu contexts across all 12
 });
 
 test('locale data and all localized guides exclude forbidden separators', () => {
-  const readmes=['README.md','README_EN.md',...['ZH_TW','FR','JA','KO','DE','ES','RU','VI','PT_BR','TR'].map(x=>`docs/README_${x}.md`)];
-  const files=[...readmes,...['index',...packLanguages].map(x=>`lib/locales/${x}.mjs`)];
+  const overviewReadmes=['README.md','README_EN.md'];
+  const readmes=[...['ZH_TW','FR','JA','KO','DE','ES','RU','VI','PT_BR','TR'].map(x=>`docs/README_${x}.md`)];
+  const files=[...overviewReadmes,...readmes,...['index',...packLanguages].map(x=>`lib/locales/${x}.mjs`)];
   for (const file of files) assert.doesNotMatch(readFileSync(file,'utf8'),/[\u00b7\u2022\u2027\u30fb]/u,file);
   for (const file of readmes) {
     const content = readFileSync(file, 'utf8');
@@ -930,6 +931,14 @@ test('locale data and all localized guides exclude forbidden separators', () => 
       const expectedTrHref = file.startsWith('docs/') ? 'README_TR.md' : 'docs/README_TR.md';
       assert.ok(content.includes(`<a href="${expectedTrHref}">Türkçe</a>`), `${file}: missing Türkçe switcher link`);
     }
+  }
+  for (const file of overviewReadmes) {
+    const content = readFileSync(file, 'utf8');
+    assert.equal(/[\u4e00-\u9fff]/u.test(content), false, `${file}: must not contain Chinese text`);
+    assert.equal(content.includes('docs/README_'), false, `${file}: must not link legacy translated READMEs`);
+    assert.doesNotMatch(content, /Français|日本語|한국어|Deutsch|Español|Русский|Tiếng Việt|Português \(BR\)|Türkçe/, file);
+    assert.ok(content.includes('<strong>English</strong>'), `${file}: missing English label`);
+    assert.ok(content.includes('## ภาษาไทย'), `${file}: missing Thai section`);
   }
 });
 

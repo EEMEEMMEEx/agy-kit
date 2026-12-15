@@ -347,8 +347,17 @@ test('packaged README files strip remote badge images for Antigravity plugin ove
     assert.equal(text.includes('plugin-badges:start'),false);
     assert.equal(text.includes('\u00b7'),false);
     assert.ok(text.includes(`v${original.version} | MIT License`));
+    assert.equal(/[\u4e00-\u9fff]/.test(text),false);
+    assert.equal(text.includes('docs/README_'),false);
+    assert.equal(text.includes('13 种界面语言'),false);
+    assert.ok(text.includes('<strong>English</strong>'));
+    assert.ok(text.includes('## ภาษาไทย'));
+    assert.ok(text.includes('## Features'));
   }
-  assert.ok(readFileSync(resolve('README.md'),'utf8').includes('img.shields.io'));
+  const source=readFileSync(resolve('README.md'),'utf8');
+  assert.ok(source.includes('plugin-badges:start'));
+  assert.ok(source.includes('plugin-badges:end'));
+  assert.ok(source.includes('## ภาษาไทย'));
 });
 
 test('package excludes docs/images screenshots, bootstrap copies all worker imports, updateStatus clears stale completed state (Issue #47), and waitForRuntime accepts booted sidecar without compat error', async () => {

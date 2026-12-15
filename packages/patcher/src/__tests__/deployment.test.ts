@@ -13,6 +13,7 @@ import {
   parseArgs,
   preflight,
   REQUIRED_BUILD_FILES,
+  selfTest,
   stateDirectory,
 } from '../../scripts/deploy.mjs';
 import {
@@ -336,12 +337,18 @@ describe('standalone deployment with real ASAR fixtures', () => {
   it('treats restore data of an earlier app version as obsolete after an app update', async () => {
     const f = await fixture();
     await deploy(f);
+    const first = state(f.resources);
     await installVendor(f.root, f.resources, '2.0.2');
     const upgraded = fingerprint(f.resources);
     // The update replaced the app; the old restore data must not block update checks.
     expect(inspectForUpdate({ resources: f.resources }).status).toBe('unmanaged');
     await deploy(f);
-    expect(fs.readdirSync(path.join(stateDirectory(f.resources), 'backups'))).toHaveLength(1);
+    const second = state(f.resources);
+    const backups = fs.readdirSync(path.join(stateDirectory(f.resources), 'backups'));
+    // Existing backups are preserved when a new app version is patched.
+    expect(backups).toHaveLength(2);
+    expect(backups).toEqual(expect.arrayContaining([first.backupId, second.backupId]));
+    expect(second.backupId).not.toBe(first.backupId);
     await deploy({ resources: f.resources, restore: true });
     expect(fingerprint(f.resources)).toEqual(upgraded);
     expectNoRestoreData(f.resources);
@@ -483,6 +490,60 @@ describe('standalone deployment with real ASAR fixtures', () => {
     ).rejects.toThrow('simulated state rename failure');
     expect(fingerprint(f.resources)).toEqual(before);
     expect(state(f.resources)).toEqual(oldState);
+  });
+
+  it('rolls back a completed swap when the post-patch self-test fails', async () => {
+    const f = await fixture({ binary: endpoint });
+    const original = fingerprint(f.resources);
+    const failing = {
+      selfTest: () => ({
+        ok: false,
+        status: 'patched',
+        checks: [{ id: 'runtime-hook:dist/main.js', status: 'fail', detail: 'simulated hook failure' }],
+      }),
+    };
+    await expect(deploy(f, failing)).rejects.toThrow('SELF_TEST_FAILED');
+    expect(fingerprint(f.resources)).toEqual(original);
+    expectNoRestoreData(f.resources);
+    expect(fs.existsSync(path.join(stateDirectory(f.resources), 'state.json'))).toBe(false);
+    expect(fs.readdirSync(f.resources).some((item) => item.startsWith('.antigravity-patch-'))).toBe(false);
+
+    // A safe repeated patch must also return to the previously installed patched bytes.
+    await deploy(f);
+    const first = state(f.resources);
+    const before = fingerprint(f.resources);
+    put(path.join(f.dist, 'desktop.js'), '// second patch\n');
+    await expect(deploy(f, failing)).rejects.toThrow('SELF_TEST_FAILED');
+    expect(fingerprint(f.resources)).toEqual(before);
+    expect(state(f.resources)).toEqual(first);
+    expect(readArchive(f.resources, 'dist/modelPatch/desktop.js')).toBe('// patch desktop.js\n');
+  });
+
+  it('reports post-patch self-test state and detects update/drift statuses read-only', async () => {
+    const f = await fixture();
+    const original = fingerprint(f.resources);
+    const unpatched = selfTest({ resources: f.resources, stateHome: path.join(f.root, 'state') });
+    expect(unpatched).toMatchObject({ ok: false, status: 'unpatched' });
+    expect(fingerprint(f.resources)).toEqual(original);
+
+    const result = await deploy({ ...f, stateHome: path.join(f.root, 'state') });
+    expect(result.selfTest?.ok).toBe(true);
+    const patched = selfTest({ resources: f.resources, stateHome: path.join(f.root, 'state') });
+    expect(patched).toMatchObject({ ok: true, status: 'patched' });
+    expect(patched.checks.every((check: { status: string }) => check.status !== 'fail')).toBe(true);
+
+    await installVendor(f.root, f.resources, '2.0.2');
+    const updated = selfTest({ resources: f.resources, stateHome: path.join(f.root, 'state') });
+    expect(updated).toMatchObject({ ok: false, status: 'updated' });
+    expect(updated.checks.find((check: { id: string }) => check.id === 'patch-state')?.detail).toContain('2.0.2');
+
+    await installVendor(f.root, f.resources, '2.0.1');
+    await deploy({ ...f, stateHome: path.join(f.root, 'state') });
+    // Same version rewritten outside the installer is drift, not an update.
+    await installVendor(f.root, f.resources, '2.0.1');
+    put(path.join(f.resources, 'app.asar.unpacked', 'unlisted-vendor.dat'), 'changed outside installer');
+    const drifted = selfTest({ resources: f.resources, stateHome: path.join(f.root, 'state') });
+    expect(drifted).toMatchObject({ ok: false, status: 'drifted' });
   });
 
   it('refuses restore after an upstream update instead of downgrading it', async () => {

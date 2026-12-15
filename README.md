@@ -39,6 +39,10 @@ curl -fsSL https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.sh 
 #### Windows (PowerShell)
 ```powershell
 .\install.ps1 --all
+# Re-apply the app patch after an Antigravity update (local-only, idempotent):
+.\install.ps1 --reapply
+# Optional per-user logon trigger (Startup folder, no admin):
+.\install.ps1 --reapply --install-autostart
 # Or uninstall:
 .\install.ps1 -Mode Uninstall --all
 ```
@@ -71,7 +75,7 @@ npx agy-kit migrate
 | `agy-kit install [--all\|--plugin\|--patch\|--gateway]` | Install selected components |
 | `agy-kit uninstall [--all\|--plugin\|--patch]` | Uninstall / restore selected components |
 | `agy-kit plugin <install\|uninstall\|status\|sync\|preview\|fork-session>` | Manage Antigravity plugin & sidecar |
-| `agy-kit patch <apply\|check\|restore>` | Patch or restore Electron `app.asar` & language server |
+| `agy-kit patch <apply\|check\|restore\|reapply\|self-test>` | Patch, verify or restore Electron `app.asar` & language server; `reapply` is local-only/idempotent |
 | `agy-kit gateway <setup\|start\|stop\|status>` | Manage optional model routing gateway & dashboard |
 | `agy-kit proxy <start\|stop\|status>` | Manage local desktop proxy service |
 | `agy-kit ide <check\|apply\|restore\|status\|launch\|mcp>` | Configure IDE integration |
@@ -81,6 +85,17 @@ npx agy-kit migrate
 | `agy-kit backup <export\|import> [file]` | Export or import configs across machines (`--redact` \| `--encrypt`) |
 | `agy-kit update <check\|prepare\|apply>` | Preflight or run end-to-end `patch restore → update → build → plugin → patch apply` |
 | `agy-kit migrate [--dry-run] [--json]` | Migrate legacy installations |
+
+## Surviving Antigravity Updates
+
+The standalone Antigravity updater replaces `resources\app.asar`, so a patched
+install must be re-applied after an app update. The local-only `--reapply` /
+`--auto` path detects version/hash drift, skips when already patched, preserves
+existing backups, blocks without writing while Antigravity is running, and runs
+a post-patch self-test. See
+[Keeping the patch across Antigravity updates](docs/wiki/Patch-Survival.md) for the
+approach comparison, version-compatibility table and exact commands
+(including the optional per-user logon trigger).
 
 ## Development & Verification
 
