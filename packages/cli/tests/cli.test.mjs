@@ -56,10 +56,51 @@ test('runCli rejects unknown commands and dispatches real workspace handlers', a
       ['desktop-service.mjs', ['start']],
       ['ide-mcp.mjs', []],
       ['external-agent-mcp.mjs', []],
-      ['install.mjs', []],
+      ['install.mjs', ['--quiet']],
       ['deploy.mjs', []],
     ],
   );
+});
+
+test('install --all prints success only after every component succeeds', async () => {
+  const order = [];
+  const successOut = [];
+  const successHandlers = createDefaultHandlers({
+    spawnNode: async (scriptPath) => {
+      order.push(path.basename(scriptPath));
+      return 0;
+    },
+  });
+  const successCode = await runCli(['install', '--all'], {
+    stdout: (line) => {
+      order.push(`stdout:${line}`);
+      successOut.push(line);
+    },
+    stderr: () => {},
+    handlers: successHandlers,
+  });
+  assert.equal(successCode, 0);
+  assert.deepEqual(order.slice(0, 2), ['install.mjs', 'deploy.mjs']);
+  assert.match(successOut[0], /^Installed Agy Kit /);
+  assert.match(successOut[1], /^Reopen Antigravity to finish\./);
+
+  const failOut = [];
+  const failCalls = [];
+  const failHandlers = createDefaultHandlers({
+    spawnNode: async (scriptPath) => {
+      const name = path.basename(scriptPath);
+      failCalls.push(name);
+      return name === 'deploy.mjs' ? 1 : 0;
+    },
+  });
+  const failCode = await runCli(['install', '--all'], {
+    stdout: (line) => failOut.push(line),
+    stderr: () => {},
+    handlers: failHandlers,
+  });
+  assert.equal(failCode, 1);
+  assert.deepEqual(failCalls, ['install.mjs', 'deploy.mjs']);
+  assert.deepEqual(failOut, []);
 });
 
 test('shared agy-kit-patch.lock suppresses plugin auto-relaunch while active', async () => {

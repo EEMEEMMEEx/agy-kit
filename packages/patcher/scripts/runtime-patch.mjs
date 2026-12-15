@@ -219,32 +219,66 @@ function validateSharedLsArgs(readVendorFile, serverTree, spread) {
     unsupported(defaultsFile, 'baseLsArgs must return a literal args array');
   const elements = helper.body.statements[0].expression.elements;
   const opts = helper.parameters[0].name.text;
-  // The only spread in the inspected helper is its optional legacy CSRF flag.
+  const optsProperty = (node, name) =>
+    ts.isPropertyAccessExpression(node) &&
+    ts.isIdentifier(node.expression) &&
+    node.expression.text === opts &&
+    node.name.text === name;
+  // Newer builds add an optional HTTP port; keep accepting the two vetted
+  // optional flag spreads and reject every other spread shape.
+  const optionalSpreads = new Map([
+    [
+      'csrfToken',
+      {
+        flag: '--csrf_token',
+        value: (node, name) => optsProperty(node, name),
+      },
+    ],
+    [
+      'httpServerPort',
+      {
+        flag: '--http_server_port',
+        value: (node, name) =>
+          ts.isCallExpression(node) &&
+          ts.isIdentifier(node.expression) &&
+          node.expression.text === 'String' &&
+          node.arguments.length === 1 &&
+          optsProperty(node.arguments[0], name),
+      },
+    ],
+  ]);
+  const seenOptionalSpreads = new Set();
   for (const element of elements.filter(ts.isSpreadElement)) {
     const value = element.expression;
     const conditional = ts.isParenthesizedExpression(value) && value.expression;
-    const property = (node) =>
-      ts.isPropertyAccessExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      node.expression.text === opts &&
-      node.name.text === 'csrfToken';
     if (
       !conditional ||
       !ts.isConditionalExpression(conditional) ||
       !ts.isBinaryExpression(conditional.condition) ||
-      !property(conditional.condition.left) ||
       conditional.condition.operatorToken.kind !== ts.SyntaxKind.ExclamationEqualsEqualsToken ||
       !ts.isIdentifier(conditional.condition.right) ||
       conditional.condition.right.text !== 'undefined' ||
       !ts.isArrayLiteralExpression(conditional.whenTrue) ||
       conditional.whenTrue.elements.length !== 2 ||
-      !ts.isStringLiteral(conditional.whenTrue.elements[0]) ||
-      conditional.whenTrue.elements[0].text !== '--csrf_token' ||
-      !property(conditional.whenTrue.elements[1]) ||
       !ts.isArrayLiteralExpression(conditional.whenFalse) ||
-      conditional.whenFalse.elements.length
+      conditional.whenFalse.elements.length !== 0 ||
+      !ts.isPropertyAccessExpression(conditional.condition.left) ||
+      !ts.isIdentifier(conditional.condition.left.expression) ||
+      conditional.condition.left.expression.text !== opts
     )
       unsupported(defaultsFile, 'unrecognized spread in baseLsArgs');
+    const optionName = conditional.condition.left.name.text;
+    const spec = optionalSpreads.get(optionName);
+    const flag = conditional.whenTrue.elements[0];
+    if (
+      !spec ||
+      !ts.isStringLiteral(flag) ||
+      flag.text !== spec.flag ||
+      !spec.value(conditional.whenTrue.elements[1], optionName) ||
+      seenOptionalSpreads.has(optionName)
+    )
+      unsupported(defaultsFile, 'unrecognized spread in baseLsArgs');
+    seenOptionalSpreads.add(optionName);
   }
   for (const [flag, constant] of [
     ['--api_server_url', 'LS_API_SERVER_URL'],

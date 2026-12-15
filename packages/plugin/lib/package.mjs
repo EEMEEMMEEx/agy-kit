@@ -39,10 +39,10 @@ export function collectPackage(source){
   const pkg=JSON.parse(readFileSync(join(source,'package.json'),'utf8'));
   const files=[];
   function visit(path){
-    const stat=lstatSync(path);if(stat.isSymbolicLink())throw Error('安装包不能包含符号链接');
+    const stat=lstatSync(path);if(stat.isSymbolicLink())throw Error('Installation package must not contain symbolic links');
     if(stat.isDirectory()){for(const name of readdirSync(path).sort())visit(join(path,name));return;}
-    if(!stat.isFile())throw Error('安装包包含不支持的文件');
-    const name=relative(source,path).replaceAll('\\','/');if(name.startsWith('scripts/')&&!runtimeScripts.has(name.slice(8)))return;if(/^docs\/README_[A-Z_]+\.md$/.test(name))return;if(name.startsWith('docs/images/')||name.startsWith('docs/local-font/'))return;if(!safePackagePath(name))throw Error('安装包路径无效');
+    if(!stat.isFile())throw Error('Installation package contains an unsupported file');
+    const name=relative(source,path).replaceAll('\\','/');if(name.startsWith('scripts/')&&!runtimeScripts.has(name.slice(8)))return;if(/^docs\/README_[A-Z_]+\.md$/.test(name))return;if(name.startsWith('docs/images/')||name.startsWith('docs/local-font/'))return;if(!safePackagePath(name))throw Error('Invalid path in installation package');
     let bytes=readFileSync(path);
     if(name==='README.md'||name==='README_EN.md')bytes=Buffer.from(sanitizePluginReadme(bytes.toString('utf8'),pkg.version),'utf8');
     files.push({path:name,sha256:sha256(bytes),data:bytes.toString('base64')});
@@ -52,25 +52,25 @@ export function collectPackage(source){
 }
 
 export function validatePackage(bundle,expectedVersion,{crossVersion=false}={}){
-  if(bundle?.format!==1||bundle.id!==PACKAGE_ID||!versionPattern.test(bundle.version)||expectedVersion&&bundle.version!==expectedVersion||!Array.isArray(bundle.files)||bundle.files.length>2000)throw Error('安装包信息无效');
+  if(bundle?.format!==1||bundle.id!==PACKAGE_ID||!versionPattern.test(bundle.version)||expectedVersion&&bundle.version!==expectedVersion||!Array.isArray(bundle.files)||bundle.files.length>2000)throw Error('Invalid installation package metadata');
   const names=new Set(),directories=new Set();let size=0;
   for(const file of bundle.files){
-    if(!safePackagePath(file.path)||!/^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(file.data||''))throw Error('安装包包含无效路径或文件数据');
+    if(!safePackagePath(file.path)||!/^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(file.data||''))throw Error('Installation package contains an invalid path or file data');
     const name=file.path.normalize('NFC').toLowerCase();
-    if(names.has(name))throw Error('安装包包含重复路径');
-    if(directories.has(name))throw Error('安装包包含文件与目录路径冲突');
+    if(names.has(name))throw Error('Installation package contains duplicate paths');
+    if(directories.has(name))throw Error('Installation package contains conflicting file and directory paths');
     for(let slash=name.indexOf('/');slash!==-1;slash=name.indexOf('/',slash+1)){
       const prefix=name.slice(0,slash);
-      if(names.has(prefix))throw Error('安装包包含文件与目录路径冲突');
+      if(names.has(prefix))throw Error('Installation package contains conflicting file and directory paths');
       directories.add(prefix);
     }
     names.add(name);const bytes=Buffer.from(file.data,'base64');size+=bytes.length;
-    if(size>48*1024*1024||sha256(bytes)!==file.sha256)throw Error('安装包校验失败');
+    if(size>48*1024*1024||sha256(bytes)!==file.sha256)throw Error('Installation package verification failed');
   }
-  for(const name of (crossVersion?coreRequired:required))if(!names.has(name.toLowerCase()))throw Error('安装包缺少必要文件: '+name);
-  const json=name=>{const entry=bundle.files.find(file=>file.path===name);if(!entry)throw Error('安装包缺少必要文件: '+name);return JSON.parse(Buffer.from(entry.data,'base64').toString('utf8'));};
-  for(const name of ['package.json','plugin.json']){const value=json(name);if(value.name!==PACKAGE_ID||value.version!==bundle.version)throw Error('安装包版本不一致');}
-  if(json('sidecars/inspector/sidecar.json').env?.AGY_POWERTOOLS_VERSION!==bundle.version)throw Error('伴生进程版本不一致');
+  for(const name of (crossVersion?coreRequired:required))if(!names.has(name.toLowerCase()))throw Error('Installation package is missing required file: '+name);
+  const json=name=>{const entry=bundle.files.find(file=>file.path===name);if(!entry)throw Error('Installation package is missing required file: '+name);return JSON.parse(Buffer.from(entry.data,'base64').toString('utf8'));};
+  for(const name of ['package.json','plugin.json']){const value=json(name);if(value.name!==PACKAGE_ID||value.version!==bundle.version)throw Error('Installation package version mismatch');}
+  if(json('sidecars/inspector/sidecar.json').env?.AGY_POWERTOOLS_VERSION!==bundle.version)throw Error('Sidecar process version mismatch');
   return bundle;
 }
 
@@ -82,9 +82,9 @@ function assertPackageTarget(root,parts){
     current=join(current,parts[i]);
     const stat=lstatSync(current,{throwIfNoEntry:false});
     if(!stat)continue;
-    if(stat.isSymbolicLink())throw Error('安装包目标路径包含符号链接');
-    if(i<parts.length-1&&!stat.isDirectory())throw Error('安装包目标路径不是目录');
-    if(i===parts.length-1&&stat.isDirectory())throw Error('安装包目标路径不是文件');
+    if(stat.isSymbolicLink())throw Error('Installation package target path contains a symbolic link');
+    if(i<parts.length-1&&!stat.isDirectory())throw Error('Installation package target path is not a directory');
+    if(i===parts.length-1&&stat.isDirectory())throw Error('Installation package target path is not a file');
   }
 }
 export function writePackage(bundle,destination,options){
@@ -92,11 +92,11 @@ export function writePackage(bundle,destination,options){
   const root=resolve(destination);
   let probe=root,probeStat=lstatSync(probe,{throwIfNoEntry:false});
   while(!probeStat&&dirname(probe)!==probe){probe=dirname(probe);probeStat=lstatSync(probe,{throwIfNoEntry:false});}
-  if(probeStat?.isSymbolicLink())throw Error('安装包目标路径包含符号链接');
-  if(probeStat&&!probeStat.isDirectory())throw Error('安装包目标路径不是目录');
+  if(probeStat?.isSymbolicLink())throw Error('Installation package target path contains a symbolic link');
+  if(probeStat&&!probeStat.isDirectory())throw Error('Installation package target path is not a directory');
   const targets=bundle.files.map(file=>{
     const parts=file.path.split('/'),path=resolve(root,...parts),rel=relative(root,path);
-    if(rel.startsWith('..')||isAbsolute(rel))throw Error('安装包路径越界');
+    if(rel.startsWith('..')||isAbsolute(rel))throw Error('Installation package path escapes the allowed root');
     assertPackageTarget(root,parts);
     return {file,path};
   });

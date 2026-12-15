@@ -19,45 +19,45 @@ export function installationPaths(home=homedir()){
 function safeLstat(path){try{return lstatSync(path);}catch(error){if(error?.code==='ENOENT'||error?.code==='ENOTDIR')return null;throw error;}}
 function resolveAllowedRootLink(resolvedRoot){
   let realRoot;
-  try{realRoot=realpathSync.native(resolvedRoot);}catch{throw Error('目标目录符号链接无效');}
-  if(!statSync(realRoot).isDirectory())throw Error('目标目录符号链接必须指向文件夹');
-  if(resolve(dirname(realRoot))===resolve(realRoot))throw Error('目标目录符号链接不能指向根目录');
+  try{realRoot=realpathSync.native(resolvedRoot);}catch{throw Error('Invalid target directory symbolic link');}
+  if(!statSync(realRoot).isDirectory())throw Error('Target directory symbolic link must point to a directory');
+  if(resolve(dirname(realRoot))===resolve(realRoot))throw Error('Target directory symbolic link cannot point to a filesystem root');
   return realRoot;
 }
 export function maintenancePaths(home=homedir(),{allowRootLink=process.platform==='win32'}={}){
   const paths=installationPaths(home);
-  if(safeLstat(paths.home)?.isSymbolicLink())throw Error('目标目录不能是符号链接');
+  if(safeLstat(paths.home)?.isSymbolicLink())throw Error('Target directory cannot be a symbolic link');
   // Windows exposes a relocated .gemini junction as a directory link. Pin its
   // destination, but never resolve descendants: each must pass assertOwnedPath.
   if(safeLstat(paths.root)?.isSymbolicLink()){
-    if(!allowRootLink)throw Error('目标目录不能是符号链接');
+    if(!allowRootLink)throw Error('Target directory cannot be a symbolic link');
     return pathsAt(paths.home,resolveAllowedRootLink(paths.root));
   }
   return paths;
 }
 export function assertOwnedPath(root,target,{allowRootLink=false}={}){
   const resolvedRoot=resolve(root),resolvedTarget=resolve(target);
-  const rel=relative(resolvedRoot,resolvedTarget);if(!rel||rel.startsWith('..')||isAbsolute(rel))throw Error('目标路径越界');
+  const rel=relative(resolvedRoot,resolvedTarget);if(!rel||rel.startsWith('..')||isAbsolute(rel))throw Error('Target path escapes the allowed root');
   let base=resolvedRoot;
   const rootStat=safeLstat(resolvedRoot);
   if(rootStat?.isSymbolicLink()){
-    if(!allowRootLink)throw Error('目标目录不能是符号链接');
+    if(!allowRootLink)throw Error('Target directory cannot be a symbolic link');
     base=resolveAllowedRootLink(resolvedRoot);
   }
   let path=base;
-  for(const part of rel.split(/[\\/]/)){path=join(path,part);if(safeLstat(path)?.isSymbolicLink())throw Error('目标路径包含符号链接');}
+  for(const part of rel.split(/[\\/]/)){path=join(path,part);if(safeLstat(path)?.isSymbolicLink())throw Error('Target path contains a symbolic link');}
   return resolvedTarget;
 }
 // Call at mutation boundaries, including after callbacks and Windows rename retries.
 export function assertPinnedPath(paths,target,{allowRootLink=process.platform==='win32'}={}){
-  if(relative(paths.root,maintenancePaths(paths.home,{allowRootLink}).root))throw Error('.gemini 目录已更改，请重新检查更新');
+  if(relative(paths.root,maintenancePaths(paths.home,{allowRootLink}).root))throw Error('.gemini directory changed; recheck and retry the update');
   return assertOwnedPath(paths.root,target);
 }
-function assertTree(path){const stat=safeLstat(path);if(!stat)return;if(stat.isSymbolicLink())throw Error('清理目录中包含符号链接');if(stat.isDirectory())for(const name of readdirSync(path))assertTree(join(path,name));}
+function assertTree(path){const stat=safeLstat(path);if(!stat)return;if(stat.isSymbolicLink())throw Error('Directory to clean contains a symbolic link');if(stat.isDirectory())for(const name of readdirSync(path))assertTree(join(path,name));}
 function removeTree(root,path,options){assertOwnedPath(root,path,options);assertTree(path);rmSync(path,{recursive:true,force:true,maxRetries:8,retryDelay:100});}
 function checkReplacement(paths,from,to){
   assertPinnedPath(paths,from);assertPinnedPath(paths,to);
-  if(!lstatSync(from).isDirectory())throw Error('替换来源必须是目录');
+  if(!lstatSync(from).isDirectory())throw Error('Replacement source must be a directory');
   assertTree(from);assertTree(to);
 }
 async function move(paths,from,to,{allowCopy=true}={}){
@@ -95,14 +95,14 @@ export function atomicJson(path,value){
   mkdirSync(dirname(path),{recursive:true});const temp=join(dirname(path),'.agy-'+randomUUID()+'.tmp');
   try{writeFileSync(temp,JSON.stringify(value,null,2)+'\n',{mode:0o600});renameSync(temp,path);}finally{try{unlinkSync(temp);}catch{}}
 }
-function readConfig(path){if(!existsSync(path))return{};const value=JSON.parse(readFileSync(path,'utf8'));if(!value||typeof value!=='object'||Array.isArray(value))throw Error('客户端配置格式无效');return value;}
+function readConfig(path){if(!existsSync(path))return{};const value=JSON.parse(readFileSync(path,'utf8'));if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid client configuration format');return value;}
 function changeConfig(paths,fn){assertPinnedPath(paths,paths.config);const config=readConfig(paths.config);fn(config);atomicJson(paths.config,config);}
 function acquireMaintenanceLock(paths){
   const path=assertOwnedPath(paths.root,join(paths.data,'maintenance.lock')),nonce=randomUUID();mkdirSync(paths.data,{recursive:true});let handle;
   try{handle=openSync(path,'wx');}catch(error){
     if(error.code!=='EEXIST')throw error;
     const lock=JSON.parse(readFileSync(path,'utf8'));let alive=true;try{process.kill(lock.pid,0);}catch(e){if(e.code==='ESRCH')alive=false;}
-    if(alive)throw Error('已有安装或更新正在进行');unlinkSync(path);handle=openSync(path,'wx');
+    if(alive)throw Error('Another installation or update is already in progress');unlinkSync(path);handle=openSync(path,'wx');
   }
   writeFileSync(handle,JSON.stringify({pid:process.pid,nonce}));closeSync(handle);
   return ()=>{try{if(JSON.parse(readFileSync(assertOwnedPath(paths.root,path),'utf8')).nonce===nonce)unlinkSync(path);}catch{}};
@@ -120,14 +120,14 @@ export function recoverInterruptedInstall(paths) {
   let release;
   try { release = acquireMaintenanceLock(paths); }
   catch (error) {
-    if (error.message === '已有安装或更新正在进行') return false;
+    if (error.message === 'Another installation or update is already in progress') return false;
     throw error;
   }
   try {
     if (!existsSync(marker)) return false;
     const { id, previous, replacement, hadInstallation } = JSON.parse(readFileSync(marker, 'utf8'));
     if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/.test(id) || !['directory','in-place'].includes(replacement) || typeof hadInstallation !== 'boolean') {
-      throw Error('安装恢复记录无效');
+      throw Error('Invalid installation recovery record');
     }
     const backup = assertPinnedPath(paths, join(paths.data, 'backups', id, 'plugin'));
     const stage = assertPinnedPath(paths, join(paths.data, 'staging', id));
@@ -294,7 +294,7 @@ export function resolveWindowsSidecarNodeCommand({
     command: 'node',
     reason: 'node-not-found',
     trigger,
-    warning: '检测到 Windows 用户目录包含非 ASCII 字符或 Antigravity 的 agy-node.cmd 无法正常执行，但未找到可用的纯 ASCII 路径 Node.js（>= 22.13）。请将 Node.js 22.13 或更高版本安装到纯 ASCII 路径（例如 C:\\Program Files\\nodejs\\），然后重新安装插件。'
+    warning: 'The Windows user directory contains non-ASCII characters or Antigravity agy-node.cmd cannot run, and no ASCII-path Node.js (>= 22.13) was found. Install Node.js 22.13 or newer to an ASCII-only path (for example C:\\Program Files\\nodejs\\), then reinstall the plugin.'
   };
 }
 function patchStagedSidecar(stage, receipt, command) {
@@ -425,17 +425,17 @@ export async function updateInstalledComponentSettings({ home, pluginDir, dataDi
 
 export async function installPlugin({source,bundle,crossVersion=false,home=homedir(),expectedRoot,stop=stopRuntimes,verify,retainBackup=true,recoverOnInterrupt=false,platform=process.platform,env=process.env,execPath=process.execPath,probeNode,findNodeInPath}={}){
   const paths=maintenancePaths(home);
-  if(expectedRoot&&relative(expectedRoot,paths.root))throw Error('.gemini 目录已更改，请重新检查更新');
+  if(expectedRoot&&relative(expectedRoot,paths.root))throw Error('.gemini directory changed; recheck and retry the update');
   const payload=bundle?validatePackage(bundle,undefined,{crossVersion}):collectPackage(resolve(source));
   assertOwnedPath(paths.root,paths.installed);
-  if (isSourceDestination(paths.installed, source)) throw Error('安装位置是源码仓库');
+  if (isSourceDestination(paths.installed, source)) throw Error('Installation location is the source repository');
   return withLock(paths,async()=>{
     const previous=previousPlugin(paths),id=randomUUID(),stage=join(paths.data,'staging',id),backup=join(paths.data,'backups',id,'plugin');
     assertOwnedPath(paths.root,stage);assertOwnedPath(paths.root,backup);
     const runtime=assertOwnedPath(paths.root,join(paths.data,'runtime'));
     const launcherStatePath=assertOwnedPath(paths.root,join(paths.data,'launcher-state.json'));
     const marker = recoverOnInterrupt ? installRecoveryPath(paths) : null;
-    if (marker && existsSync(marker)) throw Error('有待恢复的安装');
+    if (marker && existsSync(marker)) throw Error('A pending installation recovery exists');
     const hadInstallation = existsSync(paths.installed);
     const markReplacement = replacement => {
       if (marker) atomicJson(installRecoveryPath(paths), { id, previous: previous ?? null, replacement, hadInstallation });
@@ -445,7 +445,7 @@ export async function installPlugin({source,bundle,crossVersion=false,home=homed
     };
     let moved=false,promoted=false,inPlace=false,disabled=false,receipt;
     try{
-      if(existsSync(paths.installed)&&JSON.parse(readFileSync(join(paths.installed,'plugin.json'),'utf8')).name!=='agy-powertools')throw Error('安装位置包含其他项目');
+      if(existsSync(paths.installed)&&JSON.parse(readFileSync(join(paths.installed,'plugin.json'),'utf8')).name!=='agy-powertools')throw Error('Installation location contains another project');
       receipt=writePackage(payload,stage,{crossVersion});
       const sidecarNode=resolveWindowsSidecarNodeCommand({platform,env,home:paths.home,execPath,...(probeNode?{probeNode}:{}),...(findNodeInPath?{findNodeInPath}:{})});
       if(sidecarNode.patched)patchStagedSidecar(stage,receipt,sidecarNode.command);
@@ -459,7 +459,7 @@ export async function installPlugin({source,bundle,crossVersion=false,home=homed
       disabled=true;
       setPlugin(paths,{...previous,enabled:false});await stop(runtime);
       assertPinnedPath(paths,stage);
-      if (isSourceDestination(paths.installed, source)) throw Error('安装位置是源码仓库');
+      if (isSourceDestination(paths.installed, source)) throw Error('Installation location is the source repository');
       if(existsSync(assertPinnedPath(paths,paths.installed))){
         mkdirSync(dirname(assertPinnedPath(paths,backup)),{recursive:true});
         try{await move(paths,paths.installed,backup,{allowCopy:!marker});}catch(error){if(!['EPERM','EACCES','EBUSY','EXDEV'].includes(error.code))throw error;checkReplacement(paths,paths.installed,backup);
@@ -474,7 +474,7 @@ export async function installPlugin({source,bundle,crossVersion=false,home=homed
       if(inPlace)synchronize(paths,stage,paths.installed);else await move(paths,stage,paths.installed);promoted=true;
       assertPinnedPath(paths, join(paths.data, 'settings.json'));
       receipt = syncOptionalFiles(paths, receipt, createSettingsStore(paths.data).get());
-      for(const file of receipt.files)if(sha256(readFileSync(join(paths.installed,file.path)))!==file.sha256)throw Error('安装后校验失败');
+      for(const file of receipt.files)if(sha256(readFileSync(join(paths.installed,file.path)))!==file.sha256)throw Error('Post-install verification failed');
       if(runtimeRecords(runtime).length>0)await stop(runtime).catch(()=>{});
       setPlugin(paths,{...previous,enabled:true});
       if(verify)await verify({paths,version:payload.version});
@@ -531,7 +531,7 @@ export async function uninstallPlugin({home=homedir(),purge=true,stop=stopRuntim
   const runtime=assertOwnedPath(paths.root,join(paths.data,'runtime'));
   assertOwnedPath(paths.root,join(paths.data,'launcher-state.json'));
   const result=await withLock(paths,async()=>{
-    if(existsSync(paths.installed)&&JSON.parse(readFileSync(join(paths.installed,'plugin.json'),'utf8')).name!=='agy-powertools')throw Error('安装位置包含其他项目');
+    if(existsSync(paths.installed)&&JSON.parse(readFileSync(join(paths.installed,'plugin.json'),'utf8')).name!=='agy-powertools')throw Error('Installation location contains another project');
     const receipt=existsSync(join(paths.installed,'.agy-install.json'))?JSON.parse(readFileSync(join(paths.installed,'.agy-install.json'),'utf8')):{};
     setPlugin(paths,{...previousPlugin(paths),enabled:false});await stop(runtime,{purge});
     removeTree(paths.root,assertPinnedPath(paths,paths.installed));

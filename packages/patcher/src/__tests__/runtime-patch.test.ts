@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { runInNewContext } from 'node:vm';
 import { planRuntimePatch } from '../../scripts/runtime-patch.mjs';
 import {
+  httpPortSharedLsDefaults,
+  httpPortSharedLsServer,
   legacySharedLsDefaults,
   legacySharedLsServer,
   sharedLsDefaults,
@@ -150,6 +152,55 @@ describe('vendor runtime adapter', () => {
     );
     expect(result.args).not.toContain('--inference_api_server_url');
     expect(result.args).toContain('--exit_on_stdin_close');
+  });
+
+  it('routes the 2.40.1 layout with optional HTTP port and CSRF spreads through the proxy', async () => {
+    const f = serverFixture(httpPortSharedLsServer, httpPortSharedLsDefaults);
+    const result = await f.exports.startLanguageServer(60124, 'fixture-csrf', {
+      headless: true,
+      hostBridgeUrl: 'http://localhost:62000',
+      hostBridgeToken: 'fixture-bridge-token',
+    });
+    for (const flag of ['--api_server_url', '--cloud_code_endpoint', '--inference_api_server_url']) {
+      expect(result.args.filter((arg) => arg === flag)).toHaveLength(1);
+      expect(result.args[result.args.indexOf(flag) + 1]).toBe('http://localhost:61001');
+    }
+    expect(result.args[result.args.indexOf('--http_server_port') + 1]).toBe('60124');
+    expect(result.args[result.args.indexOf('--https_server_port') + 1]).toBe('0');
+    expect(result.args).not.toContain('--csrf_token');
+    expect(result.args.join(' ')).not.toContain('fixture-csrf');
+    expect(result.env).toEqual({ VENDOR_ENV: 'preserved', ANTIGRAVITY_SERVER_CSRF_TOKEN: 'fixture-csrf' });
+    expect(result.stdin).toBe('fixture-bridge-token');
+  });
+
+  it.each([
+    [
+      'a changed HTTP port flag',
+      httpPortSharedLsDefaults.replace("'--http_server_port'", "'--api_server_url'"),
+    ],
+    [
+      'an HTTP port without String conversion',
+      httpPortSharedLsDefaults.replace('String(opts.httpServerPort)', 'opts.httpServerPort'),
+    ],
+    [
+      'an HTTP port reading another option',
+      httpPortSharedLsDefaults.replace('String(opts.httpServerPort)', 'String(opts.httpsServerPort)'),
+    ],
+    [
+      'a non-empty false branch',
+      httpPortSharedLsDefaults.replace(": []),\n    ...(opts.csrfToken", ": ['--unexpected']),\n    ...(opts.csrfToken"),
+    ],
+    [
+      'a duplicate HTTP port spread',
+      httpPortSharedLsDefaults.replace(
+        "'--standalone'",
+        "...(opts.httpServerPort !== undefined ? ['--http_server_port', String(opts.httpServerPort)] : []), '--standalone'",
+      ),
+    ],
+  ])('rejects the 2.40.1 layout with %s', (_name, defaults) => {
+    expect(() =>
+      fixture({ 'dist/languageServer.js': httpPortSharedLsServer, 'dist/lsDefaults.js': defaults }).plan(),
+    ).toThrow('UNSUPPORTED_RUNTIME');
   });
 
   // 2.32 and 2.33 pass the CSRF token through baseLsArgs as two plain entries (#56, #57).

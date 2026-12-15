@@ -2,6 +2,16 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.13.6] - 2026-12-15
+
+### Fixed
+- **Antigravity 2.40.1 standalone runtime preflight** (`packages/patcher/scripts/runtime-patch.mjs`, `packages/patcher/src/__tests__/`):
+  - Accept the exact optional `httpServerPort` spread emitted by `dist/lsDefaults.js` (`...(opts.httpServerPort !== undefined ? ['--http_server_port', String(opts.httpServerPort)] : [])`) alongside the existing optional CSRF spread.
+  - Keep rejecting unknown spreads, altered flags or value expressions, non-empty fallback arrays, duplicate optional spreads and endpoint overrides without modifying application files.
+- **Installer success reporting and English output** (`packages/cli/src/handlers.mjs`, `packages/plugin/scripts/install.mjs`, `packages/plugin/scripts/uninstall.mjs`, `packages/plugin/lib/lifecycle.mjs`, `packages/plugin/lib/package.mjs`):
+  - Print the install-success message for multi-component installs (`--all` or default) only after the plugin and patch steps finish successfully; `install.mjs` now accepts `--quiet` so the CLI emits the final success message.
+  - Translate plugin installer/uninstaller output, install lifecycle and package errors, the sidecar Node warning, and runtime stop errors to English.
+
 ## [1.13.5] - 2026-12-14
 
 ### Added

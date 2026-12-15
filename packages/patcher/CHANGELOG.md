@@ -2,6 +2,10 @@
 
 Release history preserved from the project README. Historical entries describe the behavior of their release; see [compatibility and recovery](docs/compatibility.md) for current installation guidance.
 
+### Unreleased — Standalone 2.40.1 optional HTTP port
+
+- Recognize the exact conditional `httpServerPort` spread that standalone 2.40.1 adds to `dist/lsDefaults.js` beside the optional CSRF spread, so preflight no longer fails with `UNSUPPORTED_RUNTIME: dist/lsDefaults.js: unrecognized spread in baseLsArgs`. Unknown spreads, changed flags or value expressions, non-empty fallback arrays and duplicates remain refused without changing application files.
+
 ### Unreleased — Installer & CLI Resilience (v2.0.2)
 
 - Added shared filesystem resilience helpers (`scripts/lib/fs-resilience.mjs`): retryable `renameWithRetry` for transient Windows `EPERM`/`EBUSY` locks during transactional swaps/rollbacks and atomic state writes, plus stale-PID and aged 0-byte/corrupt lock recovery for `deploy.lock`, `start.lock`, `run.lock`, and IDE/MCP locks.
