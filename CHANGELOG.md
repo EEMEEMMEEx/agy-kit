@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.15.1] - 2026-12-21
+
+### Changed
+- **Antigravity `2.42.0` compatibility verification** (`packages/patcher/scripts/compatibility.mjs`, `packages/patcher/src/__tests__/reapply.test.ts`, `docs/wiki/Patch-Survival.md`): added `2.42.0` to the verified standalone compatibility list (`2.40.1 - 2.42.x`) following 12/12 post-patch self-tests and live CDP 4-entry sidebar verification (`New Conversation`, `Automations`, `Plugins`, `Agy Kit`).
+
 ## [1.15.0] - 2026-12-21
 
 ### Added

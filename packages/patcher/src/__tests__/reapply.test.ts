@@ -85,11 +85,13 @@ afterEach(() => {
 
 describe('compatibility table', () => {
   it('classifies verified, recognized and untested Antigravity versions', () => {
+    expect(compatibilityFor('2.42.0')).toMatchObject({ status: 'verified', verified: true });
     expect(compatibilityFor('2.41.1')).toMatchObject({ status: 'verified', verified: true });
     expect(compatibilityFor('2.40.1')).toMatchObject({ status: 'verified', verified: true });
     expect(compatibilityFor('2.35.2')).toMatchObject({ status: 'verified', verified: true });
+    expect(compatibilityFor('2.42.1')).toMatchObject({ status: 'recognized', verified: false });
     expect(compatibilityFor('2.32.0')).toMatchObject({ status: 'recognized', verified: false });
-    expect(compatibilityFor('2.42.0')).toMatchObject({ status: 'untested', verified: false });
+    expect(compatibilityFor('2.43.0')).toMatchObject({ status: 'untested', verified: false });
     expect(compatibilityFor('not-a-version')).toMatchObject({ status: 'unknown' });
     expect(compatibilityFor('2.41.1').anchors.join(' ')).toContain('baseLsArgs');
   });
