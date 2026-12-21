@@ -60,7 +60,7 @@ describe('read-only diagnostics', () => {
   it('reports absent build files and preserves malformed model files', async () => {
     const f = await fixture('{broken');
     const before = fs.readFileSync(f.models, 'utf8');
-    const report = await diagnose({ ...f, dist: path.join(f.directory, 'absent-build') });
+    const report = await diagnose({ ...f, dist: path.join(f.directory, 'absent-build'), skipResources: true });
     expect(report.healthy).toBe(false);
     expect(report.checks.find((check) => check.name === 'build').status).toBe('error');
     expect(fs.readFileSync(f.models, 'utf8')).toBe(before);
@@ -81,11 +81,19 @@ describe('read-only diagnostics', () => {
       }),
     );
     const before = fs.readFileSync(f.models, 'utf8');
-    const report = await diagnose(f);
+    const report = await diagnose({ ...f, skipResources: true });
     expect(report.healthy).toBe(true);
     expect(report.checks).toContainEqual(expect.objectContaining({ name: 'model 1 fallback', status: 'warning' }));
     expect(report.checks).toContainEqual(expect.objectContaining({ name: 'gateway', status: 'ok' }));
     expect(JSON.stringify(report)).not.toContain('private-test-key');
     expect(fs.readFileSync(f.models, 'utf8')).toBe(before);
+  });
+  it('reports compatibility ledger path and skips auto-detect when skipResources is set', async () => {
+    const f = await fixture();
+    const stateHome = path.join(f.directory, 'state');
+    const report = await diagnose({ ...f, stateHome, skipResources: true });
+    expect(report.stateHome).toBe(stateHome);
+    expect(report.ledgerPath).toBe(path.join(stateHome, 'compatibility-ledger.json'));
+    expect(report.ledgerEntriesCount).toBe(0);
   });
 });

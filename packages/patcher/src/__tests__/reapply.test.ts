@@ -5,16 +5,22 @@ import path from 'node:path';
 import * as asar from '@electron/asar';
 import { deploy, fingerprint, REQUIRED_BUILD_FILES, stateDirectory } from '../../scripts/deploy.mjs';
 import { compatibilityFor } from '../../scripts/compatibility.mjs';
+import { readLedger } from '../../scripts/compatibility-ledger.mjs';
 import {
   autostartPath,
   autostartStatus,
   buildAutostartCommand,
+  checkAutostartHealth,
   installAutostart,
   parseReapplyArgs,
   reapply,
   removeAutostart,
+  renderLaunchdPlist,
+  renderSystemdUnits,
+  systemdServicePath,
 } from '../../scripts/reapply.mjs';
-import { CHECKS as SIDEBAR_CHECKS, runStaticCheck } from '../../scripts/verify-sidebar.mjs';
+import { listPosixProcesses, parsePosixPsOutput } from '../../scripts/update-preflight.mjs';
+import { CHECKS as SIDEBAR_CHECKS, runStaticCheck, staticSidebarReport } from '../../scripts/verify-sidebar.mjs';
 
 vi.setConfig({ testTimeout: 20000 });
 const roots: string[] = [];
@@ -288,5 +294,123 @@ describe('post-update sidebar verification', () => {
       '{"display_name":"Agy Kit"}\n',
     );
     expect(runStaticCheck({ resources: f.resources, stateHome: f.stateHome, home: fakeHome })).toBe(0);
+    const report = staticSidebarReport({ resources: f.resources, stateHome: f.stateHome, home: fakeHome });
+    expect(report).toMatchObject({ ok: true, archiveOk: true, pluginOk: true, passed: 4, total: 4, missing: [] });
+  });
+});
+
+describe('automatic version check and compatibility ledger', () => {
+  it('records verified-local on a new version (2.43.0) without editing compatibility.mjs', async () => {
+    const f = await fixture('2.43.0');
+    const applied = await reapply({ ...f, auto: true }, noProcesses());
+    expect(applied.ok).toBe(true);
+    expect(applied.compatibility.status).toBe('verified-local');
+    const { ledger, warning } = readLedger(f.stateHome);
+    expect(warning).toBeNull();
+    expect(ledger.entries['2.43.0']).toMatchObject({
+      verdict: 'verified-local',
+      anchors: 'ok',
+      source: 'reapply-auto',
+      sidebarStatic: { archiveOk: true, total: 4 },
+    });
+    expect(ledger.entries['2.43.0'].selfTest?.failed).toBe(0);
+    expect(ledger.entries['2.43.0'].archiveSha256).toMatch(/^[a-f0-9]{64}$/);
+  });
+
+  it('records failed-local on missing anchors with zero app bytes changed', async () => {
+    const f = await fixture('2.43.0');
+    await installVendor(f.resources, '2.43.0', { brokenAnchors: true });
+    const before = fingerprint(f.resources);
+    await expect(reapply(f, noProcesses())).rejects.toThrow(/UNSUPPORTED_RUNTIME/);
+    expect(fingerprint(f.resources)).toEqual(before);
+    const { ledger } = readLedger(f.stateHome);
+    expect(ledger.entries['2.43.0']).toMatchObject({
+      verdict: 'failed-local',
+      anchors: 'UNSUPPORTED_RUNTIME',
+    });
+  });
+
+  it('records pending when blocked by a running Antigravity process', async () => {
+    const f = await fixture('2.43.0');
+    const exe = path.join(path.dirname(f.resources), 'Antigravity.exe');
+    put(exe, '');
+    const blocked = await reapply(f, {
+      listProcesses: vi.fn(async () => [{ pid: 99, name: 'Antigravity.exe', executable: exe }]) as never,
+    });
+    expect(blocked.action).toBe('blocked');
+    expect(blocked.exitCode).toBe(3);
+    const { ledger } = readLedger(f.stateHome);
+    expect(ledger.entries['2.43.0']?.verdict).toBe('pending');
+  });
+});
+
+describe('POSIX process guard and macOS/Linux triggers', () => {
+  it('parses ps output and fails closed when POSIX process inspection fails', async () => {
+    const parsed = parsePosixPsOutput(
+      [
+        '  101 /opt/antigravity/antigravity /opt/antigravity/antigravity --flag',
+        '  202 bash bash -l',
+        '  303 language_server /opt/antigravity/resources/bin/language_server',
+      ].join('\n'),
+    );
+    expect(parsed).toEqual([
+      { pid: 101, name: 'antigravity', executable: '/opt/antigravity/antigravity' },
+      { pid: 202, name: 'bash', executable: null },
+      { pid: 303, name: 'language_server', executable: '/opt/antigravity/resources/bin/language_server' },
+    ]);
+
+    await expect(
+      listPosixProcesses({
+        platform: 'darwin',
+        exec: vi.fn(async () => {
+          throw new Error('ps unavailable');
+        }) as never,
+      }),
+    ).rejects.toThrow(/PROCESS_CHECK_UNAVAILABLE/);
+  });
+
+  it('installs, checks health, and removes macOS launchd plist and Linux systemd units', async () => {
+    const f = await fixture();
+    const launchAgents = path.join(f.root, 'LaunchAgents');
+    const macOpts = {
+      ...f,
+      platform: 'darwin' as const,
+      startupDir: launchAgents,
+      nodePath: process.execPath,
+      scriptPath: path.join(f.root, 'reapply.mjs'),
+    };
+    put(macOpts.scriptPath, '// stub');
+    const plist = renderLaunchdPlist(macOpts);
+    expect(plist).toContain('com.agy-kit.reapply');
+    expect(plist).toContain('<key>WatchPaths</key>');
+    expect(plist).toContain('<key>RunAtLoad</key>');
+    const macInstalled = installAutostart(macOpts);
+    expect(macInstalled.action).toBe('autostart-installed');
+    expect(fs.existsSync(autostartPath(macOpts))).toBe(true);
+    expect(checkAutostartHealth(macOpts).status).toBe('ok');
+    removeAutostart(macOpts);
+    expect(fs.existsSync(autostartPath(macOpts))).toBe(false);
+
+    const systemdDir = path.join(f.root, 'systemd-user');
+    const linuxOpts = {
+      ...f,
+      platform: 'linux' as const,
+      startupDir: systemdDir,
+      nodePath: process.execPath,
+      scriptPath: macOpts.scriptPath,
+      forceUserUnit: true,
+    };
+    const units = renderSystemdUnits(linuxOpts);
+    expect(units.pathUnit).toContain('PathChanged=');
+    expect(units.serviceUnit).toContain('Type=oneshot');
+    const linuxInstalled = installAutostart(linuxOpts);
+    expect(linuxInstalled.action).toBe('autostart-installed');
+    expect(fs.existsSync(autostartPath(linuxOpts))).toBe(true);
+    expect(fs.existsSync(systemdServicePath(linuxOpts))).toBe(true);
+    expect(checkAutostartHealth(linuxOpts).status).toBe('ok');
+    fs.rmSync(systemdServicePath(linuxOpts));
+    expect(checkAutostartHealth(linuxOpts).status).toBe('missing');
+    removeAutostart(linuxOpts);
+    expect(fs.existsSync(autostartPath(linuxOpts))).toBe(false);
   });
 });

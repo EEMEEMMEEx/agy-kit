@@ -8,5 +8,6 @@ export * from './icons.mjs';
 export * from './providers.mjs';
 export * from './schema.mjs';
 export * from './model-store.mjs';
+export * from './addon-settings.mjs';
 export * from './node/config-sync.mjs';
 export * from './node/model-store.mjs';

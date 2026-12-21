@@ -2,6 +2,31 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.20.0] - 2026-12-21
+
+### Added
+- **M1 — Automatic version check & local compatibility ledger** (`packages/patcher/scripts/compatibility-ledger.mjs`, `compatibility.mjs`, `reapply.mjs`, `deploy.mjs`, `verify-sidebar.mjs`, `doctor.mjs`, `scripts/promote-compat.mjs`, `packages/cli/src/handlers.mjs`):
+  - Records atomic, hash-bound verdicts (`verified-local` / `failed-local` / `pending`) in `<stateHome>/compatibility-ledger.json` (capped at 50 entries, locked, outside app dir) on `reapply` and `patch apply`; never relaxes AST anchor or self-test gates.
+  - Added `staticSidebarReport()` returning structured 4-entry sidebar results while preserving `verify:sidebar:static` output verbatim.
+  - `agy-kit doctor` now auto-resolves Antigravity resources and reports `patch`, `compatibility`, `sidebar`, and ledger path; accepts `--state-home`.
+  - Added `agy-kit patch compat <show|export>` and maintainer helper `scripts/promote-compat.mjs`.
+- **M2 — One-command `doctor --repair`** (`packages/patcher/scripts/repair.mjs`, `reapply.mjs`, `doctor.mjs`, `install.ps1`, `packages/cli/src/handlers.mjs`):
+  - Added autostart opt-in marker `<stateHome>/autostart.json` and `checkAutostartHealth()` (`not-opted-in`, `ok`, `missing`, `stale`).
+  - Plans and runs safe ordered repairs (`reapply` → `plugin-install` → `autostart-reinstall`), supports `--dry-run`, `--yes`, `--json`, and `--enable-autostart`, aborts remaining steps if Antigravity is running (exit `3`), and refuses `drifted`/`unmanaged`/`invalid` states.
+- **M3 — Diagnostics overflow & failover timeline** (`packages/patcher/src/diagnostics.ts`, `proxy.ts`, `proxy/customRequest.ts`, `customPreload.ts`):
+  - Linked native HTTP 429 entries with overflow attempts via `correlationId`, added cumulative counters surviving 200-entry ring eviction (excluding HTTP `403`), and exposed `getFailoverTimeline({ bucketMs })` on `getDiagnostics().failover`.
+  - Added a "Failover & quota" summary, inline SVG bar timeline (zero emoji, accessible `aria-label`), linked `requestedModel -> targetModel` events, and extended search filtering in the Proxy diagnostics modal.
+- **M4 — Validated `addon_settings.json` editor in Agy Kit sidebar** (`packages/shared/src/addon-settings.mjs`, `packages/patcher/src/addonSettings.ts`, `packages/plugin/lib/addon-settings-store.mjs`, `packages/plugin/lib/sidecar-ui.mjs`):
+  - Unified lenient runtime parsing and strict editor validation in `@agy-kit/shared/addon-settings` (preserving unknown/untouched keys, rejecting invalid aliases, case-folded duplicate types, and dangling model targets).
+  - Added authenticated `GET/POST /api/kit/addon-settings` with names-only `custom_models.json` lookup (never exposes credentials), SHA-256 optimistic concurrency (`409` on conflict), `.bak` backup, atomic UTF-8 write without BOM, and a compact Routing form in the sidecar Models tab.
+- **M5 — POSIX process guard & macOS/Linux reapply triggers** (`packages/patcher/scripts/update-preflight.mjs`, `reapply.mjs`, `scripts/macos/com.agy-kit.reapply.plist`, `scripts/linux/agy-kit-reapply.{path,service}`, `scripts/linux/99agy-kit-reapply`):
+  - Added `parsePosixPsOutput()` and `listPosixProcesses()` (with Linux `/proc` fallback) failing closed on inspection failure so unattended triggers never patch a running Antigravity on macOS/Linux.
+  - Extended `reapply --install-autostart|--remove-autostart|--autostart-status` (plus `--print`) to manage macOS `launchd` LaunchAgents and Linux `systemd` user path/service units; root-owned Linux installs print hook instructions instead of writing user units.
+
+### Changed
+- `agy-kit doctor --repair` now routes to `packages/patcher/scripts/repair.mjs` (idempotent transactional plan) instead of invoking raw `deploy.mjs`.
+- Added `runtime-verification/` to `.gitignore` so live window screenshots are never committed.
+
 ## [1.15.1] - 2026-12-21
 
 ### Changed

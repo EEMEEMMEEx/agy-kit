@@ -28,6 +28,7 @@ if (-not $modeExplicit -and $env:AGY_KIT_MODE -and ($env:AGY_KIT_MODE -eq 'Insta
 }
 $reapplyFlags = @('--reapply', '--auto', '--check', '--install-autostart', '--remove-autostart', '--autostart-status')
 $reapplyRequested = @($Arguments | Where-Object { $reapplyFlags -contains $_ }).Count -gt 0
+$repairRequested = $Arguments -contains '--repair'
 
 function Fail-Installer([string]$Message) {
   if ($isPiped) {
@@ -231,6 +232,43 @@ function Install-PayloadAtomically {
   } else {
     Write-Warning "Preserved unexpected backup directory at $oldPath."
   }
+}
+
+# --repair is a local-only doctor --repair shortcut (never downloads, never stops/launches Antigravity).
+if ($repairRequested) {
+  if ($Mode -eq 'Uninstall') {
+    Fail-Installer '--repair cannot be combined with Uninstall.'
+  }
+  if ($Arguments -contains '--all' -or $Arguments -contains '--plugin' -or $Arguments -contains '--gateway') {
+    Fail-Installer '--repair cannot be combined with --all, --plugin or --gateway.'
+  }
+  $repairCli = ''
+  if (-not $isPiped -and $PSScriptRoot) {
+    $candidate = Join-Path $PSScriptRoot 'packages\cli\bin\agy-kit.mjs'
+    if (Test-Path -LiteralPath $candidate -PathType Leaf) { $repairCli = $candidate }
+  }
+  if (-not $repairCli -and $env:AGY_KIT_HOME) {
+    $candidate = Join-Path $env:AGY_KIT_HOME 'packages\cli\bin\agy-kit.mjs'
+    if (Test-Path -LiteralPath $candidate -PathType Leaf) { $repairCli = $candidate }
+  }
+  if (-not $repairCli -and $HOME) {
+    $candidate = Join-Path $HOME '.agy-kit\packages\cli\bin\agy-kit.mjs'
+    if (Test-Path -LiteralPath $candidate -PathType Leaf) { $repairCli = $candidate }
+  }
+  if (-not $repairCli) {
+    Fail-Installer 'Repair requires an existing local agy-kit checkout or an installed agy-kit at AGY_KIT_HOME / ~/.agy-kit.'
+  }
+  $repairRuntime = Resolve-NodeRuntime
+  if (-not $repairRuntime) {
+    Fail-Installer 'Node.js (>= 22.13) was not found in PATH and no bundled Antigravity Node runtime was detected.'
+  }
+  & $repairRuntime $repairCli doctor @Arguments
+  $repairExit = $LASTEXITCODE
+  if ($isPiped) {
+    if ($repairExit -ne 0) { throw "agy-kit doctor --repair exited with code $repairExit" }
+    return
+  }
+  exit $repairExit
 }
 
 # --reapply / --auto / --check / autostart flags are local-only patch operations.

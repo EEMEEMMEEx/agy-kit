@@ -103,4 +103,70 @@ describe('bounded proxy diagnostics', () => {
     request.finish({ outcome: 'cancelled' });
     expect(getDiagnostics()).toMatchObject({ active: 0, requests: [] });
   });
+
+  it('correlates native 429 with overflow target, excludes 403, and keeps counters after eviction', () => {
+    const native = beginDiagnosticRequest({
+      model: 'gemini-3-pro',
+      provider: 'google',
+      stream: true,
+      kind: 'native',
+    });
+    native.finish({ outcome: 'cancelled', status: 429, route: 'google' });
+    const overflow = beginDiagnosticRequest({
+      model: 'custom-fast',
+      provider: 'openai',
+      stream: true,
+      kind: 'request',
+      overflowFrom: 'gemini-3-pro',
+      requestedModel: 'gemini-3-pro',
+      correlationId: native.id,
+    });
+    overflow.finish({ outcome: 'succeeded', status: 200 });
+
+    const forbidden = beginDiagnosticRequest({
+      model: 'gemini-3-pro',
+      provider: 'google',
+      stream: false,
+      kind: 'native',
+    });
+    forbidden.finish({ outcome: 'failed', status: 403, route: 'google' });
+
+    const pooled = beginDiagnosticRequest({
+      model: 'gemini-3-flash',
+      provider: 'google',
+      stream: false,
+      kind: 'native',
+    });
+    pooled.finish({ outcome: 'succeeded', status: 200, route: 'account-pool' });
+
+    const snapshot = getDiagnostics();
+    expect(snapshot.failover.counters).toEqual({
+      quota429: 1,
+      overflowAttempts: 1,
+      overflowSucceeded: 1,
+      overflowFailed: 0,
+      poolFailovers: 1,
+    });
+    expect(snapshot.failover.events.find((e) => e.overflowFrom === 'gemini-3-pro')).toMatchObject({
+      correlationId: native.id,
+      requestedModel: 'gemini-3-pro',
+      targetModel: 'custom-fast',
+      status: 429,
+      outcome: 'succeeded',
+    });
+    expect(snapshot.failover.buckets.length).toBeGreaterThanOrEqual(1);
+
+    // Push past MAX_REQUESTS (200) and verify cumulative counters survive eviction.
+    for (let i = 0; i < 205; i++) {
+      const r = beginDiagnosticRequest({ model: `m/${i}`, provider: 'custom', stream: false });
+      r.finish({ outcome: 'succeeded', status: 200 });
+    }
+    expect(getDiagnostics().requests).toHaveLength(200);
+    expect(getDiagnostics().failover.counters.quota429).toBe(1);
+    expect(getDiagnostics().failover.counters.overflowSucceeded).toBe(1);
+
+    clearDiagnostics();
+    expect(getDiagnostics().failover.counters.quota429).toBe(0);
+    expect(getDiagnostics().failover.events).toEqual([]);
+  });
 });

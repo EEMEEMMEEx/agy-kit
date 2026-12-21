@@ -46,6 +46,7 @@ test('runCli rejects unknown commands and dispatches real workspace handlers', a
   assert.equal(await runCli(['mcp', 'external-agent'], { stdout: () => {}, stderr: () => {}, handlers }), 0);
   assert.equal(await runCli(['install', '--all'], { stdout: () => {}, stderr: () => {}, handlers }), 0);
   assert.equal(await runCli(['install', '--check', '--json'], { stdout: () => {}, stderr: () => {}, handlers }), 0);
+  assert.equal(await runCli(['doctor', '--repair', '--dry-run'], { stdout: () => {}, stderr: () => {}, handlers }), 0);
 
   assert.deepEqual(
     calls.map((c) => [c.script, c.args]),
@@ -60,6 +61,7 @@ test('runCli rejects unknown commands and dispatches real workspace handlers', a
       ['install.mjs', ['--quiet']],
       ['deploy.mjs', []],
       ['reapply.mjs', ['--check', '--json']],
+      ['repair.mjs', ['--dry-run']],
     ],
   );
 });
@@ -123,6 +125,47 @@ test('shared agy-kit-patch.lock suppresses plugin auto-relaunch while active', a
 
     lock.release();
     assert.equal(isPatchLockActive({ home: tmp, env }), false);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('patch compat show and export read compatibility ledger', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-kit-compat-'));
+  try {
+    fs.writeFileSync(
+      path.join(tmp, 'compatibility-ledger.json'),
+      JSON.stringify({
+        schema: 1,
+        entries: {
+          '2.43.0': {
+            version: '2.43.0',
+            verdict: 'verified-local',
+            archiveSha256: 'a'.repeat(64),
+            anchors: 'ok',
+            lastChecked: '2026-12-21T00:00:00.000Z',
+            firstSeen: '2026-12-21T00:00:00.000Z',
+            source: 'reapply-auto',
+          },
+        },
+      }),
+    );
+    const out = [];
+    const showCode = await runCli(['patch', 'compat', 'show', '--state-home', tmp], {
+      stdout: (m) => out.push(m),
+      stderr: () => {},
+    });
+    assert.equal(showCode, 0);
+    assert.match(out.join('\n'), /2\.43\.0 \[verified-local\]/);
+
+    const exp = [];
+    const expCode = await runCli(['patch', 'compat', 'export', '--version', '2.43.0', '--state-home', tmp], {
+      stdout: (m) => exp.push(m),
+      stderr: () => {},
+    });
+    assert.equal(expCode, 0);
+    const parsed = JSON.parse(exp.join('\n'));
+    assert.equal(parsed.entries['2.43.0'].verdict, 'verified-local');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

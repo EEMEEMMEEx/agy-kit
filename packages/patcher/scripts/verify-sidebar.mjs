@@ -61,30 +61,65 @@ function readArchiveFile(archive, name) {
   return asar.extractFile(archive, path.normalize(name)).toString('utf8');
 }
 
-export function runStaticCheck(options = {}) {
+export function staticSidebarReport(options = {}) {
   let resources;
   let report;
   try {
     resources = resolveResources(options.resources);
     report = selfTest({ resources, stateHome: options.stateHome });
   } catch (error) {
-    console.error(`FAIL: ${error.message}`);
-    return 1;
+    return {
+      ok: false,
+      archiveOk: false,
+      pluginOk: false,
+      passed: 0,
+      total: CHECKS.length,
+      missing: CHECKS.map(([name]) => name),
+      missingFlags: [...SIDEBAR_REQUIRED_FLAGS],
+      results: [],
+      resources: options.resources || null,
+      version: null,
+      status: 'error',
+      error: error.message,
+      selfTest: null,
+    };
   }
-  console.log(`Antigravity sidebar guard check (read-only, static): ${report.version} at ${resources}`);
   if (!report.ok || report.status !== 'patched') {
-    for (const check of report.checks || []) {
-      if (check.status === 'fail' || check.status === 'warn') console.error(`FAIL ${check.id}: ${check.detail}`);
-    }
-    console.error('FAIL: the patch is not active/current. Close Antigravity and run install.ps1 --reapply.');
-    return 1;
+    return {
+      ok: false,
+      archiveOk: false,
+      pluginOk: checkAgyKitPlugin(options.home).ok,
+      passed: 0,
+      total: CHECKS.length,
+      missing: CHECKS.map(([name]) => name),
+      missingFlags: [...SIDEBAR_REQUIRED_FLAGS],
+      results: [],
+      resources,
+      version: report.version,
+      status: report.status,
+      error: null,
+      selfTest: report,
+    };
   }
   let preload = '';
   try {
     preload = readArchiveFile(path.join(resources, 'app.asar'), 'dist/preload.js');
   } catch (error) {
-    console.error(`FAIL: cannot read patched dist/preload.js: ${error.message}`);
-    return 1;
+    return {
+      ok: false,
+      archiveOk: false,
+      pluginOk: checkAgyKitPlugin(options.home).ok,
+      passed: 0,
+      total: CHECKS.length,
+      missing: CHECKS.map(([name]) => name),
+      missingFlags: [...SIDEBAR_REQUIRED_FLAGS],
+      results: [],
+      resources,
+      version: report.version,
+      status: report.status,
+      error: `cannot read patched dist/preload.js: ${error.message}`,
+      selfTest: report,
+    };
   }
   const guardPresent = preload.includes('__agyKitMendelFlagRetry') && preload.includes('GetMendelFlags');
   const hasFlag = (flag) => preload.includes(flag);
@@ -95,16 +130,53 @@ export function runStaticCheck(options = {}) {
     ['Plugins', guardPresent && hasFlag('enable-plugins') && hasFlag('enable-sidebar-redesign'), 'requires enable-plugins and enable-sidebar-redesign'],
     ['Agy Kit', pluginCheck.ok, pluginCheck.detail],
   ];
-  let failed = 0;
-  for (const [name, ok, detail] of results) {
-    if (!ok) failed += 1;
+  const passed = results.filter(([, ok]) => ok).length;
+  const missing = results.filter(([, ok]) => !ok).map(([name]) => name);
+  const archiveOk = results.slice(0, 3).every(([, ok]) => ok);
+  const missingFlags = SIDEBAR_REQUIRED_FLAGS.filter((flag) => !hasFlag(flag));
+  return {
+    ok: passed === results.length,
+    archiveOk,
+    pluginOk: pluginCheck.ok,
+    passed,
+    total: results.length,
+    missing,
+    missingFlags,
+    results,
+    resources,
+    version: report.version,
+    status: report.status,
+    error: null,
+    selfTest: report,
+  };
+}
+
+export function runStaticCheck(options = {}) {
+  const summary = staticSidebarReport(options);
+  if (summary.error && !summary.version) {
+    console.error(`FAIL: ${summary.error}`);
+    return 1;
+  }
+  console.log(`Antigravity sidebar guard check (read-only, static): ${summary.version} at ${summary.resources}`);
+  if (summary.error) {
+    console.error(`FAIL: ${summary.error}`);
+    return 1;
+  }
+  if (!summary.selfTest?.ok || summary.status !== 'patched') {
+    for (const check of summary.selfTest?.checks || []) {
+      if (check.status === 'fail' || check.status === 'warn') console.error(`FAIL ${check.id}: ${check.detail}`);
+    }
+    console.error('FAIL: the patch is not active/current. Close Antigravity and run install.ps1 --reapply.');
+    return 1;
+  }
+  for (const [name, ok, detail] of summary.results) {
     console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ` (${detail})`}`);
   }
-  if (failed > 0) {
-    const missing = SIDEBAR_REQUIRED_FLAGS.filter((flag) => !hasFlag(flag));
+  if (!summary.ok) {
+    const failed = summary.total - summary.passed;
     console.error(
-      `FAIL: ${failed} of ${results.length} sidebar entries are not covered by the installed patch/plugin` +
-        (missing.length ? ` (missing flags: ${missing.join(', ')})` : '') +
+      `FAIL: ${failed} of ${summary.total} sidebar entries are not covered by the installed patch/plugin` +
+        (summary.missingFlags.length ? ` (missing flags: ${summary.missingFlags.join(', ')})` : '') +
         '. Run install.ps1 --reapply (and install.ps1 --plugin if Agy Kit is missing).',
     );
     return 1;

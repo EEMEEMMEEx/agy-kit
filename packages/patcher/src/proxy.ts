@@ -970,6 +970,7 @@ function forwardToGoogle(
                 handleCustomModelRequest(res, target, overflow.body, overflow.isStream, overflow.cloudEnvelope, {
                   overflowFrom: overflow.requestedModel || 'native',
                   requestedModel: overflow.requestedModel,
+                  correlationId: diagnostic?.id,
                 });
                 return;
               }
@@ -1192,7 +1193,7 @@ function handleCustomModelRequest(
   body: GeminiRequestBody,
   isStream: boolean,
   cloudEnvelope = true,
-  options: { overflowFrom?: string; requestedModel?: string } = {},
+  options: { overflowFrom?: string; requestedModel?: string; correlationId?: string } = {},
 ): void {
   if (res.destroyed || res.writableEnded || rejectDuringShutdown(res)) return;
   const settings = loadAddonSettings();
@@ -1209,6 +1210,7 @@ function handleCustomModelRequest(
       subagentTypeMap: settings.subagentTypeMap,
       overflowFrom: options.overflowFrom,
       requestedModel: options.requestedModel,
+      correlationId: options.correlationId,
     },
   );
 }

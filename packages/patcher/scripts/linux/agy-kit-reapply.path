@@ -1,0 +1,12 @@
+# systemd user path unit template for user-local Antigravity installs.
+# Copy to ~/.config/systemd/user/agy-kit-reapply.path or run:
+#   agy-kit patch reapply --install-autostart
+[Unit]
+Description=Watch Antigravity app.asar for updates (agy-kit)
+
+[Path]
+PathChanged=%h/.local/share/Programs/antigravity/resources/app.asar
+Unit=agy-kit-reapply.service
+
+[Install]
+WantedBy=default.target

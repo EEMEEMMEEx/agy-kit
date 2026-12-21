@@ -17,6 +17,10 @@ import {
   validateServiceAction,
   validateServiceName,
 } from './kit-service-control.mjs';
+import {
+  readAddonSettingsState,
+  saveAddonSettings,
+} from './addon-settings-store.mjs';
 
 function findPreloadJs(env) {
   const candidates = [
@@ -503,6 +507,34 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
             <button type="button" id="kit-model-cancel-btn" class="secondary" style="padding:6px 10px;font-size:11px;" hidden>Cancel</button>
           </div>
           <div id="kit-model-feedback" class="meta" style="font-size:11px;" hidden></div>
+        </form>
+        <form id="kit-routing-form" aria-labelledby="kit-routing-form-title" style="display:grid;gap:7px;margin-top:10px;padding:10px;border-radius:8px;background:var(--kit-surface);border:1px solid var(--kit-surface-border);">
+          <div style="font-size:11px;font-weight:600;color:var(--kit-strong);" id="kit-routing-form-title">Routing (addon_settings.json)</div>
+          <div style="font-size:10px;color:var(--kit-muted);">Subagent type map, @aliases, and native 429 overflow target. Saved atomically with .bak backup.</div>
+          <div style="display:grid;gap:4px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:11px;color:var(--kit-text);">Subagent Type Map</span>
+              <button type="button" id="kit-routing-add-type" class="secondary" style="padding:2px 7px;font-size:10px;">Add</button>
+            </div>
+            <div id="kit-routing-types" style="display:grid;gap:4px;"></div>
+          </div>
+          <div style="display:grid;gap:4px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:11px;color:var(--kit-text);">Model Aliases (@name)</span>
+              <button type="button" id="kit-routing-add-alias" class="secondary" style="padding:2px 7px;font-size:10px;">Add</button>
+            </div>
+            <div id="kit-routing-aliases" style="display:grid;gap:4px;"></div>
+          </div>
+          <div style="display:grid;gap:3px;">
+            <label for="kit-routing-overflow" style="font-size:11px;color:var(--kit-text);">Native Overflow Model (HTTP 429)</label>
+            <input type="text" id="kit-routing-overflow" list="kit-routing-model-options" placeholder="Saved model name or @alias" style="padding:5px 8px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:11px;">
+            <datalist id="kit-routing-model-options"></datalist>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="submit" id="kit-routing-save-btn" style="padding:5px 10px;font-size:11px;">Save Routing</button>
+            <button type="button" id="kit-routing-reload-btn" class="secondary" style="padding:5px 10px;font-size:11px;">Reload</button>
+          </div>
+          <div id="kit-routing-feedback" class="meta" style="font-size:11px;" role="status" hidden></div>
         </form>
       </div>
       <div id="kit-view-accounts" role="tabpanel" aria-labelledby="kit-tab-accounts" hidden>
@@ -1152,6 +1184,16 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
       const kitModelTestBtn = document.getElementById('kit-model-test-btn');
       const kitModelCancelBtn = document.getElementById('kit-model-cancel-btn');
       const kitModelFeedback = document.getElementById('kit-model-feedback');
+      const kitRoutingForm = document.getElementById('kit-routing-form');
+      const kitRoutingTypes = document.getElementById('kit-routing-types');
+      const kitRoutingAliases = document.getElementById('kit-routing-aliases');
+      const kitRoutingAddType = document.getElementById('kit-routing-add-type');
+      const kitRoutingAddAlias = document.getElementById('kit-routing-add-alias');
+      const kitRoutingOverflow = document.getElementById('kit-routing-overflow');
+      const kitRoutingModelOptions = document.getElementById('kit-routing-model-options');
+      const kitRoutingReloadBtn = document.getElementById('kit-routing-reload-btn');
+      const kitRoutingFeedback = document.getElementById('kit-routing-feedback');
+      let addonSettingsHash = '';
       const kitAccountsList = document.getElementById('kit-accounts-list');
       const kitServiceFeedback = document.getElementById('kit-service-feedback');
       const kitLogSrcGateway = document.getElementById('kit-log-src-gateway');
@@ -1188,7 +1230,10 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
           }
           if (viewEl) viewEl.hidden = !active;
         }
-        if (tab === 'models') void loadKitModels();
+        if (tab === 'models') {
+          void loadKitModels();
+          void loadAddonSettings();
+        }
         if (tab === 'accounts') void loadKitAccounts();
       }
       if (kitTabStatus) kitTabStatus.addEventListener('click', () => switchKitTab('status'));
@@ -1322,6 +1367,126 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
           kitModelsList.appendChild(row);
         }
       }
+
+      function showRoutingFeedback(msg, isError) {
+        if (!kitRoutingFeedback) return;
+        kitRoutingFeedback.textContent = msg;
+        kitRoutingFeedback.style.color = isError ? 'var(--kit-danger)' : 'var(--kit-success)';
+        kitRoutingFeedback.hidden = !msg;
+      }
+
+      function addRoutingRow(container, keyPlaceholder, valPlaceholder, keyVal = '', targetVal = '') {
+        if (!container) return;
+        const row = document.createElement('div');
+        row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr auto;gap:4px;align-items:center;';
+        const k = document.createElement('input');
+        k.type = 'text';
+        k.placeholder = keyPlaceholder;
+        k.value = keyVal;
+        k.setAttribute('aria-label', keyPlaceholder);
+        k.style.cssText = 'padding:4px 6px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:11px;';
+        const v = document.createElement('input');
+        v.type = 'text';
+        v.placeholder = valPlaceholder;
+        v.value = targetVal;
+        v.setAttribute('list', 'kit-routing-model-options');
+        v.setAttribute('aria-label', valPlaceholder);
+        v.style.cssText = 'padding:4px 6px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:11px;';
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'secondary';
+        rm.textContent = 'Remove';
+        rm.style.cssText = 'padding:3px 6px;font-size:10px;color:var(--kit-danger);';
+        rm.addEventListener('click', () => row.remove());
+        row.appendChild(k);
+        row.appendChild(v);
+        row.appendChild(rm);
+        container.appendChild(row);
+      }
+
+      function collectRoutingMap(container) {
+        const out = {};
+        if (!container) return out;
+        for (const row of container.children) {
+          const inputs = row.querySelectorAll('input');
+          if (inputs.length < 2) continue;
+          const key = inputs[0].value.trim();
+          const val = inputs[1].value.trim();
+          if (key || val) out[key] = val;
+        }
+        return out;
+      }
+
+      async function loadAddonSettings() {
+        if (!kitRoutingForm) return;
+        try {
+          const res = await fetch(authUrl('/api/kit/addon-settings'), { headers: authHeaders(false) });
+          if (!res.ok) return;
+          const data = await res.json();
+          addonSettingsHash = data.hash || '';
+          if (kitRoutingModelOptions) {
+            kitRoutingModelOptions.innerHTML = '';
+            for (const name of (data.savedModelNames || [])) {
+              const opt = document.createElement('option');
+              opt.value = name;
+              kitRoutingModelOptions.appendChild(opt);
+            }
+          }
+          if (kitRoutingTypes) {
+            kitRoutingTypes.innerHTML = '';
+            for (const [k, v] of Object.entries(data.settings?.subagentTypeMap || {})) {
+              addRoutingRow(kitRoutingTypes, 'Type (e.g. browser)', 'Target or inherit', k, v);
+            }
+          }
+          if (kitRoutingAliases) {
+            kitRoutingAliases.innerHTML = '';
+            for (const [k, v] of Object.entries(data.settings?.modelAliases || {})) {
+              addRoutingRow(kitRoutingAliases, '@alias', 'Saved model name', k, v);
+            }
+          }
+          if (kitRoutingOverflow) {
+            kitRoutingOverflow.value = data.settings?.nativeOverflowModel || '';
+          }
+          if (Array.isArray(data.warnings) && data.warnings.length) {
+            showRoutingFeedback('Warnings: ' + data.warnings.join('; '), true);
+          } else {
+            showRoutingFeedback('', false);
+          }
+        } catch (err) {
+          showRoutingFeedback('Failed to load addon_settings.json: ' + err.message, true);
+        }
+      }
+
+      kitRoutingAddType?.addEventListener('click', () => addRoutingRow(kitRoutingTypes, 'Type (e.g. browser)', 'Target or inherit'));
+      kitRoutingAddAlias?.addEventListener('click', () => addRoutingRow(kitRoutingAliases, '@alias', 'Saved model name'));
+      kitRoutingReloadBtn?.addEventListener('click', () => { void loadAddonSettings(); });
+      kitRoutingForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const patch = {
+          subagentTypeMap: collectRoutingMap(kitRoutingTypes),
+          modelAliases: collectRoutingMap(kitRoutingAliases),
+          nativeOverflowModel: kitRoutingOverflow?.value.trim() || '',
+        };
+        try {
+          const res = await fetch(authUrl('/api/kit/addon-settings'), {
+            method: 'POST',
+            headers: authHeaders(true),
+            body: JSON.stringify({ patch, expectedHash: addonSettingsHash }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            const msg = Array.isArray(data.errors) && data.errors.length
+              ? data.errors.map((er) => er.message).join(' | ')
+              : (data.error || 'Save failed.');
+            showRoutingFeedback(msg, true);
+            return;
+          }
+          addonSettingsHash = data.hash || '';
+          showRoutingFeedback('Saved addon_settings.json (backup updated).', false);
+        } catch (err) {
+          showRoutingFeedback('Save failed: ' + err.message, true);
+        }
+      });
 
       async function loadKitModels() {
         try {
@@ -1598,6 +1763,8 @@ export function startSidecarWebUi({
   deleteKitModel = null,
   testKitModel = null,
   getKitAccounts = null,
+  readKitAddonSettings = null,
+  saveKitAddonSettings = null,
   onControlKitService = null,
   getKitLogs = null,
   onRelaunch,
@@ -1703,6 +1870,30 @@ export function startSidecarWebUi({
       const result = deleteKitModel ? await deleteKitModel(modelId) : deleteCustomModel(modelId, { dataDir: kitDataDir, env });
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify(result));
+      return;
+    }
+    if (req.method === 'GET' && url.pathname === '/api/kit/addon-settings') {
+      if (!authorized(req, url)) {
+        res.writeHead(401, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: 'unauthorized' }));
+        return;
+      }
+      const data = readKitAddonSettings ? await readKitAddonSettings() : readAddonSettingsState({ env });
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify(data));
+      return;
+    }
+    if (req.method === 'POST' && url.pathname === '/api/kit/addon-settings') {
+      try {
+        const body = await readJsonBody(req, 32768);
+        const result = saveKitAddonSettings ? await saveKitAddonSettings(body) : saveAddonSettings(body, { env });
+        const status = result?.status || (result?.ok ? 200 : 400);
+        res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify(result));
+      } catch (error) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, error: error.message }));
+      }
       return;
     }
     if (req.method === 'GET' && url.pathname === '/api/kit/accounts') {

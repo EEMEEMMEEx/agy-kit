@@ -1,6 +1,6 @@
 {
   "name": "@agy-kit/shared",
-  "version": "1.15.1",
+  "version": "1.20.0",
   "private": true,
   "type": "module",
   "main": "./dist/cjs/index.cjs",
@@ -37,6 +37,11 @@
       "types": "./dist/types/model-store.d.ts",
       "import": "./dist/esm/model-store.mjs",
       "require": "./dist/cjs/model-store.cjs"
+    },
+    "./addon-settings": {
+      "types": "./dist/types/addon-settings.d.ts",
+      "import": "./dist/esm/addon-settings.mjs",
+      "require": "./dist/cjs/addon-settings.cjs"
     },
     "./node/paths": {
       "types": "./dist/types/node/paths.d.ts",

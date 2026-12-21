@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  macOS launchd LaunchAgent template for agy-kit patch reapply.
+  Copy to ~/Library/LaunchAgents/com.agy-kit.reapply.plist after replacing placeholders,
+  or generate automatically via: agy-kit patch reapply --install-autostart (or --print).
+  Recommended: patch a cloned copy via scripts/macos-clone.mjs rather than /Applications/Antigravity.app in place.
+-->
+<plist version="1.0">
+  <dict>
+    <key>Label</key>
+    <string>com.agy-kit.reapply</string>
+    <key>ProgramArguments</key>
+    <array>
+      <string>/usr/local/bin/node</string>
+      <string>/path/to/agy-kit/packages/patcher/scripts/reapply.mjs</string>
+      <string>--auto</string>
+      <string>--quiet</string>
+      <string>--log</string>
+      <string>/Users/USER/Library/Application Support/antigravity-add-model/reapply.log</string>
+      <string>--resources</string>
+      <string>/Applications/Antigravity.app/Contents/Resources</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>ThrottleInterval</key>
+    <integer>15</integer>
+    <key>WatchPaths</key>
+    <array>
+      <string>/Applications/Antigravity.app/Contents/Resources/app.asar</string>
+    </array>
+    <key>StandardOutPath</key>
+    <string>/Users/USER/Library/Application Support/antigravity-add-model/reapply.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/USER/Library/Application Support/antigravity-add-model/reapply.log</string>
+  </dict>
+</plist>

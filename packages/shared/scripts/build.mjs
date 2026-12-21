@@ -19,6 +19,7 @@ const entries = {
   schema: 'schema.mjs',
   providers: 'providers.mjs',
   'model-store': 'model-store.mjs',
+  'addon-settings': 'addon-settings.mjs',
   'node/version': 'node/version.mjs',
   'node/paths': 'node/paths.mjs',
   'node/fs': 'node/fs.mjs',

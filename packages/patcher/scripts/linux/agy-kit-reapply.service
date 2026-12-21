@@ -1,0 +1,13 @@
+# systemd user service unit template for user-local Antigravity installs.
+# Copy to ~/.config/systemd/user/agy-kit-reapply.service or run:
+#   agy-kit patch reapply --install-autostart
+# For root-owned installs under /opt or /usr/lib, use agy-kit-reapply.hook or 99agy-kit-reapply.
+[Unit]
+Description=Re-apply agy-kit patch after Antigravity update
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/node /path/to/agy-kit/packages/patcher/scripts/reapply.mjs --auto --quiet --resources %h/.local/share/Programs/antigravity/resources
+
+[Install]
+WantedBy=default.target

@@ -67,6 +67,36 @@ interface DiscoveryResult extends ActionResult {
 interface DiagnosticsSnapshot extends ActionResult {
   active: number;
   summary: Record<string, number>;
+  failover?: {
+    counters: {
+      quota429: number;
+      overflowAttempts: number;
+      overflowSucceeded: number;
+      overflowFailed: number;
+      poolFailovers: number;
+    };
+    bucketMs: number;
+    events: {
+      id: string;
+      correlationId?: string;
+      timestamp: number;
+      requestedModel: string;
+      overflowFrom?: string;
+      targetModel: string;
+      targetProvider: string;
+      status?: number;
+      outcome: string;
+      latencyMs: number;
+      route?: string;
+    }[];
+    buckets: {
+      start: number;
+      end: number;
+      quota429: number;
+      overflowAttempts: number;
+      poolFailovers: number;
+    }[];
+  };
   recentModels: string[];
   requests: {
     model: string;
@@ -77,6 +107,10 @@ interface DiagnosticsSnapshot extends ActionResult {
     latencyMs: number;
     stream: boolean;
     kind: string;
+    overflowFrom?: string;
+    requestedModel?: string;
+    route?: string;
+    correlationId?: string;
     inputTokens?: number;
     outputTokens?: number;
     cachedTokens?: number;
@@ -2579,7 +2613,9 @@ window.addEventListener('DOMContentLoaded', () => {
     );
     const summary = element('div');
     summary.id = 'agy-diagnostics-summary';
-    const search = field(body, 'Filter by model or provider', 'agy-diagnostics-search');
+    const failoverSection = element('div');
+    failoverSection.id = 'agy-diagnostics-failover';
+    const search = field(body, 'Filter by model, provider, or route', 'agy-diagnostics-search');
     const recent = element('div');
     const list = element('div');
     list.id = 'agy-diagnostics-requests';
@@ -2610,12 +2646,85 @@ window.addEventListener('DOMContentLoaded', () => {
             : 'Token usage: unknown. No provider-reported usage received yet.',
         ),
       );
+      failoverSection.replaceChildren();
+      const fo = snapshot.failover;
+      if (fo) {
+        const c = fo.counters;
+        const header = element(
+          'p',
+          'agy-muted',
+          `Failover & quota: ${c.quota429} HTTP 429 · ${c.overflowAttempts} overflow (${c.overflowSucceeded} succeeded, ${c.overflowFailed} failed) · ${c.poolFailovers} account-pool failovers`,
+        );
+        failoverSection.append(header);
+        if (fo.buckets.length) {
+          const maxCount = Math.max(
+            1,
+            ...fo.buckets.map((b) => Math.max(b.quota429, b.overflowAttempts, b.poolFailovers)),
+          );
+          const svgNS = 'http://www.w3.org/2000/svg';
+          const barW = Math.max(6, Math.min(20, Math.floor(320 / fo.buckets.length)));
+          const width = Math.max(120, fo.buckets.length * (barW + 2));
+          const height = 40;
+          const svg = document.createElementNS(svgNS, 'svg');
+          svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+          svg.setAttribute('width', '100%');
+          svg.setAttribute('height', String(height));
+          svg.setAttribute('role', 'img');
+          svg.setAttribute(
+            'aria-label',
+            `Quota 429 and overflow timeline across ${fo.buckets.length} bucket(s) of ${Math.round(fo.bucketMs / 60000)} minute(s)`,
+          );
+          fo.buckets.forEach((b, i) => {
+            const x = i * (barW + 2);
+            const h429 = Math.round((b.quota429 / maxCount) * (height - 4));
+            if (h429 > 0) {
+              const rect = document.createElementNS(svgNS, 'rect');
+              rect.setAttribute('x', String(x));
+              rect.setAttribute('y', String(height - h429));
+              rect.setAttribute('width', String(barW));
+              rect.setAttribute('height', String(h429));
+              rect.setAttribute('fill', '#e07a5f');
+              svg.appendChild(rect);
+            }
+            const hOv = Math.round((b.overflowAttempts / maxCount) * (height - 4));
+            if (hOv > 0) {
+              const rect = document.createElementNS(svgNS, 'rect');
+              rect.setAttribute('x', String(x));
+              rect.setAttribute('y', String(height - hOv));
+              rect.setAttribute('width', String(Math.max(2, Math.floor(barW / 2))));
+              rect.setAttribute('height', String(hOv));
+              rect.setAttribute('fill', '#3b82f6');
+              svg.appendChild(rect);
+            }
+          });
+          failoverSection.append(svg);
+        }
+        const query = search.value.trim().toLowerCase();
+        const foEvents = fo.events.filter((e) =>
+          `${e.requestedModel} ${e.overflowFrom || ''} ${e.targetModel} ${e.targetProvider} ${e.route || ''}`
+            .toLowerCase()
+            .includes(query),
+        );
+        for (const e of foEvents.slice(0, 12)) {
+          const arrow = e.overflowFrom
+            ? `${e.requestedModel} → ${e.targetModel}`
+            : e.route === 'account-pool'
+              ? `${e.requestedModel} → account-pool`
+              : e.requestedModel;
+          const labelText = `${new Date(e.timestamp).toLocaleTimeString()} · ${arrow}${e.status ? ` · HTTP ${e.status}` : ''} · ${e.overflowFrom ? `overflow ${e.outcome}` : e.outcome}`;
+          failoverSection.append(element('div', 'agy-muted', labelText));
+        }
+      }
       recent.replaceChildren();
       if (snapshot.recentModels.length)
         recent.append(element('p', 'agy-muted', `Recently used: ${snapshot.recentModels.join(' · ')}`));
       list.replaceChildren();
       const query = search.value.trim().toLowerCase();
-      const rows = snapshot.requests.filter((r) => `${r.model} ${r.provider}`.toLowerCase().includes(query));
+      const rows = snapshot.requests.filter((r) =>
+        `${r.model} ${r.provider} ${r.requestedModel || ''} ${r.overflowFrom || ''} ${r.route || ''}`
+          .toLowerCase()
+          .includes(query),
+      );
       if (!rows.length) list.append(element('p', 'agy-muted', 'No matching requests recorded.'));
       for (const r of rows) {
         const row = element('div', 'agy-row');
@@ -2667,7 +2776,7 @@ window.addEventListener('DOMContentLoaded', () => {
         status,
       ),
     );
-    body.append(summary, recent, actions, output, list);
+    body.append(summary, failoverSection, recent, actions, output, list);
     await refresh();
   }
 

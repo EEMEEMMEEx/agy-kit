@@ -9,3 +9,4 @@ Thumbs.db
 a11y-report.json
 a11y-report-*.json
 packages/plugin/lib/_shared/
+runtime-verification/

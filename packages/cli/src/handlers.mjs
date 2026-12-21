@@ -75,17 +75,54 @@ export function createDefaultHandlers({ spawnNode = defaultSpawnNode } = {}) {
     return runScript('plugin', map[sub], rest);
   }
 
-  async function patchHandler(args, { stderr }) {
+  async function patchHandler(args, { stdout, stderr }) {
     const [sub, ...rest] = args;
     if (sub === 'apply') return runScript('patcher', 'scripts/deploy.mjs', rest);
     if (sub === 'check') return runScript('patcher', 'scripts/deploy.mjs', ['--check', ...rest]);
     if (sub === 'restore') return runScript('patcher', 'scripts/deploy.mjs', ['--restore', ...rest]);
     if (sub === 'self-test') return runScript('patcher', 'scripts/deploy.mjs', ['--self-test', ...rest]);
     if (sub === 'reapply') return runScript('patcher', 'scripts/reapply.mjs', rest);
+    if (sub === 'compat') return compatHandler(rest, { stdout, stderr });
     stderr(
-      'Usage: agy-kit patch <apply|check|restore|reapply|self-test> [--resources PATH] [--patch-language-server] [--json]',
+      'Usage: agy-kit patch <apply|check|restore|reapply|self-test|compat> [--resources PATH] [--patch-language-server] [--json]',
     );
     return 1;
+  }
+
+  async function compatHandler(args, { stdout, stderr }) {
+    const [action = 'show', ...rest] = args;
+    if (!['show', 'export'].includes(action)) {
+      stderr('Usage: agy-kit patch compat <show|export> [--version VER] [--state-home PATH] [--json]');
+      return 1;
+    }
+    const { readLedger, exportLedgerEntry, formatLedgerEntry } = await import(
+      '../../patcher/scripts/compatibility-ledger.mjs'
+    );
+    const { stateHome } = await import('../../patcher/scripts/deploy.mjs');
+    let version = null;
+    let stateRootOverride = null;
+    let jsonOut = action === 'export';
+    for (let i = 0; i < rest.length; i++) {
+      if (rest[i] === '--version' && rest[i + 1]) version = rest[++i];
+      else if (rest[i] === '--state-home' && rest[i + 1]) stateRootOverride = rest[++i];
+      else if (rest[i] === '--json') jsonOut = true;
+    }
+    const root = stateHome(stateRootOverride ? { stateHome: stateRootOverride } : {});
+    const { ledger, path: file, warning } = readLedger(root);
+    const payload = exportLedgerEntry(ledger, version);
+    if (jsonOut) {
+      stdout(JSON.stringify({ path: file, warning, ...payload }, null, 2));
+      return 0;
+    }
+    const entries = Object.values(payload.entries);
+    stdout(`Compatibility ledger: ${file}`);
+    if (warning) stdout(`WARNING: ${warning}`);
+    if (!entries.length) {
+      stdout(version ? `No local verification record for version ${version}.` : 'No local verification records yet.');
+      return 0;
+    }
+    for (const entry of entries) stdout(`  - ${formatLedgerEntry(entry)}`);
+    return 0;
   }
 
   async function gatewayHandler(args) {
@@ -121,7 +158,7 @@ export function createDefaultHandlers({ spawnNode = defaultSpawnNode } = {}) {
 
   async function doctorHandler(args, { stdout }) {
     if (args.includes('--repair')) {
-      return runScript('patcher', 'scripts/deploy.mjs', args.filter((a) => a !== '--repair'));
+      return runScript('patcher', 'scripts/repair.mjs', args.filter((a) => a !== '--repair'));
     }
     const kit = kitPaths();
     const legacy = legacyPowertoolsPaths();

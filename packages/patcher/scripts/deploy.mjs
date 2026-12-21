@@ -11,6 +11,7 @@ import { promisify } from 'node:util';
 import * as asar from '@electron/asar';
 import { planRuntimePatch } from './runtime-patch.mjs';
 import { compatibilityFor, formatCompatibility } from './compatibility.mjs';
+import { readLedger, recordVerdict, summarizeSelfTest } from './compatibility-ledger.mjs';
 import { planLanguageServerBinary } from './language-server-binary-patch.mjs';
 import { acquireFileLock, renameWithRetry } from './lib/fs-resilience.mjs';
 import { assertNodeVersion, expandArgv, resolveAbsoluteEnvPath } from './lib/cli-utils.mjs';
@@ -366,11 +367,15 @@ export function preflight(options = {}) {
       'The current app does not match this installer’s last patched archive, unpacked files, and binary. An app update or external change must not be overwritten.',
     );
   }
+  const home = stateHome(options);
+  const { ledger } = readLedger(home);
+  const vendorArchiveSha256 = state && equal(state.patched, current) ? state.original?.archive : current.archive;
   return {
     resources,
     files,
     ...info,
-    compatibility: compatibilityFor(info.version),
+    compatibility: compatibilityFor(info.version, { ledger, archiveHash: vendorArchiveSha256 }),
+    originalArchiveSha256: vendorArchiveSha256,
     state,
     current,
     dist,
@@ -575,7 +580,9 @@ export function selfTest(options = {}) {
   const files = locations(resources);
   for (const filename of Object.values(files)) assertNoLinks(resources, filename);
   const info = inspectArchive(files.archive);
-  const compatibility = compatibilityFor(info.version);
+  const stateRoot = stateHome(options);
+  const { ledger } = readLedger(stateRoot);
+  let compatibility = compatibilityFor(info.version, { ledger });
   const checks = [];
   const add = (id, ok, detail, level = 'fail') => {
     checks.push({ id, status: ok ? 'pass' : level, detail });
@@ -591,7 +598,6 @@ export function selfTest(options = {}) {
         ? `User models/settings directory is inside the installation directory (${appRoot}): ${dataDirectory}`
         : `User models/settings stay outside the installation directory (${appRoot}): ${dataDirectory}`,
     );
-    const stateRoot = stateHome(options);
     const restoreInsideApp = isPathInside(appRoot, stateRoot);
     add(
       'restore-data-outside-app',
@@ -602,7 +608,11 @@ export function selfTest(options = {}) {
     );
   };
   const compatibilityCheck = () => {
-    if (compatibility.status === 'verified' || compatibility.status === 'recognized') {
+    if (
+      compatibility.status === 'verified' ||
+      compatibility.status === 'verified-local' ||
+      compatibility.status === 'recognized'
+    ) {
       add('compatibility', true, formatCompatibility(compatibility));
     } else {
       add(
@@ -639,6 +649,8 @@ export function selfTest(options = {}) {
   }
 
   const current = fingerprint(resources);
+  const vendorArchiveSha256 = state && equal(current, state.patched) ? state.original?.archive : current.archive;
+  compatibility = compatibilityFor(info.version, { ledger, archiveHash: vendorArchiveSha256 });
   const markers = state ? null : runtimeMarkers(files.archive);
   let status;
   if (!state) {
@@ -810,6 +822,8 @@ export function selfTest(options = {}) {
     backupId: state.backupId,
     backupPath: path.join(state.location.directory, 'backups', state.backupId),
     stateVersion: state.version,
+    originalArchiveSha256: vendorArchiveSha256,
+    patchedArchiveSha256: current.archive,
     checks,
   };
 }
@@ -1023,6 +1037,29 @@ export async function deploy(options = {}, operations = {}) {
     }
     asar.uncache(files.archive);
     succeeded = true;
+    const originalArchiveSha256 = nextState?.original?.archive || info.originalArchiveSha256 || info.current?.archive || null;
+    const patchedArchiveSha256 = nextState?.patched?.archive || postSelfTest?.patchedArchiveSha256 || null;
+    if (!options.restore && !options.skipLedger && postSelfTest) {
+      const guardOk = postSelfTest.checks.some((c) => c.id === 'sidebar-menu-guard' && c.status === 'pass');
+      recordVerdict(home, {
+        version: info.version,
+        layoutId: info.compatibility?.layoutId || null,
+        archiveSha256: originalArchiveSha256,
+        patchedArchiveSha256,
+        agyKitVersion: readKitVersionSafe(),
+        verdict: postSelfTest.ok ? 'verified-local' : 'failed-local',
+        source: 'apply',
+        anchors: 'ok',
+        selfTest: summarizeSelfTest(postSelfTest),
+        sidebarStatic: {
+          passed: guardOk ? 3 : 0,
+          total: 4,
+          missing: guardOk ? [] : ['New Conversation', 'Automations', 'Plugins'],
+          archiveOk: guardOk,
+          pluginOk: false,
+        },
+      });
+    }
     return {
       action: options.restore ? 'restore' : 'apply',
       resources,
@@ -1030,6 +1067,8 @@ export async function deploy(options = {}, operations = {}) {
       binaryMode: info.plan?.mode,
       backup: originalBackup,
       compatibility: info.compatibility,
+      originalArchiveSha256,
+      patchedArchiveSha256,
       selfTest: postSelfTest,
     };
   } catch (error) {
@@ -1051,6 +1090,15 @@ export async function deploy(options = {}, operations = {}) {
     }
   }
 }
+function readKitVersionSafe() {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.resolve(PROJECT, '..', '..', 'package.json'), 'utf8'));
+    return typeof pkg.version === 'string' ? pkg.version : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * After a successful run: a restore leaves nothing behind, and a patch keeps every existing
  * backup (including backups of earlier Antigravity versions) while dropping only the old state

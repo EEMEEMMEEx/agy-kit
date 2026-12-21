@@ -16,13 +16,51 @@ export interface DiagnosticRequest {
   overflowFrom?: string;
   requestedModel?: string;
   route?: NativeRoute;
+  correlationId?: string;
   inputTokens?: number;
   outputTokens?: number;
   cachedTokens?: number;
 }
 
+export interface FailoverEvent {
+  id: string;
+  correlationId?: string;
+  timestamp: number;
+  requestedModel: string;
+  overflowFrom?: string;
+  targetModel: string;
+  targetProvider: string;
+  status?: number;
+  outcome: DiagnosticOutcome;
+  latencyMs: number;
+  route?: NativeRoute;
+}
+
+export interface FailoverBucket {
+  start: number;
+  end: number;
+  quota429: number;
+  overflowAttempts: number;
+  poolFailovers: number;
+}
+
+export interface FailoverCounters {
+  quota429: number;
+  overflowAttempts: number;
+  overflowSucceeded: number;
+  overflowFailed: number;
+  poolFailovers: number;
+}
+
 const MAX_REQUESTS = 200;
 const requests: DiagnosticRequest[] = [];
+const counters: FailoverCounters = {
+  quota429: 0,
+  overflowAttempts: 0,
+  overflowSucceeded: 0,
+  overflowFailed: 0,
+  poolFailovers: 0,
+};
 let epoch = 0;
 let active = 0;
 let startedAt = Date.now();
@@ -42,7 +80,10 @@ export function beginDiagnosticRequest(input: {
   kind?: 'request' | 'generation-test' | 'native';
   overflowFrom?: string;
   requestedModel?: string;
+  correlationId?: string;
 }) {
+  const id = randomUUID();
+  const correlationId = input.correlationId ? label(input.correlationId) : undefined;
   const timestamp = Date.now();
   const requestEpoch = epoch;
   const usage: { inputTokens?: number; outputTokens?: number; cachedTokens?: number } = {};
@@ -53,6 +94,7 @@ export function beginDiagnosticRequest(input: {
     if (measured !== undefined) usage[key] = Math.max(usage[key] ?? 0, measured);
   };
   return {
+    id,
     /** Usage belongs to the final attempted provider/model, not a sum of retry billing. */
     resetUsage(): void {
       if (finished) return;
@@ -98,16 +140,27 @@ export function beginDiagnosticRequest(input: {
       active = Math.max(0, active - 1);
       if (requestEpoch !== epoch) return;
       const status = count(result.status);
+      const validStatus = status !== undefined && status >= 100 && status <= 599 ? status : undefined;
       const resolvedModel = result.model ?? input.model;
+      // Cumulative counters survive ring eviction; 403 is never counted as quota/overflow.
+      if (validStatus === 429) counters.quota429 += 1;
+      if (input.overflowFrom) {
+        counters.overflowAttempts += 1;
+        if (result.outcome === 'succeeded') counters.overflowSucceeded += 1;
+        else if (result.outcome === 'failed') counters.overflowFailed += 1;
+      }
+      if (result.route === 'account-pool' && result.outcome === 'succeeded') {
+        counters.poolFailovers += 1;
+      }
       requests.unshift({
-        id: randomUUID(),
+        id,
         timestamp,
         model: label(resolvedModel),
         provider: label(result.provider ?? input.provider),
         stream: input.stream,
         kind: input.kind || 'request',
         outcome: result.outcome,
-        ...(status !== undefined && status >= 100 && status <= 599 ? { status } : {}),
+        ...(validStatus !== undefined ? { status: validStatus } : {}),
         latencyMs: Math.max(0, Date.now() - timestamp),
         ...(input.overflowFrom ? { overflowFrom: label(input.overflowFrom) } : {}),
         ...(input.requestedModel &&
@@ -115,10 +168,110 @@ export function beginDiagnosticRequest(input: {
           ? { requestedModel: label(input.requestedModel) }
           : {}),
         ...(result.route ? { route: result.route } : {}),
+        ...(correlationId ? { correlationId } : {}),
         ...usage,
       });
       requests.length = Math.min(requests.length, MAX_REQUESTS);
     },
+  };
+}
+
+export function getFailoverTimeline(options: { bucketMs?: number } = {}) {
+  const nativeById = new Map<string, DiagnosticRequest>();
+  for (const r of requests) {
+    if (r.kind === 'native') nativeById.set(r.id, r);
+  }
+  const linkedNativeIds = new Set<string>();
+  const events: FailoverEvent[] = [];
+  for (const r of requests) {
+    if (r.overflowFrom) {
+      const origin = r.correlationId ? nativeById.get(r.correlationId) : undefined;
+      if (origin) linkedNativeIds.add(origin.id);
+      events.push({
+        id: r.id,
+        ...(r.correlationId ? { correlationId: r.correlationId } : {}),
+        timestamp: r.timestamp,
+        requestedModel: r.requestedModel || origin?.model || r.overflowFrom,
+        overflowFrom: r.overflowFrom,
+        targetModel: r.model,
+        targetProvider: r.provider,
+        status: origin?.status ?? r.status,
+        outcome: r.outcome,
+        latencyMs: r.latencyMs,
+        route: r.route,
+      });
+    } else if (r.route === 'account-pool' && r.outcome === 'succeeded') {
+      events.push({
+        id: r.id,
+        timestamp: r.timestamp,
+        requestedModel: r.requestedModel || r.model,
+        targetModel: r.model,
+        targetProvider: r.provider,
+        status: r.status,
+        outcome: r.outcome,
+        latencyMs: r.latencyMs,
+        route: r.route,
+      });
+    } else if (r.status === 429 && r.kind === 'native' && !linkedNativeIds.has(r.id)) {
+      // Wait for pass 2 so linked native entries are always marked before emitting standalone 429s.
+    }
+  }
+  for (const r of requests) {
+    if (r.status === 429 && !r.overflowFrom && !linkedNativeIds.has(r.id) && r.kind === 'native') {
+      events.push({
+        id: r.id,
+        timestamp: r.timestamp,
+        requestedModel: r.requestedModel || r.model,
+        targetModel: r.model,
+        targetProvider: r.provider,
+        status: r.status,
+        outcome: r.outcome,
+        latencyMs: r.latencyMs,
+        route: r.route,
+      });
+    }
+  }
+  events.sort((a, b) => b.timestamp - a.timestamp);
+
+  let minTs = Infinity;
+  let maxTs = -Infinity;
+  for (const r of requests) {
+    if (r.status === 429 || r.overflowFrom || r.route === 'account-pool') {
+      minTs = Math.min(minTs, r.timestamp);
+      maxTs = Math.max(maxTs, r.timestamp);
+    }
+  }
+  const span = Number.isFinite(minTs) && Number.isFinite(maxTs) ? maxTs - minTs : 0;
+  const bucketMs =
+    typeof options.bucketMs === 'number' && options.bucketMs > 0
+      ? options.bucketMs
+      : span > 2 * 60 * 60 * 1000
+        ? 5 * 60 * 1000
+        : 60 * 1000;
+
+  const bucketMap = new Map<number, FailoverBucket>();
+  for (const r of requests) {
+    const is429 = r.status === 429;
+    const isOverflow = Boolean(r.overflowFrom);
+    const isPool = r.route === 'account-pool' && r.outcome === 'succeeded';
+    if (!is429 && !isOverflow && !isPool) continue;
+    const start = Math.floor(r.timestamp / bucketMs) * bucketMs;
+    let bucket = bucketMap.get(start);
+    if (!bucket) {
+      bucket = { start, end: start + bucketMs, quota429: 0, overflowAttempts: 0, poolFailovers: 0 };
+      bucketMap.set(start, bucket);
+    }
+    if (is429) bucket.quota429 += 1;
+    if (isOverflow) bucket.overflowAttempts += 1;
+    if (isPool) bucket.poolFailovers += 1;
+  }
+  const buckets = [...bucketMap.values()].sort((a, b) => a.start - b.start);
+
+  return {
+    counters: { ...counters },
+    bucketMs,
+    events,
+    buckets,
   };
 }
 
@@ -144,6 +297,7 @@ export function getDiagnostics() {
       outputTokens: total('outputTokens'),
       cachedTokens: total('cachedTokens'),
     },
+    failover: getFailoverTimeline(),
     recentModels,
     requests: requests.map((r) => ({ ...r })),
   };
@@ -158,6 +312,11 @@ export function getRecentModelNames(): string[] {
 export function clearDiagnostics() {
   epoch += 1;
   requests.length = 0;
+  counters.quota429 = 0;
+  counters.overflowAttempts = 0;
+  counters.overflowSucceeded = 0;
+  counters.overflowFailed = 0;
+  counters.poolFailovers = 0;
   startedAt = Date.now();
   return { success: true };
 }

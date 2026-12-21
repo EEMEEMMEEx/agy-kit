@@ -155,6 +155,74 @@ function requireNoBlockers(snapshot) {
   fail('PREPARE_BLOCKED', `${reason} Run update-preflight.mjs check --resources PATH --json for details. No files changed and no proxy was stopped.`);
 }
 
+/** Parse `ps -axo pid=,comm=,args=` output into `{ pid, name, executable }` records. */
+export function parsePosixPsOutput(stdout) {
+  const items = [];
+  for (const rawLine of String(stdout || '').split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const match = line.match(/^(\d+)\s+(\S+)(?:\s+(.*))?$/);
+    if (!match) continue;
+    const pid = Number(match[1]);
+    const comm = match[2];
+    const args = (match[3] || '').trim();
+    const firstArg = args.split(/\s+/)[0] || '';
+    const executable = firstArg.startsWith('/') ? firstArg : comm.startsWith('/') ? comm : null;
+    items.push({ pid, name: path.posix.basename(executable || comm), executable });
+  }
+  return items;
+}
+
+/** Read Linux `/proc/<pid>/exe` links as a fallback when `ps` is unavailable. */
+function listLinuxProcProcesses() {
+  const items = [];
+  for (const entry of fs.readdirSync('/proc')) {
+    if (!/^\d+$/.test(entry)) continue;
+    const pid = Number(entry);
+    try {
+      const exe = fs.readlinkSync(`/proc/${entry}/exe`);
+      const clean = exe.replace(/ \(deleted\)$/, '');
+      items.push({ pid, name: path.posix.basename(clean), executable: clean });
+    } catch {
+      try {
+        const comm = fs.readFileSync(`/proc/${entry}/comm`, 'utf8').trim();
+        if (comm) items.push({ pid, name: comm, executable: null });
+      } catch {
+        // Process exited or unreadable (e.g. kernel thread / another user).
+      }
+    }
+  }
+  return items;
+}
+
+/** Enumerate POSIX processes for the non-Windows running-app guard; fails closed on error. */
+export async function listPosixProcesses(options = {}) {
+  const platform = options.platform || process.platform;
+  if (platform === 'win32') fail('PROCESS_CHECK_UNAVAILABLE', 'Use listWindowsProcesses on Windows.');
+  try {
+    const { stdout } = await (options.exec || exec)('ps', ['-axo', 'pid=,comm=,args='], {
+      timeout: 15000,
+      maxBuffer: 4 * 1024 * 1024,
+      encoding: 'utf8',
+    });
+    return parsePosixPsOutput(stdout);
+  } catch {
+    if (platform === 'linux' && fs.existsSync('/proc')) {
+      try {
+        return listLinuxProcProcesses();
+      } catch {
+        // Fall through to fail-closed error below.
+      }
+    }
+    fail('PROCESS_CHECK_UNAVAILABLE', 'POSIX process inspection failed; refusing to write unattended. Close Antigravity and retry.');
+  }
+}
+
+export async function listPlatformProcesses(options = {}) {
+  const platform = options.platform || process.platform;
+  return platform === 'win32' ? listWindowsProcesses(options) : listPosixProcesses(options);
+}
+
 /** Enumerate executable identity only; command lines may contain credentials. */
 export async function listWindowsProcesses(options = {}) {
   if ((options.platform || process.platform) !== 'win32') fail('PROCESS_CHECK_UNAVAILABLE', 'Automatic process checks are Windows-only. No update preparation was performed.');

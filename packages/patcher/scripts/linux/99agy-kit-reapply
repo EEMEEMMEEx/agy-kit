@@ -1,0 +1,4 @@
+# APT/dpkg Post-Invoke hook template for root-owned Antigravity installs on Debian/Ubuntu.
+# Copy to /etc/apt/apt.conf.d/99agy-kit-reapply after setting paths.
+# Runs as root after package transactions. Never stops or launches Antigravity.
+DPkg::Post-Invoke { "if [ -x /usr/bin/node ] && [ -f /path/to/agy-kit/packages/patcher/scripts/reapply.mjs ]; then ANTIGRAVITY_ADDON_STATE_DIR=/var/lib/agy-kit /usr/bin/node /path/to/agy-kit/packages/patcher/scripts/reapply.mjs --auto --quiet --resources /opt/antigravity/resources || true; fi"; };

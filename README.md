@@ -75,12 +75,12 @@ npx agy-kit migrate
 | `agy-kit install [--all\|--plugin\|--patch\|--gateway]` | Install selected components |
 | `agy-kit uninstall [--all\|--plugin\|--patch]` | Uninstall / restore selected components |
 | `agy-kit plugin <install\|uninstall\|status\|sync\|preview\|fork-session>` | Manage Antigravity plugin & sidecar |
-| `agy-kit patch <apply\|check\|restore\|reapply\|self-test>` | Patch, verify or restore Electron `app.asar` & language server; `reapply` is local-only/idempotent |
+| `agy-kit patch <apply\|check\|restore\|reapply\|self-test\|compat>` | Patch, verify, restore or inspect local compatibility ledger; `reapply` is local-only/idempotent |
 | `agy-kit gateway <setup\|start\|stop\|status>` | Manage optional model routing gateway & dashboard |
 | `agy-kit proxy <start\|stop\|status>` | Manage local desktop proxy service |
 | `agy-kit ide <check\|apply\|restore\|status\|launch\|mcp>` | Configure IDE integration |
 | `agy-kit mcp <model-delegation\|external-agent>` | Launch MCP servers |
-| `agy-kit doctor [--repair]` | Run unified diagnostics across plugin, patch, and gateway |
+| `agy-kit doctor [--repair] [--dry-run] [--yes]` | Run unified diagnostics and safe one-command repair across patch, plugin, and autostart |
 | `agy-kit config <providers\|pricing\|sync>` | Inspect or sync unified providers & pricing to Plugin + Gateway |
 | `agy-kit backup <export\|import> [file]` | Export or import configs across machines (`--redact` \| `--encrypt`) |
 | `agy-kit update <check\|prepare\|apply>` | Preflight or run end-to-end `patch restore → update → build → plugin → patch apply` |

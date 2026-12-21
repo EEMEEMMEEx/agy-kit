@@ -248,6 +248,8 @@ export async function runCustomModelRequest(
     overflowFrom?: string;
     /** The model the request asked for, such as a native picker ID (Diagnostics, #114). */
     requestedModel?: string;
+    /** Links this overflow attempt back to its originating native diagnostic entry. */
+    correlationId?: string;
   } = {},
 ): Promise<void> {
   const resolveSubagent = (selector: string) =>
@@ -295,6 +297,7 @@ export async function runCustomModelRequest(
     kind,
     overflowFrom: routing.overflowFrom,
     requestedModel: routing.requestedModel,
+    correlationId: routing.correlationId,
   });
 
   const writeCandidate = (candidate: unknown) => {
