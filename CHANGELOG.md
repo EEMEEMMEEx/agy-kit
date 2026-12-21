@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.25.1] - 2026-12-21
+
+### Changed
+- Added `packages/gateway/rust/app/Cargo.toml` to `OWNED_CARGO_MANIFESTS` in `scripts/release.mjs` so all three Rust app manifests (`agy-gateway`, `agy-kit`, `agy-patcher`) stay version-synced with root `package.json`.
+
 ## [1.25.0] - 2026-12-21
 
 ### Added

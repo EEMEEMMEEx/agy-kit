@@ -15,6 +15,7 @@ const OWNED_MANIFESTS = [
 ];
 
 const OWNED_CARGO_MANIFESTS = [
+  'packages/gateway/rust/app/Cargo.toml',
   'packages/cli/rust/app/Cargo.toml',
   'rust/patcher-cli/Cargo.toml',
 ];
