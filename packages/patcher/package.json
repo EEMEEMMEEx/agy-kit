@@ -51,8 +51,8 @@
   },
   "dependencies": {
     "@electron/asar": "4.3.4",
-    "@modelcontextprotocol/sdk": "1.32.2",
-    "chrome-devtools-mcp": "^1.16.0",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "chrome-devtools-mcp": "^1.17.0",
     "electron-log": "^5.4.3",
     "electron-updater": "^6.8.11",
     "shell-env": "^4.0.3",
@@ -61,12 +61,12 @@
   "devDependencies": {
     "@agy-kit/shared": "*",
     "@types/node": "^22.20.8",
-    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
     "@typescript-eslint/parser": "^8.75.0",
     "eslint": "^9.33.0",
     "eslint-config-prettier": "^10.2.0",
     "jsdom": "^29.1.1",
-    "prettier": "^3.6.2",
+    "prettier": "^3.10.3",
     "vitest": "^4.1.12"
   }
 }
