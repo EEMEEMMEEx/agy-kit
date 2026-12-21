@@ -4,7 +4,7 @@
     "main.mjs"
   ],
   "env": {
-    "AGY_POWERTOOLS_VERSION": "1.24.0",
+    "AGY_POWERTOOLS_VERSION": "1.25.0",
     "NODE_USE_ENV_PROXY": "0"
   },
   "restart_policy": "always",

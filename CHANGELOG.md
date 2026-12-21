@@ -2,6 +2,13 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.25.0] - 2026-12-21
+
+### Added
+- **Wave 3 write-side flows & 6-target Rust CI matrix** (`rust/patcher-cli/src/flows.rs`, `.github/workflows/rust-cross-build.yml`):
+  - Added `backup-original`, `restore`, `reapply` (`--dry-run` default, delegates AST writes to Node `reapply.mjs` per ADR-006 / **S3**), `repair` planner, and `macos-clone` planner in `rust/patcher-cli`, enforcing **S1** (running process exit `3`), **S2** (SHA-256-verified backups preserved without overwrite), and **S5** (state dir outside app dir).
+  - Added `.github/workflows/rust-cross-build.yml` cross-compiling `agy-gateway`, `agy-kit`, and `agy-patcher` across all 6 targets (`win32-x64-msvc`, `darwin-arm64`, `darwin-x64`, `linux-x64-gnu`, `linux-arm64-gnu`, `linux-x64-musl`) with `SHA256SUMS.txt`.
+
 ## [1.24.0] - 2026-12-21
 
 ### Added

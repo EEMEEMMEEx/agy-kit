@@ -32,8 +32,9 @@ Built via `scripts/build-rust-prebuilds.mjs` and loaded through `rust/load-nativ
 | Wave 1 | Gateway Tier 4 dashboard & CLI | `packages/gateway/rust/app` | done | Native `/models`, `/generate`, all dashboard `/api/*`, embedded `dashboard/` + `vendor/chart.umd.js` + `tokens.css` + `defaults/`, `AGY_PURE_RUST_GATEWAY=1` |
 | Wave 2 | CLI front door & pure subcommands | `packages/cli/rust/app` (`agy-kit`) | done | `clap`, `plugin status`, `patch compat`, `backup` (non-encrypted round-trip), `migrate --dry-run`, Node passthrough (`AGY_USE_NODE_CLI=1`) |
 | Wave 3 | ASAR archive library | `rust/asar-rs` | done | Reader, writer (`pack_preserving_unpacked`), SHA-256, traversal guard |
-| Wave 3 | Patcher lifecycle CLI | `rust/patcher-cli` | done | `compat`, `ledger`, `sidebar-check`, `asar-info`, `fingerprint`, fail-closed `preflight` (S1); remaining: `deploy`/`reapply`/`repair` write paths |
+| Wave 3 | Patcher lifecycle CLI | `rust/patcher-cli` | done | `compat`, `compat-record`, `ledger`, `sidebar-check`, `asar-info`, `fingerprint`, fail-closed `preflight` (S1), `backup-original`, `restore`, `reapply` (delegates AST writes per ADR-006), `repair`, `macos-clone` |
 | Wave 3 | AST anchor spike | `runtime-patch.mjs` | done | See [research/ast-spike.md](./research/ast-spike.md): keep Node fallback for S3 safety |
+| Wave 3 | Cross-compile CI matrix | `.github/workflows/rust-cross-build.yml` | done | 6 targets (`win32-x64-msvc`, `darwin-arm64`, `darwin-x64`, `linux-x64-gnu`, `linux-arm64-gnu`, `linux-x64-musl`) + `SHA256SUMS.txt` |
 
 ## Out of Scope (Keep in JS/TS)
 - `packages/patcher/src/*` (21 files import `electron`, plus `electron-log` / `electron-updater`)

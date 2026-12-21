@@ -1,14 +1,20 @@
 mod compatibility;
+mod flows;
 mod ledger;
 mod preflight;
 mod sidebar;
 
 use std::path::PathBuf;
+use std::process::Stdio;
 
 use clap::{Parser, Subcommand};
 use serde_json::json;
 
 use crate::compatibility::compatibility_for;
+use crate::flows::{
+    backup_original_verified, find_reapply_script, macos_clone_plan, plan_repair,
+    restore_original_verified,
+};
 use crate::ledger::{read_ledger, record_verdict};
 use crate::preflight::check_running_processes;
 use crate::sidebar::static_sidebar_report;
@@ -61,6 +67,51 @@ enum Commands {
     Preflight {
         #[arg(long)]
         resources: PathBuf,
+    },
+    /// Create a SHA-256-verified original backup outside the app directory (S1, S2, S5)
+    BackupOriginal {
+        #[arg(long)]
+        resources: PathBuf,
+        #[arg(long)]
+        state_home: PathBuf,
+    },
+    /// Restore app.asar atomically from a verified backup (S1, S2, S5)
+    Restore {
+        #[arg(long)]
+        resources: PathBuf,
+        #[arg(long)]
+        state_home: PathBuf,
+        #[arg(long)]
+        version: Option<String>,
+    },
+    /// Plan or delegate idempotent reapply (keeps runtime-patch.mjs AST checks on Node per ADR-006)
+    Reapply {
+        #[arg(long)]
+        resources: PathBuf,
+        #[arg(long)]
+        state_home: PathBuf,
+        #[arg(long)]
+        dry_run: bool,
+        #[arg(long)]
+        yes: bool,
+    },
+    /// Plan ordered safe repairs (reapply -> plugin-install -> autostart-reinstall)
+    Repair {
+        #[arg(long)]
+        resources: PathBuf,
+        #[arg(long)]
+        state_home: PathBuf,
+        #[arg(long)]
+        enable_autostart: bool,
+        #[arg(long)]
+        dry_run: bool,
+    },
+    /// Plan a signed macOS clone refresh instead of in-place patching
+    MacosClone {
+        #[arg(long)]
+        source: PathBuf,
+        #[arg(long)]
+        dest: PathBuf,
     },
 }
 
@@ -167,5 +218,102 @@ fn main() {
                 std::process::exit(3);
             }
         }
+        Commands::BackupOriginal {
+            resources,
+            state_home,
+        } => match backup_original_verified(&resources, &state_home, false) {
+            Ok((code, payload)) => {
+                println!("{}", serde_json::to_string_pretty(&payload).unwrap());
+                if code != 0 {
+                    std::process::exit(code);
+                }
+            }
+            Err(err) => {
+                eprintln!("{err}");
+                std::process::exit(1);
+            }
+        },
+        Commands::Restore {
+            resources,
+            state_home,
+            version,
+        } => match restore_original_verified(&resources, &state_home, version.as_deref(), false) {
+            Ok((code, payload)) => {
+                println!("{}", serde_json::to_string_pretty(&payload).unwrap());
+                if code != 0 {
+                    std::process::exit(code);
+                }
+            }
+            Err(err) => {
+                eprintln!("{err}");
+                std::process::exit(1);
+            }
+        },
+        Commands::Reapply {
+            resources,
+            state_home,
+            dry_run,
+            yes,
+        } => {
+            let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
+            let plan = plan_repair(&resources, &state_home, &home, false);
+            if dry_run || !yes {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&json!({
+                        "mode": "dry-run",
+                        "hint": "Pass --yes to execute reapply via Node AST validator (ADR-006).",
+                        "plan": plan,
+                    }))
+                    .unwrap()
+                );
+                return;
+            }
+            let guard = check_running_processes(&resources);
+            if guard
+                .get("blocked")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(true)
+            {
+                eprintln!(
+                    "APP_RUNNING_OR_LOCKED: close Antigravity before reapply (safeguard S1)."
+                );
+                std::process::exit(3);
+            }
+            let Some(script) = find_reapply_script() else {
+                eprintln!("Could not locate packages/patcher/scripts/reapply.mjs");
+                std::process::exit(1);
+            };
+            let status = std::process::Command::new("node")
+                .arg(script)
+                .args([
+                    "--resources",
+                    &resources.to_string_lossy(),
+                    "--state-home",
+                    &state_home.to_string_lossy(),
+                ])
+                .stdin(Stdio::inherit())
+                .stdout(Stdio::inherit())
+                .stderr(Stdio::inherit())
+                .status();
+            std::process::exit(status.ok().and_then(|s| s.code()).unwrap_or(1));
+        }
+        Commands::Repair {
+            resources,
+            state_home,
+            enable_autostart,
+            dry_run: _,
+        } => {
+            let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
+            let plan = plan_repair(&resources, &state_home, &home, enable_autostart);
+            println!("{}", serde_json::to_string_pretty(&plan).unwrap());
+        }
+        Commands::MacosClone { source, dest } => match macos_clone_plan(&source, &dest) {
+            Ok(plan) => println!("{}", serde_json::to_string_pretty(&plan).unwrap()),
+            Err(err) => {
+                eprintln!("{err}");
+                std::process::exit(1);
+            }
+        },
     }
 }
