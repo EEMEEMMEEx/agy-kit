@@ -14,6 +14,11 @@ const OWNED_MANIFESTS = [
   'packages/plugin/plugin.json',
 ];
 
+const OWNED_CARGO_MANIFESTS = [
+  'packages/cli/rust/app/Cargo.toml',
+  'rust/patcher-cli/Cargo.toml',
+];
+
 const SIDECAR_MANIFEST = 'packages/plugin/sidecars/inspector/sidecar.json';
 const GENERATED_VERSION_FILE = 'packages/shared/src/generated-version.mjs';
 
@@ -61,6 +66,7 @@ const EXCLUDED_NAMES = new Set([
   'coverage',
   'scratch',
   'backups',
+  'target',
 ]);
 
 export function sha256File(filePath) {
@@ -270,6 +276,18 @@ export function checkVersionSync(rootDir = getRootDir()) {
     }
   }
 
+  for (const rel of OWNED_CARGO_MANIFESTS) {
+    const full = path.join(rootDir, rel);
+    if (!fs.existsSync(full)) continue;
+    const raw = fs.readFileSync(full, 'utf8');
+    const pkgSection = raw.match(/\[package\][\s\S]*?(?=\r?\n\[|$)/);
+    const verMatch = pkgSection?.[0].match(/^version\s*=\s*"([^"]+)"/m);
+    const found = verMatch ? verMatch[1] : null;
+    if (found !== expected) {
+      mismatches.push({ file: rel, found, expected });
+    }
+  }
+
   const sidecarFull = path.join(rootDir, SIDECAR_MANIFEST);
   if (fs.existsSync(sidecarFull)) {
     const sidecar = JSON.parse(fs.readFileSync(sidecarFull, 'utf8'));
@@ -305,6 +323,20 @@ export function syncVersions(rootDir = getRootDir()) {
     if (pkg.version !== targetVersion) {
       pkg.version = targetVersion;
       atomicWriteFileSync(full, `${JSON.stringify(pkg, null, 2)}\n`);
+      updated.push(rel);
+    }
+  }
+
+  for (const rel of OWNED_CARGO_MANIFESTS) {
+    const full = path.join(rootDir, rel);
+    if (!fs.existsSync(full)) continue;
+    const raw = fs.readFileSync(full, 'utf8');
+    const next = raw.replace(
+      /(\[package\][\s\S]*?^version\s*=\s*")([^"]+)(")/m,
+      `$1${targetVersion}$3`,
+    );
+    if (next !== raw) {
+      atomicWriteFileSync(full, next);
       updated.push(rel);
     }
   }

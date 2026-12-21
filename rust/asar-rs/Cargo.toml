@@ -1,0 +1,22 @@
+[package]
+name = "asar-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+description = "Electron ASAR archive reader/writer with unpacked entry preservation and SHA-256 fingerprinting"
+
+[lib]
+name = "asar_rs"
+path = "src/lib.rs"
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[lints.rust]
+unused_lifetimes = "warn"
+trivial_numeric_casts = "warn"

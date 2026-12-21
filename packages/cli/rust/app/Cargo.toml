@@ -1,0 +1,31 @@
+[package]
+name = "agy-kit-cli"
+version = "1.24.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+description = "Wave 2 Rust CLI front door for agy-kit"
+
+[[bin]]
+name = "agy-kit"
+path = "src/main.rs"
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+clap = { version = "4", features = ["derive"] }
+dirs = "7"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[lints.rust]
+unused_lifetimes = "warn"
+trivial_numeric_casts = "warn"

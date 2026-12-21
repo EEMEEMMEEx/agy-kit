@@ -2,6 +2,54 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.24.0] - 2026-12-21
+
+### Added
+- **Hybrid Rust migration — Wave 3 (`rust/asar-rs`, `rust/patcher-cli`, ADR-006 AST spike)** (`rust/asar-rs`, `rust/patcher-cli`, `rust/research/ast-spike.md`, `scripts/release.mjs`):
+  - Added `rust/asar-rs` implementing Electron `.asar` header parsing, packed/unpacked reads, traversal guard, SHA-256 fingerprinting, and `pack_preserving_unpacked`.
+  - Added `rust/patcher-cli` (`agy-patcher`) with read-only `compat`, `sidebar-check`, `asar-info`, `fingerprint`, and fail-closed `preflight` (exit `3`, safeguard **S1**).
+  - Recorded ADR-006 AST spike in `rust/research/ast-spike.md` (`oxc_parser`/`swc_ecma_parser` not cached locally; keeping `runtime-patch.mjs` on Node fallback to protect **S3**).
+  - Wired `packages/cli/rust/app/Cargo.toml` and `rust/patcher-cli/Cargo.toml` into `OWNED_CARGO_MANIFESTS` in `scripts/release.mjs` so `release:sync-version` and `release:check` keep Rust app manifests in lockstep.
+
+## [1.23.1] - 2026-12-21
+
+### Fixed
+- Excluded Cargo `target/` directories from release archive staging in `scripts/release.mjs` so `packages/*/rust/app/target` is never packaged into `.tar.gz`/`.zip` archives.
+
+## [1.23.0] - 2026-12-21
+
+### Added
+- **Hybrid Rust migration — Wave 1 0%-fallback dashboard & Wave 2 `agy-kit` Rust CLI** (`packages/gateway/rust/app`, `packages/cli/rust/app`):
+  - Embedded `/vendor/chart.umd.js` and `/tokens.css` directly into `agy-gateway` and added native handlers for `/api/requests/by-date`, `/api/sessions/requests`, `/api/sessions/refresh`, `/api/models/flags`, `/api/reasoning-effort`, `/api/events`, `/api/local/discover`, `/api/provider-models/*`, and `/api/cert`.
+  - Scaffolded Wave 2 `agy-kit-cli` (`packages/cli/rust/app`) with native `clap` routing, `plugin status`, `patch compat`, `backup export|import` (secret redaction & preservation), `migrate --dry-run`, and Node passthrough fallback (`AGY_USE_NODE_CLI=1`).
+
+## [1.22.0] - 2026-12-21
+
+### Added
+- **Hybrid Rust migration — Wave 1 live engine & native dashboard APIs** (`packages/gateway/rust/app`):
+  - Ported `models.rs` (`ModelResolver`, alias listing, capabilities, fallback chains), `auth_sessions.rs` (Basic auth, constant-time credentials, `ag_session` cookies), and `engine.rs` (live `reqwest` SSE streaming, retry/failover loop, `ReasoningStore`, context-tag stripping).
+  - Ported native `axum` generation routes (`/health`, `/admin/shutdown`, `/models`, `/v1beta/models`, `/v1{,beta}/models/{model}:{generateContent,streamGenerateContent}`) and core dashboard `/api/*` handlers (`auth`, `status`, `config`, `models`, `reload`, `requests`, `sessions`, `logs`, `cost`, `rate-limit`, `blocklist`, `pricing`, `search`, `replay`, `providers`) in `dashboard_api.rs`.
+  - Added `AGY_PURE_RUST_GATEWAY=1` standalone mode (skips spawning the Node upstream process entirely).
+
+## [1.21.0] - 2026-12-21
+
+### Added
+- **Hybrid Rust migration — Wave 1 Tier 2–4** (`packages/gateway/rust/app`):
+  - Ported `data_paths.rs` (embedded defaults seeded exclusively), `settings.rs` (env validation, `workers_ai_base_url`, `openai_endpoint`), and `mapper.rs` (thought/tool-call mapping, protobuf int64 schema normalization, compaction effort).
+  - Ported `db.rs` with `rusqlite` (`bundled`, WAL mode, exact 4-table schema + `failover_events` migration, snapshots, search, stats, cost aggregations).
+  - Ported `adapters.rs` (`StreamChunk`, split `<think>...</think>` streaming parser, `ToolCallAccumulator`, `SseLineParser`, OpenAI non-stream/SSE, Google SSE).
+  - Added compile-time embedded `assets.rs` (`dashboard/` + `defaults/`) and dual-listener front door in `main.rs` owning `runtime.json` atomically (`generationPort` + `dashboardPort`).
+
+## [1.20.1] - 2026-12-21
+
+### Added
+- **Hybrid Rust migration — Wave 0 & Wave 1 checkpoint** (`rust/{MAP,DECISIONS,GLOSSARY,RULES}.md`, `packages/gateway/rust/app`):
+  - Added migration tracking docs and ADRs keeping the 9 existing `napi` crates isolated (`bindings`).
+  - Scaffolded `agy-gateway` Rust front door (`axum` + `tokio` + `reqwest` + `clap`) with native `/health`, `/admin/shutdown`, loopback/Origin guard, constant-time bearer auth, and streaming proxy fallback to the Node gateway.
+  - Ported and unit-tested Tier 1 gateway modules: `router` (`classify_provider_error`, `is_account_failure`), `token_estimator` (UTF-16 JS length semantics), `error_response`, `pricing`, `blocklist`, `rate_limiter`, and `security`.
+- Updated `packages/patcher/scripts/gateway.mjs` to prefer the compiled `agy-gateway` binary when present, falling back to `packages/gateway/dist/cli.js` (kill switch: `AGY_USE_NODE_GATEWAY=1`).
+- Added `target/` to `.gitignore`.
+
 ## [1.20.0] - 2026-12-21
 
 ### Added
