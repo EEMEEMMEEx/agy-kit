@@ -1,6 +1,6 @@
 {
   "name": "agy-kit",
-  "version": "1.25.2",
+  "version": "1.25.3",
   "private": true,
   "description": "Unified Antigravity toolkit: native plugin UI, sidecar, patcher, local proxy, and model gateway",
   "type": "module",
@@ -45,5 +45,8 @@
     "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
     "playwright-core": "^1.66.0"
+  },
+  "overrides": {
+    "semver": "^7.8.6"
   }
 }

@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.25.3] - 2026-12-21
+
+### Fixed
+- Resolved Dependabot alert #21 (`semver` ReDoS, medium severity) by overriding transitive `semver` to `^7.8.6` in `package.json` (`electron-updater@6.8.11` previously resolved `7.7.4`).
+
 ## [1.25.2] - 2026-12-21
 
 ### Fixed
