@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.29.1] - 2026-12-21
+
+### Fixed
+- **CI `systemd-analyze verify` Node path** (`.github/workflows/ci.yml`): passed `process.execPath` instead of hardcoded `/usr/bin/node` when generating the temporary systemd service unit on `ubuntu-latest`.
+
 ## [1.29.0] - 2026-12-21
 
 ### Added

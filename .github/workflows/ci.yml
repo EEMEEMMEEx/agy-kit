@@ -140,7 +140,7 @@ jobs:
               const resources = path.join(dir, 'antigravity', 'resources');
               fs.mkdirSync(resources, { recursive: true });
               fs.writeFileSync(path.join(resources, 'app.asar'), 'stub');
-              const units = renderSystemdUnits({ resources, stateHome: path.join(dir, 'state'), nodePath: '/usr/bin/node' });
+              const units = renderSystemdUnits({ resources, stateHome: path.join(dir, 'state'), nodePath: process.execPath });
               fs.writeFileSync(path.join(dir, 'agy-kit-reapply.path'), units.pathUnit);
               fs.writeFileSync(path.join(dir, 'agy-kit-reapply.service'), units.serviceUnit);
             " "$TMP_UNIT_DIR"

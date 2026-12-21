@@ -1,6 +1,6 @@
 {
   "name": "agy-kit",
-  "version": "1.29.0",
+  "version": "1.29.1",
   "private": true,
   "description": "Unified Antigravity toolkit: native plugin UI, sidecar, patcher, local proxy, and model gateway",
   "type": "module",
