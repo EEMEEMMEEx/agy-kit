@@ -15,6 +15,9 @@ on:
 permissions:
   contents: read
 
+env:
+  GIT_DEFAULT_HASH: sha256
+
 jobs:
   build:
     name: Build (${{ matrix.target }})
@@ -45,7 +48,17 @@ jobs:
             musl: true
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+
+      - name: Build shared assets (tokens.css embedded by agy-gateway)
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build:shared
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -93,7 +106,7 @@ jobs:
           (cd dist-rust && sha256sum * > SHA256SUMS.txt)
 
       - name: Upload target artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: agy-kit-rust-${{ matrix.target }}
           path: dist-rust/

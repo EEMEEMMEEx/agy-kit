@@ -2,6 +2,13 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.25.2] - 2026-12-21
+
+### Fixed
+- Fixed `.github/workflows/rust-cross-build.yml` for the repo's SHA-256 Git object format (`GIT_DEFAULT_HASH: sha256`, `actions/checkout@v7`, `actions/upload-artifact@v7`) and added `npm run build:shared` so `packages/shared/dist/tokens.css` exists when compiling `agy-gateway`.
+- Fixed macOS `/var` → `/private/var` symlink comparison in `checkAutostartHealth()` (`packages/patcher/scripts/reapply.mjs`) using `realpathSync`.
+- Scoped Windows junction test `3b` in `packages/plugin/tests/lifecycle.test.mjs` to `win32` (POSIX intentionally rejects symlinked roots).
+
 ## [1.25.1] - 2026-12-21
 
 ### Changed

@@ -437,14 +437,18 @@ export function checkAutostartHealth(options = {}) {
       : 'autostart launcher file is missing';
     return { supported: true, optedIn: true, installed: false, status: 'missing', reasons: [missingDetail], path: file, markerPath, marker };
   }
+  const canonical = (p) => {
+    try { return fs.existsSync(p) ? fs.realpathSync(p) : path.resolve(p); }
+    catch { return path.resolve(p); }
+  };
   const reasons = [];
   if (marker.nodePath && !fs.existsSync(marker.nodePath)) reasons.push(`node executable missing: ${marker.nodePath}`);
   if (marker.scriptPath && !fs.existsSync(marker.scriptPath)) reasons.push(`reapply script missing: ${marker.scriptPath}`);
-  if (options.resources && marker.resources && path.resolve(options.resources) !== path.resolve(marker.resources)) {
+  if (options.resources && marker.resources && canonical(options.resources) !== canonical(marker.resources)) {
     reasons.push(`resources path mismatch (${marker.resources} vs ${path.resolve(options.resources)})`);
   }
   const expectedState = stateHome(options);
-  if (marker.stateHome && path.resolve(expectedState) !== path.resolve(marker.stateHome)) {
+  if (marker.stateHome && canonical(expectedState) !== canonical(marker.stateHome)) {
     reasons.push(`stateHome mismatch (${marker.stateHome} vs ${path.resolve(expectedState)})`);
   }
   return {

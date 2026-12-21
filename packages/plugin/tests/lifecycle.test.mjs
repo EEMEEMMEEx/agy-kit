@@ -565,28 +565,30 @@ test('Issue #96 & PR #103: nested data links, home symlinks, dangling/volume-roo
     s3.clean();
   }
 
-  // 3b. Issue #779: valid directory junction/symlink for USERPROFILE/home works end-to-end with TOCTOU pinning
-  const s3b = sandbox();
-  try {
-    const realHome = join(s3b.root, 'real-home-dir');
-    mkdirSync(join(realHome, '.gemini', 'config'), { recursive: true });
-    atomicJson(join(realHome, '.gemini', 'config', 'config.json'), { plugins: { other: { enabled: true } } });
-    const homeLink = join(s3b.root, 'linked-home-valid');
-    symlinkSync(realHome, homeLink, linkType);
-    const installed = await installPlugin({ bundle: older, home: homeLink, stop });
-    assert.equal(installed.version, older.version);
-    const swappedHome = join(s3b.root, 'swapped-home-dir');
-    mkdirSync(join(swappedHome, '.gemini', 'config', 'plugins', 'agy-powertools'), { recursive: true });
-    await assert.rejects(() => installPlugin({
-      bundle: newer,
-      home: homeLink,
-      stop: async () => {
-        unlinkSync(homeLink);
-        symlinkSync(swappedHome, homeLink, linkType);
-      }
-    }), /changed/i);
-  } finally {
-    s3b.clean();
+  // 3b. Issue #779: valid directory junction/symlink for USERPROFILE/home works end-to-end with TOCTOU pinning (Windows only; POSIX rejects symlinked roots by default)
+  if (process.platform === 'win32') {
+    const s3b = sandbox();
+    try {
+      const realHome = join(s3b.root, 'real-home-dir');
+      mkdirSync(join(realHome, '.gemini', 'config'), { recursive: true });
+      atomicJson(join(realHome, '.gemini', 'config', 'config.json'), { plugins: { other: { enabled: true } } });
+      const homeLink = join(s3b.root, 'linked-home-valid');
+      symlinkSync(realHome, homeLink, linkType);
+      const installed = await installPlugin({ bundle: older, home: homeLink, stop });
+      assert.equal(installed.version, older.version);
+      const swappedHome = join(s3b.root, 'swapped-home-dir');
+      mkdirSync(join(swappedHome, '.gemini', 'config', 'plugins', 'agy-powertools'), { recursive: true });
+      await assert.rejects(() => installPlugin({
+        bundle: newer,
+        home: homeLink,
+        stop: async () => {
+          unlinkSync(homeLink);
+          symlinkSync(swappedHome, homeLink, linkType);
+        }
+      }), /changed/i);
+    } finally {
+      s3b.clean();
+    }
   }
 
   // 4. Direct assertOwnedPath allowRootLink checks (dangling, volume-root, inner link, strict default)
