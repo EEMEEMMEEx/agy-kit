@@ -7,7 +7,7 @@ Description=Re-apply agy-kit patch after Antigravity update
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/node /path/to/agy-kit/packages/patcher/scripts/reapply.mjs --auto --quiet --resources %h/.local/share/Programs/antigravity/resources
+ExecStart=/usr/bin/node /path/to/agy-kit/packages/patcher/scripts/reapply.mjs --auto --quiet --wait-stable --resources %h/.local/share/Programs/antigravity/resources
 
 [Install]
 WantedBy=default.target

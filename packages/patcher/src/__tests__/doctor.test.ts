@@ -96,4 +96,53 @@ describe('read-only diagnostics', () => {
     expect(report.ledgerPath).toBe(path.join(stateHome, 'compatibility-ledger.json'));
     expect(report.ledgerEntriesCount).toBe(0);
   });
+  it('warns on malformed addon_settings.json and dangling targets while keeping healthy true', async () => {
+    const f = await fixture(
+      JSON.stringify({
+        models: [
+          {
+            name: 'models/fast-custom',
+            provider: 'openai',
+            externalModelName: 'fast',
+            apiUrl: 'http://localhost:1234/v1',
+            apiKey: 'secret-key-should-not-leak',
+          },
+        ],
+      }),
+    );
+    const addonFile = path.join(f.directory, 'addon_settings.json');
+    fs.writeFileSync(addonFile, '{broken');
+    const badJson = await diagnose({ ...f, addonSettings: addonFile, skipResources: true });
+    expect(badJson.healthy).toBe(true);
+    expect(badJson.checks.find((c) => c.name === 'addon-settings')?.status).toBe('warning');
+    expect(badJson.addonSettings?.valid).toBe(false);
+
+    fs.writeFileSync(
+      addonFile,
+      JSON.stringify({
+        modelAliases: { '@missing': 'Ghost Model' },
+        subagentTypeMap: { browser: '@missing' },
+        subagentTierMap: { flash: 'models/fast-custom' },
+        nativeOverflowModel: 'Also Missing',
+      }),
+    );
+    const dangling = await diagnose({ ...f, addonSettings: addonFile, skipResources: true });
+    expect(dangling.healthy).toBe(true);
+    expect(dangling.checks.find((c) => c.name === 'addon-settings')?.status).toBe('warning');
+    expect(dangling.addonSettings?.errors.length).toBeGreaterThanOrEqual(2);
+    expect(JSON.stringify(dangling)).not.toContain('secret-key-should-not-leak');
+
+    fs.writeFileSync(
+      addonFile,
+      JSON.stringify({
+        modelAliases: { '@fast': 'models/fast-custom' },
+        subagentTierMap: { flash: '@fast' },
+        hiddenNativeModels: ['gemini-old'],
+        nativeOverflowModel: '@fast',
+      }),
+    );
+    const clean = await diagnose({ ...f, addonSettings: addonFile, skipResources: true });
+    expect(clean.checks.find((c) => c.name === 'addon-settings')?.status).toBe('ok');
+    expect(clean.addonSettings?.valid).toBe(true);
+  });
 });

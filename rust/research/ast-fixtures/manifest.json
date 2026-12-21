@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "fixtures": [
+    {
+      "id": "2.17-inline-endpoints",
+      "file": "2.17-inline-endpoints.json",
+      "sha256": "2f07a31df7354ea4cdc0e9674d8807c33fb3d87a8d91c48ae7275ce53b8c4e50",
+      "ok": true
+    },
+    {
+      "id": "2.35-shared-ls-defaults-csrf",
+      "file": "2.35-shared-ls-defaults-csrf.json",
+      "sha256": "fb235e2c074ae241d7da07b8c9a5c2cffa199dcee30a413c98d7e4b615b3fd0c",
+      "ok": false
+    },
+    {
+      "id": "broken-anchors-refused",
+      "file": "broken-anchors-refused.json",
+      "sha256": "3bbe0990f2d6e576221554929386a8090009890f6af865ac3708504cd3660119",
+      "ok": false
+    }
+  ]
+}

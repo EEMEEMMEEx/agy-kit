@@ -2,9 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
   macOS launchd LaunchAgent template for agy-kit patch reapply.
+  Defaults to clone mode (refreshes a signed ad-hoc copy instead of mutating /Applications/Antigravity.app).
   Copy to ~/Library/LaunchAgents/com.agy-kit.reapply.plist after replacing placeholders,
   or generate automatically via: agy-kit patch reapply --install-autostart (or --print).
-  Recommended: patch a cloned copy via scripts/macos-clone.mjs rather than /Applications/Antigravity.app in place.
 -->
 <plist version="1.0">
   <dict>
@@ -16,6 +16,10 @@
       <string>/path/to/agy-kit/packages/patcher/scripts/reapply.mjs</string>
       <string>--auto</string>
       <string>--quiet</string>
+      <string>--wait-stable</string>
+      <string>--mac-clone</string>
+      <string>--clone-target</string>
+      <string>/Users/USER/Applications/Antigravity (add-model).app</string>
       <string>--log</string>
       <string>/Users/USER/Library/Application Support/antigravity-add-model/reapply.log</string>
       <string>--resources</string>

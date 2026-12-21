@@ -1,0 +1,14 @@
+{
+  "id": "2.35-shared-ls-defaults-csrf",
+  "inputs": {
+    "dist/main.js": "const electron_1 = require('electron');\nelectron_1.app.whenReady().then(async () => { /* vendor boot */ });\n",
+    "dist/preload.js": "const electron_1 = require('electron');\nelectron_1.contextBridge.exposeInMainWorld('wsl', { getState: () => electron_1.ipcRenderer.invoke('wsl:get-state') });\n",
+    "dist/languageServer.js": "const lsDefaults_1 = require('./lsDefaults');\nfunction startLanguageServer(port, csrf, options = {}) {\n const { headless, wsl } = options;\n return new Promise((resolve, reject) => {\n const args = lsDefaults_1.baseLsArgs({ ideVersion: '2.35.2', httpsServerPort: port, csrfToken: csrf });\n resolve({ port, args });\n });\n}\n",
+    "dist/lsDefaults.js": "exports.API_SERVER_URL = 'https://generativelanguage.googleapis.com';\nexports.CLOUD_CODE_ENDPOINT = 'https://daily-cloudcode-pa.googleapis.com';\nfunction baseLsArgs(opts) {\n return ['--https_server_port', String(opts.httpsServerPort), ...(opts.csrfToken ? ['--csrf_token', opts.csrfToken] : []), '--api_server_url', exports.API_SERVER_URL, '--cloud_code_endpoint', exports.CLOUD_CODE_ENDPOINT];\n}\nexports.baseLsArgs = baseLsArgs;\n"
+  },
+  "expected": {
+    "ok": false,
+    "code": "UNSUPPORTED_RUNTIME",
+    "message": "UNSUPPORTED_RUNTIME: dist/languageServer.js: language-server args must be a literal array in a variable statement. Automatic rollback: no application files were changed. If an older patch replaced the runtime without a verified original backup, reinstall a clean vendor build."
+  }
+}

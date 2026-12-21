@@ -10,6 +10,7 @@ import { classifyUpdateProcesses, listPosixProcesses, listWindowsProcesses } fro
 import { compatibilityFor, formatCompatibility } from './compatibility.mjs';
 import { ledgerPath, readLedger, recordVerdict, summarizeSelfTest } from './compatibility-ledger.mjs';
 import { staticSidebarReport } from './verify-sidebar.mjs';
+import { cloneMacApp, DEFAULT_TARGET as DEFAULT_MAC_CLONE_TARGET } from './macos-clone.mjs';
 import { assertNodeVersion, expandArgv, resolveAbsoluteEnvPath } from './lib/cli-utils.mjs';
 
 const ROOT_PACKAGE_JSON = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'package.json');
@@ -68,17 +69,24 @@ export function parseReapplyArgs(rawArgs) {
   const options = {};
   for (let index = 0; index < args.length; index++) {
     const arg = args[index];
-    if (arg === '--resources' || arg === '--log' || arg === '--state-home') {
+    if (arg === '--resources' || arg === '--log' || arg === '--state-home' || arg === '--mac-mode' || arg === '--clone-target') {
       const value = args[index + 1];
       if (!value || value.startsWith('--')) fail('USAGE', `${arg} requires a value.`);
       index += 1;
       if (arg === '--resources') options.resources = value;
       else if (arg === '--log') options.log = path.resolve(value);
-      else options.stateHome = path.resolve(value);
+      else if (arg === '--state-home') options.stateHome = path.resolve(value);
+      else if (arg === '--mac-mode') {
+        if (!['clone', 'inplace'].includes(value)) fail('USAGE', `--mac-mode must be 'clone' or 'inplace'.`);
+        options.macMode = value;
+      } else options.cloneTarget = path.resolve(value);
     } else if (arg === '--json') options.json = true;
     else if (arg === '--quiet') options.quiet = true;
     else if (arg === '--check') options.check = true;
     else if (arg === '--print') options.print = true;
+    else if (arg === '--wait-stable') options.waitStable = true;
+    else if (arg === '--mac-clone') options.macClone = true;
+    else if (arg === '--allow-inplace-macos') options.allowInplaceMacos = true;
     else if (arg === '--auto' || arg === '--reapply') options.auto = true;
     else if (arg === '--install-autostart') options.installAutostart = true;
     else if (arg === '--remove-autostart') options.removeAutostart = true;
@@ -154,14 +162,71 @@ function systemdQuote(value) {
   return `"${text.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;
 }
 
+export async function waitForStableFile(filePath, options = {}) {
+  const stableMs = options.stableMs ?? 10000;
+  const timeoutMs = options.timeoutMs ?? 120000;
+  const pollMs = options.pollMs ?? 1000;
+  const statFn = options.stat || ((target) => fs.statSync(target));
+  const nowFn = options.now || (() => Date.now());
+  const sleepFn = options.sleep || ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
+  const start = nowFn();
+  let lastSize = null;
+  let lastMtime = null;
+  let stableSince = null;
+  while (true) {
+    let st;
+    try {
+      st = statFn(filePath);
+    } catch {
+      return { stable: false, reason: 'missing', elapsedMs: Math.max(0, nowFn() - start) };
+    }
+    const now = nowFn();
+    if (lastSize === st.size && lastMtime === st.mtimeMs) {
+      if (stableSince === null) stableSince = now;
+      if (now - stableSince >= stableMs) {
+        return { stable: true, elapsedMs: Math.max(0, now - start), size: st.size, mtimeMs: st.mtimeMs };
+      }
+    } else {
+      lastSize = st.size;
+      lastMtime = st.mtimeMs;
+      stableSince = now;
+    }
+    if (now - start >= timeoutMs) {
+      return { stable: false, reason: 'timeout', elapsedMs: Math.max(0, now - start), size: st.size, mtimeMs: st.mtimeMs };
+    }
+    await sleepFn(pollMs);
+  }
+}
+
 export function renderLaunchdPlist(options = {}) {
+  const macMode = options.macMode || 'clone';
+  if (macMode === 'inplace' && !options.allowInplaceMacos) {
+    fail(
+      'MACOS_INPLACE_REFUSED',
+      'Refusing unattended in-place patching of a signed macOS .app bundle. Use default --mac-mode clone, or pass --allow-inplace-macos explicitly.',
+    );
+  }
   const resources = resolveResources(options.resources, 'darwin', options.env);
   const state = stateHome(options);
   const log = path.resolve(options.log || path.join(state, 'reapply.log'));
   const node = options.nodePath || process.execPath;
   const script = options.scriptPath || fileURLToPath(import.meta.url);
+  const cloneTarget = path.resolve(options.cloneTarget || DEFAULT_MAC_CLONE_TARGET);
   const watchPath = path.join(resources, 'app.asar');
-  const args = [node, script, '--auto', '--quiet', '--log', log, '--resources', resources, '--state-home', state];
+  const args = [
+    node,
+    script,
+    '--auto',
+    '--quiet',
+    '--wait-stable',
+    ...(macMode === 'clone' ? ['--mac-clone', '--clone-target', cloneTarget] : ['--allow-inplace-macos']),
+    '--log',
+    log,
+    '--resources',
+    resources,
+    '--state-home',
+    state,
+  ];
   const programArgs = args.map((a) => `      <string>${xmlEscape(a)}</string>`).join('\n');
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -198,7 +263,7 @@ export function renderSystemdUnits(options = {}) {
   const log = path.resolve(options.log || path.join(state, 'reapply.log'));
   const node = options.nodePath || process.execPath;
   const script = options.scriptPath || fileURLToPath(import.meta.url);
-  const execLine = [node, script, '--auto', '--quiet', '--log', log, '--resources', resources, '--state-home', state]
+  const execLine = [node, script, '--auto', '--quiet', '--wait-stable', '--log', log, '--resources', resources, '--state-home', state]
     .map(systemdQuote)
     .join(' ');
   const pathUnit = [
@@ -281,6 +346,9 @@ export function installAutostart(options = {}) {
     const marker = {
       optedIn: true,
       platform,
+      macMode: options.macMode || 'clone',
+      cloneTarget: path.resolve(options.cloneTarget || DEFAULT_MAC_CLONE_TARGET),
+      waitStable: true,
       targetPath: file,
       nodePath: node,
       scriptPath: script,
@@ -294,11 +362,16 @@ export function installAutostart(options = {}) {
     return {
       action: 'autostart-installed',
       platform,
+      macMode: marker.macMode,
+      cloneTarget: marker.cloneTarget,
       path: file,
       markerPath,
       resources,
       log,
-      note: 'To patch a signed macOS app safely without invalidating Google\'s signature, use scripts/macos-clone.mjs; load with: launchctl load -w ' + file,
+      note:
+        marker.macMode === 'clone'
+          ? `Configured macOS clone trigger -> ${marker.cloneTarget}; load with: launchctl load -w ${file}`
+          : `Configured macOS in-place trigger; load with: launchctl load -w ${file}`,
     };
   }
   if (platform === 'linux') {
@@ -514,6 +587,44 @@ function blockedResult(report, processes, resources, options) {
 
 export async function reapply(options = {}, hooks = {}) {
   const resources = resolveResources(options.resources, options.platform, options.env);
+  if (options.waitStable) {
+    const waitFn = hooks.waitForStableFile || waitForStableFile;
+    const settled = await waitFn(path.join(resources, 'app.asar'), {
+      stableMs: options.stableMs,
+      timeoutMs: options.stableTimeoutMs,
+      pollMs: options.pollMs,
+    });
+    if (!settled.stable) {
+      fail(
+        'ARCHIVE_UNSTABLE',
+        `app.asar did not stabilize (${settled.reason}, elapsed=${settled.elapsedMs}ms); refusing to patch. No files changed.`,
+      );
+    }
+  }
+  if (options.macClone) {
+    const processes = await inspectRunningProcesses(resources, { ...options, platform: options.platform || 'darwin' }, hooks);
+    if (processes.blocked || processes.matching?.length || processes.unverifiable?.length) {
+      const dummyReport = { ok: false, status: 'updated', version: 'unknown', checks: [] };
+      const result = blockedResult(dummyReport, processes, resources, options);
+      appendLog(options, `blocked(mac-clone): ${result.message}`);
+      return result;
+    }
+    const sourceApp = path.dirname(path.dirname(resources));
+    const targetApp = path.resolve(options.cloneTarget || DEFAULT_MAC_CLONE_TARGET);
+    const cloneFn = hooks.cloneMacApp || cloneMacApp;
+    const cloned = await cloneFn({ source: sourceApp, target: targetApp });
+    appendLog(options, `mac-clone: refreshed ${cloned.target} from ${cloned.source} (${cloned.version})`);
+    return {
+      ok: true,
+      action: 'clone',
+      status: 'patched',
+      exitCode: 0,
+      resources,
+      version: cloned.version,
+      cloneTarget: cloned.target,
+      message: `Refreshed signed macOS clone at ${cloned.target} (${cloned.version}); official app untouched.`,
+    };
+  }
   const report = selfTest({ ...options, resources });
   const base = {
     resources,
@@ -692,6 +803,9 @@ export function formatResult(result) {
     if (result.selfTest?.ok) lines.push(`Post-patch self-test: PASSED (${result.selfTest.checks.length} checks).`);
     if (result.processes?.warning) lines.push(result.processes.warning);
     lines.push('Reopen Antigravity manually if it was open. This command never stops or launches it.');
+  } else if (result.action === 'clone') {
+    lines.push(`CLONE REFRESHED: Antigravity ${result.version} -> ${result.cloneTarget}`);
+    if (result.message) lines.push(result.message);
   } else if (result.action === 'blocked') {
     lines.push(`BLOCKED (no files changed): standalone ${result.version} at ${result.resources}`);
     lines.push(`Compatibility: ${compat}`);

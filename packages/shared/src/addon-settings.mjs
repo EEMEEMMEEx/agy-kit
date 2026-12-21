@@ -236,7 +236,73 @@ export function validateAddonSettingsStrict(input, options = {}) {
     }
   }
 
+  let normalizedHidden;
+  if (input.hiddenNativeModels !== undefined) {
+    if (!Array.isArray(input.hiddenNativeModels)) {
+      errors.push({ field: 'hiddenNativeModels', message: 'hiddenNativeModels must be an array of model IDs.' });
+    } else if (input.hiddenNativeModels.length > MAX_ENTRIES) {
+      errors.push({ field: 'hiddenNativeModels', message: `hiddenNativeModels exceeds maximum of ${MAX_ENTRIES} entries.` });
+    } else {
+      const seen = new Set();
+      normalizedHidden = [];
+      input.hiddenNativeModels.forEach((item, index) => {
+        if (typeof item !== 'string') {
+          errors.push({ field: `hiddenNativeModels[${index}]`, message: `hiddenNativeModels[${index}] must be a string model ID.` });
+          return;
+        }
+        const id = item.trim().replace(/^models\//, '');
+        if (!id || id.length > MAX_VALUE_LEN) {
+          errors.push({ field: `hiddenNativeModels[${index}]`, message: `hiddenNativeModels[${index}] must be a non-empty model ID (max ${MAX_VALUE_LEN} chars).` });
+          return;
+        }
+        if (!seen.has(id)) {
+          seen.add(id);
+          normalizedHidden.push(id);
+        }
+      });
+    }
+  }
+
+  const normalizedTiers = {};
+  if (input.subagentTierMap !== undefined) {
+    if (!input.subagentTierMap || typeof input.subagentTierMap !== 'object' || Array.isArray(input.subagentTierMap)) {
+      errors.push({ field: 'subagentTierMap', message: 'subagentTierMap must be an object.' });
+    } else {
+      for (const [tier, target] of Object.entries(input.subagentTierMap)) {
+        if (!TIER_SET.has(tier)) {
+          errors.push({
+            field: `subagentTierMap.${tier}`,
+            message: `Unknown tier "${tier}". Expected one of: ${SUBAGENT_TIERS.join(', ')}.`,
+          });
+          continue;
+        }
+        if (typeof target !== 'string' || !target.trim() || target.trim().length > MAX_VALUE_LEN) {
+          errors.push({
+            field: `subagentTierMap.${tier}`,
+            message: `subagentTierMap.${tier} must be a saved custom model name or @alias.`,
+          });
+          continue;
+        }
+        const trimmed = target.trim();
+        if (trimmed.toLowerCase() === 'inherit') {
+          normalizedTiers[tier] = 'inherit';
+        } else if (!targetExists(trimmed)) {
+          errors.push({
+            field: `subagentTierMap.${tier}`,
+            message: trimmed.startsWith('@')
+              ? `Alias "${trimmed}" is not defined in modelAliases.`
+              : `Model "${trimmed}" is not in saved custom models.`,
+          });
+        } else {
+          normalizedTiers[tier] = trimmed;
+        }
+      }
+    }
+  }
+
   const out = { ...input };
+  if (normalizedHidden !== undefined) out.hiddenNativeModels = normalizedHidden;
+  if (Object.keys(normalizedTiers).length || input.subagentTierMap !== undefined) out.subagentTierMap = normalizedTiers;
   if (Object.keys(normalizedTypes).length || input.subagentTypeMap !== undefined) out.subagentTypeMap = normalizedTypes;
   if (Object.keys(normalizedAliases).length || input.modelAliases !== undefined) out.modelAliases = normalizedAliases;
   if (normalizedOverflow) out.nativeOverflowModel = normalizedOverflow;
@@ -246,8 +312,7 @@ export function validateAddonSettingsStrict(input, options = {}) {
 }
 
 /**
- * Merge an editor patch (`{ subagentTypeMap, modelAliases, nativeOverflowModel }`) into
- * existing raw JSON text, preserving unknown keys and untouched settings.
+ * Merge an editor patch into existing raw JSON text, preserving unknown keys and untouched settings.
  */
 export function mergeAddonSettingsRaw(rawText, patch) {
   let base = {};
@@ -258,6 +323,8 @@ export function mergeAddonSettingsRaw(rawText, patch) {
     }
   }
   if (patch && typeof patch === 'object' && !Array.isArray(patch)) {
+    if ('hiddenNativeModels' in patch) base.hiddenNativeModels = patch.hiddenNativeModels;
+    if ('subagentTierMap' in patch) base.subagentTierMap = patch.subagentTierMap;
     if ('subagentTypeMap' in patch) base.subagentTypeMap = patch.subagentTypeMap;
     if ('modelAliases' in patch) base.modelAliases = patch.modelAliases;
     if ('nativeOverflowModel' in patch) {

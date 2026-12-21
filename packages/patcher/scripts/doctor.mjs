@@ -11,6 +11,11 @@ import { formatLedgerEntry, readLedger } from './compatibility-ledger.mjs';
 import { staticSidebarReport } from './verify-sidebar.mjs';
 import { checkAutostartHealth } from './reapply.mjs';
 import { assertNodeVersion, expandArgv } from './lib/cli-utils.mjs';
+import {
+  ADDON_SETTINGS_FILE,
+  parseAddonSettings,
+  validateAddonSettingsStrict,
+} from '../../shared/src/addon-settings.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -47,6 +52,8 @@ export async function diagnose(options = {}) {
     missing.length ? { fix: 'build' } : {},
   );
   const modelsFile = options.models || path.join(os.homedir(), '.gemini', 'antigravity', 'custom_models.json');
+  let savedModelNames = [];
+  let modelsParsedOk = false;
   if (!fs.existsSync(modelsFile)) add('models', 'info', 'No custom model configuration yet');
   else {
     try {
@@ -54,6 +61,8 @@ export async function diagnose(options = {}) {
       const { validateCustomModel } = require(path.join(dist, 'schemaValidator.js'));
       const models = readModelConfig(modelsFile);
       const names = new Set(models.map((model) => model.name));
+      savedModelNames = [...names].filter((n) => typeof n === 'string' && n.trim());
+      modelsParsedOk = true;
       let invalid = 0;
       for (let i = 0; i < models.length; i++) {
         const model = models[i];
@@ -69,6 +78,56 @@ export async function diagnose(options = {}) {
       add('models', invalid ? 'error' : 'ok', `${models.length} models, ${models.filter((model) => model.enabled !== false).length} enabled, ${invalid} invalid`);
     } catch {
       add('models', 'error', 'Cannot parse/validate the model configuration. Preserve the file and check its JSON syntax.');
+    }
+  }
+  const addonSettingsFile = options.addonSettings || path.join(path.dirname(modelsFile), ADDON_SETTINGS_FILE);
+  let addonSettingsSummary = null;
+  if (!fs.existsSync(addonSettingsFile)) {
+    add('addon-settings', 'info', `No ${ADDON_SETTINGS_FILE} yet (optional)`);
+  } else {
+    try {
+      const rawText = fs.readFileSync(addonSettingsFile, 'utf8');
+      const lenientWarnings = [];
+      const parsedSettings = parseAddonSettings(rawText, (m) => lenientWarnings.push(m));
+      let rawJson = null;
+      let jsonError = null;
+      try {
+        rawJson = JSON.parse(rawText.replace(/^\uFEFF/, ''));
+      } catch (err) {
+        jsonError = err instanceof Error ? err.message : String(err);
+      }
+      if (jsonError) {
+        addonSettingsSummary = { exists: true, valid: false, warnings: lenientWarnings, errors: [{ field: 'root', message: jsonError }] };
+        add('addon-settings', 'warning', `${ADDON_SETTINGS_FILE} is not valid JSON (${jsonError}); proxy uses defaults. Fix it in the Agy Kit sidebar Routing form.`);
+      } else {
+        const strict = validateAddonSettingsStrict(rawJson, {
+          savedModelNames: modelsParsedOk ? savedModelNames : undefined,
+        });
+        const issues = [...lenientWarnings, ...strict.errors.map((e) => e.message)];
+        const uniqueIssues = [...new Set(issues)];
+        addonSettingsSummary = { exists: true, valid: strict.ok && lenientWarnings.length === 0, warnings: lenientWarnings, errors: strict.errors };
+        if (uniqueIssues.length) {
+          add(
+            'addon-settings',
+            'warning',
+            `${uniqueIssues.length} issue(s) in ${ADDON_SETTINGS_FILE}: ${uniqueIssues.slice(0, 3).join('; ')}. Review in the Agy Kit sidebar Routing form.`,
+          );
+        } else {
+          const aliasCount = Object.keys(parsedSettings.modelAliases || {}).length;
+          const typeCount = Object.keys(parsedSettings.subagentTypeMap || {}).length;
+          const tierCount = Object.keys(parsedSettings.subagentTierMap || {}).length;
+          const hiddenCount = (parsedSettings.hiddenNativeModels || []).length;
+          add(
+            'addon-settings',
+            'ok',
+            `Valid (${aliasCount} aliases, ${typeCount} type rules, ${tierCount} tier rules, ${hiddenCount} hidden native${parsedSettings.nativeOverflowModel ? `, overflow=${parsedSettings.nativeOverflowModel}` : ''})`,
+          );
+        }
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      addonSettingsSummary = { exists: true, valid: false, warnings: [], errors: [{ field: 'root', message: msg }] };
+      add('addon-settings', 'warning', `Could not read ${ADDON_SETTINGS_FILE}: ${msg}`);
     }
   }
   for (const [service, endpoint] of [
@@ -238,6 +297,7 @@ export async function diagnose(options = {}) {
     patchStatus,
     compatibility,
     autostart,
+    addonSettings: addonSettingsSummary,
     sidebar: sidebar
       ? {
           ok: sidebar.ok,
@@ -258,6 +318,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   const names = {
     '--resources': 'resources',
     '--models': 'models',
+    '--addon-settings': 'addonSettings',
     '--proxy-url': 'proxyUrl',
     '--gateway-url': 'gatewayUrl',
     '--state-home': 'stateHome',

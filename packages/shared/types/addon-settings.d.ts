@@ -26,5 +26,5 @@ export declare function validateAddonSettingsStrict(
 ): { ok: boolean; errors: AddonSettingsError[]; value: Record<string, unknown> | null };
 export declare function mergeAddonSettingsRaw(
   rawText: string,
-  patch: Partial<Pick<AddonSettings, 'subagentTypeMap' | 'modelAliases' | 'nativeOverflowModel'>>,
+  patch: Partial<AddonSettings>,
 ): Record<string, unknown>;

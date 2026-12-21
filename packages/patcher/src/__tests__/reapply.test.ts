@@ -18,6 +18,7 @@ import {
   renderLaunchdPlist,
   renderSystemdUnits,
   systemdServicePath,
+  waitForStableFile,
 } from '../../scripts/reapply.mjs';
 import { listPosixProcesses, parsePosixPsOutput } from '../../scripts/update-preflight.mjs';
 import { CHECKS as SIDEBAR_CHECKS, runStaticCheck, staticSidebarReport } from '../../scripts/verify-sidebar.mjs';
@@ -384,8 +385,12 @@ describe('POSIX process guard and macOS/Linux triggers', () => {
     expect(plist).toContain('com.agy-kit.reapply');
     expect(plist).toContain('<key>WatchPaths</key>');
     expect(plist).toContain('<key>RunAtLoad</key>');
+    expect(plist).toContain('--wait-stable');
+    expect(plist).toContain('--mac-clone');
+    expect(() => renderLaunchdPlist({ ...macOpts, macMode: 'inplace' })).toThrow(/MACOS_INPLACE_REFUSED/);
     const macInstalled = installAutostart(macOpts);
     expect(macInstalled.action).toBe('autostart-installed');
+    expect(macInstalled.macMode).toBe('clone');
     expect(fs.existsSync(autostartPath(macOpts))).toBe(true);
     expect(checkAutostartHealth(macOpts).status).toBe('ok');
     removeAutostart(macOpts);
@@ -403,6 +408,7 @@ describe('POSIX process guard and macOS/Linux triggers', () => {
     const units = renderSystemdUnits(linuxOpts);
     expect(units.pathUnit).toContain('PathChanged=');
     expect(units.serviceUnit).toContain('Type=oneshot');
+    expect(units.serviceUnit).toContain('--wait-stable');
     const linuxInstalled = installAutostart(linuxOpts);
     expect(linuxInstalled.action).toBe('autostart-installed');
     expect(fs.existsSync(autostartPath(linuxOpts))).toBe(true);
@@ -412,5 +418,47 @@ describe('POSIX process guard and macOS/Linux triggers', () => {
     expect(checkAutostartHealth(linuxOpts).status).toBe('missing');
     removeAutostart(linuxOpts);
     expect(fs.existsSync(autostartPath(linuxOpts))).toBe(false);
+  });
+
+  it('waitForStableFile settles once size/mtime stop changing and fails closed on timeout or missing', async () => {
+    let clock = 0;
+    const samples = [
+      { size: 10, mtimeMs: 1 },
+      { size: 20, mtimeMs: 2 },
+      { size: 20, mtimeMs: 2 },
+      { size: 20, mtimeMs: 2 },
+    ];
+    let idx = 0;
+    const ok = await waitForStableFile('/tmp/fake.asar', {
+      stableMs: 2000,
+      timeoutMs: 10000,
+      pollMs: 1000,
+      now: () => clock,
+      sleep: async (ms) => {
+        clock += ms;
+      },
+      stat: () => samples[Math.min(idx++, samples.length - 1)],
+    });
+    expect(ok).toMatchObject({ stable: true, size: 20, mtimeMs: 2 });
+
+    let t = 0;
+    const unstable = await waitForStableFile('/tmp/fake.asar', {
+      stableMs: 2000,
+      timeoutMs: 3000,
+      pollMs: 1000,
+      now: () => t,
+      sleep: async (ms) => {
+        t += ms;
+      },
+      stat: () => ({ size: t, mtimeMs: t }),
+    });
+    expect(unstable).toMatchObject({ stable: false, reason: 'timeout' });
+
+    const missing = await waitForStableFile('/tmp/missing.asar', {
+      stat: () => {
+        throw new Error('ENOENT');
+      },
+    });
+    expect(missing).toMatchObject({ stable: false, reason: 'missing' });
   });
 });

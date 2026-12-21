@@ -82,6 +82,22 @@ test('saveAddonSettings enforces optimistic concurrency, strict validation, .bak
     assert.deepEqual(diskJson.modelAliases, { '@fast': 'Fast Custom' });
     assert.deepEqual(diskJson.subagentTypeMap, { browser: '@fast' });
     assert.equal(diskJson.nativeOverflowModel, '@fast');
+
+    // Update hiddenNativeModels and subagentTierMap while keeping previous routing keys intact.
+    const saved2 = saveAddonSettings(
+      {
+        expectedHash: saved.hash,
+        patch: {
+          hiddenNativeModels: ['models/gemini-old', 'gemini-legacy'],
+          subagentTierMap: { flash: '@fast', pro: 'Fast Custom' },
+        },
+      },
+      { appDataDir: dir },
+    );
+    assert.equal(saved2.ok, true);
+    assert.deepEqual(saved2.settings.hiddenNativeModels, ['gemini-old', 'gemini-legacy']);
+    assert.deepEqual(saved2.settings.subagentTierMap, { flash: '@fast', pro: 'Fast Custom' });
+    assert.deepEqual(saved2.settings.modelAliases, { '@fast': 'Fast Custom' });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

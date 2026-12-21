@@ -75,3 +75,40 @@ test('mergeAddonSettingsRaw preserves unknown and untouched keys while clearing 
   assert.deepEqual(merged.subagentTypeMap, { browser: 'inherit' });
   assert.equal('nativeOverflowModel' in merged, false);
 });
+
+test('validateAddonSettingsStrict validates hiddenNativeModels and subagentTierMap', () => {
+  const bad = validateAddonSettingsStrict(
+    {
+      hiddenNativeModels: ['gemini-old', '', 123],
+      subagentTierMap: { unknown_tier: 'Fast', flash: '@missing' },
+      modelAliases: {},
+    },
+    { savedModelNames: ['Fast'] },
+  );
+  assert.equal(bad.ok, false);
+  const fields = bad.errors.map((e) => e.field);
+  assert.ok(fields.includes('hiddenNativeModels[1]'));
+  assert.ok(fields.includes('hiddenNativeModels[2]'));
+  assert.ok(fields.includes('subagentTierMap.unknown_tier'));
+  assert.ok(fields.includes('subagentTierMap.flash'));
+
+  const ok = validateAddonSettingsStrict(
+    {
+      hiddenNativeModels: ['models/gemini-old', 'gemini-old', 'gemini-legacy'],
+      subagentTierMap: { flash: '@fast', pro: 'Fast', inherit: 'inherit' },
+      modelAliases: { '@fast': 'Fast' },
+    },
+    { savedModelNames: ['Fast'] },
+  );
+  assert.equal(ok.ok, true);
+  assert.deepEqual(ok.value.hiddenNativeModels, ['gemini-old', 'gemini-legacy']);
+  assert.deepEqual(ok.value.subagentTierMap, { flash: '@fast', pro: 'Fast', inherit: 'inherit' });
+
+  const merged = mergeAddonSettingsRaw(
+    JSON.stringify({ extra: true, hiddenNativeModels: ['old'] }),
+    { hiddenNativeModels: ['new'], subagentTierMap: { flash: 'Fast' } },
+  );
+  assert.equal(merged.extra, true);
+  assert.deepEqual(merged.hiddenNativeModels, ['new']);
+  assert.deepEqual(merged.subagentTierMap, { flash: 'Fast' });
+});

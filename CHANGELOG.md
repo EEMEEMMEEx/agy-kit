@@ -2,6 +2,26 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.29.0] - 2026-12-21
+
+### Added
+- **`agy-patcher` shadow parity runner & offline AST fixtures** (`scripts/test-patcher-parity.mjs`, `packages/patcher/scripts/export-ast-parity-fixtures.mjs`, `rust/research/ast-spike.md`, `package.json`): added `npm run test:parity` comparing Rust `agy-patcher` against Node scripts on temp fixtures (`fingerprint`, `compat`, `sidebar-check`, `backup-original`/`restore`, `repair`, `macos-clone`), plus deterministic golden fixture export for future `oxc_parser` ADR-006 parity testing.
+
+## [1.28.0] - 2026-12-21
+
+### Added
+- **Gateway 429 & failover timeline** (`packages/gateway/src/failover-diagnostics.ts`, `router.ts`, `dashboard.ts`, `dashboard/index.html`, `test/failover-diagnostics.test.ts`): tracks bounded process-local retry/429/failover/model-fallback/exhausted events with cumulative counters surviving 200-entry ring eviction, exposes `GET /api/status.failover` and `POST /api/failover/clear`, and renders an accessible inline SVG timeline with EN/TH i18n separate from Proxy diagnostics.
+
+## [1.27.0] - 2026-12-21
+
+### Added
+- **macOS/Linux trigger hardening & CI validation** (`packages/patcher/scripts/reapply.mjs`, `macos-clone.mjs`, `scripts/macos/com.agy-kit.reapply.plist`, `scripts/linux/agy-kit-reapply.service`, `.github/workflows/ci.yml`): added `waitForStableFile()` (`--wait-stable`) before unattended reapply, defaulted macOS `launchd` triggers to `--mac-clone` (refusing unattended `inplace` without `--allow-inplace-macos`), exported `DEFAULT_SOURCE`/`DEFAULT_TARGET` from `macos-clone.mjs`, and added `plutil -lint` / `systemd-analyze verify` checks in CI.
+
+## [1.26.0] - 2026-12-21
+
+### Added
+- **`addon_settings.json` doctor validation & complete sidecar Routing editor** (`packages/shared/src/addon-settings.mjs`, `packages/patcher/scripts/doctor.mjs`, `packages/plugin/lib/sidecar-ui.mjs`): extended strict validation and merge for `hiddenNativeModels` and `subagentTierMap`, added `addon-settings` warning check in `doctor.mjs` for malformed JSON and dangling model/alias targets (keeping `healthy: true`), added `Subagent Tier Map` and `Hidden Native Models` controls to the sidecar Routing form, and localized the form across all 12 supported languages.
+
 ## [1.25.3] - 2026-12-21
 
 ### Fixed

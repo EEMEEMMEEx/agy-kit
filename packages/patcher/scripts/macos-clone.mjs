@@ -11,8 +11,8 @@ import { pathToFileURL } from 'node:url';
 import * as asar from '@electron/asar';
 import { deploy, removeRestoreData, walk } from './deploy.mjs';
 
-const DEFAULT_SOURCE = '/Applications/Antigravity.app';
-const DEFAULT_TARGET = path.join(os.homedir(), 'Applications', 'Antigravity (add-model).app');
+export const DEFAULT_SOURCE = '/Applications/Antigravity.app';
+export const DEFAULT_TARGET = path.join(os.homedir(), 'Applications', 'Antigravity (add-model).app');
 const BUNDLE_ID_SUFFIX = '.addmodel';
 const ASAR_INTEGRITY_KEY = 'Resources/app.asar';
 const MACHO_MAGIC = new Set([

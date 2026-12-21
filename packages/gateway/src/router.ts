@@ -9,6 +9,7 @@ import type { ModelAdapter, StreamChunk } from './adapters/types.js';
 import type { OpenAIMessage } from './mapper.js';
 import type { ModelResolver } from './models.js';
 import { poolFetch } from './http-pool.js';
+import { recordFailoverEvent } from './failover-diagnostics.js';
 
 function fireFailoverWebhook(provider: string, model: string, error: string, status: string): void {
   const url = config.failoverWebhookUrl;
@@ -187,6 +188,7 @@ export class Router {
 
         const isFallbackModel = modelIdx > 0;
         if (isFallbackModel) {
+          recordFailoverEvent({ requestedModel: model, provider: providerId, resolvedModel, attempt: 1, kind: 'model-fallback' });
           logger.info(`[router] ${providerId} trying fallback model ${modelIdx + 1}/${fallbackModels.length}: ${resolvedModel}`);
         } else {
           logger.info(`[router] Trying ${providerId} → ${resolvedModel} (from ${model})`);
@@ -200,7 +202,10 @@ export class Router {
             const blocked = checkBlocked(providerId, resolvedModel, JSON.stringify(messages));
               if (blocked.blocked) throw Object.assign(new Error(blocked.reason), { status: 403 });
               const limit = checkRateLimit(providerId);
-              if (!limit.allowed) throw Object.assign(new Error('Gateway rate limit exceeded'), { status: 429 });
+              if (!limit.allowed) {
+                recordFailoverEvent({ requestedModel: model, provider: providerId, resolvedModel, attempt: attempt + 1, kind: 'retry-429', status: 429 });
+                throw Object.assign(new Error('Gateway rate limit exceeded'), { status: 429 });
+              }
               recordRequest(providerId);
               const gen = adapter.stream(resolvedModel, messages, tools, config, combinedSignal, system);
             for await (const chunk of gen) {
@@ -228,6 +233,7 @@ export class Router {
                 logger.warn(`[router] ${providerId} model ${resolvedModel} deterministic failure — failing over without retry: ${err.message}`);
               }
               fireFailoverWebhook(providerId, resolvedModel, err.message, 'failover');
+              recordFailoverEvent({ requestedModel: model, provider: providerId, resolvedModel, attempt: attempt + 1, kind: 'failover' });
               yield { type: 'attempt', provider: providerId, resolvedModel, attempt: attempt + 1, status: 'failover', ...(isFallbackModel ? { modelFallback: true } : {}) };
               lastError = err.message;
               break;
@@ -248,11 +254,21 @@ export class Router {
               const waitMs = isRateLimit
                 ? Math.min(10000 * Math.pow(2, attempt), 60000)
                 : this.options.backoffMs * Math.pow(2, attempt);
+              recordFailoverEvent({
+                requestedModel: model,
+                provider: providerId,
+                resolvedModel,
+                attempt: attempt + 1,
+                kind: isRateLimit ? 'retry-429' : 'retry',
+                ...(err.message.includes('429') ? { status: 429 } : {}),
+                waitMs,
+              });
               logger.warn(`[router] ${providerId} ${resolvedModel} attempt ${attempt + 1}/${perProviderRetries + 1} failed, retry in ${waitMs}ms: ${err.message}`);
               await wait(waitMs, undefined, { signal: combinedSignal });
             } else {
               logger.warn(`[router] ${providerId} model ${resolvedModel} exhausted: ${err.message}`);
               fireFailoverWebhook(providerId, resolvedModel, err.message, 'failover');
+              recordFailoverEvent({ requestedModel: model, provider: providerId, resolvedModel, attempt: attempt + 1, kind: 'failover' });
               yield { type: 'attempt', provider: providerId, resolvedModel, attempt: attempt + 1, status: 'failover', ...(isFallbackModel ? { modelFallback: true } : {}) };
               lastError = err.message;
             }
@@ -333,6 +349,7 @@ export class Router {
 
           const isFallbackModel = modelIdx > 0;
           if (isFallbackModel) {
+            recordFailoverEvent({ requestedModel: model, provider: providerId, resolvedModel, attempt: 1, kind: 'model-fallback', fallback: true });
             logger.info(`[router] ${providerId} (fallback) trying model ${modelIdx + 1}/${fallbackModels.length}: ${resolvedModel}`);
           } else {
             logger.info(`[router] Fallback trying ${providerId} → ${resolvedModel} (from ${model})`);
@@ -345,7 +362,10 @@ export class Router {
               const blocked = checkBlocked(providerId, resolvedModel, JSON.stringify(messages));
               if (blocked.blocked) throw Object.assign(new Error(blocked.reason), { status: 403 });
               const limit = checkRateLimit(providerId);
-              if (!limit.allowed) throw Object.assign(new Error('Gateway rate limit exceeded'), { status: 429 });
+              if (!limit.allowed) {
+                recordFailoverEvent({ requestedModel: model, provider: providerId, resolvedModel, attempt: attempt + 1, kind: 'retry-429', status: 429, fallback: true });
+                throw Object.assign(new Error('Gateway rate limit exceeded'), { status: 429 });
+              }
               recordRequest(providerId);
               const gen = adapter.stream(resolvedModel, messages, tools, config, combinedSignal, system);
               for await (const chunk of gen) {
@@ -370,6 +390,7 @@ export class Router {
                   logger.warn(`[router] ${providerId} model ${resolvedModel} (fallback) deterministic failure — trying next without retry: ${err.message}`);
                 }
                 fireFailoverWebhook(providerId, resolvedModel, err.message, 'failover');
+                recordFailoverEvent({ requestedModel: model, provider: providerId, resolvedModel, attempt: attempt + 1, kind: 'failover', fallback: true });
                 yield { type: 'attempt', provider: providerId, resolvedModel, attempt: attempt + 1, status: 'failover', fallback: true, ...(isFallbackModel ? { modelFallback: true } : {}) };
                 lastError = err.message;
                 break;
@@ -381,6 +402,7 @@ export class Router {
               if (isLastAttempt && isLastFallbackModel && isLastFallbackProvider) {
                 logger.error(`[router] All providers (including fallback) exhausted for ${model}`);
                 fireFailoverWebhook(providerId, resolvedModel, err.message, 'failed');
+                recordFailoverEvent({ requestedModel: model, provider: providerId, resolvedModel, attempt: attempt + 1, kind: 'exhausted', fallback: true });
                 yield { type: 'attempt', provider: providerId, resolvedModel, attempt: attempt + 1, status: 'failed', fallback: true };
                 yield { type: 'error', content: `All providers failed: ${err.message}`, provider: providerId, resolvedModel };
                 return;
@@ -388,11 +410,22 @@ export class Router {
               if (!isLastAttempt) {
                 const isRateLimit = err.message.includes('429') || err.message.includes('rate_limit') || err.message.includes('413') || err.message.includes('Request too large');
                 const waitMs = isRateLimit ? Math.min(10000 * Math.pow(2, attempt), 60000) : this.options.backoffMs * Math.pow(2, attempt);
+                recordFailoverEvent({
+                  requestedModel: model,
+                  provider: providerId,
+                  resolvedModel,
+                  attempt: attempt + 1,
+                  kind: isRateLimit ? 'retry-429' : 'retry',
+                  ...(err.message.includes('429') ? { status: 429 } : {}),
+                  waitMs,
+                  fallback: true,
+                });
                 logger.warn(`[router] ${providerId} ${resolvedModel} (fallback) attempt ${attempt + 1}/${fallbackRetries + 1} failed, retry in ${waitMs}ms: ${err.message}`);
                 await wait(waitMs, undefined, { signal: combinedSignal });
               } else {
                 logger.warn(`[router] ${providerId} model ${resolvedModel} (fallback) exhausted: ${err.message}`);
                 fireFailoverWebhook(providerId, resolvedModel, err.message, 'failover');
+                recordFailoverEvent({ requestedModel: model, provider: providerId, resolvedModel, attempt: attempt + 1, kind: 'failover', fallback: true });
                 yield { type: 'attempt', provider: providerId, resolvedModel, attempt: attempt + 1, status: 'failover', fallback: true };
                 lastError = err.message;
               }

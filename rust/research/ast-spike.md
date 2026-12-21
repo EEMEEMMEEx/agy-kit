@@ -13,3 +13,7 @@ Date: 2026-12-21
 ## Decision
 - **Keep `runtime-patch.mjs` on Node subprocess fallback** behind `agy-patcher` for now — zero S3 regression risk and zero heavy parser dependency bloat.
 - Revisit `oxc_parser` only when a full offline fixture parity harness passes 100% of `packages/patcher/src/__tests__/runtime-patch.test.ts` cases byte-for-byte.
+
+## Offline Parity Fixtures
+- Export golden snapshots with `node packages/patcher/scripts/export-ast-parity-fixtures.mjs` (writes `rust/research/ast-fixtures/*.json` + `manifest.json`).
+- Replay Rust vs Node patcher CLI parity with `npm run test:parity` (`node scripts/test-patcher-parity.mjs --require-binary`).

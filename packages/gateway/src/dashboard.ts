@@ -13,6 +13,7 @@ import { clearContextWindows, loadContextWindowsFromModels } from './context-win
 import { logger, logBus, getRecentLogs, clearLogBuffer, getLogStats } from './logger.js';
 import { poolFetch } from './http-pool.js';
 import { requestStore } from './request-store.js';
+import { clearFailoverDiagnostics, getFailoverDiagnostics } from './failover-diagnostics.js';
 import { reloadRouter, streamResponse } from './engine.js';
 import * as db from './db.js';
 import { USER_ENV_PATH, USER_LOGS_DIR, dataFile } from './data-paths.js';
@@ -540,7 +541,13 @@ export function createDashboardHandler(options: { replay?: (input: Record<string
         providers: providerStatus(),
         env: { PROVIDER: env.PROVIDER, LOG_LEVEL: env.LOG_LEVEL, PROXY_PORT: env.PROXY_PORT, API_PORT: env.API_PORT, PROVIDER_PRIORITY: env.PROVIDER_PRIORITY, PROXY_RETRIES: env.PROXY_RETRIES, PROXY_BACKOFF_MS: env.PROXY_BACKOFF_MS, ...providerSettings(), CONTEXT_STRIP_MODE: env.CONTEXT_STRIP_MODE || 'passthrough' },
         stats,
+        failover: getFailoverDiagnostics(),
       });
+      return;
+    }
+
+    if (url.pathname === '/api/failover/clear' && method === 'POST') {
+      jsonResp(res, clearFailoverDiagnostics());
       return;
     }
 

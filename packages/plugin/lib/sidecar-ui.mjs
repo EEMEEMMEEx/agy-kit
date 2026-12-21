@@ -510,23 +510,48 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
         </form>
         <form id="kit-routing-form" aria-labelledby="kit-routing-form-title" style="display:grid;gap:7px;margin-top:10px;padding:10px;border-radius:8px;background:var(--kit-surface);border:1px solid var(--kit-surface-border);">
           <div style="font-size:11px;font-weight:600;color:var(--kit-strong);" id="kit-routing-form-title">Routing (addon_settings.json)</div>
-          <div style="font-size:10px;color:var(--kit-muted);">Subagent type map, @aliases, and native 429 overflow target. Saved atomically with .bak backup.</div>
+          <div id="kit-routing-form-desc" style="font-size:10px;color:var(--kit-muted);">Subagent type/tier maps, @aliases, hidden native models, and 429 overflow target. Saved atomically with .bak backup.</div>
           <div style="display:grid;gap:4px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-size:11px;color:var(--kit-text);">Subagent Type Map</span>
+              <span id="kit-routing-types-label" style="font-size:11px;color:var(--kit-text);">Subagent Type Map</span>
               <button type="button" id="kit-routing-add-type" class="secondary" style="padding:2px 7px;font-size:10px;">Add</button>
             </div>
             <div id="kit-routing-types" style="display:grid;gap:4px;"></div>
           </div>
           <div style="display:grid;gap:4px;">
+            <span id="kit-routing-tiers-label" style="font-size:11px;color:var(--kit-text);">Subagent Tier Map</span>
+            <div id="kit-routing-tiers" style="display:grid;gap:4px;">
+              <div style="display:grid;grid-template-columns:76px 1fr;gap:4px;align-items:center;">
+                <label for="kit-tier-inherit" style="font-size:10px;color:var(--kit-muted);">inherit</label>
+                <input type="text" id="kit-tier-inherit" data-tier="inherit" list="kit-routing-model-options" placeholder="Optional model or @alias" style="padding:4px 6px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:11px;">
+              </div>
+              <div style="display:grid;grid-template-columns:76px 1fr;gap:4px;align-items:center;">
+                <label for="kit-tier-flash_lite" style="font-size:10px;color:var(--kit-muted);">flash_lite</label>
+                <input type="text" id="kit-tier-flash_lite" data-tier="flash_lite" list="kit-routing-model-options" placeholder="Optional model or @alias" style="padding:4px 6px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:11px;">
+              </div>
+              <div style="display:grid;grid-template-columns:76px 1fr;gap:4px;align-items:center;">
+                <label for="kit-tier-flash" style="font-size:10px;color:var(--kit-muted);">flash</label>
+                <input type="text" id="kit-tier-flash" data-tier="flash" list="kit-routing-model-options" placeholder="Optional model or @alias" style="padding:4px 6px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:11px;">
+              </div>
+              <div style="display:grid;grid-template-columns:76px 1fr;gap:4px;align-items:center;">
+                <label for="kit-tier-pro" style="font-size:10px;color:var(--kit-muted);">pro</label>
+                <input type="text" id="kit-tier-pro" data-tier="pro" list="kit-routing-model-options" placeholder="Optional model or @alias" style="padding:4px 6px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:11px;">
+              </div>
+            </div>
+          </div>
+          <div style="display:grid;gap:4px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span style="font-size:11px;color:var(--kit-text);">Model Aliases (@name)</span>
+              <span id="kit-routing-aliases-label" style="font-size:11px;color:var(--kit-text);">Model Aliases (@name)</span>
               <button type="button" id="kit-routing-add-alias" class="secondary" style="padding:2px 7px;font-size:10px;">Add</button>
             </div>
             <div id="kit-routing-aliases" style="display:grid;gap:4px;"></div>
           </div>
           <div style="display:grid;gap:3px;">
-            <label for="kit-routing-overflow" style="font-size:11px;color:var(--kit-text);">Native Overflow Model (HTTP 429)</label>
+            <label for="kit-routing-hidden" id="kit-routing-hidden-label" style="font-size:11px;color:var(--kit-text);">Hidden Native Models</label>
+            <textarea id="kit-routing-hidden" rows="2" placeholder="Comma or newline separated model IDs" style="padding:5px 8px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:11px;resize:vertical;"></textarea>
+          </div>
+          <div style="display:grid;gap:3px;">
+            <label for="kit-routing-overflow" id="kit-routing-overflow-label" style="font-size:11px;color:var(--kit-text);">Native Overflow Model (HTTP 429)</label>
             <input type="text" id="kit-routing-overflow" list="kit-routing-model-options" placeholder="Saved model name or @alias" style="padding:5px 8px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:11px;">
             <datalist id="kit-routing-model-options"></datalist>
           </div>
@@ -941,6 +966,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
         if (data.language && !copy[data.language]) { location.reload(); return; }
         currentLang = data.language || currentLang;
         document.documentElement.lang = currentLang;
+        applyRoutingI18n();
         if (typeof data.version === 'string' && data.version && data.version !== currentVersion) {
           currentVersion = data.version;
           if (stateText) stateText.textContent = 'Agy Kit ' + currentVersion;
@@ -1185,15 +1211,62 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
       const kitModelCancelBtn = document.getElementById('kit-model-cancel-btn');
       const kitModelFeedback = document.getElementById('kit-model-feedback');
       const kitRoutingForm = document.getElementById('kit-routing-form');
+      const kitRoutingFormTitle = document.getElementById('kit-routing-form-title');
+      const kitRoutingFormDesc = document.getElementById('kit-routing-form-desc');
+      const kitRoutingTypesLabel = document.getElementById('kit-routing-types-label');
+      const kitRoutingTiersLabel = document.getElementById('kit-routing-tiers-label');
+      const kitRoutingAliasesLabel = document.getElementById('kit-routing-aliases-label');
+      const kitRoutingHiddenLabel = document.getElementById('kit-routing-hidden-label');
+      const kitRoutingOverflowLabel = document.getElementById('kit-routing-overflow-label');
       const kitRoutingTypes = document.getElementById('kit-routing-types');
+      const kitRoutingTiers = document.getElementById('kit-routing-tiers');
       const kitRoutingAliases = document.getElementById('kit-routing-aliases');
+      const kitRoutingHidden = document.getElementById('kit-routing-hidden');
       const kitRoutingAddType = document.getElementById('kit-routing-add-type');
       const kitRoutingAddAlias = document.getElementById('kit-routing-add-alias');
       const kitRoutingOverflow = document.getElementById('kit-routing-overflow');
       const kitRoutingModelOptions = document.getElementById('kit-routing-model-options');
+      const kitRoutingSaveBtn = document.getElementById('kit-routing-save-btn');
       const kitRoutingReloadBtn = document.getElementById('kit-routing-reload-btn');
       const kitRoutingFeedback = document.getElementById('kit-routing-feedback');
       let addonSettingsHash = '';
+      const routingCopy = {
+        en: { title: 'Routing (addon_settings.json)', desc: 'Subagent type/tier maps, @aliases, hidden native models, and 429 overflow target. Saved atomically with .bak backup.', types: 'Subagent Type Map', tiers: 'Subagent Tier Map', aliases: 'Model Aliases (@name)', hidden: 'Hidden Native Models', hiddenPh: 'Comma or newline separated model IDs', overflow: 'Native Overflow Model (HTTP 429)', overflowPh: 'Saved model name or @alias', tierPh: 'Optional model or @alias', typePh: 'Type (e.g. browser)', targetPh: 'Target or inherit', aliasPh: '@alias', modelPh: 'Saved model name', add: 'Add', remove: 'Remove', save: 'Save Routing', reload: 'Reload', saved: 'Saved addon_settings.json (backup updated).', loadFail: 'Failed to load addon_settings.json: ', saveFail: 'Save failed: ' },
+        'zh-CN': { title: '路由设置 (addon_settings.json)', desc: '子代理类型/层级映射、@别名、隐藏原生模型及 429 溢出目标。原子写入并保留 .bak 备份。', types: '子代理类型映射', tiers: '子代理层级映射', aliases: '模型别名 (@name)', hidden: '隐藏原生模型', hiddenPh: '逗号或换行分隔的模型 ID', overflow: '原生溢出模型 (HTTP 429)', overflowPh: '已保存模型名或 @别名', tierPh: '可选模型或 @别名', typePh: '类型 (如 browser)', targetPh: '目标或 inherit', aliasPh: '@别名', modelPh: '已保存模型名', add: '添加', remove: '移除', save: '保存路由', reload: '重新加载', saved: '已保存 addon_settings.json（已更新备份）。', loadFail: '加载 addon_settings.json 失败：', saveFail: '保存失败：' },
+        'zh-TW': { title: '路由設定 (addon_settings.json)', desc: '子代理類型/層級對應、@別名、隱藏原生模型及 429 溢位目標。原子寫入並保留 .bak 備份。', types: '子代理類型對應', tiers: '子代理層級對應', aliases: '模型別名 (@name)', hidden: '隱藏原生模型', hiddenPh: '逗號或換行分隔的模型 ID', overflow: '原生溢位模型 (HTTP 429)', overflowPh: '已儲存模型名稱或 @別名', tierPh: '選填模型或 @別名', typePh: '類型 (如 browser)', targetPh: '目標或 inherit', aliasPh: '@別名', modelPh: '已儲存模型名稱', add: '新增', remove: '移除', save: '儲存路由', reload: '重新載入', saved: '已儲存 addon_settings.json（已更新備份）。', loadFail: '載入 addon_settings.json 失敗：', saveFail: '儲存失敗：' },
+        th: { title: 'การกำหนดเส้นทาง (addon_settings.json)', desc: 'แมปประเภท/ระดับ subagent, @alias, ซ่อนโมเดลเนทีฟ และโมเดลสำรองเมื่อ 429 บันทึกแบบ atomic พร้อมไฟล์ .bak', types: 'แมปประเภท Subagent', tiers: 'แมประดับ Subagent', aliases: 'ชื่อย่อโมเดล (@name)', hidden: 'ซ่อนโมเดลเนทีฟ', hiddenPh: 'รหัสโมเดลคั่นด้วยจุลภาคหรือขึ้นบรรทัดใหม่', overflow: 'โมเดลสำรองเนทีฟ (HTTP 429)', overflowPh: 'ชื่อโมเดลที่บันทึกไว้หรือ @alias', tierPh: 'โมเดลหรือ @alias (ไม่บังคับ)', typePh: 'ประเภท (เช่น browser)', targetPh: 'เป้าหมายหรือ inherit', aliasPh: '@alias', modelPh: 'ชื่อโมเดลที่บันทึกไว้', add: 'เพิ่ม', remove: 'ลบ', save: 'บันทึกการตั้งค่า', reload: 'โหลดใหม่', saved: 'บันทึก addon_settings.json แล้ว (อัปเดตสำรอง)', loadFail: 'โหลด addon_settings.json ไม่สำเร็จ: ', saveFail: 'บันทึกไม่สำเร็จ: ' },
+        ja: { title: 'ルーティング (addon_settings.json)', desc: 'サブエージェント種別/階層マップ、@エイリアス、非表示ネイティブモデル、429 オーバーフロー先。', types: 'サブエージェント種別マップ', tiers: 'サブエージェント階層マップ', aliases: 'モデルエイリアス (@name)', hidden: '非表示ネイティブモデル', hiddenPh: 'カンマまたは改行区切りのモデルID', overflow: 'ネイティブ 429 オーバーフロー先', overflowPh: '保存済みモデル名または @alias', tierPh: 'モデルまたは @alias (任意)', typePh: '種別 (例: browser)', targetPh: '対象または inherit', aliasPh: '@alias', modelPh: '保存済みモデル名', add: '追加', remove: '削除', save: '保存', reload: '再読込', saved: 'addon_settings.json を保存しました。', loadFail: '読み込みに失敗しました: ', saveFail: '保存に失敗しました: ' },
+        ko: { title: '라우팅 (addon_settings.json)', desc: '서브에이전트 유형/계층 맵, @별칭, 숨길 네이티브 모델, 429 오버플로 대상.', types: '서브에이전트 유형 맵', tiers: '서브에이전트 계층 맵', aliases: '모델 별칭 (@name)', hidden: '숨긴 네이티브 모델', hiddenPh: '쉼표 또는 줄바꿈으로 구분된 모델 ID', overflow: '네이티브 오버플로 모델 (HTTP 429)', overflowPh: '저장된 모델 이름 또는 @alias', tierPh: '선택 모델 또는 @alias', typePh: '유형 (예: browser)', targetPh: '대상 또는 inherit', aliasPh: '@alias', modelPh: '저장된 모델 이름', add: '추가', remove: '삭제', save: '저장', reload: '새로고침', saved: 'addon_settings.json 저장 완료 (.bak 업데이트).', loadFail: '불러오기 실패: ', saveFail: '저장 실패: ' },
+        fr: { title: 'Routage (addon_settings.json)', desc: 'Tables de types/niveaux, @alias, modèles natifs masqués et cible de débordement 429.', types: 'Types de sous-agents', tiers: 'Niveaux de sous-agents', aliases: 'Alias de modèles (@name)', hidden: 'Modèles natifs masqués', hiddenPh: 'IDs séparés par virgule ou saut de ligne', overflow: 'Modèle de débordement (HTTP 429)', overflowPh: 'Nom enregistré ou @alias', tierPh: 'Modèle ou @alias (optionnel)', typePh: 'Type (ex. browser)', targetPh: 'Cible ou inherit', aliasPh: '@alias', modelPh: 'Nom enregistré', add: 'Ajouter', remove: 'Retirer', save: 'Enregistrer', reload: 'Recharger', saved: 'addon_settings.json enregistré (.bak mis à jour).', loadFail: 'Échec du chargement : ', saveFail: 'Échec de la sauvegarde : ' },
+        de: { title: 'Routing (addon_settings.json)', desc: 'Subagent-Typ-/Stufen-Maps, @Aliase, ausgeblendete Modelle und 429-Überlaufziel.', types: 'Subagent-Typ-Map', tiers: 'Subagent-Stufen-Map', aliases: 'Modell-Aliase (@name)', hidden: 'Ausgeblendete native Modelle', hiddenPh: 'Komma- oder zeilengetrennte Modell-IDs', overflow: 'Überlaufmodell (HTTP 429)', overflowPh: 'Gespeicherter Modellname oder @alias', tierPh: 'Optionales Modell oder @alias', typePh: 'Typ (z. B. browser)', targetPh: 'Ziel oder inherit', aliasPh: '@alias', modelPh: 'Gespeicherter Modellname', add: 'Hinzufügen', remove: 'Entfernen', save: 'Speichern', reload: 'Neu laden', saved: 'addon_settings.json gespeichert (.bak aktualisiert).', loadFail: 'Laden fehlgeschlagen: ', saveFail: 'Speichern fehlgeschlagen: ' },
+        es: { title: 'Enrutamiento (addon_settings.json)', desc: 'Mapas de tipo/nivel, @alias, modelos nativos ocultos y destino de desborde 429.', types: 'Mapa de tipos de subagente', tiers: 'Mapa de niveles de subagente', aliases: 'Alias de modelo (@name)', hidden: 'Modelos nativos ocultos', hiddenPh: 'IDs separados por coma o línea', overflow: 'Modelo de desborde (HTTP 429)', overflowPh: 'Modelo guardado o @alias', tierPh: 'Modelo o @alias (opcional)', typePh: 'Tipo (ej. browser)', targetPh: 'Destino o inherit', aliasPh: '@alias', modelPh: 'Modelo guardado', add: 'Añadir', remove: 'Quitar', save: 'Guardar', reload: 'Recargar', saved: 'addon_settings.json guardado (.bak actualizado).', loadFail: 'Error al cargar: ', saveFail: 'Error al guardar: ' },
+        ru: { title: 'Маршрутизация (addon_settings.json)', desc: 'Карты типов/уровней, @псевдонимы, скрытые модели и цель переполнения 429.', types: 'Карта типов субагентов', tiers: 'Карта уровней субагентов', aliases: 'Псевдонимы моделей (@name)', hidden: 'Скрытые встроенные модели', hiddenPh: 'ID через запятую или перенос строки', overflow: 'Резервная модель (HTTP 429)', overflowPh: 'Сохранённая модель или @alias', tierPh: 'Модель или @alias (необяз.)', typePh: 'Тип (напр. browser)', targetPh: 'Цель или inherit', aliasPh: '@alias', modelPh: 'Сохранённая модель', add: 'Добавить', remove: 'Удалить', save: 'Сохранить', reload: 'Обновить', saved: 'addon_settings.json сохранён (.bak обновлён).', loadFail: 'Ошибка загрузки: ', saveFail: 'Ошибка сохранения: ' },
+        vi: { title: 'Định tuyến (addon_settings.json)', desc: 'Ánh xạ loại/cấp subagent, @alias, ẩn mô hình gốc và đích dự phòng 429.', types: 'Ánh xạ loại Subagent', tiers: 'Ánh xạ cấp Subagent', aliases: 'Bí danh mô hình (@name)', hidden: 'Mô hình gốc đã ẩn', hiddenPh: 'ID cách nhau bằng dấu phẩy hoặc dòng', overflow: 'Mô hình dự phòng (HTTP 429)', overflowPh: 'Tên mô hình đã lưu hoặc @alias', tierPh: 'Mô hình hoặc @alias (tùy chọn)', typePh: 'Loại (vd: browser)', targetPh: 'Đích hoặc inherit', aliasPh: '@alias', modelPh: 'Tên mô hình đã lưu', add: 'Thêm', remove: 'Xóa', save: 'Lưu định tuyến', reload: 'Tải lại', saved: 'Đã lưu addon_settings.json (cập nhật .bak).', loadFail: 'Tải thất bại: ', saveFail: 'Lưu thất bại: ' },
+        'pt-BR': { title: 'Roteamento (addon_settings.json)', desc: 'Mapas de tipo/nível, @aliases, modelos nativos ocultos e destino 429.', types: 'Mapa de tipos de subagente', tiers: 'Mapa de níveis de subagente', aliases: 'Aliases de modelo (@name)', hidden: 'Modelos nativos ocultos', hiddenPh: 'IDs separados por vírgula ou linha', overflow: 'Modelo de overflow (HTTP 429)', overflowPh: 'Modelo salvo ou @alias', tierPh: 'Modelo ou @alias (opcional)', typePh: 'Tipo (ex.: browser)', targetPh: 'Destino ou inherit', aliasPh: '@alias', modelPh: 'Modelo salvo', add: 'Adicionar', remove: 'Remover', save: 'Salvar', reload: 'Recarregar', saved: 'addon_settings.json salvo (.bak atualizado).', loadFail: 'Falha ao carregar: ', saveFail: 'Falha ao salvar: ' },
+        tr: { title: 'Yönlendirme (addon_settings.json)', desc: 'Alt ajan tür/seviye eşlemeleri, @takma adlar, gizli modeller ve 429 taşma hedefi.', types: 'Alt Ajan Tür Eşlemesi', tiers: 'Alt Ajan Seviye Eşlemesi', aliases: 'Model Takma Adları (@name)', hidden: 'Gizli Yerel Modeller', hiddenPh: 'Virgül veya satırla ayrılmış model ID', overflow: 'Yerel Taşma Modeli (HTTP 429)', overflowPh: 'Kayıtlı model adı veya @alias', tierPh: 'İsteğe bağlı model veya @alias', typePh: 'Tür (ör. browser)', targetPh: 'Hedef veya inherit', aliasPh: '@alias', modelPh: 'Kayıtlı model adı', add: 'Ekle', remove: 'Kaldır', save: 'Kaydet', reload: 'Yenile', saved: 'addon_settings.json kaydedildi (.bak güncellendi).', loadFail: 'Yüklenemedi: ', saveFail: 'Kaydedilemedi: ' },
+      };
+      function getRoutingCopy() { return routingCopy[currentLang] || routingCopy.en; }
+      function applyRoutingI18n() {
+        const rt = getRoutingCopy();
+        if (kitRoutingFormTitle) kitRoutingFormTitle.textContent = rt.title;
+        if (kitRoutingFormDesc) kitRoutingFormDesc.textContent = rt.desc;
+        if (kitRoutingTypesLabel) kitRoutingTypesLabel.textContent = rt.types;
+        if (kitRoutingTiersLabel) kitRoutingTiersLabel.textContent = rt.tiers;
+        if (kitRoutingAliasesLabel) kitRoutingAliasesLabel.textContent = rt.aliases;
+        if (kitRoutingHiddenLabel) kitRoutingHiddenLabel.textContent = rt.hidden;
+        if (kitRoutingHidden) kitRoutingHidden.placeholder = rt.hiddenPh;
+        if (kitRoutingOverflowLabel) kitRoutingOverflowLabel.textContent = rt.overflow;
+        if (kitRoutingOverflow) kitRoutingOverflow.placeholder = rt.overflowPh;
+        if (kitRoutingAddType) kitRoutingAddType.textContent = rt.add;
+        if (kitRoutingAddAlias) kitRoutingAddAlias.textContent = rt.add;
+        if (kitRoutingSaveBtn) kitRoutingSaveBtn.textContent = rt.save;
+        if (kitRoutingReloadBtn) kitRoutingReloadBtn.textContent = rt.reload;
+        if (kitRoutingTiers) {
+          for (const input of kitRoutingTiers.querySelectorAll('input[data-tier]')) {
+            input.placeholder = rt.tierPh;
+          }
+        }
+      }
       const kitAccountsList = document.getElementById('kit-accounts-list');
       const kitServiceFeedback = document.getElementById('kit-service-feedback');
       const kitLogSrcGateway = document.getElementById('kit-log-src-gateway');
@@ -1392,10 +1465,11 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
         v.setAttribute('list', 'kit-routing-model-options');
         v.setAttribute('aria-label', valPlaceholder);
         v.style.cssText = 'padding:4px 6px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:11px;';
+        const rt = getRoutingCopy();
         const rm = document.createElement('button');
         rm.type = 'button';
         rm.className = 'secondary';
-        rm.textContent = 'Remove';
+        rm.textContent = rt.remove;
         rm.style.cssText = 'padding:3px 6px;font-size:10px;color:var(--kit-danger);';
         rm.addEventListener('click', () => row.remove());
         row.appendChild(k);
@@ -1432,17 +1506,30 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
               kitRoutingModelOptions.appendChild(opt);
             }
           }
+          const rt = getRoutingCopy();
           if (kitRoutingTypes) {
             kitRoutingTypes.innerHTML = '';
             for (const [k, v] of Object.entries(data.settings?.subagentTypeMap || {})) {
-              addRoutingRow(kitRoutingTypes, 'Type (e.g. browser)', 'Target or inherit', k, v);
+              addRoutingRow(kitRoutingTypes, rt.typePh, rt.targetPh, k, v);
+            }
+          }
+          if (kitRoutingTiers) {
+            const tierMap = data.settings?.subagentTierMap || {};
+            for (const input of kitRoutingTiers.querySelectorAll('input[data-tier]')) {
+              const tier = input.dataset.tier;
+              input.value = tierMap[tier] || '';
             }
           }
           if (kitRoutingAliases) {
             kitRoutingAliases.innerHTML = '';
             for (const [k, v] of Object.entries(data.settings?.modelAliases || {})) {
-              addRoutingRow(kitRoutingAliases, '@alias', 'Saved model name', k, v);
+              addRoutingRow(kitRoutingAliases, rt.aliasPh, rt.modelPh, k, v);
             }
+          }
+          if (kitRoutingHidden) {
+            kitRoutingHidden.value = Array.isArray(data.settings?.hiddenNativeModels)
+              ? data.settings.hiddenNativeModels.join('\\n')
+              : '';
           }
           if (kitRoutingOverflow) {
             kitRoutingOverflow.value = data.settings?.nativeOverflowModel || '';
@@ -1453,18 +1540,34 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
             showRoutingFeedback('', false);
           }
         } catch (err) {
-          showRoutingFeedback('Failed to load addon_settings.json: ' + err.message, true);
+          showRoutingFeedback(getRoutingCopy().loadFail + err.message, true);
         }
       }
 
-      kitRoutingAddType?.addEventListener('click', () => addRoutingRow(kitRoutingTypes, 'Type (e.g. browser)', 'Target or inherit'));
-      kitRoutingAddAlias?.addEventListener('click', () => addRoutingRow(kitRoutingAliases, '@alias', 'Saved model name'));
+      kitRoutingAddType?.addEventListener('click', () => { const rt = getRoutingCopy(); addRoutingRow(kitRoutingTypes, rt.typePh, rt.targetPh); });
+      kitRoutingAddAlias?.addEventListener('click', () => { const rt = getRoutingCopy(); addRoutingRow(kitRoutingAliases, rt.aliasPh, rt.modelPh); });
       kitRoutingReloadBtn?.addEventListener('click', () => { void loadAddonSettings(); });
       kitRoutingForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const tierMap = {};
+        if (kitRoutingTiers) {
+          for (const input of kitRoutingTiers.querySelectorAll('input[data-tier]')) {
+            const val = input.value.trim();
+            if (val) tierMap[input.dataset.tier] = val;
+          }
+        }
+        const hiddenRaw = kitRoutingHidden?.value || '';
+        const hiddenNativeModels = [...new Set(
+          hiddenRaw
+            .split(/[\\r\\n,]+/)
+            .map((s) => s.trim().replace(/^models\\//, ''))
+            .filter(Boolean),
+        )];
         const patch = {
           subagentTypeMap: collectRoutingMap(kitRoutingTypes),
+          subagentTierMap: tierMap,
           modelAliases: collectRoutingMap(kitRoutingAliases),
+          hiddenNativeModels,
           nativeOverflowModel: kitRoutingOverflow?.value.trim() || '',
         };
         try {
@@ -1477,14 +1580,14 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
           if (!res.ok || !data.ok) {
             const msg = Array.isArray(data.errors) && data.errors.length
               ? data.errors.map((er) => er.message).join(' | ')
-              : (data.error || 'Save failed.');
+              : (data.error || getRoutingCopy().saveFail);
             showRoutingFeedback(msg, true);
             return;
           }
           addonSettingsHash = data.hash || '';
-          showRoutingFeedback('Saved addon_settings.json (backup updated).', false);
+          showRoutingFeedback(getRoutingCopy().saved, false);
         } catch (err) {
-          showRoutingFeedback('Save failed: ' + err.message, true);
+          showRoutingFeedback(getRoutingCopy().saveFail + err.message, true);
         }
       });
 

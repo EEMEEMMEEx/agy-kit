@@ -108,6 +108,45 @@ jobs:
         run: npm run test:patcher
       - name: Run plugin tests
         run: npm run test:plugin
+      - name: Validate macOS launchd plist template
+        if: matrix.os == 'macos-latest'
+        run: |
+          plutil -lint packages/patcher/scripts/macos/com.agy-kit.reapply.plist
+          PLIST_FILE="$(node --input-type=module -e "
+            import fs from 'node:fs';
+            import os from 'node:os';
+            import path from 'node:path';
+            import { renderLaunchdPlist } from './packages/patcher/scripts/reapply.mjs';
+            const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-plist-'));
+            const resources = path.join(tmp, 'Antigravity.app', 'Contents', 'Resources');
+            fs.mkdirSync(resources, { recursive: true });
+            fs.writeFileSync(path.join(resources, 'app.asar'), 'stub');
+            const out = path.join(tmp, 'com.agy-kit.reapply.plist');
+            fs.writeFileSync(out, renderLaunchdPlist({ resources, stateHome: path.join(tmp, 'state'), nodePath: process.execPath }));
+            process.stdout.write(out);
+          ")"
+          plutil -lint "$PLIST_FILE"
+      - name: Validate Linux systemd unit templates
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          if command -v systemd-analyze >/dev/null 2>&1; then
+            systemd-analyze verify packages/patcher/scripts/linux/agy-kit-reapply.path packages/patcher/scripts/linux/agy-kit-reapply.service || true
+            TMP_UNIT_DIR="$(mktemp -d)"
+            node --input-type=module -e "
+              import fs from 'node:fs';
+              import path from 'node:path';
+              import { renderSystemdUnits } from './packages/patcher/scripts/reapply.mjs';
+              const dir = process.argv[1];
+              const resources = path.join(dir, 'antigravity', 'resources');
+              fs.mkdirSync(resources, { recursive: true });
+              fs.writeFileSync(path.join(resources, 'app.asar'), 'stub');
+              const units = renderSystemdUnits({ resources, stateHome: path.join(dir, 'state'), nodePath: '/usr/bin/node' });
+              fs.writeFileSync(path.join(dir, 'agy-kit-reapply.path'), units.pathUnit);
+              fs.writeFileSync(path.join(dir, 'agy-kit-reapply.service'), units.serviceUnit);
+            " "$TMP_UNIT_DIR"
+            systemd-analyze verify "$TMP_UNIT_DIR/agy-kit-reapply.path" "$TMP_UNIT_DIR/agy-kit-reapply.service"
+            rm -rf "$TMP_UNIT_DIR"
+          fi
 
   e2e-ui:
     name: Playwright UI E2E (ubuntu-latest)
