@@ -109,6 +109,8 @@ async function proxyFixture(
     },
     './proxy/customRequest': customRequest,
     './modelStore': { readModelConfig: () => models, writeJsonAtomic },
+    './addonSettings': { ADDON_SETTINGS_FILE: 'addon_settings.json', readAddonSettings: () => ({ hiddenNativeModels: [], subagentTierMap: {}, subagentTypeMap: {}, modelAliases: {} }) },
+    './diagnostics': { beginDiagnosticRequest: () => ({ resetUsage: () => {}, observe: () => {}, finish: () => {} }) },
     './schemaValidator': { validateCustomModel },
     './cryptoStore': {
       isEncryptionAvailable: () => false,

@@ -98,6 +98,7 @@ do not require compiled addon files:
 - the original backup inside `deployments/<id>/backups/<backupId>` against its recorded SHA-256 fingerprints;
 - every `app.asar` member against its recorded integrity hash and size;
 - exactly one runtime marker and valid JavaScript in `dist/main.js`, `dist/languageServer.js` and `dist/preload.js`, with each expected hook present;
+- the packaged preload contains the sidebar flag guard (`enable-plugins`, `enable-sidebar-redesign`, `enable-sidecars`), covering **New Conversation**, **Automations** and **Plugins**;
 - all packaged `dist/modelPatch` modules exist, parse, and resolve every relative `require`;
 - the optional fixed-port marker requires port `50999`;
 - the compatibility classification for the installed app version;
@@ -138,8 +139,8 @@ npm run build
 Read-only drift/status checks:
 
 ```powershell
-.\install.ps1 --reapply --check
-.\install.ps1 --reapply --check --json
+.\install.ps1 --check
+.\install.ps1 --check --json
 node .\packages\cli\bin\agy-kit.mjs patch self-test --json
 ```
 
@@ -202,3 +203,12 @@ Covered by automated tests: compatibility classification, drift/update/unpatched
 states, skip idempotency, backup preservation across updates, anchor failure
 without writes, running-process and unavailable-process-check blocks, post-swap
 self-test rollback, logon launcher content/removal, and `install.ps1` flag routing.
+
+Quick read-only post-update verification covering all four sidebar entries (`New Conversation`, `Automations`, `Plugins`, `Agy Kit`) without launching Antigravity:
+
+```powershell
+.\install.ps1 --check
+npm run verify:sidebar:static
+# With Antigravity running through the Agy Kit launcher, the live DOM check is:
+npm run verify:sidebar
+```

@@ -26,7 +26,8 @@ if (-not $modeExplicit -and $Arguments.Count -gt 0) {
 if (-not $modeExplicit -and $env:AGY_KIT_MODE -and ($env:AGY_KIT_MODE -eq 'Install' -or $env:AGY_KIT_MODE -eq 'Uninstall')) {
   $Mode = if ($env:AGY_KIT_MODE -eq 'Uninstall') { 'Uninstall' } else { 'Install' }
 }
-$reapplyRequested = @($Arguments | Where-Object { $_ -eq '--reapply' -or $_ -eq '--auto' }).Count -gt 0
+$reapplyFlags = @('--reapply', '--auto', '--check', '--install-autostart', '--remove-autostart', '--autostart-status')
+$reapplyRequested = @($Arguments | Where-Object { $reapplyFlags -contains $_ }).Count -gt 0
 
 function Fail-Installer([string]$Message) {
   if ($isPiped) {
@@ -232,14 +233,14 @@ function Install-PayloadAtomically {
   }
 }
 
-# --reapply / --auto is a local-only, idempotent patch re-application. It never downloads,
-# never touches the plugin/gateway, and never stops or launches Antigravity.
+# --reapply / --auto / --check / autostart flags are local-only patch operations.
+# They never download, never touch the plugin/gateway, and never stop or launch Antigravity.
 if ($reapplyRequested) {
   if ($Mode -eq 'Uninstall') {
-    Fail-Installer '--reapply/--auto cannot be combined with Uninstall.'
+    Fail-Installer '--reapply/--auto/--check/autostart flags cannot be combined with Uninstall.'
   }
   if ($Arguments -contains '--all' -or $Arguments -contains '--plugin' -or $Arguments -contains '--gateway') {
-    Fail-Installer '--reapply/--auto only re-applies the app patch and cannot be combined with --all, --plugin or --gateway. Run a normal full install separately if needed.'
+    Fail-Installer '--reapply/--auto/--check/autostart flags only check or re-apply the app patch and cannot be combined with --all, --plugin or --gateway. Run a normal full install separately if needed.'
   }
   $reapplyCli = ''
   if (-not $isPiped -and $PSScriptRoot) {

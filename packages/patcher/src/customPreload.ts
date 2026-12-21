@@ -132,14 +132,17 @@ const storageAPI = {
  * Antigravity reads Mendel feature flags once when the Hub renderer boots and
  * only refreshes them every five minutes. If that first GetMendelFlags RPC
  * lands before the language server has loaded its listExperiments response,
- * the server returns an empty snapshot. Custom flags such as enable-plugins,
- * enable-sidebar-redesign and extensibility then stay off until the next
- * poll, hiding the Automations and Plugins sidebar entries.
+ * the server returns an empty snapshot. The sidebar then hides Automations
+ * (enable-sidecars) and Plugins (enable-plugins; the renamed Plugins entry
+ * also needs enable-sidebar-redesign) until the next five-minute poll.
  *
- * Patch the page-world WebSocket frame stream so an empty GetMendelFlags
- * answer is retried for a few seconds instead of waiting five minutes. The
- * RPC uses JSON frames ({streamId, type, procedure|payload}); every other
- * frame and every non-empty response passes through untouched.
+ * The Agy Kit patch routes the language server's listExperiments request
+ * through the local proxy, which makes that startup race more likely. Rather
+ * than hoping a retry wins the race, patch the page-world WebSocket frame
+ * stream so every GetMendelFlags response carries the three sidebar flags
+ * forced on. Empty, partial, and populated snapshots all pass through
+ * immediately; if the server sends no data frame at all, synthesize one before
+ * the successful end frame. Every other RPC and frame is untouched.
  */
 const FEATURE_FLAG_RETRY_SCRIPT = `
 (() => {
@@ -150,49 +153,33 @@ const FEATURE_FLAG_RETRY_SCRIPT = `
     if (typeof NativeWebSocket !== 'function' || typeof win.MessageEvent !== 'function') return;
     const host = win.location && win.location.hostname;
     if (!win.location || !/^https?:$/.test(win.location.protocol) || ['127.0.0.1', 'localhost', '[::1]'].indexOf(host) < 0) return;
-    const OPEN = NativeWebSocket.OPEN === undefined ? 1 : NativeWebSocket.OPEN;
     const PROCEDURE = '/GetMendelFlags';
-    const MAX_RETRIES = 12;
-    const RETRY_DELAY_MS = 350;
-    const MAX_WAIT_MS = 6000;
+    const REQUIRED_FLAGS = ['enable-plugins', 'enable-sidebar-redesign', 'enable-sidecars'];
     const states = new Map();
-    const retryIds = new Map();
-    const deliverers = new WeakMap();
-    let retrySeq = 0;
 
-    function hasExperiments(payload) {
-      const config = payload && typeof payload === 'object' ? payload.experimentConfig : null;
-      const experiments = config && typeof config === 'object' ? config.experiments : null;
-      return Array.isArray(experiments) && experiments.length > 0;
+    function isObject(value) {
+      return value !== null && typeof value === 'object' && !Array.isArray(value);
     }
 
-    function cleanup(state) {
-      if (state.timer) clearTimeout(state.timer);
-      state.timer = null;
-      if (state.deadline) clearTimeout(state.deadline);
-      state.deadline = null;
-      states.delete(state.origId);
-      for (const [retryId, origId] of Array.from(retryIds)) {
-        if (origId === state.origId) retryIds.delete(retryId);
-      }
-    }
-
-    function scheduleRetry(state) {
-      if (state.timer) return;
-      state.attempts += 1;
-      state.timer = setTimeout(() => {
-        state.timer = null;
-        if (!states.has(state.origId)) return;
-        if (!state.ws || state.ws.readyState !== OPEN) return;
-        const retryId = 'agy-mendel-retry-' + (++retrySeq) + '-' + Date.now();
-        const retry = Object.assign({}, state.start, { streamId: retryId });
-        retryIds.set(retryId, state.origId);
-        try {
-          NativeWebSocket.prototype.send.call(state.ws, JSON.stringify(retry));
-        } catch (error) {
-          cleanup(state);
+    function withRequiredFlags(payload) {
+      const next = isObject(payload) ? Object.assign({}, payload) : {};
+      const config = isObject(next.experimentConfig) ? Object.assign({}, next.experimentConfig) : {};
+      const experiments = Array.isArray(config.experiments) ? config.experiments.slice() : [];
+      for (let index = 0; index < REQUIRED_FLAGS.length; index++) {
+        const flag = REQUIRED_FLAGS[index];
+        let found = false;
+        for (let item = 0; item < experiments.length; item++) {
+          const entry = experiments[item];
+          if (isObject(entry) && entry.keyString === flag) {
+            experiments[item] = Object.assign({}, entry, { disabled: false });
+            found = true;
+          }
         }
-      }, RETRY_DELAY_MS);
+        if (!found) experiments.push({ keyString: flag, disabled: false });
+      }
+      config.experiments = experiments;
+      next.experimentConfig = config;
+      return next;
     }
 
     function makeEvent(event, message) {
@@ -210,46 +197,37 @@ const FEATURE_FLAG_RETRY_SCRIPT = `
       }
     }
 
-    function handleIncoming(event) {
-      if (!event || typeof event.data !== 'string') return event;
+    function handleIncoming(ws, event) {
+      if (!event || typeof event.data !== 'string') return [event];
       let message;
       try {
         message = JSON.parse(event.data);
       } catch (error) {
-        return event;
+        return [event];
       }
-      if (!message || typeof message !== 'object' || typeof message.streamId !== 'string') return event;
-      let state = states.get(message.streamId);
-      if (!state) {
-        const origId = retryIds.get(message.streamId);
-        if (origId) state = states.get(origId);
-        if (!state) return event;
+      if (!message || typeof message !== 'object' || typeof message.streamId !== 'string') return [event];
+      const state = states.get(message.streamId);
+      if (!state || state.ws !== ws) return [event];
+      if (message.type === 'data') {
+        state.receivedData = true;
+        return [makeEvent(event, Object.assign({}, message, { payload: withRequiredFlags(message.payload) }))];
       }
-      const outgoing = message.streamId === state.origId ? message : Object.assign({}, message, { streamId: state.origId });
-      if (outgoing.type === 'data') {
-        if (hasExperiments(outgoing.payload)) {
-          state.ok = true;
-          return makeEvent(event, outgoing);
+      if (message.type === 'end') {
+        states.delete(message.streamId);
+        const status = message.statusCode;
+        if (!state.receivedData && (status === undefined || status === 200)) {
+          return [
+            makeEvent(event, {
+              streamId: state.origId,
+              type: 'data',
+              payload: withRequiredFlags({}),
+            }),
+            makeEvent(event, message),
+          ];
         }
-        return null;
+        return [makeEvent(event, message)];
       }
-      if (outgoing.type === 'end') {
-        if (outgoing.statusCode !== 200) {
-          cleanup(state);
-          return makeEvent(event, outgoing);
-        }
-        if (state.ok) {
-          cleanup(state);
-          return makeEvent(event, outgoing);
-        }
-        if (state.attempts < MAX_RETRIES) {
-          scheduleRetry(state);
-          return null;
-        }
-        cleanup(state);
-        return makeEvent(event, outgoing);
-      }
-      return makeEvent(event, outgoing);
+      return [makeEvent(event, message)];
     }
 
     class AgyWebSocket extends NativeWebSocket {
@@ -270,37 +248,87 @@ const FEATURE_FLAG_RETRY_SCRIPT = `
             setTimeout(() => { throw error; }, 0);
           }
         };
-        deliverers.set(this, deliver);
-        this.addEventListener('message', (event) => deliver(handleIncoming(event)));
+        const nativeAddEventListener = NativeWebSocket.prototype.addEventListener;
+        const wrappedListeners = new WeakMap();
+        if (typeof nativeAddEventListener === 'function') {
+          nativeAddEventListener.call(this, 'message', (event) => {
+            for (const outgoing of handleIncoming(this, event)) deliver(outgoing);
+          });
+        }
+        this.addEventListener = function (type, listener, options) {
+          if (type !== 'message' || typeof listener !== 'function' || typeof nativeAddEventListener !== 'function') {
+            return nativeAddEventListener.call(this, type, listener, options);
+          }
+          const wrapped = (event) => {
+            for (const outgoing of handleIncoming(this, event)) {
+              try {
+                listener.call(this, outgoing);
+              } catch (error) {
+                setTimeout(() => { throw error; }, 0);
+              }
+            }
+          };
+          wrappedListeners.set(listener, wrapped);
+          return nativeAddEventListener.call(this, type, wrapped, options);
+        };
+        this.removeEventListener = function (type, listener, options) {
+          const wrapped = type === 'message' ? wrappedListeners.get(listener) : undefined;
+          if (typeof NativeWebSocket.prototype.removeEventListener !== 'function') return;
+          return NativeWebSocket.prototype.removeEventListener.call(this, type, wrapped || listener, options);
+        };
         this.addEventListener('close', () => {
-          for (const state of Array.from(states.values())) {
-            if (state.ws === this) cleanup(state);
+          for (const [streamId, state] of Array.from(states)) {
+            if (state.ws === this) states.delete(streamId);
           }
         });
       }
       send(data) {
-        let started = null;
         if (typeof data === 'string') {
           try {
             const frame = JSON.parse(data);
             if (frame && frame.type === 'start' && typeof frame.procedure === 'string' &&
                 frame.procedure.endsWith(PROCEDURE) && typeof frame.streamId === 'string') {
-              started = { start: frame, origId: frame.streamId, attempts: 0, ok: false, timer: null, deadline: null, ws: this };
-              started.deadline = setTimeout(() => {
-                if (!states.has(started.origId)) return;
-                cleanup(started);
-                const deliver = deliverers.get(started.ws);
-                if (deliver) deliver(makeEvent(null, { streamId: started.origId, type: 'end', statusCode: 200 }));
-              }, MAX_WAIT_MS);
+              states.set(frame.streamId, { origId: frame.streamId, receivedData: false, ws: this });
             }
           } catch (error) {}
         }
-        if (started) states.set(started.origId, started);
         return NativeWebSocket.prototype.send.call(this, data);
       }
     }
     win.__agyKitMendelFlagRetry = true;
     win.WebSocket = AgyWebSocket;
+
+    const NativeFetch = win.fetch;
+    if (typeof NativeFetch === 'function' && typeof win.Response === 'function') {
+      win.fetch = function (input, init) {
+        const request = NativeFetch.apply(this, arguments);
+        let url = '';
+        try {
+          if (typeof input === 'string') url = input;
+          else if (input && typeof input.url === 'string') url = input.url;
+          else if (input && typeof input.href === 'string') url = input.href;
+          else url = String(input || '');
+        } catch (error) {}
+        if (url.indexOf(PROCEDURE) < 0) return request;
+        return request.then(function (response) {
+          try {
+            if (!response || !response.ok) return response;
+            const contentType = response.headers && response.headers.get ? response.headers.get('content-type') : '';
+            if (contentType && contentType.indexOf('json') < 0) return response;
+            return response.clone().json().then(function (payload) {
+              if (!isObject(payload)) return response;
+              const headers = new Headers();
+              response.headers.forEach(function (value, key) { headers.set(key, value); });
+              return new win.Response(JSON.stringify(withRequiredFlags(payload)), {
+                status: response.status,
+                statusText: response.statusText,
+                headers: headers,
+              });
+            }).catch(function () { return response; });
+          } catch (error) { return response; }
+        });
+      };
+    }
   } catch (error) {}
 })();
 `;

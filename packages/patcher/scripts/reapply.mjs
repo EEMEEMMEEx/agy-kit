@@ -233,10 +233,16 @@ export async function reapply(options = {}, hooks = {}) {
   }
   if (report.status === 'patched' && !report.ok) {
     const problems = report.checks.filter((check) => check.status === 'fail').map((check) => check.detail);
-    fail(
-      'REAPPLY_REFUSED',
-      `The installed patch failed verification (${problems.join('; ') || 'unknown failure'}). Refusing to overwrite it; existing backups were not changed. Run "patch self-test" for details.`,
-    );
+    const failed = report.checks.filter((check) => check.status === 'fail');
+    const backupVerified = report.checks.some((check) => check.id === 'original-backup' && check.status === 'pass');
+    const onlyOutdatedSidebarGuard =
+      failed.length > 0 && failed.every((check) => check.id === 'sidebar-menu-guard') && backupVerified;
+    if (!onlyOutdatedSidebarGuard) {
+      fail(
+        'REAPPLY_REFUSED',
+        `The installed patch failed verification (${problems.join('; ') || 'unknown failure'}). Refusing to overwrite it; existing backups were not changed. Run "patch self-test" for details.`,
+      );
+    }
   }
   if (['unmanaged', 'drifted', 'invalid'].includes(report.status)) {
     const problems = report.checks.filter((check) => check.status === 'fail').map((check) => check.detail);

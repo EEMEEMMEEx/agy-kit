@@ -1,3 +1,4 @@
+import { createHmac, randomBytes } from 'node:crypto';
 import { createProxyFetcher } from './proxy.mjs';
 import { getMessageToolCallList, isContextOverflow, isOutputParameterError } from './external-compaction.mjs';
 import { extractModelMetaFromEntries } from './model-context.mjs';
@@ -17,6 +18,10 @@ const PROVIDER_WEB_SEARCH_UNSUPPORTED_TTL_MS = 10 * 60 * 1000;
 const MAX_PROVIDER_WEB_SEARCH_CACHE_ENTRIES = 512;
 const OPENAI_CHAT_SEARCH_MODEL_RE = /(?:^|[-_/:])(search|online|sonar|perplexity)(?:$|[-_/:.0-9])/i;
 const WEB_SEARCH_FALLBACK_STATUSES = new Set([400, 422, 501]);
+const OPENCODE_GO_PATH_RE = /^\/(?:inference|zen)\/go(?:\/|$)/;
+const OPENCODE_GO_GENERATION_RE = /\/(?:chat\/completions|responses|messages|models\/[^/]+:(?:streamGenerateContent|generateContent))\/?$/;
+const OPENCODE_SESSION_ID_RE = /^ses_[a-f0-9]{32}$/;
+const openCodeConversationSecret = randomBytes(32);
 
 const providerWebSearchUnsupported = new Map();
 
@@ -196,14 +201,48 @@ const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 const REDIRECT_CREDENTIAL_HEADERS = ['authorization', 'x-api-key', 'x-goog-api-key'];
 const REDIRECT_BODY_HEADERS = ['content-length', 'content-type', 'content-encoding', 'content-language', 'content-location'];
 
-function resolveFetcher({ fetcher, home, env, protocol }) {
+function isOpenCodeGoUrl(url) {
+  return url?.origin === 'https://opencode.ai' && OPENCODE_GO_PATH_RE.test(url.pathname);
+}
+
+function isOpenCodeGoGenerationUrl(url) {
+  return isOpenCodeGoUrl(url) && OPENCODE_GO_GENERATION_RE.test(url.pathname);
+}
+
+function reuseOrCreateOpenCodeSessionId(previousId, conversationId) {
+  if (typeof previousId === 'string' && OPENCODE_SESSION_ID_RE.test(previousId)) return previousId;
+  const conversation = typeof conversationId === 'string' ? conversationId.trim() : '';
+  const id = conversation
+    ? createHmac('sha256', openCodeConversationSecret).update(conversation).digest('hex').slice(0, 32)
+    : randomBytes(16).toString('hex');
+  return `ses_${id}`;
+}
+
+export function resolveOpenCodeGoSessionId(baseUrl, previousId) {
+  try {
+    return isOpenCodeGoUrl(new URL(baseUrl)) ? reuseOrCreateOpenCodeSessionId(previousId) : '';
+  } catch {
+    return '';
+  }
+}
+
+function resolveFetcher({ fetcher, home, env, protocol, conversationId, openCodeSessionId }) {
   const fetchFn = typeof fetcher === 'function' ? fetcher : createProxyFetcher({ home, env, strictProxy: true });
+  let goSessionId;
   return async (url, options) => {
     let currentUrl = new URL(url);
     let request = { ...options, redirect: 'manual' };
+    const isGoGeneration = request.method === 'POST' && isOpenCodeGoGenerationUrl(currentUrl);
+    if (isGoGeneration) goSessionId ??= reuseOrCreateOpenCodeSessionId(openCodeSessionId, conversationId);
     for (let hops = 0; ; hops += 1) {
       request.signal?.throwIfAborted();
-      const response = await fetchFn(currentUrl.href, request);
+      const outbound = isGoGeneration && request.method === 'POST' && isOpenCodeGoGenerationUrl(currentUrl)
+        ? {
+            ...request,
+            headers: { ...request.headers, 'User-Agent': 'agy-powertools', 'x-opencode-session': goSessionId }
+          }
+        : request;
+      const response = await fetchFn(currentUrl.href, outbound);
       const status = response?.status;
       const location = REDIRECT_STATUSES.has(status) ? getHeaderValue(response.headers, 'location') : '';
       if (!location) return response;
@@ -903,6 +942,8 @@ export async function completeText({
   maxTokens,
   chatOutputTokenField,
   temperature,
+  conversationId,
+  openCodeSessionId,
   includeResponseMetadata = false,
   apiKey = '',
   fetcher,
@@ -924,7 +965,7 @@ export async function completeText({
   }
 
   const key = typeof apiKey === 'string' ? apiKey.trim() : '';
-  const fetchFn = resolveFetcher({ fetcher, home, env, protocol: endpoint.protocol });
+  const fetchFn = resolveFetcher({ fetcher, home, env, protocol: endpoint.protocol, conversationId, openCodeSessionId });
   const scoped = createScopedSignal(signal, timeoutMs);
 
   try {
@@ -1183,6 +1224,8 @@ export async function streamText({
   prompt,
   maxTokens,
   temperature,
+  conversationId,
+  openCodeSessionId,
   apiKey = '',
   fetcher,
   home,
@@ -1204,7 +1247,7 @@ export async function streamText({
   }
 
   const key = typeof apiKey === 'string' ? apiKey.trim() : '';
-  const fetchFn = resolveFetcher({ fetcher, home, env, protocol: endpoint.protocol });
+  const fetchFn = resolveFetcher({ fetcher, home, env, protocol: endpoint.protocol, conversationId, openCodeSessionId });
   const scoped = createScopedSignal(signal, timeoutMs);
 
   let full = '';
@@ -3052,6 +3095,7 @@ export async function completeAgentTurn({
   chatOutputTokenField,
   temperature,
   enableProviderWebSearch = false,
+  openCodeSessionId,
   stream = true,
   signal,
   home,
@@ -3111,7 +3155,7 @@ export async function completeAgentTurn({
   }
 
   const key = typeof apiKey === 'string' ? apiKey.trim() : '';
-  const fetchFn = resolveFetcher({ fetcher, home, env, protocol: endpoint.protocol });
+  const fetchFn = resolveFetcher({ fetcher, home, env, protocol: endpoint.protocol, openCodeSessionId });
   const effectiveIdleMs = clampTimeoutMs(idleTimeoutMs, timeoutMs);
   const effectiveFirstByteMs = clampTimeoutMs(firstByteTimeoutMs ?? idleTimeoutMs, timeoutMs);
   const scoped = createScopedSignal(signal, timeoutMs, { idleTimeoutMs: effectiveIdleMs, firstByteTimeoutMs: effectiveFirstByteMs });

@@ -686,11 +686,28 @@ const messageEditTranslations = {
   tr: ['Bu mesajı düzenlemeden önce mevcut turun bitmesini bekleyin.', 'Bu mesaj şu anda düzenlenemiyor.', 'Bu mesaja geri dönülemedi. Düzenlemeniz korundu.', 'Düzenlenen mesaj gönderilemedi. Düzenlemeniz korundu.'],
   th: ['รอให้รอบปัจจุบันเสร็จสิ้นก่อนแก้ไขข้อความนี้', 'ไม่สามารถแก้ไขข้อความนี้ได้ในขณะนี้', 'ไม่สามารถย้อนกลับมาที่ข้อความนี้ได้ การแก้ไขของคุณยังคงอยู่', 'ไม่สามารถส่งข้อความที่แก้ไขแล้วได้ การแก้ไขของคุณยังคงอยู่']
 };
+const parentAgentMessages = [
+  'Message from parent agent',
+  'From parent agent'
+];
+const parentAgentTranslations = {
+  fr: ['Message de l’agent parent', 'De l’agent parent'],
+  ja: ['親エージェントからのメッセージ', '親エージェントより'],
+  ko: ['상위 에이전트의 메시지', '상위 에이전트로부터'],
+  de: ['Nachricht vom übergeordneten Agenten', 'Vom übergeordneten Agenten'],
+  es: ['Mensaje del agente padre', 'Del agente padre'],
+  ru: ['Сообщение от родительского агента', 'От родительского агента'],
+  vi: ['Tin nhắn từ agent gốc', 'Từ agent gốc'],
+  'pt-BR': ['Mensagem do agente pai', 'Do agente pai'],
+  tr: ['Üst ajandan mesaj', 'Üst ajandan'],
+  th: ['ข้อความจากเอเจนต์หลัก', 'จากเอเจนต์หลัก']
+};
 const packs = Object.fromEntries(Object.entries({ fr, ja, ko, de, es, ru, vi, 'pt-BR': ptBR, tr, th }).map(([language, pack]) => [language, {
   ...pack,
   entries: {
     ...pack.entries,
-    ...Object.fromEntries(linkMenuMessages.map((key, index) => [key, linkMenuTranslations[language][index]]))
+    ...Object.fromEntries(linkMenuMessages.map((key, index) => [key, linkMenuTranslations[language][index]])),
+    ...Object.fromEntries(parentAgentMessages.map((key, index) => [key, parentAgentTranslations[language][index]]))
   },
   patterns: [
     ...accountVerifyPatterns[language],

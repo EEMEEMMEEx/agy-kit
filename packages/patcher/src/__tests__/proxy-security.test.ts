@@ -118,6 +118,8 @@ async function fixture(options: ProxyStartOptions = {}, overrides: Record<string
     './modelIdentity': modelIdentity,
     './proxy/customRequest': customRequest,
     './modelStore': modelStore,
+    './addonSettings': { ADDON_SETTINGS_FILE: 'addon_settings.json', readAddonSettings: () => ({ hiddenNativeModels: [], subagentTierMap: {}, subagentTypeMap: {}, modelAliases: {} }) },
+    './diagnostics': { beginDiagnosticRequest: () => ({ resetUsage: () => {}, observe: () => {}, finish: () => {} }) },
     './schemaValidator': schemaValidator,
     './cryptoStore': { decryptModels: (models: unknown) => models, removePlaintextBackup: () => false },
     './proxy/subagentRouting': subagentRouting,

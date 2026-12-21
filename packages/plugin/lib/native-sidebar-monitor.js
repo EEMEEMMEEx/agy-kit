@@ -761,10 +761,22 @@
     `;
   }
 
-  function extractConversationIdFromHref(href) {
+  const SAFE_CONVERSATION_ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_~-]{0,127}$/;
+
+  function extractConversationIdFromHref(href, { allowComposite = true } = {}) {
     if (typeof href !== 'string' || !href) return '';
-    const match = href.match(/^\/c\/([a-zA-Z0-9_-]+)/);
-    return match ? match[1] : '';
+    const match = href.match(/^\/c\/([^/?#]+)(?:[/?#]|$)/);
+    if (!match) return '';
+    const parts = allowComposite ? match[1].split('+') : [match[1]];
+    let first = '';
+    for (let i = 0; i < parts.length; i++) {
+      if (!parts[i]) return '';
+      let decoded;
+      try { decoded = decodeURIComponent(parts[i]); } catch { return ''; }
+      if (!SAFE_CONVERSATION_ID_RE.test(decoded)) return '';
+      if (i === 0) first = decoded;
+    }
+    return first;
   }
 
   function isOwnInteractiveEl(el) {

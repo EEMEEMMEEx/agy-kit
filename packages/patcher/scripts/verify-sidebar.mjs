@@ -1,15 +1,117 @@
 #!/usr/bin/env node
-// Read-only check for the three persistent Antigravity sidebar entries.
-// Requires a running Antigravity Hub launched with a DevTools port (Agy Kit launcher).
+// Read-only check for the four persistent Antigravity sidebar entries:
+// New Conversation, Automations, Plugins, and Agy Kit.
+// Requires a running Antigravity Hub launched with a DevTools port (Agy Kit launcher) for live CDP mode,
+// or use --static for a read-only check of the installed patch archive and plugin registration.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import * as asar from '@electron/asar';
+import { resolveResources, selfTest, SIDEBAR_REQUIRED_FLAGS } from './deploy.mjs';
 
-const CHECKS = [
+export const CHECKS = [
   ['New Conversation', '[data-testid="new-conversation-button"]'],
   ['Automations', '[data-testid="automations-button"]'],
   ['Plugins', '[data-testid="plugins-button"]'],
+  ['Agy Kit', '[data-testid="agy-management-trigger"]'],
 ];
+
+const USAGE = [
+  'Usage: node packages/patcher/scripts/verify-sidebar.mjs [--static] [--resources PATH] [--home PATH]',
+  '  default   read-only CDP check against a running Antigravity Hub (DevTools port required)',
+  '  --static  read-only check of the installed patch archive, sidebar flag guard, and Agy Kit plugin',
+].join('\n');
+
+export function parseVerifyArgs(argv) {
+  const options = {};
+  for (let index = 0; index < argv.length; index++) {
+    const arg = argv[index];
+    if (arg === '--static') options.static = true;
+    else if (arg === '--resources' || arg === '--home') {
+      const value = argv[index + 1];
+      if (!value || value.startsWith('--')) throw new Error(`${arg} requires a path.`);
+      if (arg === '--resources') options.resources = value;
+      else options.home = value;
+      index += 1;
+    } else if (arg === '--help' || arg === '-h') options.help = true;
+    else throw new Error(`Unknown argument: ${arg}`);
+  }
+  return options;
+}
+
+function checkAgyKitPlugin(homeDir) {
+  const pluginsRoot = path.join(homeDir || os.homedir(), '.gemini', 'config', 'plugins');
+  for (const id of ['agy-powertools', 'agy-kit']) {
+    const dir = path.join(pluginsRoot, id);
+    const manifestPath = path.join(dir, 'plugin.json');
+    const sidecarPath = path.join(dir, 'sidecars', 'inspector', 'sidecar.json');
+    if (fs.existsSync(manifestPath) && fs.existsSync(sidecarPath)) {
+      return { ok: true, detail: `plugin ${id} and inspector sidecar present at ${dir}` };
+    }
+  }
+  return {
+    ok: false,
+    detail: `Agy Kit plugin/sidecar manifest not found under ${pluginsRoot} (run install.ps1 --plugin)`,
+  };
+}
+
+function readArchiveFile(archive, name) {
+  asar.uncache(archive);
+  return asar.extractFile(archive, path.normalize(name)).toString('utf8');
+}
+
+export function runStaticCheck(options = {}) {
+  let resources;
+  let report;
+  try {
+    resources = resolveResources(options.resources);
+    report = selfTest({ resources, stateHome: options.stateHome });
+  } catch (error) {
+    console.error(`FAIL: ${error.message}`);
+    return 1;
+  }
+  console.log(`Antigravity sidebar guard check (read-only, static): ${report.version} at ${resources}`);
+  if (!report.ok || report.status !== 'patched') {
+    for (const check of report.checks || []) {
+      if (check.status === 'fail' || check.status === 'warn') console.error(`FAIL ${check.id}: ${check.detail}`);
+    }
+    console.error('FAIL: the patch is not active/current. Close Antigravity and run install.ps1 --reapply.');
+    return 1;
+  }
+  let preload = '';
+  try {
+    preload = readArchiveFile(path.join(resources, 'app.asar'), 'dist/preload.js');
+  } catch (error) {
+    console.error(`FAIL: cannot read patched dist/preload.js: ${error.message}`);
+    return 1;
+  }
+  const guardPresent = preload.includes('__agyKitMendelFlagRetry') && preload.includes('GetMendelFlags');
+  const hasFlag = (flag) => preload.includes(flag);
+  const pluginCheck = checkAgyKitPlugin(options.home);
+  const results = [
+    ['New Conversation', report.ok && report.status === 'patched' && guardPresent, guardPresent ? 'sidebar navigation stays rendered' : 'sidebar guard is missing from dist/preload.js'],
+    ['Automations', guardPresent && hasFlag('enable-sidecars'), 'requires enable-sidecars (extensibility.enabled)'],
+    ['Plugins', guardPresent && hasFlag('enable-plugins') && hasFlag('enable-sidebar-redesign'), 'requires enable-plugins and enable-sidebar-redesign'],
+    ['Agy Kit', pluginCheck.ok, pluginCheck.detail],
+  ];
+  let failed = 0;
+  for (const [name, ok, detail] of results) {
+    if (!ok) failed += 1;
+    console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ` (${detail})`}`);
+  }
+  if (failed > 0) {
+    const missing = SIDEBAR_REQUIRED_FLAGS.filter((flag) => !hasFlag(flag));
+    console.error(
+      `FAIL: ${failed} of ${results.length} sidebar entries are not covered by the installed patch/plugin` +
+        (missing.length ? ` (missing flags: ${missing.join(', ')})` : '') +
+        '. Run install.ps1 --reapply (and install.ps1 --plugin if Agy Kit is missing).',
+    );
+    return 1;
+  }
+  console.log('PASS: New Conversation, Automations, Plugins and Agy Kit are covered by the installed patch and plugin.');
+  return 0;
+}
 
 function devToolsPortFile() {
   const fromEnv = process.env.ANTIGRAVITY_DEVTOOLS_PORT;
@@ -67,9 +169,25 @@ async function evaluate(wsUrl, expression) {
 }
 
 async function main() {
+  let options;
+  try {
+    options = parseVerifyArgs(process.argv.slice(2));
+  } catch (error) {
+    console.error(`FAIL: ${error.message}`);
+    process.exit(1);
+  }
+  if (options.help) {
+    console.log(USAGE);
+    return;
+  }
+  if (options.static) {
+    process.exit(runStaticCheck(options));
+  }
   const portInfo = devToolsPortFile();
   if (!portInfo) {
-    console.error('FAIL: Antigravity DevTools port was not found. Start Antigravity through the Agy Kit launcher first.');
+    console.error(
+      'FAIL: Antigravity DevTools port was not found. Start Antigravity through the Agy Kit launcher first, or run with --static to verify the installed patch read-only.',
+    );
     process.exit(1);
   }
   let targets;
@@ -130,10 +248,12 @@ async function main() {
     console.error(`FAIL: ${failed || CHECKS.length} of ${CHECKS.length} sidebar entries are not visible.`);
     process.exit(1);
   }
-  console.log('PASS: New Conversation, Automations and Plugins are visible in the sidebar.');
+  console.log('PASS: New Conversation, Automations, Plugins and Agy Kit are visible in the sidebar.');
 }
 
-main().catch((error) => {
-  console.error(`FAIL: ${error.message}`);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch((error) => {
+    console.error(`FAIL: ${error.message}`);
+    process.exit(1);
+  });
+}

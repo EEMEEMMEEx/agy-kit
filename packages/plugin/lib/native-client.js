@@ -9,8 +9,31 @@
   const storeListeners = new Set();
   const SIDE_QUESTION_PROBE_INTERVAL_MS = 4000;
   const SIDE_QUESTION_UNVERIFIED_TTL_MS = 60000;
-  const currentConversationId = () => globalThis.location?.pathname?.match(/^\/c\/([^/]+)/)?.[1] || '';
-  const fiber = element => element?.[Object.keys(element).find(key => key.startsWith('__reactFiber$'))];
+  const SAFE_CONVERSATION_ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_~-]{0,127}$/;
+  const extractConversationIdFromPath = (raw, { allowComposite = true } = {}) => {
+    if (typeof raw !== 'string' || !raw) return '';
+    const match = raw.match(/^\/c\/([^/?#]+)(?:[/?#]|$)/);
+    if (!match) return '';
+    const parts = allowComposite ? match[1].split('+') : [match[1]];
+    let first = '';
+    for (let i = 0; i < parts.length; i++) {
+      if (!parts[i]) return '';
+      let decoded;
+      try { decoded = decodeURIComponent(parts[i]); } catch { return ''; }
+      if (!SAFE_CONVERSATION_ID_RE.test(decoded)) return '';
+      if (i === 0) first = decoded;
+    }
+    return first;
+  };
+  const currentConversationId = () => extractConversationIdFromPath(globalThis.location?.pathname);
+  let cachedFiberKey = '';
+  const fiber = element => {
+    if (!element || typeof element !== 'object') return undefined;
+    if (cachedFiberKey && Object.hasOwn(element, cachedFiberKey)) return element[cachedFiberKey];
+    const key = Object.keys(element).find(k => k.startsWith('__reactFiber$'));
+    if (key) cachedFiberKey = key;
+    return key ? element[key] : undefined;
+  };
   function providers(element) {
     const result = [];
     for (let node = fiber(element); node; node = node.return) {
@@ -27,7 +50,15 @@
     return providers(element).reduce((tree, p) => B.createElement(p.type, { value: p.value }, tree), child);
   }
   const pageSource = () => document.querySelector('[aria-label="Message input"],[data-agy-original-aria-label="Message input"]') || document.querySelector('a[href="/customizations"]') || document.querySelector('#root')?.firstElementChild || document.body?.firstElementChild;
-  const store = () => providers(pageSource()).map(p=>p.value?.store).find(s=>s?.getState&&s?.dispatch);
+  let cachedStoreFiber = null, cachedStoreRef = null;
+  const store = () => {
+    const el = pageSource();
+    const f = fiber(el);
+    if (f && f === cachedStoreFiber && cachedStoreRef) return cachedStoreRef;
+    const found = providers(el).map(p=>p.value?.store).find(s=>s?.getState&&s?.dispatch);
+    if (f && found) { cachedStoreFiber = f; cachedStoreRef = found; }
+    return found;
+  };
   const router = () => providers(pageSource()).map(p=>p.value).find(v=>typeof v?.navigate==='function'&&typeof v?.buildRouteTree==='function');
   const overview = () => providers(pageSource()).map(p=>p.value).find(v=>v?.cascadeId&&typeof v.togglePanel==='function'&&typeof v.setOverlayOpen==='function');
   const authService = () => providers(pageSource()).find(p=>p.value?.core?.authService)?.value?.core?.authService || null;
@@ -1682,7 +1713,7 @@
     }
   }
   async function fork(conversationId, stepIndex = -1, { exact = false, autoRename = true, allowSideQuestionFallback = true } = {}) {
-    if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/.test(conversationId || '') || !Number.isInteger(stepIndex) || stepIndex < -1) throw new Error('Invalid fork point');
+    if (!SAFE_CONVERSATION_ID_RE.test(conversationId || '') || !Number.isInteger(stepIndex) || stepIndex < -1) throw new Error('Invalid fork point');
     if (!exact) stepIndex = await forkPoint(conversationId, stepIndex);
     const svc = service();
     let response, promotedViaSideQuestion = false;

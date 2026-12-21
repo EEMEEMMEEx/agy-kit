@@ -1,0 +1,23 @@
+# pacman hook template: re-applies the agy-kit patch after the Antigravity
+# package is installed or upgraded on Linux.
+#
+# 1. Set Target to your Antigravity package name (for example antigravity-bin).
+# 2. Replace /path/to/agy-kit with your built checkout (npm run build) and the
+#    --resources path with your installation's resources directory.
+# 3. Keep ANTIGRAVITY_ADDON_STATE_DIR consistent across manual sudo runs so
+#    every run reuses the same restore data.
+# 4. Copy this file to /etc/pacman.d/hooks/agy-kit-reapply.hook.
+#
+# Runs as root after the transaction. It patches files only and does not stop
+# or launch Antigravity.
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = antigravity
+
+[Action]
+Description = Re-applying the agy-kit Antigravity patch...
+When = PostTransaction
+Exec = /usr/bin/env ANTIGRAVITY_ADDON_STATE_DIR=/var/lib/agy-kit /usr/bin/node /path/to/agy-kit/packages/patcher/scripts/reapply.mjs --auto --resources /opt/antigravity/resources

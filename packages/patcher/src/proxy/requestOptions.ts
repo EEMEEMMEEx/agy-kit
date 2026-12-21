@@ -95,7 +95,7 @@ function applyCompactionEffort(
     if (Object.keys(output).length) result.output_config = output;
     else delete result.output_config;
   }
-  const budget = { none: 0, minimal: 1024, low: 1024, medium: 4096, high: 8192, xhigh: 16384 }[effort];
+  const budget = { none: 0, minimal: 1024, low: 1024, medium: 4096, high: 8192, xhigh: 16384, max: 32768 }[effort];
   if (format === 'openai') {
     // OpenRouter's unified reasoning object also covers non-OpenAI models.
     const openRouter = model.provider === 'openrouter' || /^https:\/\/openrouter\.ai(?:\/|$)/i.test(model.apiUrl);
@@ -133,7 +133,7 @@ function applyCompactionEffort(
       // minimal, so only request it from known supporting Flash families.
       const minimal = /(?:^|\/)gemini-(?:3-flash|3\.1-flash-lite|3\.5-flash-lite|3\.6-flash)(?:-|$)/.test(name);
       const level =
-        effort === 'high' || effort === 'xhigh'
+        effort === 'high' || effort === 'xhigh' || effort === 'max'
           ? 'HIGH'
           : effort === 'medium'
             ? 'MEDIUM'

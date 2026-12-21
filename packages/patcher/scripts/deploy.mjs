@@ -20,6 +20,7 @@ const PROJECT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const LEGACY_STATE_DIR = '.antigravity-model-patch';
 const STATE_HOME_ENV = 'ANTIGRAVITY_ADDON_STATE_DIR';
 const RUNTIME_MARKER = '/* antigravity-model-patch: vendor-runtime-v1 */';
+export const SIDEBAR_REQUIRED_FLAGS = ['enable-plugins', 'enable-sidebar-redesign', 'enable-sidecars'];
 const ISSUE = 'https://github.com/vahapogut/antigravity-add-model/issues/2';
 const HASH = /^[a-f0-9]{64}$/;
 export const REQUIRED_BUILD_FILES = [
@@ -30,6 +31,7 @@ export const REQUIRED_BUILD_FILES = [
   'contextUsagePreload.js',
   'customIpc.js',
   'modelStore.js',
+  'addonSettings.js',
   'modelManagement.js',
   'modelActions.js',
   'chatContext.js',
@@ -731,6 +733,23 @@ export function selfTest(options = {}) {
     );
   }
 
+  const preloadSource = sources['dist/preload.js'] || '';
+  const sidebarGuardPresent =
+    preloadSource.includes('__agyKitMendelFlagRetry') && preloadSource.includes('GetMendelFlags');
+  const missingSidebarFlags = SIDEBAR_REQUIRED_FLAGS.filter((flag) => !preloadSource.includes(flag));
+  add(
+    'sidebar-menu-guard',
+    sidebarGuardPresent && missingSidebarFlags.length === 0,
+    sidebarGuardPresent && missingSidebarFlags.length === 0
+      ? `Sidebar guard keeps New Conversation, Automations and Plugins visible (${SIDEBAR_REQUIRED_FLAGS.join(', ')})`
+      : `Missing sidebar guard in dist/preload.js (${[
+          !sidebarGuardPresent ? 'guard hook' : '',
+          missingSidebarFlags.length ? `missing flags: ${missingSidebarFlags.join(', ')}` : '',
+        ]
+          .filter(Boolean)
+          .join('; ')}). Rebuild with npm run build and reapply.`,
+  );
+
   const available = new Set(REQUIRED_BUILD_FILES);
   const moduleProblems = [];
   for (const file of REQUIRED_BUILD_FILES) {
@@ -847,6 +866,16 @@ export async function deploy(options = {}, operations = {}) {
   let nextState = null;
   const previousState = path.join(meta, 'previous-state.json');
   const stateCandidate = path.join(meta, 'next-state.json');
+  const discardCreatedBackup = () => {
+    if (!createdBackup) return;
+    const backup = createdBackup;
+    createdBackup = null;
+    try {
+      removeOwned(home, backup);
+      const backupsDir = path.dirname(backup);
+      if (exists(backupsDir) && fs.readdirSync(backupsDir).length === 0) fs.rmdirSync(backupsDir);
+    } catch {}
+  };
   try {
     if (!equal(fingerprint(resources), current))
       fail('APP_CHANGED', 'The app changed during preflight. Close Antigravity and retry.');
@@ -948,7 +977,18 @@ export async function deploy(options = {}, operations = {}) {
       root: home,
       previous: previousState,
     });
-    const swapSteps = swapTransaction(resources, staging, replacements, operations.rename);
+    let swapSteps;
+    try {
+      swapSteps = swapTransaction(resources, staging, replacements, operations.rename);
+    } catch (error) {
+      if (['EBUSY', 'EPERM', 'EACCES'].includes(error?.code)) {
+        fail(
+          'APP_RUNNING_OR_LOCKED',
+          `Antigravity is still running or a file under ${resources} is locked (${error.code}). Close Antigravity completely, including tray/background processes, then rerun install.ps1 --patch or --reapply. No patch files were changed; the verified original backup was preserved. (${error.message})`,
+        );
+      }
+      throw error;
+    }
     if (!options.restore) {
       let report;
       try {
@@ -970,11 +1010,7 @@ export async function deploy(options = {}, operations = {}) {
           failure.keepStaging = true;
           throw failure;
         }
-        if (createdBackup && !state) {
-          removeOwned(home, createdBackup);
-          const backupsDir = path.dirname(createdBackup);
-          if (exists(backupsDir) && fs.readdirSync(backupsDir).length === 0) removeOwned(home, backupsDir);
-        }
+        discardCreatedBackup();
         const problems = (report?.checks || [])
           .filter((check) => check.status === 'fail')
           .map((check) => `${check.id}: ${check.detail}`);
@@ -1009,6 +1045,7 @@ export async function deploy(options = {}, operations = {}) {
     if (!keepStaging) lockHandle.release();
     if (succeeded) tidyRestoreData(resources, home, meta, legacyMeta, nextState, previousState);
     else if (!keepStaging) {
+      discardCreatedBackup();
       removeOwned(home, stateCandidate);
       if (exists(meta) && fs.readdirSync(meta).length === 0) fs.rmdirSync(meta);
     }

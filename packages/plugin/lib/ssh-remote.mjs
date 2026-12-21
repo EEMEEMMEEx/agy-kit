@@ -297,7 +297,7 @@ const {
   applyStandaloneOAuthEnvelope,
   recoverStandaloneOAuthCommit
 } = __req('./ssh-account.mjs');
-const VALID_ID = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/;
+const VALID_ID = /^[a-zA-Z0-9][a-zA-Z0-9_~-]{0,127}$/;
 let cachedAcct = null;
 let cachedAcctAt = 0;
 function readRemoteAccountState(appDataDir, allowCache) {

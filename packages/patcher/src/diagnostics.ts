@@ -2,16 +2,20 @@
 import { randomUUID } from 'node:crypto';
 
 export type DiagnosticOutcome = 'succeeded' | 'failed' | 'cancelled';
+export type NativeRoute = 'google' | 'account-pool';
 export interface DiagnosticRequest {
   id: string;
   timestamp: number;
   model: string;
   provider: string;
   stream: boolean;
-  kind: 'request' | 'generation-test';
+  kind: 'request' | 'generation-test' | 'native';
   outcome: DiagnosticOutcome;
   status?: number;
   latencyMs: number;
+  overflowFrom?: string;
+  requestedModel?: string;
+  route?: NativeRoute;
   inputTokens?: number;
   outputTokens?: number;
   cachedTokens?: number;
@@ -35,7 +39,9 @@ export function beginDiagnosticRequest(input: {
   model: string;
   provider: string;
   stream: boolean;
-  kind?: 'request' | 'generation-test';
+  kind?: 'request' | 'generation-test' | 'native';
+  overflowFrom?: string;
+  requestedModel?: string;
 }) {
   const timestamp = Date.now();
   const requestEpoch = epoch;
@@ -80,22 +86,35 @@ export function beginDiagnosticRequest(input: {
         update('cachedTokens', u.cachedContentTokenCount);
       }
     },
-    finish(result: { outcome: DiagnosticOutcome; status?: number; model?: string; provider?: string }): void {
+    finish(result: {
+      outcome: DiagnosticOutcome;
+      status?: number;
+      model?: string;
+      provider?: string;
+      route?: NativeRoute;
+    }): void {
       if (finished) return;
       finished = true;
       active = Math.max(0, active - 1);
       if (requestEpoch !== epoch) return;
       const status = count(result.status);
+      const resolvedModel = result.model ?? input.model;
       requests.unshift({
         id: randomUUID(),
         timestamp,
-        model: label(result.model ?? input.model),
+        model: label(resolvedModel),
         provider: label(result.provider ?? input.provider),
         stream: input.stream,
         kind: input.kind || 'request',
         outcome: result.outcome,
         ...(status !== undefined && status >= 100 && status <= 599 ? { status } : {}),
         latencyMs: Math.max(0, Date.now() - timestamp),
+        ...(input.overflowFrom ? { overflowFrom: label(input.overflowFrom) } : {}),
+        ...(input.requestedModel &&
+        input.requestedModel.replace(/^models\//, '') !== resolvedModel.replace(/^models\//, '')
+          ? { requestedModel: label(input.requestedModel) }
+          : {}),
+        ...(result.route ? { route: result.route } : {}),
         ...usage,
       });
       requests.length = Math.min(requests.length, MAX_REQUESTS);

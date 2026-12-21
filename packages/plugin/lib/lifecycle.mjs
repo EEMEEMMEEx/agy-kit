@@ -24,16 +24,26 @@ function resolveAllowedRootLink(resolvedRoot){
   if(resolve(dirname(realRoot))===resolve(realRoot))throw Error('Target directory symbolic link cannot point to a filesystem root');
   return realRoot;
 }
+function directoryIdentity(path){
+  const stat=safeLstat(path);
+  return stat?`${stat.dev}:${stat.ino}`:null;
+}
 export function maintenancePaths(home=homedir(),{allowRootLink=process.platform==='win32'}={}){
-  const paths=installationPaths(home);
-  if(safeLstat(paths.home)?.isSymbolicLink())throw Error('Target directory cannot be a symbolic link');
-  // Windows exposes a relocated .gemini junction as a directory link. Pin its
-  // destination, but never resolve descendants: each must pass assertOwnedPath.
-  if(safeLstat(paths.root)?.isSymbolicLink()){
+  const requestedHome=resolve(home);
+  const resolveEntry=path=>{
+    if(!safeLstat(path)?.isSymbolicLink())return path;
     if(!allowRootLink)throw Error('Target directory cannot be a symbolic link');
-    return pathsAt(paths.home,resolveAllowedRootLink(paths.root));
+    return resolveAllowedRootLink(path);
+  };
+  const resolvedHome=resolveEntry(requestedHome);
+  const logical=installationPaths(resolvedHome);
+  // Windows exposes a relocated home/.gemini junction as a directory link. Pin its
+  // destination, but never resolve descendants: each must pass assertOwnedPath.
+  const root=resolveEntry(logical.root);
+  if(root!==logical.root&&(root===logical.home||root===requestedHome||!relative(root,logical.home).startsWith('..')||!relative(root,requestedHome).startsWith('..'))){
+    throw Error('Target directory overlaps with home directory');
   }
-  return paths;
+  return {...pathsAt(logical.home,root),logicalHome:requestedHome,homeIdentity:directoryIdentity(logical.home),rootIdentity:directoryIdentity(root)};
 }
 export function assertOwnedPath(root,target,{allowRootLink=false}={}){
   const resolvedRoot=resolve(root),resolvedTarget=resolve(target);
@@ -50,7 +60,12 @@ export function assertOwnedPath(root,target,{allowRootLink=false}={}){
 }
 // Call at mutation boundaries, including after callbacks and Windows rename retries.
 export function assertPinnedPath(paths,target,{allowRootLink=process.platform==='win32'}={}){
-  if(relative(paths.root,maintenancePaths(paths.home,{allowRootLink}).root))throw Error('.gemini directory changed; recheck and retry the update');
+  const current=maintenancePaths(paths.logicalHome||paths.home,{allowRootLink});
+  if(relative(paths.home,current.home)||relative(paths.root,current.root))throw Error('.gemini directory changed; recheck and retry the update');
+  for(const key of ['homeIdentity','rootIdentity']){
+    if(paths[key]&&paths[key]!==current[key])throw Error('Target directory identity changed');
+    paths[key]??=current[key];
+  }
   return assertOwnedPath(paths.root,target);
 }
 function assertTree(path){const stat=safeLstat(path);if(!stat)return;if(stat.isSymbolicLink())throw Error('Directory to clean contains a symbolic link');if(stat.isDirectory())for(const name of readdirSync(path))assertTree(join(path,name));}
@@ -517,7 +532,7 @@ function ownTelemetry(path){
 function cleanBrain(paths){
   const retained=[];if(!existsSync(paths.brain))return retained;
   for(const id of readdirSync(paths.brain)){
-    if(!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/.test(id))continue;
+    if(!/^[a-zA-Z0-9][a-zA-Z0-9_~-]{0,127}$/.test(id))continue;
     for(const name of ['telemetry.jsonl','powertools-telemetry.jsonl']){
       const path=join(paths.brain,id,'.system_generated','logs',name);try{assertPinnedPath(paths,path);}catch{retained.push(path);continue;}
       if(existsSync(path)){if(ownTelemetry(path))unlinkSync(path);else retained.push(path);}

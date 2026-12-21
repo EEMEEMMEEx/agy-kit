@@ -9,7 +9,7 @@ import { isBufferedTailFlush, modelIdentity, resolveRequestSpeed, robustPeakTps,
 import { readProgress, resolveTurnExecution } from './progress.mjs';
 
 export const getAppDataDir = () => process.env.ANTIGRAVITY_APP_DATA_DIR || join(homedir(), '.gemini', 'antigravity');
-const validId = id => typeof id === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/.test(id);
+const validId = id => typeof id === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_~-]{0,127}$/.test(id);
 const transcriptPath = (id, dir = getAppDataDir()) => join(dir, 'brain', id, '.system_generated', 'logs', 'transcript.jsonl');
 const CREATED_AT_RE = /Created At:\s*([^\r\n]+)/;
 const COMPLETED_AT_RE = /Completed At:\s*([^\r\n]+)/;

@@ -1889,12 +1889,28 @@
       loadingAccounts=request('accounts.list').then(next=>{applyAccountsSnapshot(next);if(next?.isRemoteSsh)mount();emit();return next;}).finally(()=>{loadingAccounts=null;});
       return loadingAccounts;
     }
+    const SAFE_CONVERSATION_ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_~-]{0,127}$/;
+    const extractConversationIdFromPath = (raw, { allowComposite = true } = {}) => {
+      if (typeof raw !== 'string' || !raw) return '';
+      const match = raw.match(/^\/c\/([^/?#]+)(?:[/?#]|$)/);
+      if (!match) return '';
+      const parts = allowComposite ? match[1].split('+') : [match[1]];
+      let first = '';
+      for (let i = 0; i < parts.length; i++) {
+        if (!parts[i]) return '';
+        let decoded;
+        try { decoded = decodeURIComponent(parts[i]); } catch { return ''; }
+        if (!SAFE_CONVERSATION_ID_RE.test(decoded)) return '';
+        if (i === 0) first = decoded;
+      }
+      return first;
+    };
     const DRAFT_STORAGE_KEY = 'agy-powertools-pending-drafts';
     const DRAFT_TTL_MS = 15 * 60 * 1000;
     const draftScopesSavedHere = new Set();
     function currentDraftScopeKey() {
       const path = typeof location === 'object' && typeof location?.pathname === 'string' ? location.pathname : '';
-      const cid = path.match(/^\/c\/([a-zA-Z0-9_-]+)(?:\/|$)/)?.[1];
+      const cid = extractConversationIdFromPath(path);
       return cid ? 'conv:' + cid : (path ? 'path:' + path : 'root');
     }
     function savePendingComposerDrafts() {
@@ -3038,7 +3054,7 @@
       auxBrowserActivationMode='passive';
       requestedExternalSubagentId='';
       const target=requestedReturnPath||(lastId?`/c/${encodeURIComponent(lastId)}`:'/');
-      const targetConv=target.match(/^\/c\/([a-zA-Z0-9_-]+)/)?.[1]||'';
+      const targetConv=extractConversationIdFromPath(target)||'';
       auxSubagentConvId=targetConv||lastId||'';
       lastAuxConvId=auxSubagentConvId;
       if(auxSubagentConvId&&sid){
@@ -4087,7 +4103,7 @@
       openExternalSubagent, closeExternalSubagent, activateAuxSubagentTab, deactivateAuxSubagentTab, isAuxSubagentSelected, auxSubagentMeta, setAuxSubagentMeta, expandExternalSubagentFullscreen, dockExternalSubagent, selectAuxSubagent, activeAuxSubagent, getAuxPaneWidth, setAuxPaneWidth, consumeRequestedExternalSubagent, externalReturnPath, returnFromPowertools,
       openNativeSettings, cancelAutoSwitch, openManagementTab, consumeRequestedTab, jumpToSearchHit, isTurnRunning, navigateTurn:turn=>adapter.navigateTurn?.(turn),
       subscribe:listener=>{listeners.add(listener);return()=>listeners.delete(listener);}, revision:()=>revision });
-    const currentId = () => location.pathname.match(/^\/c\/([a-zA-Z0-9_-]+)/)?.[1] || '';
+    const currentId = () => extractConversationIdFromPath(location.pathname);
     const isWindowFocused = () => (typeof document.hasFocus === 'function' ? document.hasFocus() : true);
     const unfocusedFinishedIds = new Set();
     const stateCache = new Map();
@@ -4336,7 +4352,7 @@
     const rememberOverview = event => {
       const link=event.target.closest?.('a[href^="/c/"]');
       if(!link||!options.enabled)return;
-      const nextId=link.getAttribute('href')?.match(/^\/c\/([a-zA-Z0-9_-]+)/)?.[1];
+      const nextId=extractConversationIdFromPath(link.getAttribute('href'));
       if(nextId&&event.type==='pointerdown')prefetchConversation(nextId);
       if(!options.keepOverviewOpen)return;
       const panel=adapter.overview?.();
@@ -4353,7 +4369,7 @@
     const stopOverviewNavigation=adapter.router?.()?.subscribe?.('onBeforeNavigate',event=>{
       clearResumeEditTimer();
       if(adapter.pendingEdit)adapter.suspendEdit?.();
-      const id=event.toLocation?.pathname?.match(/^\/c\/([a-zA-Z0-9_-]+)/)?.[1];
+      const id=extractConversationIdFromPath(event.toLocation?.pathname);
       if(id)prefetchConversation(id);
       if(!options.enabled||!options.keepOverviewOpen)return;
       const panel=adapter.overview?.();

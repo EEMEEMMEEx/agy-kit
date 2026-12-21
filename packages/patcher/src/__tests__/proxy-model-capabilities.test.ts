@@ -106,6 +106,8 @@ function requestModels(
     },
     './proxy/customRequest': { runCustomModelRequest },
     './modelStore': { readModelConfig: () => models },
+    './addonSettings': { ADDON_SETTINGS_FILE: 'addon_settings.json', readAddonSettings: () => ({ hiddenNativeModels: [], subagentTierMap: {}, subagentTypeMap: {}, modelAliases: {} }) },
+    './diagnostics': { beginDiagnosticRequest: () => ({ resetUsage: () => {}, observe: () => {}, finish: () => {} }) },
     './cryptoStore': { decryptModels: (value: unknown) => value, removePlaintextBackup: () => false },
     './schemaValidator': { validateCustomModel },
     './proxy/loopbackSecurity': loopbackSecurity,

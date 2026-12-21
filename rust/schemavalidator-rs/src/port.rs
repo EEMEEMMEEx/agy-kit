@@ -437,7 +437,7 @@ pub fn validate_custom_model(model: Value) -> Result<Value, String> {
         if let Some(v) = prop(&model, field)
             && !matches!(
                 v.as_str(),
-                Some("none" | "minimal" | "low" | "medium" | "high" | "xhigh")
+                Some("none" | "minimal" | "low" | "medium" | "high" | "xhigh" | "max")
             )
         {
             return err(format!("Invalid {field}"));

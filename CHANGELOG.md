@@ -2,6 +2,50 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.15.0] - 2026-12-21
+
+### Added
+- **Plugin (`agy-powertools` v2.20.14 ports)**:
+  - **Context Target `400K` preset** (`packages/plugin/lib/settings.mjs`, `packages/plugin/lib/native-panels.js`): added `400000` (`400K`) to the Context target setting and dropdown search tokens (#780).
+  - **OpenCode Go session routing** (`packages/plugin/lib/ai-provider.mjs`, `packages/plugin/lib/external-agent.mjs`): attaches process-local HMAC-derived `x-opencode-session` (`ses_...`) and `User-Agent: agy-powertools` headers on POST requests to `opencode.ai/{inference,zen}/go` generation endpoints (#527, #783).
+  - **Remote Control `rc~` conversation ID support** (`packages/plugin/lib/native-client.js`, `native-sidebar-monitor.js`, `native-ui.js`, `native-host.mjs`, `lifecycle.mjs`, `session-parser.mjs`, `ssh-remote.mjs`, `transcript-search.mjs`, `external-agent.mjs`): accepts `~` and decodes `%7E` / composite `+` routes while continuing to reject traversal and malformed IDs (#776).
+- **Patcher (`antigravity-add-model` v2.2.0 & PR #146 ports)**:
+  - **`addon_settings.json` support** (`packages/patcher/src/addonSettings.ts`, `proxy.ts`, `proxy/modelCatalog.ts`, `proxy/subagentModels.ts`, `proxy/subagentRouting.ts`, `proxy/customRequest.ts`, `proxy/googlePoolFailover.ts`, `modelDelegation.ts`, `standaloneService.ts`, `scripts/deploy.mjs`): added cached BOM-safe parsing for `hiddenNativeModels` (#122), `subagentTierMap` (#113), `subagentTypeMap` (PR #146 / #126, case-insensitive `TypeName` routing ahead of `tierMap`), `@` `modelAliases` (#113, including MCP delegation), and `nativeOverflowModel` (#113, fallback on HTTP `429` or `RESOURCE_EXHAUSTED`, never `403`).
+  - **Native request Diagnostics** (`packages/patcher/src/diagnostics.ts`, `proxy.ts`, `proxy/customRequest.ts`): records forwarded native generation requests (`kind: 'native'`, `route: 'google' | 'account-pool'`), `requestedModel`, and `overflowFrom` (#114).
+  - **Linux pacman hook template** (`packages/patcher/scripts/linux/agy-kit-reapply.hook`): PostTransaction template invoking `packages/patcher/scripts/reapply.mjs --auto` (#115).
+
+### Fixed
+- **Plugin WSL2 non-ASCII env var decoding** (`packages/plugin/lib/wsl.mjs`): reads Windows environment variables via `cmd.exe /u /d /c` with `utf16le` encoding (#781).
+- **Plugin Windows junction/symlinked home support** (`packages/plugin/lib/lifecycle.mjs`): allows valid directory-linked `USERPROFILE`/home directories while pinning `homeIdentity` and `rootIdentity` against TOCTOU swaps (#779).
+- **Plugin 12-language parent-agent translations** (`packages/plugin/lib/native-i18n.js`, `packages/plugin/lib/locales/index.mjs`): added static translations for `Message from parent agent` and `From parent agent` across `zh-CN`, `zh-TW`, `fr`, `ja`, `ko`, `de`, `es`, `ru`, `vi`, `pt-BR`, `tr`, and `th` (#784).
+- **Plugin React fiber & store lookup caching** (`packages/plugin/lib/native-client.js`): caches `__reactFiber$` key and store reference to cut repeated DOM/Redux traversal overhead (#785).
+- **Patcher `v2.2.0` gaps**: stripped UTF-8 BOM in `modelStore.ts` and accepted `max` reasoning effort across `schemaValidator.ts`, `proxy.ts`, `proxy/modelUtils.ts`, `proxy/requestOptions.ts`, and `rust/schemavalidator-rs/src/port.rs`.
+
+## [1.14.4] - 2026-12-18
+
+### Fixed
+- **Agy Kit sidebar entry on Antigravity 2.41.3**: the native binding resolver now accepts the Hub's memo-wrapped `CompactTooltip` component as well as the previous `CompactTooltipBaseUi` display name, so the plugin mounts and exposes its `Agy Kit` sidebar entry alongside `New Conversation`, `Automations` and `Plugins`.
+- **Plugin runtime version drift**: rebuilt the vendored `@agy-kit/shared` runtime during local deployment so the plugin reports the release version instead of a stale pre-1.14 value.
+
+## [1.14.3] - 2026-12-16
+
+### Added
+- **Direct `install.ps1 --check` and autostart shortcuts** (`install.ps1`, `packages/cli/src/handlers.mjs`): `.\install.ps1 --check`, `--install-autostart`, `--autostart-status`, and `--remove-autostart` now route directly to local-only `patch reapply` without requiring `--reapply`, refusing combinations with `--all`, `--plugin`, `--gateway`, or `Uninstall`.
+- **4-entry post-update sidebar verification** (`packages/patcher/scripts/verify-sidebar.mjs`): `npm run verify:sidebar:static` and live CDP `npm run verify:sidebar` now verify all four sidebar entries (`New Conversation`, `Automations`, `Plugins`, and `Agy Kit` via `[data-testid="agy-management-trigger"]` / plugin sidecar manifest).
+
+## [1.14.2] - 2026-12-16
+
+### Fixed
+- **Clear failure when patch/install runs while Antigravity is open** (`packages/patcher/scripts/deploy.mjs`): Windows `EBUSY`/`EPERM`/`EACCES` on `app.asar` now fails with `APP_RUNNING_OR_LOCKED` and tells the user to close Antigravity completely and rerun, with no raw rename error and no patch-state/backup changes. The workspace still never stops or launches Antigravity.
+
+## [1.14.1] - 2026-12-16
+
+### Fixed
+- **Sidebar New Conversation / Automations / Plugins entries disappearing after patch** (`packages/patcher/src/customPreload.ts`, `packages/patcher/src/__tests__/feature-flag-retry.test.ts`):
+  - Root cause: Antigravity's Hub renderer reads `GetMendelFlags` once at boot and then only polls every 5 minutes. When that request reaches the language server before its `listExperiments` response has loaded, the server returns an empty snapshot; `Automations` (host `extensibility.enabled`, gated by `enable-sidecars`) and `Plugins` (`enable-plugins`; `enable-sidebar-redesign` selects the Plugins label) stay hidden. Agy Kit's local proxy adds latency to `listExperiments`, making the race more likely. The previous v1.13.7 workaround only retried empty WebSocket responses for ~4 seconds, so slow starts, missing data frames, or a late page-world injection still hid the entries; an Antigravity update also restores the unmodified preload until the patch is reapplied.
+  - The page-world guard now enriches every `GetMendelFlags` response immediately, forcing `enable-plugins`, `enable-sidebar-redesign` and `enable-sidecars` on while preserving other experiments. It handles empty, partial and populated snapshots, synthesizes a data frame when a successful stream ends without one, intercepts both `onmessage` and `addEventListener`, and keeps a fetch-based fallback for non-WebSocket RPC transports. No retry race or 5-minute wait remains.
+  - Added a `sidebar-menu-guard` check to the post-patch self-test (failed self-tests still roll back automatically, and the verified original backup is required) and a read-only `--static` mode for `npm run verify:sidebar:static` that confirms all three entries are covered by the installed patch without launching Antigravity. `reapply` can rebuild an older patched build that only fails the new guard check from its verified original backup.
+
 ## [1.14.0] - 2026-12-16
 
 ### Added

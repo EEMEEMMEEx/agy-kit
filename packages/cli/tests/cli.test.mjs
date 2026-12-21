@@ -45,6 +45,7 @@ test('runCli rejects unknown commands and dispatches real workspace handlers', a
   assert.equal(await runCli(['ide', 'mcp'], { stdout: () => {}, stderr: () => {}, handlers }), 0);
   assert.equal(await runCli(['mcp', 'external-agent'], { stdout: () => {}, stderr: () => {}, handlers }), 0);
   assert.equal(await runCli(['install', '--all'], { stdout: () => {}, stderr: () => {}, handlers }), 0);
+  assert.equal(await runCli(['install', '--check', '--json'], { stdout: () => {}, stderr: () => {}, handlers }), 0);
 
   assert.deepEqual(
     calls.map((c) => [c.script, c.args]),
@@ -58,6 +59,7 @@ test('runCli rejects unknown commands and dispatches real workspace handlers', a
       ['external-agent-mcp.mjs', []],
       ['install.mjs', ['--quiet']],
       ['deploy.mjs', []],
+      ['reapply.mjs', ['--check', '--json']],
     ],
   );
 });

@@ -104,6 +104,7 @@ npm install
 npm run release:check
 npm run build            # shared -> patcher (+ vendor) -> gateway
 npm test                 # shared + cli + migrate + release tests
+npm run verify:sidebar:static  # read-only check of the installed sidebar flag guard
 npm run test:gateway     # gateway runtime + dashboard UI tests
 npm run test:patcher     # patcher + proxy + preload UI tests
 npm run test:plugin      # plugin + sidecar + launcher tests

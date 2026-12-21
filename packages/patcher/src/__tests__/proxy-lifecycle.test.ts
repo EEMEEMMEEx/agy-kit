@@ -104,6 +104,8 @@ function fixture(fixed = true) {
     './modelIdentity': {},
     './proxy/customRequest': { stopCustomRequests: vi.fn(), getProxyMetrics: () => ({ requests: 0 }) },
     './modelStore': {},
+    './addonSettings': { ADDON_SETTINGS_FILE: 'addon_settings.json', readAddonSettings: () => ({ hiddenNativeModels: [], subagentTierMap: {}, subagentTypeMap: {}, modelAliases: {} }) },
+    './diagnostics': { beginDiagnosticRequest: () => ({ resetUsage: () => {}, observe: () => {}, finish: () => {} }) },
     './cryptoStore': {},
     // These are the production marker parser and listener, with only the socket mocked.
     './proxy/loopbackSecurity': loopbackSecurity,

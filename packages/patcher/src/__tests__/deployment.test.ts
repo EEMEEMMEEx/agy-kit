@@ -110,7 +110,14 @@ async function fixture(options: { binary?: string; main?: string } = {}) {
   roots.push(root);
   const resources = path.join(root, 'App With Spaces', 'resources');
   const dist = path.join(root, 'build');
-  for (const file of REQUIRED_BUILD_FILES) put(path.join(dist, file), `// patch ${file}\n`);
+  for (const file of REQUIRED_BUILD_FILES) {
+    put(
+      path.join(dist, file),
+      file === 'customPreload.js'
+        ? "// patch customPreload.js\nconst guard = { __agyKitMendelFlagRetry: true, procedure: '/GetMendelFlags', flags: ['enable-plugins', 'enable-sidebar-redesign', 'enable-sidecars'] };\n"
+        : `// patch ${file}\n`,
+    );
+  }
   await installVendor(root, resources, '2.0.1', options.main);
   if (options.binary)
     put(path.join(resources, 'bin/language_server.exe'), Buffer.from(`MZ\0\x01vendor ${options.binary}\0suffix`));
@@ -629,6 +636,35 @@ describe('standalone deployment with real ASAR fixtures', () => {
     await expect(deploy({ resources: path.join(f.root, 'absent'), dist: f.dist })).rejects.toThrow('APP_NOT_FOUND');
     await expect(deploy({ ...f, dist: path.join(f.root, 'no-build') })).rejects.toThrow('BUILD_MISSING');
     expectNoRestoreData(f.resources);
+  });
+
+  it('explains a locked app.asar instead of leaking a raw EBUSY error', async () => {
+    const f = await fixture();
+    const original = fingerprint(f.resources);
+    const rename = () => {
+      const error = new Error('resource busy or locked');
+      error.code = 'EBUSY';
+      throw error;
+    };
+    await expect(deploy(f, { rename })).rejects.toThrow(/APP_RUNNING_OR_LOCKED.*Close Antigravity completely/);
+    expect(fingerprint(f.resources)).toEqual(original);
+    expect(fs.existsSync(stateDirectory(f.resources))).toBe(false);
+    expect(fs.readdirSync(f.resources).some((item) => item.startsWith('.antigravity-patch-'))).toBe(false);
+  });
+
+  it('acquires and releases the shared patch lock under the isolated app data directory', async () => {
+    const f = await fixture();
+    const appData = process.env.ANTIGRAVITY_APP_DATA_DIR;
+    expect(appData).toBeTruthy();
+    const lockPath = path.join(appData!, 'agy-kit-patch.lock');
+    let observed = false;
+    const rename = (from: string, to: string) => {
+      if (fs.existsSync(lockPath)) observed = true;
+      return fs.renameSync(from, to);
+    };
+    await deploy(f, { rename });
+    expect(observed).toBe(true);
+    expect(fs.existsSync(lockPath)).toBe(false);
   });
 
   it.each(['proxy/listen.js', 'customIpc.js', 'customPreload.js', 'desktop.js'])(

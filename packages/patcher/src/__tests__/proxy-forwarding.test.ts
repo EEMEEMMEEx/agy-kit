@@ -97,6 +97,8 @@ async function fixture(
     },
     './proxy/customRequest': customRequest,
     './modelStore': { readModelConfig: () => models },
+    './addonSettings': { ADDON_SETTINGS_FILE: 'addon_settings.json', readAddonSettings: () => ({ hiddenNativeModels: [], subagentTierMap: {}, subagentTypeMap: {}, modelAliases: {} }) },
+    './diagnostics': { beginDiagnosticRequest: () => ({ resetUsage: () => {}, observe: () => {}, finish: () => {} }) },
     './schemaValidator': { validateCustomModel: () => ({ valid: true }) },
     './cryptoStore': {
       decryptModels: (models: unknown) => JSON.parse(JSON.stringify(models)),

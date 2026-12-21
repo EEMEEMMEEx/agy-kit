@@ -33,6 +33,8 @@ const dependencies: Record<string, unknown> = {
   './proxy/customRequest': { stopCustomRequests: vi.fn() },
   './proxy/subagentRouting': { subagentRouting: { clear: vi.fn() } },
   './modelStore': {},
+  './addonSettings': { ADDON_SETTINGS_FILE: 'addon_settings.json', readAddonSettings: () => ({ hiddenNativeModels: [], subagentTierMap: {}, subagentTypeMap: {}, modelAliases: {} }) },
+  './diagnostics': { beginDiagnosticRequest: () => ({ resetUsage: () => {}, observe: () => {}, finish: () => {} }) },
   './cryptoStore': {},
   './proxy/loopbackSecurity': loopbackSecurity,
   './proxy/listen': listener,

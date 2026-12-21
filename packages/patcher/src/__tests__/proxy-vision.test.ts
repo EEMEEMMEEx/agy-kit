@@ -84,6 +84,8 @@ async function fixture(models: CustomModel[]) {
     './modelIdentity': modelIdentity,
     './proxy/customRequest': customRequest,
     './modelStore': modelStore,
+    './addonSettings': { ADDON_SETTINGS_FILE: 'addon_settings.json', readAddonSettings: () => ({ hiddenNativeModels: [], subagentTierMap: {}, subagentTypeMap: {}, modelAliases: {} }) },
+    './diagnostics': { beginDiagnosticRequest: () => ({ resetUsage: () => {}, observe: () => {}, finish: () => {} }) },
     './schemaValidator': schemaValidator,
     './cryptoStore': { decryptModels: (value: unknown) => value, removePlaintextBackup: () => false },
     './proxy/loopbackSecurity': loopbackSecurity,

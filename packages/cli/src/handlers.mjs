@@ -163,10 +163,11 @@ export function createDefaultHandlers({ spawnNode = defaultSpawnNode } = {}) {
   }
 
   async function installHandler(args, io) {
-    if (args.includes('--reapply') || args.includes('--auto')) {
+    const reapplyFlags = ['--reapply', '--auto', '--check', '--install-autostart', '--remove-autostart', '--autostart-status'];
+    if (args.some((a) => reapplyFlags.includes(a))) {
       if (args.includes('--all') || args.includes('--plugin') || args.includes('--gateway')) {
         io.stderr(
-          '--reapply/--auto only re-applies the app patch and cannot be combined with --all, --plugin or --gateway. Run a normal full install separately if needed.',
+          '--reapply/--auto/--check/autostart flags only check or re-apply the app patch and cannot be combined with --all, --plugin or --gateway. Run a normal full install separately if needed.',
         );
         return 1;
       }

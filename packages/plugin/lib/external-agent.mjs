@@ -58,7 +58,7 @@ const PERMISSION_RANK = Object.freeze({
 const CONTROL_CHARS_RE = /[\x00-\x1f\x7f]/;
 const EXEC_CONTROL_CHARS_RE = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/;
 const SAFE_SESSION_ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{3,127}$/;
-const SAFE_CONVERSATION_ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/;
+const SAFE_CONVERSATION_ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_~-]{0,127}$/;
 const WINDOWS_DEVICE_RE = /^(?:\\\\|\/\/)[.?](?:\\|\/)/;
 
 const ACTIVE_CONTEXT_MAX_AGE_MS = 30 * 60_000;
@@ -2741,6 +2741,7 @@ export async function runDirectWorker({
   const realRoot = resolveSafeWorkspacePath(resolvedCwd, '.');
   const activeSessionId = resumeSession?.sessionId
     || ((sessionId && isValidSessionId(sessionId)) ? sessionId : generateSessionId('ext'));
+  const openCodeSessionId = aiProvider.resolveOpenCodeGoSessionId?.(resolved.baseUrl, resumeSession?.openCodeSessionId) || '';
   const effectiveParentConversationId = normalizeConversationId(resumeSession?.parentConversationId)
     || normalizeConversationId(parentConversationId);
 
@@ -2857,6 +2858,7 @@ export async function runDirectWorker({
       version: 2,
       backend: 'api',
       sessionId: activeSessionId,
+      ...(openCodeSessionId ? { openCodeSessionId } : {}),
       ...(effectiveParentConversationId ? { parentConversationId: effectiveParentConversationId } : {}),
       runId,
       role,
@@ -2931,6 +2933,7 @@ export async function runDirectWorker({
         baseUrl: resolved.baseUrl,
         model: resolvedModel,
         apiKey: resolved.apiKey || '',
+        ...(openCodeSessionId ? { openCodeSessionId } : {}),
         signal,
         fetcher,
         home,
@@ -3061,6 +3064,7 @@ export async function runDirectWorker({
           baseUrl: resolved.baseUrl,
           model: resolvedModel,
           apiKey: resolved.apiKey || '',
+          ...(openCodeSessionId ? { openCodeSessionId } : {}),
           fetcher,
           home,
           env,

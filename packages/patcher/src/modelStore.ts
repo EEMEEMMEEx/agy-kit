@@ -128,7 +128,7 @@ export function normalizeModelConfig(payload: unknown): ModelEntry[] {
 
 export function readModelConfig(filename: string): ModelEntry[] {
   try {
-    return normalizeModelConfig(JSON.parse(fs.readFileSync(filename, 'utf8')));
+    return normalizeModelConfig(JSON.parse(fs.readFileSync(filename, 'utf8').replace(/^\uFEFF/, '')));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
     throw error;

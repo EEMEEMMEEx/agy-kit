@@ -618,6 +618,9 @@ test('install.ps1 handles CLI flags without colliding with Mode ValidateSet', { 
     assert.deepEqual(runPs1('.\\install.ps1 --uninstall --all'), ['uninstall', '--all']);
     assert.deepEqual(runPs1('.\\install.ps1 --reapply'), ['patch', 'reapply']);
     assert.deepEqual(runPs1('.\\install.ps1 --auto --json'), ['patch', 'reapply', '--json']);
+    assert.deepEqual(runPs1('.\\install.ps1 --check'), ['patch', 'reapply', '--check']);
+    assert.deepEqual(runPs1('.\\install.ps1 --check --json'), ['patch', 'reapply', '--check', '--json']);
+    assert.deepEqual(runPs1('.\\install.ps1 --autostart-status --json'), ['patch', 'reapply', '--autostart-status', '--json']);
 
     // Piped/non-checkout reapply must honor AGY_KIT_HOME instead of assuming ~/.agy-kit.
     const customHome = path.join(tmpDir, 'custom-kit');
@@ -639,6 +642,13 @@ test('install.ps1 handles CLI flags without colliding with Mode ValidateSet', { 
         execFileSync(
           'powershell',
           ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', `.\\install.ps1 --reapply ${conflict}`],
+          { cwd: tmpDir, stdio: 'pipe' },
+        );
+      });
+      assert.throws(() => {
+        execFileSync(
+          'powershell',
+          ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', `.\\install.ps1 --check ${conflict}`],
           { cwd: tmpDir, stdio: 'pipe' },
         );
       });

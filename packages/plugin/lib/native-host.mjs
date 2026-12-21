@@ -156,7 +156,7 @@ export function pricedSession(parsed, rates, settings, date) {
 const scriptPath = join(dirname(fileURLToPath(import.meta.url)), 'native-ui.js');
 const defaultPluginDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const HUB_TITLE_RE = /(?:(?:^| - |\(\d+\) )Antigravity(?:\s*(?:\([^)]+\)|\[[^\]]+\]))?|(?:\s|^)(?:\((?:SSH|WSL):\s*[^)]+\)|\[(?:SSH|WSL):\s*[^\]]+\]))$/;
-const HUB_PATH_RE = /^\/(?:c\/[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}|powertools|customizations|automations)(?:\/|$)/;
+const HUB_PATH_RE = /^\/(?:c\/[a-zA-Z0-9][a-zA-Z0-9_~-]{0,127}|powertools|customizations|automations)(?:\/|$)/;
 const SWARM_TARGET_RE = /^plugin:\/\/swarm--swarm_board-/i;
 // Antigravity 2.40+ serves the Hub over loopback HTTP; 2.39 and earlier used HTTPS.
 const isLoopbackPage = target => {
@@ -421,7 +421,7 @@ function statStamp(filePath) {
 let unknownWalSequence = 0;
 
 export function conversationStateFilesStamp(conversationId, appDataDir = getAppDataDir()) {
-  if (!conversationId || !/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/.test(conversationId)) return '';
+  if (!conversationId || !/^[a-zA-Z0-9][a-zA-Z0-9_~-]{0,127}$/.test(conversationId)) return '';
   const brainDir = join(appDataDir, 'brain', conversationId);
   const logsDir = join(brainDir, '.system_generated', 'logs');
   const dbBase = join(appDataDir, 'conversations', `${conversationId}.db`);
@@ -1279,7 +1279,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
         }
         else if (request.method === 'subagents.stats') {
           const ids = Array.isArray(request.conversationIds)
-            ? [...new Set(request.conversationIds.filter(id => typeof id === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/.test(id)))].slice(0, 64)
+            ? [...new Set(request.conversationIds.filter(id => typeof id === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_~-]{0,127}$/.test(id)))].slice(0, 64)
             : [];
           const rates = pricing.get().rates;
           const pricingMode = settings.get().pricingMode || 'standard';

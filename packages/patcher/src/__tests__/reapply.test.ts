@@ -14,6 +14,7 @@ import {
   reapply,
   removeAutostart,
 } from '../../scripts/reapply.mjs';
+import { CHECKS as SIDEBAR_CHECKS, runStaticCheck } from '../../scripts/verify-sidebar.mjs';
 
 vi.setConfig({ testTimeout: 20000 });
 const roots: string[] = [];
@@ -59,7 +60,14 @@ async function fixture(version = '2.41.1') {
   const dir = root();
   const resources = path.join(dir, 'Programs', 'antigravity', 'resources');
   const dist = path.join(dir, 'build');
-  for (const file of REQUIRED_BUILD_FILES) put(path.join(dist, file), `// patch ${file}\n`);
+  for (const file of REQUIRED_BUILD_FILES) {
+    put(
+      path.join(dist, file),
+      file === 'customPreload.js'
+        ? "// patch customPreload.js\nconst guard = { __agyKitMendelFlagRetry: true, procedure: '/GetMendelFlags', flags: ['enable-plugins', 'enable-sidebar-redesign', 'enable-sidecars'] };\n"
+        : `// patch ${file}\n`,
+    );
+  }
   await installVendor(resources, version);
   return { root: dir, resources, dist, stateHome: path.join(dir, 'state'), platform: 'win32' as const };
 }
@@ -102,6 +110,30 @@ describe('idempotent reapply', () => {
     const check = await reapply({ ...f, check: true });
     expect(check).toMatchObject({ ok: true, action: 'check', status: 'patched', exitCode: 0 });
     expect(fingerprint(f.resources)).toEqual(before);
+  });
+
+  it('upgrades an older patched build that only lacks the sidebar guard from its verified backup', async () => {
+    const f = await fixture();
+    const customPreload = path.join(f.dist, 'customPreload.js');
+    put(customPreload, '// older addon build without sidebar guard\n');
+    await deploy(f, { selfTest: () => ({ ok: true, status: 'patched', checks: [] }) });
+    const originalState = JSON.parse(fs.readFileSync(path.join(stateDirectory(f.resources, f), 'state.json'), 'utf8'));
+    put(
+      customPreload,
+      "// rebuilt addon\nconst guard = { __agyKitMendelFlagRetry: true, procedure: '/GetMendelFlags', flags: ['enable-plugins', 'enable-sidebar-redesign', 'enable-sidecars'] };\n",
+    );
+    const result = await reapply(f, noProcesses());
+    expect(result).toMatchObject({ ok: true, action: 'apply', status: 'patched', exitCode: 0 });
+    expect(result.selfTest.ok).toBe(true);
+    expect(result.selfTest.checks).toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: 'sidebar-menu-guard', status: 'pass' })]),
+    );
+    const archive = path.join(f.resources, 'app.asar');
+    asar.uncache(archive);
+    expect(asar.extractFile(archive, path.normalize('dist/preload.js')).toString()).toContain('__agyKitMendelFlagRetry');
+    const nextState = JSON.parse(fs.readFileSync(path.join(stateDirectory(f.resources, f), 'state.json'), 'utf8'));
+    expect(nextState.original).toEqual(originalState.original);
+    expect(nextState.backupId).toBe(originalState.backupId);
   });
 
   it('applies an unpatched install and is idempotent on the next run', async () => {
@@ -231,5 +263,28 @@ describe('logon autostart trigger', () => {
     expect(autostartStatus(options).installed).toBe(false);
     // The fixture app is untouched by managing the logon trigger.
     expect(fingerprint(f.resources)).toEqual(before);
+  });
+});
+
+describe('post-update sidebar verification', () => {
+  it('checks all four sidebar entries (New Conversation, Automations, Plugins, Agy Kit)', async () => {
+    expect(SIDEBAR_CHECKS.map(([name]) => name)).toEqual([
+      'New Conversation',
+      'Automations',
+      'Plugins',
+      'Agy Kit',
+    ]);
+    const f = await fixture();
+    await reapply(f, noProcesses());
+    const fakeHome = path.join(f.root, 'home');
+    // Fails when Agy Kit plugin/sidecar manifest is missing.
+    expect(runStaticCheck({ resources: f.resources, stateHome: f.stateHome, home: fakeHome })).toBe(1);
+    // Passes when both the patched preload guard and Agy Kit plugin/sidecar manifest are present.
+    put(path.join(fakeHome, '.gemini', 'config', 'plugins', 'agy-powertools', 'plugin.json'), '{"name":"agy-powertools"}\n');
+    put(
+      path.join(fakeHome, '.gemini', 'config', 'plugins', 'agy-powertools', 'sidecars', 'inspector', 'sidecar.json'),
+      '{"display_name":"Agy Kit"}\n',
+    );
+    expect(runStaticCheck({ resources: f.resources, stateHome: f.stateHome, home: fakeHome })).toBe(0);
   });
 });

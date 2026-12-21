@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { setImmediate as yieldToLoop } from 'node:timers/promises';
 import { getAppDataDir } from './session-parser.mjs';
 
-const VALID_ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/;
+const VALID_ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_~-]{0,127}$/;
 const UNICODE_ESCAPE_RE = /\\u[0-9a-f]{4}/i;
 const INTERRUPTED_RE = /^Error: The stream was interrupted/i;
 const HEAD_BYTES = 64 * 1024;

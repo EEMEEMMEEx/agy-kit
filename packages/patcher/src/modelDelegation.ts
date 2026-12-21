@@ -52,7 +52,10 @@ function respond(res: ServerResponse, status: number, message: string): void {
 }
 
 /** Call only after the owned service's origin and bearer checks have passed. */
-export function createModelDelegation(loadModels: () => CustomModel[]) {
+export function createModelDelegation(
+  loadModels: () => CustomModel[],
+  loadAliases: () => Readonly<Record<string, string>> = () => ({}),
+) {
   let active = 0;
   return (req: IncomingMessage, res: ServerResponse): boolean => {
     if (!req.url?.startsWith('/_addon/delegation/')) return false;
@@ -71,6 +74,12 @@ export function createModelDelegation(loadModels: () => CustomModel[]) {
       }
       const offset = Number(cursor);
       const enabled = loadModels().filter((model) => model.enabled !== false);
+      const enabledNames = new Set(enabled.map((model) => model.name));
+      const aliases = offset === 0
+        ? Object.fromEntries(
+            Object.entries(loadAliases()).filter(([, target]) => enabledNames.has(target)),
+          )
+        : undefined;
       const models = enabled.slice(offset, offset + PAGE_SIZE).map((model) => ({
         name: model.name,
         displayName: (model.displayName || model.name).slice(0, 256),
@@ -80,6 +89,7 @@ export function createModelDelegation(loadModels: () => CustomModel[]) {
       res.end(
         JSON.stringify({
           models,
+          ...(aliases && Object.keys(aliases).length ? { aliases } : {}),
           mode: 'text-only',
           ...(offset + PAGE_SIZE < enabled.length ? { nextCursor: offset + PAGE_SIZE } : {}),
         }),
@@ -141,9 +151,23 @@ export function createModelDelegation(loadModels: () => CustomModel[]) {
         respond(res, 400, 'Native subagent routing markers cannot be used in MCP delegation');
         return;
       }
-      const matches = loadModels().filter((model) => model.name === input.model && model.enabled !== false);
+      const aliases = loadAliases();
+      const requested = input.model.startsWith('@')
+        ? Object.prototype.hasOwnProperty.call(aliases, input.model)
+          ? aliases[input.model]
+          : undefined
+        : input.model;
+      const matches = requested
+        ? loadModels().filter((model) => model.name === requested && model.enabled !== false)
+        : [];
       if (matches.length !== 1) {
-        respond(res, 400, 'Select one enabled configured model by its exact saved name using list_custom_models');
+        respond(
+          res,
+          400,
+          input.model.startsWith('@')
+            ? `Unknown or disabled model alias "${input.model}" (check modelAliases in addon_settings.json)`
+            : 'Select one enabled configured model by its exact saved name using list_custom_models',
+        );
         return;
       }
       if (res.destroyed || res.writableEnded) return;

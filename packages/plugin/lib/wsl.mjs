@@ -52,8 +52,8 @@ export function resolveWindowsEnvVar(name, { runSpawn = spawnSync, env = process
   const clean = String(name || '').trim();
   if (!/^[A-Za-z0-9_()]+$/.test(clean)) return '';
   try {
-    const res = runSpawn('cmd.exe', ['/d', '/c', `echo %${clean}%`], {
-      encoding: 'utf8',
+    const res = runSpawn('cmd.exe', ['/u', '/d', '/c', `echo %${clean}%`], {
+      encoding: 'utf16le',
       stdio: ['ignore', 'pipe', 'ignore'],
       timeout: 5000,
       env

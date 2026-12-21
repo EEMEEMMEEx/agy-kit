@@ -70,6 +70,17 @@ test('native-bindings resolves all required bindings from __agyClosureScope when
   assert.equal(resolved.names.tc, 'Kc');
   assert.equal(resolved.bindings.tc, Kc);
   assert.equal(resolved.names.menu, 'menuFn');
+
+  // Antigravity 2.41.3 exposes the tooltip as a memo wrapper named CompactTooltip.
+  // Keep accepting the older plain-function displayName for older Hub builds.
+  closureScope.Sy = {
+    $$typeof: Symbol.for('react.memo'),
+    displayName: 'CompactTooltip',
+    type: function CompactTooltipInner() { return null; },
+  };
+  const resolvedRenamed = ctx.__agyResolveNativeBindings(['HC', 'M', 'resolveFn']);
+  assert.equal(resolvedRenamed.names.Sy, 'Sy');
+  assert.equal(resolvedRenamed.bindings.Sy, closureScope.Sy);
 });
 
 test('hydrateClosureScope extracts IIFE closure variables via V8 CDP and releases object group', async () => {
