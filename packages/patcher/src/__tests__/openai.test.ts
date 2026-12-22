@@ -320,6 +320,41 @@ describe('mapGeminiToOpenAI', () => {
     expect(result.max_tokens).toBe(4000);
   });
 
+  it.each([
+    'gpt-5',
+    'gpt-5-mini',
+    'gpt-5.4',
+    'openai/gpt-5.4-thinking',
+    'gpt-5.5-pro',
+    'gpt-6-luna',
+    'gpt-6.3-astra',
+    'openai/gpt-6.3-astra',
+    'azure/gpt-6.3-astra',
+  ])('should send max_completion_tokens and omit temperature for %s', (modelName) => {
+    const body = {
+      contents: [{ role: 'user', parts: [{ text: 'Reply with OK.' }] }],
+      generationConfig: { maxOutputTokens: 1024 },
+    };
+    const result = mapGeminiToOpenAI(body, modelName);
+    expect(result.max_completion_tokens).toBe(1024);
+    expect(result.max_tokens).toBeUndefined();
+    expect(result.temperature).toBeUndefined();
+  });
+
+  it.each(['gpt-4o', 'deepseek-v4.1-flash', 'gpt-50', 'claude-haiku-5-5', 'glm-5.3-flash'])(
+    'should keep max_tokens and temperature for %s',
+    (modelName) => {
+      const body = {
+        contents: [{ role: 'user', parts: [{ text: 'Reply with OK.' }] }],
+        generationConfig: { maxOutputTokens: 1024 },
+      };
+      const result = mapGeminiToOpenAI(body, modelName);
+      expect(result.max_tokens).toBe(1024);
+      expect(result.max_completion_tokens).toBeUndefined();
+      expect(result.temperature).toBe(0.7);
+    },
+  );
+
   it('should convert Gemini tools to OpenAI format', () => {
     const body = {
       contents: [],

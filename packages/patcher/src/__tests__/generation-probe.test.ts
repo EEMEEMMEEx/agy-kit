@@ -103,6 +103,30 @@ describe('explicit generation test', () => {
     },
   );
 
+  it('surfaces allowlisted parameter hints on HTTP 400 without exposing provider text', async () => {
+    const url = await fixture((_req, res) => {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          error: {
+            message: "Unsupported value: 'temperature' does not support 0.7 with secret-key private-prompt",
+            param: 'temperature',
+          },
+        }),
+      );
+    });
+    const result = await manager().testGeneration({
+      provider: 'openai',
+      apiUrl: url,
+      externalModelName: 'gpt-6.3-astra',
+      apiKey: 'key',
+    });
+    expect(result).toMatchObject({ success: false, status: 400 });
+    expect(result.error).toContain('Provider rejected parameter (temperature).');
+    expect(JSON.stringify(result)).not.toContain('secret-key');
+    expect(JSON.stringify(result)).not.toContain('private-prompt');
+  });
+
   it('does not retry or expose provider error bodies', async () => {
     let attempts = 0;
     const url = await fixture((_req, res) => {

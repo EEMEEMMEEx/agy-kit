@@ -1,7 +1,7 @@
 import { Writable } from 'node:stream';
 import type { ServerResponse } from 'node:http';
 import type { CustomModel } from './proxy';
-import { runCustomModelRequest } from './proxy/customRequest';
+import { extractSafeErrorHint, runCustomModelRequest } from './proxy/customRequest';
 
 /**
  * Output budget for "Test generation". Reasoning models (for example Qwen3 or
@@ -16,6 +16,8 @@ class ProbeResponse extends Writable {
   statusCode = 200;
   headersSent = false;
   bytes = 0;
+  errorChunks: Buffer[] = [];
+  errorBytes = 0;
   writeHead(status: number) {
     this.statusCode = status;
     this.headersSent = true;
@@ -24,7 +26,21 @@ class ProbeResponse extends Writable {
   _write(chunk: Buffer, _encoding: BufferEncoding, done: (error?: Error | null) => void) {
     this.bytes += chunk.length;
     if (this.bytes > 256 * 1024) return done(new Error('Generation test response exceeds limit'));
+    if ((this.statusCode === 400 || this.statusCode === 422) && this.errorBytes < 4096) {
+      const slice = chunk.subarray(0, 4096 - this.errorBytes);
+      this.errorChunks.push(slice);
+      this.errorBytes += slice.length;
+    }
     done();
+  }
+  safeHint(): string {
+    if (!this.errorChunks.length) return '';
+    try {
+      const parsed = JSON.parse(Buffer.concat(this.errorChunks).toString('utf8')) as { error?: { message?: unknown } };
+      return typeof parsed?.error?.message === 'string' ? extractSafeErrorHint(parsed.error.message) : '';
+    } catch {
+      return '';
+    }
   }
 }
 
@@ -57,12 +73,14 @@ export async function runGenerationProbe(input: CustomModel) {
     false,
     'generation-test',
   );
-  if (response.statusCode < 200 || response.statusCode >= 300 || response.errored)
+  if (response.statusCode < 200 || response.statusCode >= 300 || response.errored) {
+    const hint = response.statusCode === 400 || response.statusCode === 422 ? response.safeHint() : '';
     return {
       success: false,
       status: response.statusCode,
-      error: `Generation failed (HTTP ${response.statusCode}). Check model access, provider quota, configuration and the ${GENERATION_PROBE_OUTPUT_TOKENS}-token test output limit.`,
+      error: `Generation failed (HTTP ${response.statusCode}).${hint} Check model access, provider quota, configuration and the ${GENERATION_PROBE_OUTPUT_TOKENS}-token test output limit.`,
     };
+  }
   return {
     success: true,
     status: response.statusCode,

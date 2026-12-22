@@ -2,6 +2,16 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.29.3] - 2026-12-22
+
+### Fixed
+- **OpenAI `temperature` omission for GPT-5.x / GPT-6.x & safe HTTP 400 hints** (`packages/patcher/src/proxy/translators/openai.ts`, `packages/patcher/src/proxy/customRequest.ts`, `packages/patcher/src/generationProbe.ts`): omitted `temperature` for `gpt-5*`/`gpt-6*` models (rejected by reasoning models such as `gpt-6.3-astra`), and added a zero-leak allowlisted HTTP 400/422 hint classifier surfaced in generation probe errors without echoing raw provider text.
+
+## [1.29.2] - 2026-12-22
+
+### Fixed
+- **OpenAI `max_completion_tokens` for GPT-5.x / GPT-6.x models** (`packages/patcher/src/proxy/translators/openai.ts`, `packages/patcher/src/__tests__/openai.test.ts`): generalized the `max_completion_tokens` matcher from only `5.4`/`5.5-pro` to all `gpt-5*`/`gpt-6*` variants (including `gpt-6.3-astra` and `gpt-6-luna`), fixing HTTP 400 rejections on OpenAI/Azure/LiteLLM endpoints that reject `max_tokens`.
+
 ## [1.29.1] - 2026-12-21
 
 ### Fixed

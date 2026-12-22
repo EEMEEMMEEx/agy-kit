@@ -184,6 +184,85 @@ function toolSchemaErrorHint(body: string): string {
     : ' Tool schema rejected; check the declared parameter types and constraints.';
 }
 
+const SAFE_BAD_REQUEST_PARAMS = [
+  'temperature',
+  'top_p',
+  'max_tokens',
+  'max_completion_tokens',
+  'reasoning_effort',
+  'stream',
+  'presence_penalty',
+  'frequency_penalty',
+  'messages',
+  'tools',
+] as const;
+
+/** Extract only allowlisted diagnostic hints from an upstream HTTP 400/422 body; never return raw provider text. */
+function badRequestErrorHint(body: string): string {
+  const schemaHint = toolSchemaErrorHint(body);
+  if (schemaHint) return schemaHint;
+  let message = body;
+  let param = '';
+  let code = '';
+  if (message.startsWith('{') || message.startsWith('[')) {
+    try {
+      const data = JSON.parse(message) as {
+        message?: unknown;
+        code?: unknown;
+        error?: { message?: unknown; param?: unknown; code?: unknown };
+        errors?: { message?: unknown; param?: unknown; code?: unknown }[];
+      };
+      message = [
+        data?.message,
+        data?.error?.message,
+        ...(Array.isArray(data?.errors) ? data.errors.map((item) => item?.message) : []),
+      ]
+        .filter((value): value is string => typeof value === 'string')
+        .join('\n');
+      param = [data?.error?.param, ...(Array.isArray(data?.errors) ? data.errors.map((item) => item?.param) : [])]
+        .filter((value): value is string => typeof value === 'string')
+        .join(' ');
+      code = [data?.code, data?.error?.code, ...(Array.isArray(data?.errors) ? data.errors.map((item) => item?.code) : [])]
+        .filter((value): value is string => typeof value === 'string')
+        .join(' ');
+    } catch {
+      return '';
+    }
+  }
+  const combined = `${code}\n${message}`;
+  const isParamError = /\b(?:unsupported|not supported|does not support|invalid|unrecognized|unknown|only the default)\b/i.test(
+    combined,
+  );
+  if (isParamError) {
+    const matched = SAFE_BAD_REQUEST_PARAMS.filter(
+      (name) => new RegExp(`\\b${name}\\b`, 'i').test(param) || new RegExp(`\\b${name}\\b`, 'i').test(message),
+    );
+    if (matched.length) return ` Provider rejected parameter (${matched.join(', ')}).`;
+  }
+  if (
+    /\b(?:model_not_found|deploymentnotfound|model_not_supported|no available channel|does not exist|not enabled|no permission|access denied|unsupported model)\b/i.test(
+      combined,
+    )
+  )
+    return ' Provider reported model or deployment unavailable/unauthorized.';
+  if (/\b(?:context_length_exceeded|maximum context length|too many tokens)\b/i.test(combined))
+    return ' Provider reported context length exceeded.';
+  if (/\b(?:insufficient_quota|quota exceeded|insufficient balance|insufficient credit)\b/i.test(combined))
+    return ' Provider reported insufficient quota or balance.';
+  if (/\b(?:invalid_api_key|virtual key|api key|auth_error|unauthorized)\b/i.test(combined))
+    return ' Provider reported authentication or key format error.';
+  return '';
+}
+
+const SAFE_HINT_SUFFIX_RE =
+  / (?:Tool schema rejected; check (?:non-negative integer constraints \([a-zA-Z, ]+\)|the declared parameter types and constraints)\.|Provider rejected parameter \([a-z_, ]+\)\.|Provider reported (?:model or deployment unavailable\/unauthorized|context length exceeded|insufficient quota or balance|authentication or key format error)\.)$/;
+
+/** Re-validate a proxy error message against static hint patterns before surfacing it in probe UI. */
+export function extractSafeErrorHint(message: string): string {
+  const match = SAFE_HINT_SUFFIX_RE.exec(message);
+  return match ? match[0] : '';
+}
+
 function delay(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal.aborted) {
@@ -503,7 +582,7 @@ export async function runCustomModelRequest(
                 ? classifyGoogleRateLimit(errorBody, upstream.headers['retry-after'])
                 : undefined;
             const retryAfter = decision?.retryAfterMs ?? parseRetryAfter(upstream.headers['retry-after']);
-            const hint = status === 400 || status === 422 ? toolSchemaErrorHint(errorBody) : '';
+            const hint = status === 400 || status === 422 ? badRequestErrorHint(errorBody) : '';
             upstream.destroy();
             throw new UpstreamError(
               `${
