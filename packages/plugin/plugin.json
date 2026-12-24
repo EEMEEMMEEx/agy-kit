@@ -1,7 +1,7 @@
 {
   "name": "agy-powertools",
   "displayName": "Agy Kit",
-  "version": "1.33.3",
+  "version": "1.33.4",
   "description": "Unified Antigravity toolkit plugin: native sidecar UI, usage dashboard, session branching, multi-account switching, proxy, and model gateway integration.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [

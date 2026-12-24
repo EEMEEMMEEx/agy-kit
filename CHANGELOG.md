@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.33.4] - 2026-12-24
+
+### Fixed
+- **Security audit (`parse5` / `jsdom`)** (`packages/gateway/package.json`, `package-lock.json`): upgraded `packages/gateway` `devDependencies.jsdom` from `^26.1.0` (`parse5@7.3.0`, GHSA-wp8c-jm64-5g84 high) to `^29.1.1` (`parse5@8.1.1`, matching `packages/patcher`), clearing `npm audit --audit-level=high` after merging Dependabot PRs #19, #20, and #21 (`hono@4.13.28`).
+
 ## [1.33.3] - 2026-12-24
 
 ### Fixed
