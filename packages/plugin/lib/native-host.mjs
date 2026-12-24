@@ -19,6 +19,7 @@ import { createUsageSyncCoordinator } from './usage-sync.mjs';
 import { shortModelName } from './context.mjs';
 import { isBufferedTailFlush, modelIdentity } from './dashboard.mjs';
 import { createExchangeRateStore, createPricingStore, CURRENCY_META, DEFAULT_FX_RATES, estimateCacheSavingsUsd, estimateCost, FX_CURRENCIES, isValidFxRate } from './pricing.mjs';
+import { buildOpenCodeGoQuotaSnapshot } from './opencode-go-quota.mjs';
 import { createQuotaTracker } from './quota.mjs';
 import { createAccountsStore } from './accounts.mjs';
 import { installationPaths, updateInstalledComponentSettings } from './lifecycle.mjs';
@@ -1470,7 +1471,16 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
             });
           }
           const prices=pricing.get();
-          const pricingMode = settings.get().pricingMode || 'standard';
+          const currentDashSettings = settings.get();
+          const pricingMode = currentDashSettings.pricingMode || 'standard';
+          const openCodeGoQuota = sshHost ? null : buildOpenCodeGoQuotaSnapshot({
+            appDataDir: env.ANTIGRAVITY_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity'),
+            rates: prices.rates,
+            opencodeLimits: prices.opencodeLimits || [],
+            plan: currentDashSettings.openCodeGoPlan,
+            pricingMode,
+            checkedAt: prices.checkedAt || null
+          });
           const annotate = item => {
             if (sshHost) {
               const resolved = sshAccounts.resolveRequestEmail(sshHost, item);
@@ -1493,6 +1503,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
             fxRate: dashFxRates.CNY,
             fxRates: dashFxRates,
             pricing:{...prices,mode:pricingMode},
+            ...(openCodeGoQuota ? { openCodeGoQuota } : {}),
             quotaSamples:(sshHost ? sshQuotaFor(sshHost) : quota).samples(resolvedActiveEmail),
             accountEmails,
             activeAccountEmail:resolvedActiveEmail,
@@ -1569,6 +1580,12 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
         else if (request.method === 'pricing.refresh') {
           reply = await pricing.refresh();
           triggerFxRefresh({ force: true });
+        }
+        else if (request.method === 'pricing.setOverride') {
+          reply = pricing.setOverride(request.model, request.input, request.output);
+        }
+        else if (request.method === 'pricing.resetOverride') {
+          reply = pricing.resetOverride(request.model);
         }
         else if (request.method === 'quota.observe') {
           const currentSettings = settings.get();

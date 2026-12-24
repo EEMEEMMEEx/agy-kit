@@ -3874,6 +3874,26 @@ export default {
     "Token distribution": "Répartition des jetons",
     "Cost distribution": "Répartition des coûts",
     "Device token distribution": "Répartition des jetons par appareil",
-    "Device cost distribution": "Répartition des coûts par appareil"
+    "Device cost distribution": "Répartition des coûts par appareil",
+    "User override": "Remplacement utilisateur",
+    "Gateway": "Passerelle",
+    "Gateway (base)": "Passerelle (base)",
+    "OpenCode Go (base)": "OpenCode Go (base)",
+    "Official": "Officiel",
+    "Official (base)": "Officiel (base)",
+    "Input and output prices must be non-negative numbers (USD/1M tokens)": "Les prix d'entrée et de sortie doivent être des nombres non négatifs (USD/1M jetons)",
+    "Edit price (USD/1M tokens)": "Modifier le prix (USD/1M jetons)",
+    "Local estimate": "Estimation locale",
+    "OpenCode Go plan": "Offre OpenCode Go",
+    "Refresh limits": "Actualiser les limites",
+    "Refreshing…": "Actualisation…",
+    "Estimated from local usage_ledger.json vs OpenCode Go monthly cap": "Estimé depuis le fichier local usage_ledger.json par rapport au plafond mensuel OpenCode Go",
+    "OpenCode Go monthly limits have not been fetched yet. Click \"Refresh limits\" to load them.": "Les limites mensuelles OpenCode Go n'ont pas encore été récupérées. Cliquez sur \"Actualiser les limites\" pour les charger.",
+    "Over cap": "Plafond dépassé",
+    "Unlimited": "Illimité",
+    "Monthly cap": "Plafond mensuel",
+    "No monthly dollar cap": "Aucun plafond mensuel en dollars",
+    "Source: ledger estimate": "Source : estimation du ledger",
+    "Cumulative local estimate from usage_ledger.json (Agy Kit traffic only; excludes external clients and does not auto-reset on billing date).": "Estimation locale cumulée depuis usage_ledger.json (trafic Agy Kit uniquement ; exclut les clients externes et ne se réinitialise pas automatiquement à la date de facturation)."
   }
 };

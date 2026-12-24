@@ -1922,6 +1922,157 @@ test('Pricing provides standard vs API promo basis switch, clean single-row rate
   }
 });
 
+test('Phase 1: Pricing table includes gemini-helium with N/A when unpriced and resolves custom- prefix models without middle dots', () => {
+  const sampleDash = {
+    pricing: {
+      mode: 'standard',
+      status: 'gateway',
+      knownModels: ['gemini-helium'],
+      unit: 'USD/1M tokens',
+      currency: 'USD',
+      rates: [
+        { model: 'gpt-6-3-astra', input: 5, output: 20, cache: null, source: 'http://127.0.0.1:51001/api/pricing', sourceType: 'gateway' }
+      ]
+    },
+    requests: [],
+    errors: []
+  };
+  const ui = createPanelHarness(
+    { activeId: 'acct-1', accounts: [{ id: 'acct-1', email: 'alice@example.com', groups: [] }] },
+    { enabled: true, language: 'en', pricingMode: 'standard' },
+    {
+      capabilities: {
+        models: [
+          { modelId: 'custom-gpt-6-3-astra', label: 'custom-gpt-6-3-astra' },
+          { modelId: 'custom-unpriced-model', label: 'custom-unpriced-model' }
+        ]
+      }
+    }
+  );
+  const tree = ui.renderPricing(sampleDash);
+  const text = ui.collectText(tree);
+  for (const forbidden of ['\u00b7', '\u2022', '\u2027', '\u30fb']) {
+    assert.equal(text.includes(forbidden), false);
+  }
+  const heliumRow = ui.findAll(tree, n => n.type === 'tr' && n.props?.['data-model'] === 'gemini-helium')[0];
+  assert.ok(heliumRow);
+  assert.equal(heliumRow.props['data-match-type'], 'missing');
+  assert.ok(ui.collectText(heliumRow).includes('N/A'));
+  assert.equal(ui.collectText(heliumRow).includes('$0'), false);
+
+  const customMatched = ui.findAll(tree, n => n.type === 'tr' && n.props?.['data-model'] === 'custom-gpt-6-3-astra')[0];
+  assert.ok(customMatched);
+  assert.equal(customMatched.props['data-match-type'], 'prefix-stripped');
+  assert.ok(ui.collectText(customMatched).includes('$5'));
+  assert.ok(ui.collectText(customMatched).includes('$20'));
+
+  const customMissing = ui.findAll(tree, n => n.type === 'tr' && n.props?.['data-model'] === 'custom-unpriced-model')[0];
+  assert.ok(customMissing);
+  assert.equal(customMissing.props['data-match-type'], 'missing');
+  assert.ok(ui.collectText(customMissing).includes('N/A'));
+});
+
+test('Phase 2: Pricing UI supports inline edit, validation, reset, priority order, and source labels without middle dots', async () => {
+  const calls = [];
+  const dash = {
+    pricing: {
+      mode: 'standard',
+      status: 'live',
+      knownModels: ['gemini-helium'],
+      unit: 'USD/1M tokens',
+      currency: 'USD',
+      gateway: { status: 'unavailable', error: 'HTTP 503' },
+      overrides: {
+        'custom-gpt-6-3-astra': { input: 9, output: 36 }
+      },
+      rates: [
+        { model: 'custom-gpt-6-3-astra', input: 9, output: 36, cache: null, sourceType: 'user' },
+        { model: 'custom-gpt-6-3-astra', input: 7, output: 28, cache: null, sourceType: 'gateway', source: 'http://127.0.0.1:51001/api/pricing' },
+        { model: 'gpt-6-3-astra', input: 5, output: 20, cache: null, sourceType: 'gateway', source: 'http://127.0.0.1:51001/api/pricing' },
+        { model: 'deepseek-v4-1-flash', input: 0.4, output: 1.2, cache: null, sourceType: 'gateway', source: 'http://127.0.0.1:51001/api/pricing' },
+        { model: 'gemini-4-neon', input: 3, output: 15, cache: 0.15, sourceType: 'official', source: 'https://aistudio.google.com/docs/pricing' }
+      ]
+    },
+    requests: [],
+    errors: []
+  };
+  const ui = createPanelHarness(
+    { activeId: 'acct-1', accounts: [{ id: 'acct-1', email: 'alice@example.com', groups: [] }] },
+    { enabled: true, language: 'en', pricingMode: 'standard' },
+    {
+      capabilities: {
+        models: [
+          { modelId: 'custom-gpt-6-3-astra', label: 'custom-gpt-6-3-astra' },
+          { modelId: 'custom-deepseek-v4-1-flash', label: 'custom-deepseek-v4-1-flash' }
+        ]
+      },
+      request: async (method, payload) => {
+        calls.push({ method, payload });
+        return { ok: true };
+      }
+    }
+  );
+
+  // Initial render: verify priority, source labels, gateway notice, and zero middle dots
+  let tree = ui.renderPricing(dash);
+  const fullText = ui.collectText(tree);
+  for (const forbidden of ['\u00b7', '\u2022', '\u2027', '\u30fb']) {
+    assert.equal(fullText.includes(forbidden), false);
+  }
+  assert.ok(ui.collectText(ui.find(tree, 'agy-price-gateway-status')).includes('HTTP 503'));
+  assert.equal(ui.collectText(ui.find(tree, 'agy-price-source-custom-gpt-6-3-astra')).trim(), 'User override');
+  assert.equal(ui.collectText(ui.find(tree, 'agy-price-source-gpt-6-3-astra')).trim(), 'Gateway');
+  assert.equal(ui.collectText(ui.find(tree, 'agy-price-source-custom-deepseek-v4-1-flash')).trim(), 'Gateway (base)');
+  assert.equal(ui.collectText(ui.find(tree, 'agy-price-source-gemini-4-neon')).trim(), 'Official');
+  assert.equal(ui.collectText(ui.find(tree, 'agy-price-source-gemini-helium')).trim(), 'N/A');
+
+  const customAstraRow = ui.findAll(tree, n => n.type === 'tr' && n.props?.['data-model'] === 'custom-gpt-6-3-astra')[0];
+  assert.ok(ui.collectText(customAstraRow).includes('$9'));
+  assert.ok(ui.collectText(customAstraRow).includes('$36'));
+
+  // Edit gemini-helium -> invalid negative value shows alert and does NOT call RPC
+  ui.find(tree, 'agy-price-edit-gemini-helium').props.onClick();
+  tree = ui.renderPricing(dash);
+  ui.find(tree, 'agy-price-input-gemini-helium').props.onChange({ target: { value: '-1' } });
+  ui.find(tree, 'agy-price-output-gemini-helium').props.onChange({ target: { value: '5' } });
+  tree = ui.renderPricing(dash);
+  await ui.find(tree, 'agy-price-save-gemini-helium').props.onClick();
+  tree = ui.renderPricing(dash);
+  assert.ok(ui.find(tree, 'agy-price-error'));
+  assert.equal(calls.length, 0);
+
+  // Enter valid non-negative prices -> calls pricing.setOverride
+  ui.find(tree, 'agy-price-input-gemini-helium').props.onChange({ target: { value: '1.5' } });
+  ui.find(tree, 'agy-price-output-gemini-helium').props.onChange({ target: { value: '7.5' } });
+  tree = ui.renderPricing(dash);
+  await ui.find(tree, 'agy-price-save-gemini-helium').props.onClick();
+  assert.equal(calls[0]?.method, 'pricing.setOverride');
+  assert.equal(calls[0]?.payload?.model, 'gemini-helium');
+  assert.equal(calls[0]?.payload?.input, 1.5);
+  assert.equal(calls[0]?.payload?.output, 7.5);
+
+  // Reset button exists on overridden model and calls pricing.resetOverride
+  tree = ui.renderPricing(dash);
+  await ui.find(tree, 'agy-price-reset-custom-gpt-6-3-astra').props.onClick();
+  assert.equal(calls[1]?.method, 'pricing.resetOverride');
+  assert.equal(calls[1]?.payload?.model, 'custom-gpt-6-3-astra');
+
+  // OpenCode Go source label + dot-to-hyphen matching render cleanly with no middle dots
+  const ocTree = ui.renderPricing({
+    ...dash,
+    pricing: {
+      ...dash.pricing,
+      rates: [
+        { model: 'deepseek-v4.1-flash', input: 0.15, output: 0.6, cache: 0.003, sourceType: 'opencode-go', source: 'https://opencode.ai/docs/go/', note: 'Base off-peak rate (peak x2)' }
+      ]
+    }
+  });
+  assert.equal(ui.collectText(ui.find(ocTree, 'agy-price-source-custom-deepseek-v4-1-flash')).trim(), 'OpenCode Go (base)');
+  for (const forbidden of ['\u00b7', '\u2022', '\u2027', '\u30fb']) {
+    assert.equal(ui.collectText(ocTree).includes(forbidden), false);
+  }
+});
+
 test('Overview and EventTable do not hide remote SSH or unattributed requests behind an empty activeAccountEmail filter (Issue #49)', () => {
   const now = Date.now();
   const remoteDash = {

@@ -14906,3 +14906,70 @@ test('Overview renders the Codex row only with both options and keeps the collap
   quota = null;
   assert.equal(panels.OverviewQuota(), null);
 });
+
+test('refreshAccount falls back to listAvailableModels and clientModelConfigs when retrieveUserQuotaSummary is absent', async t => {
+  const p = page(true);
+  p.context.location.pathname = '/powertools';
+  const options = { enabled: true, language: 'en', multiAccount: false, composerQuota: false, overviewQuota: false, autoSwitchAccount: false };
+  let env;
+  let mode = 'list';
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  const observed = [];
+  p.context.__agyInitialSettings = options;
+  p.context.__agyPanels = value => { env = value; return { dispose() {} }; };
+  p.context.__agyNativeAdapter.capabilities = () => ({ email: 'a@example.com', plan: 'Google AI Pro', planId: 'g1-pro-tier' });
+  p.context.__agyNativeAdapter.installPage = () => true;
+  p.context.__agyNativeAdapter.store = () => ({
+    getState: () => ({
+      userStatus: {
+        cascadeModelConfigData: {
+          clientModelConfigs: [
+            { modelId: 'gemini-4-neon-high', label: 'Gemini Neon (High)', quotaInfo: { remainingFraction: 0.6, resetTime: { seconds: '1797917906', nanos: 0 } } },
+            { modelId: 'claude-opus-5-5-high', label: 'Claude Opus 5.5 (High)', quotaInfo: { remainingFraction: 1, resetTime: { seconds: 1797932078n, nanos: 0 } } },
+            { modelId: 'custom-deepseek-v4-1-flash', label: 'DeepSeek', quotaInfo: { remainingFraction: 0 } }
+          ]
+        }
+      }
+    })
+  });
+  p.context.__agyNativeAdapter.service = () => ({
+    listAvailableModels: async () => {
+      if (mode === 'store') throw new Error('unavailable');
+      return {
+        models: [
+          { modelId: 'gemini-4-neon-high', displayName: 'Gemini Neon (High)', quotaInfo: { remainingFraction: 0.57, resetTime: { seconds: '1797917906', nanos: 0 } } },
+          { modelId: 'gemini-4-carbon-high', displayName: 'Gemini Carbon (High)', quotaInfo: { remainingFraction: 0.55, resetTime: { seconds: '1797917900', nanos: 0 } } },
+          { modelId: 'claude-opus-5-5-high', displayName: 'Claude Opus 5.5 (High)', quotaInfo: { remainingFraction: 1, resetTime: { seconds: 1797932078n, nanos: 0 } } },
+          { modelId: 'custom-hy4-flash', displayName: 'Hy4 flash', quotaInfo: { remainingFraction: 0 } }
+        ]
+      };
+    }
+  });
+  p.context.__agyPowertoolsHost = raw => {
+    const req = JSON.parse(raw);
+    if (req.method === 'quota.observe') observed.push(req);
+    queueMicrotask(() => p.context.__agyPowertoolsReceive(req.id, req.method.startsWith('settings.') ? options : {}));
+  };
+  vm.runInContext(source, p.context);
+  t.after(() => p.context.__agyPowertools.dispose());
+  await settle();
+
+  const groups = env.account()?.groups || [];
+  assert.equal(groups.length, 2);
+  assert.equal(groups[0].displayName, 'Gemini');
+  assert.equal(groups[0].buckets[0].bucketId, 'gemini-5h');
+  assert.equal(groups[0].buckets[0].remainingFraction, 0.55);
+  assert.equal(groups[0].buckets[0].resetTimeMs, 1797917900000);
+  assert.equal(groups[1].displayName, 'Claude / GPT');
+  assert.equal(groups[1].buckets[0].bucketId, 'claude-5h');
+  assert.equal(groups[1].buckets[0].remainingFraction, 1);
+  assert.equal(groups[1].buckets[0].resetTimeMs, 1797932078000);
+  assert.equal(observed.length, 1);
+
+  mode = 'store';
+  await env.refreshAccountQuotas();
+  await settle();
+  const storeGroups = env.account()?.groups || [];
+  assert.equal(storeGroups.length, 2);
+  assert.equal(storeGroups[0].buckets[0].remainingFraction, 0.6);
+});

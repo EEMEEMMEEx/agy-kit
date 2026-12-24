@@ -141,3 +141,77 @@ test('hydrateClosureScope extracts IIFE closure variables via V8 CDP and release
     session.disconnect();
   }
 });
+
+test('native-bindings disambiguates Antigravity 2.43.0 UP wrapper and matches localized sidebarItems', () => {
+  const Sy = () => null;
+  Sy.displayName = 'CompactTooltip';
+  const protoModule = { CascadeConfigSchema: { typeName: 'CascadeConfig' } };
+  const annModule = { ConversationAnnotationsSchema: { typeName: 'ConversationAnnotations' } };
+  const Kc = x => x;
+  const xW = ({label: a}) => ({ rightElement: a, extraContent: 1, descriptionId: 1, badgeTestId: 'settings-row-badge' });
+  const QJc = ({label: a}) => ({ rightElement: a, extraContent: 1, descriptionId: 1, placeholder: '' });
+  const s0d = args => ({
+    onlyShowFirstFewConvos: args?.onlyShowFirstFewConvos,
+    item: { type: 'show-more', id: `show-more-${args?.id}`, label: 'localized' },
+  });
+
+  const closureScope = Object.create(null);
+  Object.assign(closureScope, {
+    HC: () => ({ defaultOpen: 1, matchTriggerWidth: 1, disableMobileSheet: 1 }),
+    IC: () => ({ startDragTracking: 1, tag: 'popover-trigger-element', asChild: 1 }),
+    JC: function LQ({ arrowNavigable: l, matchTriggerWidth: k, collisionAvoidance: n }) { const y = { contentRef: {} }; y.contentRef.current = l || k || n; return y; },
+    KC: () => ({ asChild: 1, isMobile: 1, setIsOpen: 1 }),
+    GC: () => ({ tooltipPlace: 1, secondaryAction: 1, tag: 'main-row-trigger' }),
+    Uy: () => ({ paddingClassName: 1, computedAriaLabel: 1, asChild: 1 }),
+    XP: () => ({ onCheckedChange: 1, desc: 'aria-describedby', role:"switch" }),
+    QJc,
+    xW,
+    s0d,
+    TP: () => 'agy-card bg-transparent rounded-xl border border-border overflow-hidden divide-y divide-border',
+    VP: () => ({ headerRight: 1, defaultCollapsed: 1, forceExpanded: 1 }),
+    dq: ({name: a}) => ({ cls: 'google-symbols', kind: 'Icon', a }),
+    k0: ({trigger: a}) => ({ triggerVisible: a, onCollapseComplete: 1, defaultExpanded: 1 }),
+    Sy,
+    kT: () => ({ ownsHighlight: 1, onHighlightExit: 1, onSearchQueryChange: 1 }),
+    lT: () => ({ asChild: 1, openOnHover: 1, closeDelay: 1, attr: "data-no-drag" }),
+    mT: () => ({ collisionBoundary: 1, pad: 1, alignOffset: 1, keepMounted: 1 }),
+    nT: () => ({ highlighted: 1, selected: 1, action: 1, description: 1, managedHighlight: 1 }),
+    HU: s => s.sourceTrajectoryStepInfo?.stepIndex,
+    Kc,
+    segmentFn: () => ({ getStepRendererConfig: 1, hasBeenCollapsed: 1, leadingSteps: 1 }),
+    menuFn: function VId(a,{onRenameClick:b}) { return { b, onRestoreClick: 1, onCreateGroup: 1 }; },
+    M: protoModule,
+    YF: annModule,
+    Wb: x => { const o = Object.create(null); o.$typeName=x.members+'oneof'; return o; },
+    IJ: s => { const x = {}; x._dirtyElements=1; x._dirtyLeaves=1; x._parsed=!0; return JSON.parse(s); },
+    LN: s => JSON.stringify({ version:1, singleParagraph: s, type:"root" }),
+  });
+
+  const ctx = vm.createContext({
+    React: {},
+    createFileRoute: () => opts => opts,
+    __agyClosureScope: closureScope,
+  });
+  vm.runInContext(
+    `__agyClosureScope.resolveFn = function(checkpointConfig=void 0){ const x=Kc(M.CascadeConfigSchema, checkpointConfig); return { lookupCustomModelInfo: x, customModelInfoOverride: 1 }; };`,
+    ctx
+  );
+  // Ensure JSON-like type:"show-more" syntax matches minified Antigravity output
+  vm.runInContext(
+    `__agyClosureScope.s0d = function s0d(args){ return { onlyShowFirstFewConvos: args?.onlyShowFirstFewConvos, item: { type:"show-more", id:\`show-more-\${args?.id}\`, label: q0d() } }; };`,
+    ctx
+  );
+  vm.runInContext(bindingsSource, ctx);
+
+  const resolved = ctx.__agyResolveNativeBindings(['HC', 'M', 'resolveFn']);
+  assert.equal(resolved.names.UP, 'xW');
+  assert.equal(resolved.bindings.UP, xW);
+  assert.equal(resolved.names.sidebarItems, 's0d');
+
+  // If multiple UP candidates exist without settings-row-badge, fail loudly listing candidates
+  closureScope.xW = ({label: a}) => ({ rightElement: a, extraContent: 1, descriptionId: 1 });
+  assert.throws(
+    () => ctx.__agyResolveNativeBindings(['HC', 'M', 'resolveFn']),
+    /Antigravity compatibility: UP \(QJc,xW\)/
+  );
+});

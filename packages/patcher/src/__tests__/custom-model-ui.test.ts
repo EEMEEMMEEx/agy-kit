@@ -1236,6 +1236,34 @@ describe('custom model settings in the preserved vendor preload', () => {
     expect(f.document.querySelector('#agy-custom-models-section')).toBeNull();
   });
 
+  it('mounts on the split Antigravity 2.43.0 Models heading without matching Usage or plain text', async () => {
+    const f = await fixture(
+      '<div role="dialog" aria-label="Settings"><nav><button data-testid="settings-nav-item-Models">Models</button></nav>' +
+        '<div class="w-full h-full overflow-y-auto"><div id="models-content" class="p-6 flex flex-col gap-4">' +
+        '<div><h2>Models</h2></div><div><h3>Orchestrator Settings</h3></div><div><h3>API Keys</h3></div>' +
+        '</div></div></div>',
+      [model],
+      'http://127.0.0.1:54321/c/conversation',
+    );
+    expect(f.document.querySelector('#models-content > #agy-custom-models-section')).toBeTruthy();
+
+    // Switching to Usage tab (no exact Models heading) removes the panel cleanly
+    f.document.body.innerHTML =
+      '<div role="dialog" aria-label="Settings"><div class="overflow-y-auto">' +
+      '<div id="usage-content"><h2>Usage</h2><h3>Gemini Models</h3><h3>Claude and GPT models</h3><span>Models</span></div>' +
+      '</div></div>';
+    await vi.waitFor(() => expect(f.document.querySelector('#agy-custom-models-section')).toBeNull());
+  });
+
+  it('does not treat a standalone Models heading in conversation view as Settings', async () => {
+    const f = await fixture(
+      '<main data-testid="conversation-view"><h2>Models</h2></main>',
+      [model],
+      'http://127.0.0.1:54321/c/conversation',
+    );
+    expect(f.document.querySelector('#agy-custom-models-section')).toBeNull();
+  });
+
   it('removes and restores the panel when the Settings dialog is hidden and shown', async () => {
     const f = await fixture(
       '<div role="dialog" aria-label="Settings"><section><h2>Models &amp; Usage</h2></section></div>',

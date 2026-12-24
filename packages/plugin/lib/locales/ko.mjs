@@ -2571,7 +2571,27 @@ export default {
     "Token distribution": "토큰 분포",
     "Cost distribution": "비용 분포",
     "Device token distribution": "기기별 토큰 분포",
-    "Device cost distribution": "기기별 비용 분포"
+    "Device cost distribution": "기기별 비용 분포",
+    "User override": "사용자 재정의",
+    "Gateway": "게이트웨이",
+    "Gateway (base)": "게이트웨이 (기본)",
+    "OpenCode Go (base)": "OpenCode Go (기본)",
+    "Official": "공식",
+    "Official (base)": "공식 (기본)",
+    "Input and output prices must be non-negative numbers (USD/1M tokens)": "입력 및 출력 가격은 0 이상의 숫자여야 합니다 (USD/1M 토큰)",
+    "Edit price (USD/1M tokens)": "가격 편집 (USD/1M 토큰)",
+    "Local estimate": "로컬 추정",
+    "OpenCode Go plan": "OpenCode Go 요금제",
+    "Refresh limits": "한도 새로고침",
+    "Refreshing…": "새로고침 중…",
+    "Estimated from local usage_ledger.json vs OpenCode Go monthly cap": "로컬 usage_ledger.json과 OpenCode Go 월간 한도 기준 추정",
+    "OpenCode Go monthly limits have not been fetched yet. Click \"Refresh limits\" to load them.": "OpenCode Go 월간 한도를 아직 가져오지 못했습니다. \"한도 새로고침\"을 클릭해 불러오세요.",
+    "Over cap": "한도 초과",
+    "Unlimited": "무제한",
+    "Monthly cap": "월간 한도",
+    "No monthly dollar cap": "월간 금액 한도 없음",
+    "Source: ledger estimate": "출처: ledger 추정",
+    "Cumulative local estimate from usage_ledger.json (Agy Kit traffic only; excludes external clients and does not auto-reset on billing date).": "usage_ledger.json 기반 로컬 누적 추정치입니다(Agy Kit 트래픽만 포함, 외부 클라이언트 제외, 결제일에 자동 초기화되지 않음)."
   },
   "patterns": [
     [

@@ -111,6 +111,73 @@ function clearRequestState(key: string): void {
 function envelope(value: unknown, cloud: boolean): unknown {
   return cloud ? { response: value, traceId: '', metadata: {} } : value;
 }
+interface GeminiUsageMetadata {
+  promptTokenCount?: number;
+  cachedContentTokenCount?: number;
+  candidatesTokenCount?: number;
+  thoughtsTokenCount?: number;
+  totalTokenCount?: number;
+}
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+}
+function tokenCount(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? Math.trunc(value) : undefined;
+}
+function mergeStreamUsage(
+  current: GeminiUsageMetadata | null,
+  chunk: UpstreamPayload,
+  format: 'openai' | 'anthropic' | 'google',
+): GeminiUsageMetadata | null {
+  const data = chunk.response && typeof chunk.response === 'object' ? chunk.response : chunk;
+  const next: GeminiUsageMetadata = current ? { ...current } : {};
+  let changed = false;
+  const assign = (key: keyof GeminiUsageMetadata, value: number | undefined) => {
+    if (value !== undefined && next[key] !== value) {
+      next[key] = value;
+      changed = true;
+    }
+  };
+  if (format === 'openai') {
+    const usage = asRecord(data.usage);
+    const prompt = tokenCount(usage.prompt_tokens);
+    const cached = tokenCount(asRecord(usage.prompt_tokens_details).cached_tokens);
+    const completion = tokenCount(usage.completion_tokens);
+    const thoughts = tokenCount(asRecord(usage.completion_tokens_details).reasoning_tokens);
+    const total = tokenCount(usage.total_tokens);
+    assign('promptTokenCount', prompt);
+    assign('cachedContentTokenCount', cached);
+    assign('candidatesTokenCount', completion);
+    assign('thoughtsTokenCount', thoughts);
+    if (total !== undefined) assign('totalTokenCount', total);
+    else if (next.promptTokenCount !== undefined || next.candidatesTokenCount !== undefined) {
+      assign('totalTokenCount', (next.promptTokenCount ?? 0) + (next.candidatesTokenCount ?? 0));
+    }
+  } else if (format === 'anthropic') {
+    const msg = asRecord(data.message);
+    const usage = asRecord(data.usage || msg.usage);
+    const uncached = tokenCount(usage.input_tokens);
+    const cacheRead = tokenCount(usage.cache_read_input_tokens);
+    const cacheCreate = tokenCount(usage.cache_creation_input_tokens);
+    const output = tokenCount(usage.output_tokens);
+    if (uncached !== undefined) {
+      assign('promptTokenCount', uncached + (cacheRead ?? 0) + (cacheCreate ?? 0));
+    }
+    assign('cachedContentTokenCount', cacheRead);
+    assign('candidatesTokenCount', output);
+    if (next.promptTokenCount !== undefined || next.candidatesTokenCount !== undefined) {
+      assign('totalTokenCount', (next.promptTokenCount ?? 0) + (next.candidatesTokenCount ?? 0));
+    }
+  } else {
+    const usage = asRecord(data.usageMetadata);
+    assign('promptTokenCount', tokenCount(usage.promptTokenCount));
+    assign('cachedContentTokenCount', tokenCount(usage.cachedContentTokenCount));
+    assign('candidatesTokenCount', tokenCount(usage.candidatesTokenCount));
+    assign('thoughtsTokenCount', tokenCount(usage.thoughtsTokenCount));
+    assign('totalTokenCount', tokenCount(usage.totalTokenCount));
+  }
+  return changed ? next : current;
+}
 function validateToolArguments(value: unknown): void {
   let parsed: unknown = value;
   try {
@@ -257,6 +324,26 @@ function badRequestErrorHint(body: string): string {
 const SAFE_HINT_SUFFIX_RE =
   / (?:Tool schema rejected; check (?:non-negative integer constraints \([a-zA-Z, ]+\)|the declared parameter types and constraints)\.|Provider rejected parameter \([a-z_, ]+\)\.|Provider reported (?:model or deployment unavailable\/unauthorized|context length exceeded|insufficient quota or balance|authentication or key format error)\.)$/;
 
+/** Classify provider budget-exhausted HTTP 429 responses (e.g., 429001/429003 BudgetExceeded). */
+function isBudgetExceededError(body: string): boolean {
+  let text = body;
+  if (text.startsWith('{') || text.startsWith('[')) {
+    try {
+      const data = JSON.parse(text) as {
+        code?: unknown;
+        message?: unknown;
+        error?: { code?: unknown; type?: unknown; message?: unknown };
+      };
+      text = [data?.code, data?.message, data?.error?.code, data?.error?.type, data?.error?.message]
+        .filter((value) => typeof value === 'string' || typeof value === 'number')
+        .join(' ');
+    } catch {
+      return false;
+    }
+  }
+  return /\b(?:429001|429003|BudgetExceeded|insufficient_quota)\b|budget has been exceeded/i.test(text);
+}
+
 /** Re-validate a proxy error message against static hint patterns before surfacing it in probe UI. */
 export function extractSafeErrorHint(message: string): string {
   const match = SAFE_HINT_SUFFIX_RE.exec(message);
@@ -366,6 +453,7 @@ export async function runCustomModelRequest(
   res.once('close', onClose);
   let completed = false;
   let upstreamOutput = false;
+  let budgetExceeded = false;
   const deadline = Date.now() + (primary.retryBudgetMs ?? Math.max(primary.timeout ?? 120_000, 120_000));
   let failure = new UpstreamError('No configured model is currently available.', 503);
   let effectiveModel = primary;
@@ -379,7 +467,7 @@ export async function runCustomModelRequest(
     correlationId: routing.correlationId,
   });
 
-  const writeCandidate = (candidate: unknown) => {
+  const writeCandidate = (candidate: unknown, usageMetadata?: GeminiUsageMetadata) => {
     if (signal.aborted || res.destroyed) throw new Error('Cancelled');
     prepared.context.modelName = effectiveModel.name;
     const routed = subagentRouting.rewriteCandidate(candidate, prepared.context, resolveSubagent);
@@ -389,7 +477,9 @@ export async function runCustomModelRequest(
         'Cache-Control': 'no-cache',
         'X-Accel-Buffering': 'no',
       });
-    res.write(`data: ${JSON.stringify(envelope({ candidates: [routed] }, cloudEnvelope))}\n\n`);
+    const body: Record<string, unknown> = { candidates: [routed] };
+    if (usageMetadata) body.usageMetadata = usageMetadata;
+    res.write(`data: ${JSON.stringify(envelope(body, cloudEnvelope))}\n\n`);
   };
 
   try {
@@ -573,7 +663,8 @@ export async function runCustomModelRequest(
             const errorBody =
               status === 400 ||
               status === 422 ||
-              (cloudCode && [403, 429].includes(status)) ||
+              status === 429 ||
+              (cloudCode && status === 403) ||
               (opencode && [401, 403].includes(status))
                 ? await boundedErrorBody(upstream)
                 : '';
@@ -582,7 +673,14 @@ export async function runCustomModelRequest(
                 ? classifyGoogleRateLimit(errorBody, upstream.headers['retry-after'])
                 : undefined;
             const retryAfter = decision?.retryAfterMs ?? parseRetryAfter(upstream.headers['retry-after']);
-            const hint = status === 400 || status === 422 ? badRequestErrorHint(errorBody) : '';
+            const isBudgetExhausted = !cloudCode && status === 429 && isBudgetExceededError(errorBody);
+            if (isBudgetExhausted) budgetExceeded = true;
+            const hint =
+              status === 400 || status === 422
+                ? badRequestErrorHint(errorBody)
+                : isBudgetExhausted
+                  ? ' Provider budget exceeded.'
+                  : '';
             upstream.destroy();
             throw new UpstreamError(
               `${
@@ -595,7 +693,7 @@ export async function runCustomModelRequest(
                     : `Upstream returned HTTP ${status}.`
               }${hint}`,
               status,
-              !!decision || status === 408 || status === 429 || status >= 500,
+              !isBudgetExhausted && (!!decision || status === 408 || status === 429 || status >= 500),
               retryAfter,
               status !== 400 && status !== 422,
               decision,
@@ -609,6 +707,8 @@ export async function runCustomModelRequest(
             let emitted = false;
             let finalReason = false;
             let terminal = false;
+            let streamUsage: GeminiUsageMetadata | null = null;
+            let sentUsage: GeminiUsageMetadata | null = null;
             const event = () => {
               const data = dataLines.join('\n');
               dataLines = [];
@@ -630,6 +730,7 @@ export async function runCustomModelRequest(
               if (chunk.error || chunk.type === 'error') throw new UpstreamError('Upstream reported a stream error.');
               if (cloudCode && chunk.response) chunk = chunk.response;
               diagnostic.observe(chunk, format);
+              streamUsage = mergeStreamUsage(streamUsage, chunk, format);
               const delta = chunk.choices?.[0]?.delta;
               if (
                 delta?.content ||
@@ -682,7 +783,14 @@ export async function runCustomModelRequest(
                 if (mapped.content?.parts?.length) emitted = true;
                 if (mapped.finishReason && mapped.finishReason !== 'OTHER') finalReason = true;
                 // A role-only or empty completion must not commit headers and prevent fallback.
-                if (emitted) writeCandidate(mapped);
+                if (emitted) {
+                  const attachUsage =
+                    mapped.finishReason && mapped.finishReason !== 'OTHER' && streamUsage && streamUsage !== sentUsage
+                      ? streamUsage
+                      : undefined;
+                  if (attachUsage) sentUsage = attachUsage;
+                  writeCandidate(mapped, attachUsage);
+                }
               }
             };
             const drain = () => {
@@ -708,7 +816,14 @@ export async function runCustomModelRequest(
             event();
             if (!emitted) throw new UpstreamError('Upstream returned an empty stream.');
             if (!terminal) throw new UpstreamError('Upstream stream ended before completion.', 502, false);
-            if (!finalReason) writeCandidate({ content: { parts: [], role: 'model' }, finishReason: 'STOP', index: 0 });
+            if (!finalReason) {
+              const attachUsage = streamUsage && streamUsage !== sentUsage ? streamUsage : undefined;
+              if (attachUsage) sentUsage = attachUsage;
+              writeCandidate({ content: { parts: [], role: 'model' }, finishReason: 'STOP', index: 0 }, attachUsage);
+            } else if (streamUsage && streamUsage !== sentUsage) {
+              sentUsage = streamUsage;
+              writeCandidate({ content: { parts: [], role: 'model' }, index: 0 }, streamUsage);
+            }
           } else {
             let size = 0;
             const chunks: Buffer[] = [];
@@ -773,7 +888,10 @@ export async function runCustomModelRequest(
               );
             }
             if (isStream) {
-              for (const candidate of mapped.candidates) writeCandidate(candidate);
+              const respUsage = (mapped as { usageMetadata?: GeminiUsageMetadata }).usageMetadata;
+              mapped.candidates.forEach((candidate, idx) =>
+                writeCandidate(candidate, idx === mapped.candidates.length - 1 ? respUsage : undefined),
+              );
             } else {
               prepared.context.modelName = effectiveModel.name;
               const routed = subagentRouting.rewriteResponse(mapped, prepared.context, resolveSubagent);
@@ -868,6 +986,7 @@ export async function runCustomModelRequest(
       status: signal.aborted ? undefined : completed ? 200 : failure.status,
       model: effectiveModel.name,
       provider: effectiveModel.provider,
+      ...(budgetExceeded ? { budgetExceeded: true } : {}),
     });
     if (!completed) {
       if (signal.aborted) counts.cancelled += 1;

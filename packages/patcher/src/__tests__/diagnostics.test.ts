@@ -1,7 +1,25 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { beginDiagnosticRequest, clearDiagnostics, getDiagnostics } from '../diagnostics';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  beginDiagnosticRequest,
+  clearDiagnostics,
+  configureUsageLedger,
+  estimateRequestCostUsd,
+  getDiagnostics,
+  resetUsageLedger,
+} from '../diagnostics';
 
-beforeEach(clearDiagnostics);
+beforeEach(() => {
+  configureUsageLedger(null);
+  resetUsageLedger();
+  clearDiagnostics();
+});
+afterEach(() => {
+  configureUsageLedger(null);
+  resetUsageLedger();
+});
 describe('bounded proxy diagnostics', () => {
   it('retains usage from only the final attempted provider and forgets missing fields from failed attempts', () => {
     const request = beginDiagnosticRequest({ model: 'models/primary', provider: 'anthropic', stream: true });
@@ -168,5 +186,84 @@ describe('bounded proxy diagnostics', () => {
     clearDiagnostics();
     expect(getDiagnostics().failover.counters.quota429).toBe(0);
     expect(getDiagnostics().failover.events).toEqual([]);
+  });
+
+  it('persists tiered USD spend and budget-exceeded counts across clearDiagnostics and reloads', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'usage-ledger-'));
+    const ledgerFile = path.join(dir, 'usage_ledger.json');
+    try {
+      const rate = {
+        inputPerM: 7.04,
+        cachedInputPerM: 0.352,
+        outputPerM: 35.2,
+        longContextThreshold: 272_000,
+        longInputPerM: 14.08,
+        longCachedInputPerM: 0.704,
+        longOutputPerM: 52.8,
+      };
+      // Standard tier: 100k input (40k cached, 60k uncached), 10k output
+      expect(estimateRequestCostUsd({ inputTokens: 100_000, cachedTokens: 40_000, outputTokens: 10_000 }, rate)).toBeCloseTo(
+        (60_000 * 7.04 + 40_000 * 0.352 + 10_000 * 35.2) / 1_000_000,
+        8,
+      );
+      // Long-context tier: 300k input (50k cached, 250k uncached), 2k output
+      expect(estimateRequestCostUsd({ inputTokens: 300_000, cachedTokens: 50_000, outputTokens: 2_000 }, rate)).toBeCloseTo(
+        (250_000 * 14.08 + 50_000 * 0.704 + 2_000 * 52.8) / 1_000_000,
+        8,
+      );
+
+      fs.writeFileSync(
+        ledgerFile,
+        JSON.stringify({
+          version: 1,
+          models: {
+            'gpt-6.3-astra': {
+              requests: 0,
+              measuredRequests: 0,
+              inputTokens: 0,
+              outputTokens: 0,
+              cachedTokens: 0,
+              estimatedCostUsd: 0,
+              budgetExceededCount: 0,
+              rate,
+              budgetUsd: 200,
+              expiresAt: '2027-02-28',
+            },
+          },
+        }),
+      );
+      configureUsageLedger(ledgerFile);
+      const req = beginDiagnosticRequest({ model: 'models/custom/gpt-6.3-astra', provider: 'custom', stream: true });
+      req.observe(
+        { usage: { prompt_tokens: 100_000, completion_tokens: 10_000, prompt_tokens_details: { cached_tokens: 40_000 } } },
+        'openai',
+      );
+      req.finish({ outcome: 'succeeded', status: 200 });
+
+      const exhausted = beginDiagnosticRequest({ model: 'models/custom/gpt-6.3-astra', provider: 'custom', stream: false });
+      exhausted.finish({ outcome: 'failed', status: 429, budgetExceeded: true });
+
+      clearDiagnostics();
+      configureUsageLedger(ledgerFile);
+      const ledger = getDiagnostics().usageLedger;
+      expect(ledger.totalBudgetUsd).toBe(200);
+      expect(ledger.budgetExceededCount).toBe(1);
+      expect(ledger.models['gpt-6.3-astra']).toMatchObject({
+        requests: 2,
+        measuredRequests: 1,
+        inputTokens: 100_000,
+        outputTokens: 10_000,
+        cachedTokens: 40_000,
+        budgetExceededCount: 1,
+        expiresAt: '2027-02-28',
+      });
+      expect(ledger.totalEstimatedCostUsd).toBeCloseTo(
+        (60_000 * 7.04 + 40_000 * 0.352 + 10_000 * 35.2) / 1_000_000,
+        8,
+      );
+      expect(ledger.remainingBudgetUsd).toBeCloseTo(200 - ledger.totalEstimatedCostUsd, 8);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

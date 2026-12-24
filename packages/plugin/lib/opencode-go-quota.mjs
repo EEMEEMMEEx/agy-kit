@@ -1,0 +1,272 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { comparableKey, estimateCost, OPENCODE_GO_DOCS, OPENCODE_GO_PLANS, OPENCODE_GO_SOURCE, resolveModelRate } from './pricing.mjs';
+
+export { OPENCODE_GO_PLANS };
+
+const OPENCODE_GO_PATH_RE = /^\/(?:inference|zen)\/go(?:\/|$)/;
+const isPlainObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+const finiteNonNegative = value => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0);
+const optionalNonNegative = value => (typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null);
+
+function readJsonFile(filePath) {
+  try {
+    if (!filePath || !existsSync(filePath)) return null;
+    const raw = readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
+    const parsed = JSON.parse(raw);
+    return isPlainObject(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function isOpenCodeGoApiUrl(rawUrl) {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) return false;
+  try {
+    const url = new URL(rawUrl.trim());
+    return url.origin === 'https://opencode.ai' && OPENCODE_GO_PATH_RE.test(url.pathname);
+  } catch {
+    return false;
+  }
+}
+
+function normalizeConfiguredId(raw) {
+  return String(raw || '')
+    .trim()
+    .replace(/^models\/[^/]+\//i, '')
+    .replace(/^models\//i, '')
+    .trim();
+}
+
+/** Read only non-secret OpenCode Go model metadata from custom_models.json. */
+export function readOpenCodeGoConfiguredModels(appDataDir) {
+  const parsed = readJsonFile(appDataDir ? join(appDataDir, 'custom_models.json') : '');
+  const list = Array.isArray(parsed?.models) ? parsed.models : [];
+  const seen = new Set();
+  const result = [];
+  for (const item of list) {
+    if (!isPlainObject(item)) continue;
+    const provider = String(item.provider || '').trim().toLowerCase();
+    if (provider !== 'opencode-go' && !isOpenCodeGoApiUrl(item.apiUrl)) continue;
+    const externalId = normalizeConfiguredId(item.externalModelName || item.name);
+    if (!externalId) continue;
+    const key = comparableKey(externalId);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    result.push({
+      id: externalId,
+      key,
+      displayName: typeof item.displayName === 'string' && item.displayName.trim() ? item.displayName.trim() : externalId
+    });
+  }
+  return result;
+}
+
+function emptyLedgerEntry() {
+  return {
+    requests: 0,
+    measuredRequests: 0,
+    inputTokens: 0,
+    outputTokens: 0,
+    cachedTokens: 0,
+    estimatedCostUsd: 0,
+    budgetExceededCount: 0,
+    lastBudgetExceededAt: null
+  };
+}
+
+function mergeLedgerEntry(target, raw) {
+  if (!isPlainObject(raw)) return;
+  target.requests += finiteNonNegative(raw.requests);
+  target.measuredRequests += finiteNonNegative(raw.measuredRequests);
+  target.inputTokens += finiteNonNegative(raw.inputTokens);
+  target.outputTokens += finiteNonNegative(raw.outputTokens);
+  target.cachedTokens += finiteNonNegative(raw.cachedTokens);
+  target.estimatedCostUsd += finiteNonNegative(raw.estimatedCostUsd);
+  target.budgetExceededCount += finiteNonNegative(raw.budgetExceededCount);
+  const lastExceeded = optionalNonNegative(raw.lastBudgetExceededAt);
+  if (lastExceeded !== null && (target.lastBudgetExceededAt === null || lastExceeded > target.lastBudgetExceededAt)) {
+    target.lastBudgetExceededAt = lastExceeded;
+  }
+}
+
+export function readUsageLedger(appDataDir) {
+  const filePath = appDataDir ? join(appDataDir, 'usage_ledger.json') : '';
+  const parsed = readJsonFile(filePath);
+  if (!parsed) return { present: false, byKey: new Map() };
+  const rawModels = isPlainObject(parsed.models) ? parsed.models : {};
+  const byKey = new Map();
+  for (const [rawKey, entry] of Object.entries(rawModels)) {
+    const key = comparableKey(normalizeConfiguredId(rawKey));
+    if (!key) continue;
+    const acc = byKey.get(key) || emptyLedgerEntry();
+    mergeLedgerEntry(acc, entry);
+    byKey.set(key, acc);
+  }
+  return { present: true, byKey };
+}
+
+function normalizeMonthlyUsage(raw) {
+  if (!isPlainObject(raw)) return { go: null, 'go-plus': null, 'go-teams': null };
+  return {
+    go: optionalNonNegative(raw.go),
+    'go-plus': optionalNonNegative(raw['go-plus']),
+    'go-teams': optionalNonNegative(raw['go-teams'])
+  };
+}
+
+/**
+ * Compare local cumulative usage_ledger.json totals against OpenCode Go monthly model caps.
+ * Never reads or returns API keys, headers, or URL credentials.
+ */
+export function buildOpenCodeGoQuotaSnapshot({
+  appDataDir = '',
+  rates = [],
+  opencodeLimits = [],
+  plan = 'go',
+  pricingMode = 'standard',
+  checkedAt = null
+} = {}) {
+  const selectedPlan = OPENCODE_GO_PLANS.includes(plan) ? plan : 'go';
+  const configured = readOpenCodeGoConfiguredModels(appDataDir);
+  if (!configured.length) {
+    return {
+      available: false,
+      source: OPENCODE_GO_SOURCE,
+      docsUrl: OPENCODE_GO_DOCS,
+      plan: selectedPlan,
+      checkedAt: checkedAt || null,
+      hasLimits: Array.isArray(opencodeLimits) && opencodeLimits.length > 0,
+      ledgerPresent: false,
+      models: [],
+      totals: {
+        configuredCount: 0,
+        measuredModels: 0,
+        requests: 0,
+        inputTokens: 0,
+        outputTokens: 0,
+        cachedTokens: 0,
+        estimatedCostUsd: 0,
+        cappedLimitUsd: 0,
+        budgetExceededCount: 0
+      }
+    };
+  }
+
+  const ledger = readUsageLedger(appDataDir);
+  const limitByKey = new Map();
+  for (const item of Array.isArray(opencodeLimits) ? opencodeLimits : []) {
+    if (!isPlainObject(item)) continue;
+    const key = comparableKey(item.model || item.canonicalModel);
+    if (!key || limitByKey.has(key)) continue;
+    limitByKey.set(key, {
+      monthlyUsage: normalizeMonthlyUsage(item.monthlyUsage),
+      unlimited: Boolean(item.unlimited),
+      verifiedAt: typeof item.verifiedAt === 'string' ? item.verifiedAt : null
+    });
+  }
+
+  const mode = pricingMode === 'promo' ? 'promo' : 'standard';
+  const models = [];
+  const totals = {
+    configuredCount: configured.length,
+    measuredModels: 0,
+    requests: 0,
+    inputTokens: 0,
+    outputTokens: 0,
+    cachedTokens: 0,
+    estimatedCostUsd: 0,
+    cappedLimitUsd: 0,
+    budgetExceededCount: 0
+  };
+
+  for (const model of configured) {
+    const entry = ledger.byKey.get(model.key) || emptyLedgerEntry();
+    const limitEntry = limitByKey.get(model.key) || null;
+    const monthlyUsage = limitEntry ? limitEntry.monthlyUsage : { go: null, 'go-plus': null, 'go-teams': null };
+    const limitUsd = monthlyUsage[selectedPlan];
+    const hasTokens = entry.inputTokens > 0 || entry.outputTokens > 0 || entry.cachedTokens > 0;
+    const cachedTokens = Math.min(entry.inputTokens, entry.cachedTokens);
+    const uncachedInputTokens = Math.max(0, entry.inputTokens - cachedTokens);
+    const resolved = resolveModelRate(model.id, rates, { pricingMode: mode });
+
+    let estimatedCostUsd = 0;
+    let costSource = null;
+    if (hasTokens) {
+      // usage_ledger.inputTokens includes cachedTokens; pricing.estimateCost expects uncached input + cacheReadTokens.
+      const computed = estimateCost(
+        {
+          model: model.id,
+          inputTokens: uncachedInputTokens,
+          cacheReadTokens: cachedTokens,
+          outputTokens: entry.outputTokens
+        },
+        rates,
+        { pricingMode: mode }
+      );
+      if (computed !== null && Number.isFinite(computed)) {
+        estimatedCostUsd = computed;
+        costSource = resolved?.sourceType || 'official';
+      } else if (entry.estimatedCostUsd > 0) {
+        estimatedCostUsd = entry.estimatedCostUsd;
+        costSource = 'ledger';
+      } else {
+        estimatedCostUsd = null;
+      }
+    } else if (entry.requests > 0 && entry.measuredRequests === 0) {
+      estimatedCostUsd = null;
+    }
+
+    const usedFraction = limitUsd !== null && limitUsd > 0 && estimatedCostUsd !== null
+      ? estimatedCostUsd / limitUsd
+      : null;
+    const remainingFraction = usedFraction !== null ? Math.max(0, Math.min(1, 1 - usedFraction)) : null;
+    const remainingUsd = limitUsd !== null && estimatedCostUsd !== null ? Math.max(0, limitUsd - estimatedCostUsd) : null;
+    const overLimit = limitUsd !== null && estimatedCostUsd !== null && estimatedCostUsd > limitUsd;
+    const unlimited = Boolean(limitEntry && (limitEntry.unlimited || limitUsd === null));
+
+    totals.requests += entry.requests;
+    totals.inputTokens += entry.inputTokens;
+    totals.outputTokens += entry.outputTokens;
+    totals.cachedTokens += cachedTokens;
+    totals.budgetExceededCount += entry.budgetExceededCount;
+    if (entry.measuredRequests > 0) totals.measuredModels += 1;
+    if (estimatedCostUsd !== null) totals.estimatedCostUsd += estimatedCostUsd;
+    if (limitUsd !== null) totals.cappedLimitUsd += limitUsd;
+
+    models.push({
+      id: model.id,
+      displayName: model.displayName,
+      requests: entry.requests,
+      measuredRequests: entry.measuredRequests,
+      inputTokens: entry.inputTokens,
+      uncachedInputTokens,
+      outputTokens: entry.outputTokens,
+      cachedTokens,
+      estimatedCostUsd,
+      costSource,
+      monthlyUsage,
+      limitUsd,
+      remainingUsd,
+      usedFraction,
+      remainingFraction,
+      overLimit,
+      unlimited,
+      limitMissing: !limitEntry,
+      budgetExceededCount: entry.budgetExceededCount,
+      note: resolved?.active?.note || null
+    });
+  }
+
+  return {
+    available: true,
+    source: OPENCODE_GO_SOURCE,
+    docsUrl: OPENCODE_GO_DOCS,
+    plan: selectedPlan,
+    checkedAt: checkedAt || null,
+    hasLimits: limitByKey.size > 0,
+    ledgerPresent: ledger.present,
+    models,
+    totals
+  };
+}

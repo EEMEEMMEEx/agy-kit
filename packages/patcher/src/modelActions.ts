@@ -1,6 +1,6 @@
 /** Transport-independent addon actions shared by Electron IPC and the local IDE manager. */
 import type { createModelManager } from './modelManagement';
-import { getDiagnostics, clearDiagnostics, getRecentModelNames } from './diagnostics';
+import { getDiagnostics, clearDiagnostics, getRecentModelNames, configureUsageLedger } from './diagnostics';
 import * as path from 'node:path';
 import { allocateModelIdentities } from './modelIdentity';
 import { nativeCatalogCapabilities, nativeModelExperiments, type CustomModelConfig } from './proxy/modelUtils';
@@ -9,6 +9,7 @@ import { getContextInformation } from './chatContext';
 export function createModelActions(
   manager: ReturnType<typeof createModelManager>,
 ): Record<string, (...args: unknown[]) => unknown> {
+  configureUsageLedger(path.join(path.dirname(manager.store.filename), 'usage_ledger.json'));
   return {
     'storage:get-custom-models': () => {
       const models = manager.store.list();

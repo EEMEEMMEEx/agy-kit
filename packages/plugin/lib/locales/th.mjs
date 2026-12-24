@@ -3768,6 +3768,26 @@ export default {
     "Token distribution": "การกระจายโทเค็น",
     "Cost distribution": "การกระจายค่าใช้จ่าย",
     "Device token distribution": "การกระจายโทเค็นตามอุปกรณ์",
-    "Device cost distribution": "การกระจายค่าใช้จ่ายตามอุปกรณ์"
+    "Device cost distribution": "การกระจายค่าใช้จ่ายตามอุปกรณ์",
+    "User override": "กำหนดเองโดยผู้ใช้",
+    "Gateway": "เกตเวย์",
+    "Gateway (base)": "เกตเวย์ (พื้นฐาน)",
+    "OpenCode Go (base)": "OpenCode Go (พื้นฐาน)",
+    "Official": "ทางการ",
+    "Official (base)": "ทางการ (พื้นฐาน)",
+    "Input and output prices must be non-negative numbers (USD/1M tokens)": "ราคาอินพุตและเอาต์พุตต้องเป็นตัวเลขที่ไม่ติดลบ (USD/1M โทเคน)",
+    "Edit price (USD/1M tokens)": "แก้ไขราคา (USD/1M โทเคน)",
+    "Local estimate": "ประมาณการในเครื่อง",
+    "OpenCode Go plan": "แพ็กเกจ OpenCode Go",
+    "Refresh limits": "รีเฟรชเพดาน",
+    "Refreshing…": "กำลังรีเฟรช…",
+    "Estimated from local usage_ledger.json vs OpenCode Go monthly cap": "ประมาณการจาก usage_ledger.json ในเครื่องเทียบกับเพดานรายเดือนของ OpenCode Go",
+    "OpenCode Go monthly limits have not been fetched yet. Click \"Refresh limits\" to load them.": "ยังไม่ได้ดึงข้อมูลเพดานรายเดือนของ OpenCode Go คลิก \"รีเฟรชเพดาน\" เพื่อโหลดข้อมูล",
+    "Over cap": "เกินเพดาน",
+    "Unlimited": "ไม่จำกัด",
+    "Monthly cap": "เพดานรายเดือน",
+    "No monthly dollar cap": "ไม่มีเพดานรายเดือน",
+    "Source: ledger estimate": "แหล่งที่มา: ประมาณการจาก ledger",
+    "Cumulative local estimate from usage_ledger.json (Agy Kit traffic only; excludes external clients and does not auto-reset on billing date).": "ประมาณการสะสมในเครื่องจาก usage_ledger.json (เฉพาะการใช้งานผ่าน Agy Kit ไม่รวมโปรแกรมภายนอก และไม่รีเซ็ตอัตโนมัติตามรอบบิล)"
   }
 };

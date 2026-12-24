@@ -254,6 +254,8 @@ export function applyRequestOptions(
     result.generationConfig = generation;
   } else {
     result.stream = stream;
+    if (format === 'openai' && stream && result.stream_options === undefined)
+      result.stream_options = { include_usage: true };
     if (model.maxOutputTokens !== undefined) {
       if (format === 'openai' && result.max_completion_tokens !== undefined)
         result.max_completion_tokens = model.maxOutputTokens;

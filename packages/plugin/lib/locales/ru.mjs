@@ -2572,7 +2572,27 @@ export default {
     "Token distribution": "Распределение токенов",
     "Cost distribution": "Распределение расходов",
     "Device token distribution": "Распределение токенов по устройствам",
-    "Device cost distribution": "Распределение расходов по устройствам"
+    "Device cost distribution": "Распределение расходов по устройствам",
+    "User override": "Переопределение",
+    "Gateway": "Шлюз",
+    "Gateway (base)": "Шлюз (базовая)",
+    "OpenCode Go (base)": "OpenCode Go (базовая)",
+    "Official": "Официально",
+    "Official (base)": "Официально (базовая)",
+    "Input and output prices must be non-negative numbers (USD/1M tokens)": "Цены ввода и вывода должны быть неотрицательными числами (USD/1M токенов)",
+    "Edit price (USD/1M tokens)": "Изменить цену (USD/1M токенов)",
+    "Local estimate": "Локальная оценка",
+    "OpenCode Go plan": "Тариф OpenCode Go",
+    "Refresh limits": "Обновить лимиты",
+    "Refreshing…": "Обновление…",
+    "Estimated from local usage_ledger.json vs OpenCode Go monthly cap": "Оценка по локальному usage_ledger.json относительно месячного лимита OpenCode Go",
+    "OpenCode Go monthly limits have not been fetched yet. Click \"Refresh limits\" to load them.": "Месячные лимиты OpenCode Go ещё не загружены. Нажмите \"Обновить лимиты\", чтобы получить их.",
+    "Over cap": "Лимит превышен",
+    "Unlimited": "Без лимита",
+    "Monthly cap": "Месячный лимит",
+    "No monthly dollar cap": "Нет месячного лимита в USD",
+    "Source: ledger estimate": "Источник: оценка ledger",
+    "Cumulative local estimate from usage_ledger.json (Agy Kit traffic only; excludes external clients and does not auto-reset on billing date).": "Накопительная локальная оценка по usage_ledger.json (только трафик Agy Kit; без внешних клиентов и без автосброса в дату оплаты)."
   },
   patterns: [
     [

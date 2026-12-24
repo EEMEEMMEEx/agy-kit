@@ -1,5 +1,39 @@
 /** Process-local, bounded diagnostics. No prompts, response text, URLs or credentials are retained. */
 import { randomUUID } from 'node:crypto';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+
+export interface ModelUsageRate {
+  inputPerM: number;
+  cachedInputPerM?: number;
+  outputPerM: number;
+  longContextThreshold?: number;
+  longInputPerM?: number;
+  longCachedInputPerM?: number;
+  longOutputPerM?: number;
+}
+
+export interface ModelUsageEntry {
+  requests: number;
+  measuredRequests: number;
+  inputTokens: number;
+  outputTokens: number;
+  cachedTokens: number;
+  estimatedCostUsd: number;
+  budgetExceededCount: number;
+  lastBudgetExceededAt?: number;
+  rate?: ModelUsageRate;
+  budgetUsd?: number;
+  expiresAt?: string;
+}
+
+export interface UsageLedgerSnapshot {
+  totalEstimatedCostUsd: number;
+  totalBudgetUsd?: number;
+  remainingBudgetUsd?: number;
+  budgetExceededCount: number;
+  models: Record<string, ModelUsageEntry>;
+}
 
 export type DiagnosticOutcome = 'succeeded' | 'failed' | 'cancelled';
 export type NativeRoute = 'google' | 'account-pool';
@@ -64,6 +98,177 @@ const counters: FailoverCounters = {
 let epoch = 0;
 let active = 0;
 let startedAt = Date.now();
+let ledgerPath: string | null = null;
+const usageLedger = new Map<string, ModelUsageEntry>();
+
+const finiteNonNegative = (value: unknown): number | undefined =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
+
+function normalizeRate(raw: unknown): ModelUsageRate | undefined {
+  const r = object(raw);
+  const inputPerM = finiteNonNegative(r.inputPerM);
+  const outputPerM = finiteNonNegative(r.outputPerM);
+  if (inputPerM === undefined || outputPerM === undefined) return undefined;
+  const cachedInputPerM = finiteNonNegative(r.cachedInputPerM);
+  const longContextThreshold = count(r.longContextThreshold);
+  const longInputPerM = finiteNonNegative(r.longInputPerM);
+  const longCachedInputPerM = finiteNonNegative(r.longCachedInputPerM);
+  const longOutputPerM = finiteNonNegative(r.longOutputPerM);
+  return {
+    inputPerM,
+    outputPerM,
+    ...(cachedInputPerM !== undefined ? { cachedInputPerM } : {}),
+    ...(longContextThreshold !== undefined ? { longContextThreshold } : {}),
+    ...(longInputPerM !== undefined ? { longInputPerM } : {}),
+    ...(longCachedInputPerM !== undefined ? { longCachedInputPerM } : {}),
+    ...(longOutputPerM !== undefined ? { longOutputPerM } : {}),
+  };
+}
+
+function emptyUsageEntry(): ModelUsageEntry {
+  return {
+    requests: 0,
+    measuredRequests: 0,
+    inputTokens: 0,
+    outputTokens: 0,
+    cachedTokens: 0,
+    estimatedCostUsd: 0,
+    budgetExceededCount: 0,
+  };
+}
+
+function normalizeModelKey(model: string): string {
+  return label(model)
+    .replace(/^models\/[^/]+\//, '')
+    .replace(/^models\//, '');
+}
+
+/** Compute estimated request cost in USD using optional tiered input/cached/output rates (per 1M tokens). */
+export function estimateRequestCostUsd(
+  usage: { inputTokens?: number; outputTokens?: number; cachedTokens?: number },
+  rate?: ModelUsageRate,
+): number | undefined {
+  if (!rate) return undefined;
+  const input = usage.inputTokens ?? 0;
+  const output = usage.outputTokens ?? 0;
+  const cached = Math.min(input, usage.cachedTokens ?? 0);
+  const uncached = Math.max(0, input - cached);
+  const isLong = rate.longContextThreshold !== undefined && input > rate.longContextThreshold;
+  const inPerM = isLong ? (rate.longInputPerM ?? rate.inputPerM) : rate.inputPerM;
+  const cachePerM = isLong
+    ? (rate.longCachedInputPerM ?? rate.cachedInputPerM ?? inPerM)
+    : (rate.cachedInputPerM ?? inPerM);
+  const outPerM = isLong ? (rate.longOutputPerM ?? rate.outputPerM) : rate.outputPerM;
+  return (uncached * inPerM + cached * cachePerM + output * outPerM) / 1_000_000;
+}
+
+function loadUsageLedger(): void {
+  usageLedger.clear();
+  if (!ledgerPath || !fs.existsSync(ledgerPath)) return;
+  try {
+    const parsed = object(JSON.parse(fs.readFileSync(ledgerPath, 'utf8')));
+    const models = object(parsed.models);
+    for (const [key, value] of Object.entries(models)) {
+      const m = object(value);
+      const entry = emptyUsageEntry();
+      entry.requests = count(m.requests) ?? 0;
+      entry.measuredRequests = count(m.measuredRequests) ?? 0;
+      entry.inputTokens = count(m.inputTokens) ?? 0;
+      entry.outputTokens = count(m.outputTokens) ?? 0;
+      entry.cachedTokens = count(m.cachedTokens) ?? 0;
+      entry.estimatedCostUsd = finiteNonNegative(m.estimatedCostUsd) ?? 0;
+      entry.budgetExceededCount = count(m.budgetExceededCount) ?? 0;
+      const lastExceeded = count(m.lastBudgetExceededAt);
+      if (lastExceeded !== undefined) entry.lastBudgetExceededAt = lastExceeded;
+      const rate = normalizeRate(m.rate);
+      if (rate) entry.rate = rate;
+      const budgetUsd = finiteNonNegative(m.budgetUsd);
+      if (budgetUsd !== undefined) entry.budgetUsd = budgetUsd;
+      if (typeof m.expiresAt === 'string' && m.expiresAt.trim()) entry.expiresAt = label(m.expiresAt.trim());
+      usageLedger.set(label(key), entry);
+    }
+  } catch {
+    // Corrupted ledger files must never break proxy or UI startup.
+  }
+}
+
+function persistUsageLedger(): void {
+  if (!ledgerPath) return;
+  try {
+    fs.mkdirSync(path.dirname(ledgerPath), { recursive: true });
+    const models: Record<string, ModelUsageEntry> = {};
+    for (const [key, entry] of usageLedger.entries()) models[key] = entry;
+    const tmp = `${ledgerPath}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify({ version: 1, models }, null, 2) + '\n', 'utf8');
+    fs.renameSync(tmp, ledgerPath);
+  } catch {
+    // Best-effort persistence must never interrupt model requests.
+  }
+}
+
+/** Enable persistent cumulative token/cost tracking; pass null to disable (for isolated tests). */
+export function configureUsageLedger(filePath: string | null): void {
+  ledgerPath = filePath;
+  loadUsageLedger();
+}
+
+export function resetUsageLedger(): { success: true } {
+  usageLedger.clear();
+  persistUsageLedger();
+  return { success: true };
+}
+
+function recordUsageLedger(
+  model: string,
+  usage: { inputTokens?: number; outputTokens?: number; cachedTokens?: number },
+  budgetExceeded: boolean,
+): void {
+  const key = normalizeModelKey(model);
+  if (!key) return;
+  const hasUsage = usage.inputTokens !== undefined || usage.outputTokens !== undefined;
+  const existing = usageLedger.get(key) ?? usageLedger.get(label(model));
+  const entry = existing ?? emptyUsageEntry();
+  const targetKey = existing && usageLedger.has(label(model)) ? label(model) : key;
+  if (!existing && !ledgerPath && !hasUsage && !budgetExceeded) return;
+  entry.requests += 1;
+  if (hasUsage) {
+    entry.measuredRequests += 1;
+    entry.inputTokens += usage.inputTokens ?? 0;
+    entry.outputTokens += usage.outputTokens ?? 0;
+    entry.cachedTokens += usage.cachedTokens ?? 0;
+    const cost = estimateRequestCostUsd(usage, entry.rate);
+    if (cost !== undefined) entry.estimatedCostUsd += cost;
+  }
+  if (budgetExceeded) {
+    entry.budgetExceededCount += 1;
+    entry.lastBudgetExceededAt = Date.now();
+  }
+  usageLedger.set(targetKey, entry);
+  persistUsageLedger();
+}
+
+export function getUsageLedgerSnapshot(): UsageLedgerSnapshot {
+  const models: Record<string, ModelUsageEntry> = {};
+  let totalEstimatedCostUsd = 0;
+  let totalBudgetUsd = 0;
+  let hasBudget = false;
+  let budgetExceededCount = 0;
+  for (const [key, entry] of usageLedger.entries()) {
+    models[key] = { ...entry, ...(entry.rate ? { rate: { ...entry.rate } } : {}) };
+    totalEstimatedCostUsd += entry.estimatedCostUsd;
+    budgetExceededCount += entry.budgetExceededCount;
+    if (entry.budgetUsd !== undefined) {
+      hasBudget = true;
+      totalBudgetUsd += entry.budgetUsd;
+    }
+  }
+  return {
+    totalEstimatedCostUsd,
+    ...(hasBudget ? { totalBudgetUsd, remainingBudgetUsd: totalBudgetUsd - totalEstimatedCostUsd } : {}),
+    budgetExceededCount,
+    models,
+  };
+}
 const label = (value: string) =>
   String(value)
     .replace(/[\x00-\x1f\x7f]/g, '')
@@ -134,6 +339,7 @@ export function beginDiagnosticRequest(input: {
       model?: string;
       provider?: string;
       route?: NativeRoute;
+      budgetExceeded?: boolean;
     }): void {
       if (finished) return;
       finished = true;
@@ -172,6 +378,9 @@ export function beginDiagnosticRequest(input: {
         ...usage,
       });
       requests.length = Math.min(requests.length, MAX_REQUESTS);
+      if (input.kind !== 'generation-test') {
+        recordUsageLedger(resolvedModel, usage, Boolean(result.budgetExceeded));
+      }
     },
   };
 }
@@ -298,6 +507,7 @@ export function getDiagnostics() {
       cachedTokens: total('cachedTokens'),
     },
     failover: getFailoverTimeline(),
+    usageLedger: getUsageLedgerSnapshot(),
     recentModels,
     requests: requests.map((r) => ({ ...r })),
   };

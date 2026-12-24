@@ -1760,6 +1760,70 @@
         emit();
       }
     }
+    function buildQuotaGroupsFromModels(rawModels) {
+      const list = Array.isArray(rawModels) ? rawModels : [];
+      const bucketsByKey = new Map();
+      const familyMeta = [
+        ['argon', /argon/i, 'Argon', 'argon-5h'],
+        ['claude', /claude|gpt|openai|\b3p\b/i, 'Claude / GPT', 'claude-5h'],
+        ['gemini', /gemini|orchestrator/i, 'Gemini', 'gemini-5h']
+      ];
+      for (const m of list) {
+        if (!m || m.disabled === true) continue;
+        const modelId = String(m.modelId || '').trim();
+        if (modelId.toLowerCase().startsWith('custom-')) continue;
+        const q = m.quotaInfo;
+        const rawFrac = q?.remaining?.case === 'remainingFraction' ? q.remaining.value : q?.remainingFraction;
+        if (typeof rawFrac !== 'number' || !Number.isFinite(rawFrac)) continue;
+        const remainingFraction = Math.max(0, Math.min(1, rawFrac));
+        const resetTimeMs = toResetMs(q?.resetTime) ?? (Number.isFinite(q?.resetTimeMs) ? q.resetTimeMs : null);
+        const label = `${modelId} ${m.displayName || ''} ${m.label || ''}`.trim();
+        const match = familyMeta.find(([, re]) => re.test(label));
+        if (!match) continue;
+        const [key, , displayName, bucketId] = match;
+        const prev = bucketsByKey.get(key);
+        if (
+          !prev ||
+          remainingFraction < prev.remainingFraction ||
+          (remainingFraction === prev.remainingFraction && resetTimeMs != null && (prev.resetTimeMs == null || resetTimeMs < prev.resetTimeMs))
+        ) {
+          bucketsByKey.set(key, { displayName, bucketId, remainingFraction, resetTimeMs });
+        }
+      }
+      const groups = [];
+      for (const key of ['gemini', 'argon', 'claude']) {
+        const entry = bucketsByKey.get(key);
+        if (!entry) continue;
+        groups.push({
+          displayName: entry.displayName,
+          buckets: [{
+            bucketId: entry.bucketId,
+            window: '5h',
+            remainingFraction: entry.remainingFraction,
+            resetTimeMs: entry.resetTimeMs
+          }]
+        });
+      }
+      return groups;
+    }
+    async function fetchQuotaSummary(svc, isForce) {
+      if (typeof svc?.retrieveUserQuotaSummary === 'function') {
+        return svc.retrieveUserQuotaSummary(isForce ? { forceRefresh: true } : {});
+      }
+      if (typeof svc?.listAvailableModels === 'function') {
+        try {
+          const listed = await svc.listAvailableModels({});
+          const groups = buildQuotaGroupsFromModels(listed?.models);
+          if (groups.length) return { response: { groups } };
+        } catch {}
+      }
+      try {
+        const configs = adapter.store?.()?.getState?.()?.userStatus?.cascadeModelConfigData?.clientModelConfigs;
+        const groups = buildQuotaGroupsFromModels(configs);
+        if (groups.length) return { response: { groups } };
+      } catch {}
+      return { response: { groups: [] } };
+    }
     function refreshAccount(force = false, { allowAutoSwitch = true, forceSource = 'manual', preferredAutoSwitchGroup = '' } = {}){
       if(disposed || switchingInProgress || (options.multiAccount && accountsState?.switchPending) || typeof adapter.service !== 'function')return Promise.resolve({ ok: false, skipped: true, synced: false, credentialMismatch: false });
       if (options.multiAccount && !accountsState && loadingAccounts) {
@@ -1784,7 +1848,7 @@
         email !== quotaEmail(adapter.capabilities?.()?.email);
       const staleResult = { ok: false, stale: true, synced: false, credentialMismatch: false };
       const reqPromise = Promise.resolve()
-        .then(() => adapter.service().retrieveUserQuotaSummary(isForce ? { forceRefresh: true } : {}))
+        .then(() => fetchQuotaSummary(adapter.service(), isForce))
         .then(async reply => {
           if (stale()) return staleResult;
           const fetchedAt = Date.now();

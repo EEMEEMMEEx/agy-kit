@@ -2,6 +2,56 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.33.3] - 2026-12-24
+
+### Fixed
+- **Antigravity `2.43.0` Settings `Models` tab mount for Custom Models** (`packages/patcher/src/customPreload.ts`, `packages/patcher/src/__tests__/custom-model-ui.test.ts`): matches exact `Models` headings (`h1`–`h4` / `[role="heading"]`) inside the Settings surface after Antigravity `2.43.0` split `Models & Usage` into separate `Models` and `Usage` tabs, while ignoring plain-text `Models` nodes, `Gemini Models` / `Claude and GPT models` on `Usage`, and conversation-view headings.
+
+## [1.33.2] - 2026-12-24
+
+### Fixed
+- **Antigravity `2.43.0` native binding compatibility (`UP` and `sidebarItems`)** (`packages/plugin/lib/native-bindings.js`, `packages/plugin/tests/closure-scope.test.mjs`): disambiguates `UP` using `settings-row-badge` when Antigravity `2.43.0`'s text-input row wrapper (`QJc`) also matches alongside `xW`, and matches `sidebarItems` via `type:"show-more"` when `'See all ('` is localized (`q0d`/`r0d`). Keeps full backwards compatibility with `2.42.0` and earlier Hub builds.
+
+## [1.33.1] - 2026-12-22
+
+### Fixed
+- **Google quota fallback for Antigravity builds without `retrieveUserQuotaSummary`** (`packages/plugin/lib/native-ui.js`, `packages/plugin/tests/native-ui.test.mjs`): when `adapter.service().retrieveUserQuotaSummary` is absent, fetches live 5-hour quota fractions via `svc.listAvailableModels({})` (with fallback to `userStatus.cascadeModelConfigData.clientModelConfigs`), skipping `custom-*` and disabled entries, converting `BigInt`/string protobuf timestamps safely, and grouping into `Gemini`, `Argon`, and `Claude / GPT` buckets using the minimum remaining fraction per group.
+
+## [1.33.0] - 2026-12-22
+
+### Added
+- **OpenCode Go local usage vs monthly cap in Quota tab** (`packages/plugin/lib/pricing.mjs`, `packages/plugin/lib/opencode-go-quota.mjs`, `packages/plugin/lib/settings.mjs`, `packages/plugin/lib/native-host.mjs`, `packages/plugin/lib/native-panels.js`): parses and caches `go.monthly_usage` (`go` / `go-plus` / `go-teams`) from `https://opencode.ai/inference/go/openai/v1/models` with zero extra network calls, aggregates local `usage_ledger.json` entries for configured OpenCode Go models only (without exposing credentials and subtracting `cachedTokens` before applying `estimateCost`), persists the selected `openCodeGoPlan` setting, and renders an OpenCode Go section in the Quota tab with plan switching, refresh limits button, unlimited-model handling, and cumulative local estimate disclaimer.
+
+## [1.32.2] - 2026-12-22
+
+### Fixed
+- **Streamed custom-model `usageMetadata` forwarding** (`packages/patcher/src/proxy/customRequest.ts`, `packages/patcher/src/__tests__/proxy-runtime.test.ts`): forwards normalized Gemini `usageMetadata` (`promptTokenCount`, `cachedContentTokenCount`, `candidatesTokenCount`, `thoughtsTokenCount`, `totalTokenCount`) in SSE responses from OpenAI (`choices: []` trailing usage and `finish_reason` usage), Anthropic (`message_start` + `message_delta`), Google, and non-streaming JSON fallbacks so Antigravity records tokens, cache hit, cost, and `tok/s` for custom streamed models without duplicating `STOP` finish frames.
+
+## [1.32.1] - 2026-12-22
+
+### Fixed
+- **Gemini 4 codename pricing alias fallback** (`packages/plugin/lib/pricing.mjs`, `packages/plugin/tests/pricing.test.mjs`): resolves `gemini-(carbon|argon|neon|hydrogen)` labels without `4` (e.g. `Gemini Neon (High)`, `Gemini Hydrogen (High)`) to `gemini-4-*` when no exact match or user override exists, leaving `gemini-helium` untouched so Overview and Requests compute costs accurately.
+
+## [1.32.0] - 2026-12-22
+
+### Added
+- **OpenCode Go public pricing feed** (`packages/plugin/lib/pricing.mjs`, `packages/plugin/lib/native-panels.js`, `packages/plugin/tests/pricing.test.mjs`, `packages/plugin/tests/accounts.test.mjs`): fetches normalized `USD/1M tokens` chat model rates from `https://opencode.ai/inference/go/openai/v1/models` (public, no auth), matches dotted and hyphenated IDs (e.g. `custom-deepseek-v4-1-flash`, `custom-gpt-6-luna`, `custom-hy4-flash`, `custom-subq-savant-1-4-free`), preserves priority `user override > gateway > official > opencode-go > N/A`, displays `OpenCode Go` / `OpenCode Go (base)` badges with dynamic cache-write TTL and peak/context-tier tooltips, and caches rates gracefully across failures.
+
+## [1.31.1] - 2026-12-22
+
+### Fixed
+- **Official Gemini pricing page parser** (`packages/plugin/lib/pricing.mjs`, `packages/plugin/tests/pricing.test.mjs`): added support for Google's updated `aistudio.google.com/docs/pricing` Markdown format (`## ... {#gemini-...}` with `Standard` HTML `<table>` rows), keeping compatibility with the legacy Markdoc format so live refreshes succeed again (including `gemini-helium` and partner `claude-haiku-5-5`).
+
+## [1.31.0] - 2026-12-22
+
+### Added
+- **Gateway model pricing, `custom-` prefix matching, `gemini-helium`, and local price overrides** (`packages/plugin/lib/pricing.mjs`, `packages/plugin/lib/native-host.mjs`, `packages/plugin/lib/native-panels.js`): fetches normalized `USD/1M tokens` rates from gateway `GET /api/pricing` and `GET /api/models` (`API_PORT` 51001, Basic auth from gateway `.env`), resolves `custom-*` aliases by exact match then prefix stripping, includes `gemini-helium` without hardcoded pricing, displays `N/A` when unpriced, stays usable on gateway failures, and adds inline edit/reset UI persisted in `pricing-overrides.json` with priority `user override > gateway exact > gateway prefix-stripped > N/A` and source labels.
+
+## [1.30.0] - 2026-12-22
+
+### Added
+- **Persistent client-side usage & budget tracking** (`packages/patcher/src/diagnostics.ts`, `packages/patcher/src/modelActions.ts`, `packages/patcher/src/proxy/requestOptions.ts`, `packages/patcher/src/proxy/customRequest.ts`, `packages/patcher/src/customPreload.ts`): persists cumulative per-model token counts and optional tiered USD spend/budget estimates in `usage_ledger.json` (surviving ring eviction, restarts, and `clearDiagnostics()`), enables `stream_options.include_usage` on OpenAI streaming requests, detects HTTP 429 `BudgetExceeded` (`429001`/`429003`) without leaking raw error bodies or retrying exhausted budgets, and displays spend/remaining balance in Diagnostics.
+
 ## [1.29.3] - 2026-12-22
 
 ### Fixed

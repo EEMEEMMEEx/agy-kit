@@ -2571,7 +2571,27 @@ export default {
     "Token distribution": "トークン分布",
     "Cost distribution": "費用分布",
     "Device token distribution": "デバイス別トークン分布",
-    "Device cost distribution": "デバイス別費用分布"
+    "Device cost distribution": "デバイス別費用分布",
+    "User override": "ユーザー上書き",
+    "Gateway": "ゲートウェイ",
+    "Gateway (base)": "ゲートウェイ (ベース)",
+    "OpenCode Go (base)": "OpenCode Go (ベース)",
+    "Official": "公式",
+    "Official (base)": "公式 (ベース)",
+    "Input and output prices must be non-negative numbers (USD/1M tokens)": "入力と出力の価格は 0 以上の数値である必要があります (USD/1M トークン)",
+    "Edit price (USD/1M tokens)": "価格を編集 (USD/1M トークン)",
+    "Local estimate": "ローカル推定",
+    "OpenCode Go plan": "OpenCode Go プラン",
+    "Refresh limits": "上限を更新",
+    "Refreshing…": "更新中…",
+    "Estimated from local usage_ledger.json vs OpenCode Go monthly cap": "ローカルの usage_ledger.json と OpenCode Go の月間上限に基づく推定",
+    "OpenCode Go monthly limits have not been fetched yet. Click \"Refresh limits\" to load them.": "OpenCode Go の月間上限はまだ取得されていません。「上限を更新」をクリックして読み込んでください。",
+    "Over cap": "上限超過",
+    "Unlimited": "無制限",
+    "Monthly cap": "月間上限",
+    "No monthly dollar cap": "月間金額上限なし",
+    "Source: ledger estimate": "取得元: ledger 推定",
+    "Cumulative local estimate from usage_ledger.json (Agy Kit traffic only; excludes external clients and does not auto-reset on billing date).": "usage_ledger.json に基づくローカル累計推定（Agy Kit 経由のみ。外部クライアントを含まず、請求日での自動リセットは行われません）。"
   },
   "patterns": [
     [

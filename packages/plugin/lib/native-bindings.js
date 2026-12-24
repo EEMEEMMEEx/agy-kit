@@ -32,7 +32,11 @@
     find('GC',s=>s.includes('tooltipPlace:')&&s.includes('secondaryAction:')&&s.includes('main-row-trigger'));
     find('Uy',s=>s.includes('paddingClassName:')&&s.includes('computedAriaLabel:')&&s.includes('asChild:'));
     find('XP',s=>s.includes('onCheckedChange:')&&s.includes('aria-describedby')&&s.includes('role:"switch"'));
-    find('UP',s=>/^\(\{label:/.test(s)&&s.includes('rightElement:')&&s.includes('extraContent:')&&s.includes('descriptionId:')&&!s.includes('options:'));
+    const upMatches=functions.filter(e=>/^\(\{label:/.test(e.source)&&e.source.includes('rightElement:')&&e.source.includes('extraContent:')&&e.source.includes('descriptionId:')&&!e.source.includes('options:'));
+    const uniqueUp=[...new Map(upMatches.map(e=>[e.callable,e])).values()];
+    const preferredUp=uniqueUp.length>1?uniqueUp.filter(e=>e.source.includes('settings-row-badge')):uniqueUp;
+    if(preferredUp.length===1){names.UP=preferredUp[0].name;bindings.UP=preferredUp[0].value;}
+    else missing.push(`UP (${(preferredUp.length?preferredUp:uniqueUp).map(e=>e.name).join(',')||'missing'})`);
     find('TP',s=>s.includes('agy-card bg-transparent rounded-xl border border-border overflow-hidden divide-y divide-border')&&s.length<400);
     find('VP',s=>s.includes('headerRight:')&&s.includes('defaultCollapsed:')&&s.includes('forceExpanded:'));
     find('dq',s=>s.startsWith('({name:')&&s.includes('google-symbols')&&s.includes('Icon'));
@@ -56,7 +60,7 @@
     const modals=functions.filter(e=>e.source.startsWith('({children:')&&e.source.includes('closeButtonPosition:')&&e.source.includes('scrollToBottomOnOpen:'));
     const uniqueModals=[...new Map(modals.map(e=>[e.callable,e])).values()];
     if(uniqueModals.length===1){bindings.Wz=uniqueModals[0].value;names.Wz=uniqueModals[0].name;}
-    const sidebarBuilders=functions.filter(e=>e.source.includes('onlyShowFirstFewConvos')&&e.source.includes('show-more-')&&e.source.includes('See all ('));
+    const sidebarBuilders=functions.filter(e=>e.source.includes('onlyShowFirstFewConvos')&&e.source.includes('show-more-')&&(e.source.includes('See all (')||e.source.includes('type:"show-more"')));
     const uniqueSidebar=[...new Map(sidebarBuilders.map(e=>[e.callable,e])).values()];
     if(uniqueSidebar.length===1){bindings.sidebarItems=uniqueSidebar[0].value;names.sidebarItems=uniqueSidebar[0].name;}
     const findOptional=(key,test)=>{

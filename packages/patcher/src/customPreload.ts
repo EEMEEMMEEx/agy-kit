@@ -98,6 +98,27 @@ interface DiagnosticsSnapshot extends ActionResult {
     }[];
   };
   recentModels: string[];
+  usageLedger?: {
+    totalEstimatedCostUsd: number;
+    totalBudgetUsd?: number;
+    remainingBudgetUsd?: number;
+    budgetExceededCount: number;
+    models: Record<
+      string,
+      {
+        requests: number;
+        measuredRequests: number;
+        inputTokens: number;
+        outputTokens: number;
+        cachedTokens: number;
+        estimatedCostUsd: number;
+        budgetExceededCount: number;
+        lastBudgetExceededAt?: number;
+        budgetUsd?: number;
+        expiresAt?: string;
+      }
+    >;
+  };
   requests: {
     model: string;
     provider: string;
@@ -2646,6 +2667,35 @@ window.addEventListener('DOMContentLoaded', () => {
             : 'Token usage: unknown. No provider-reported usage received yet.',
         ),
       );
+      const ledger = snapshot.usageLedger;
+      if (ledger && (ledger.totalEstimatedCostUsd > 0 || ledger.totalBudgetUsd !== undefined || ledger.budgetExceededCount > 0)) {
+        const budgetSuffix =
+          ledger.totalBudgetUsd !== undefined
+            ? ` / $${ledger.totalBudgetUsd.toFixed(2)} ($${(ledger.remainingBudgetUsd ?? ledger.totalBudgetUsd - ledger.totalEstimatedCostUsd).toFixed(4)} remaining)`
+            : '';
+        const exceededSuffix = ledger.budgetExceededCount > 0 ? ` · Budget exceeded (HTTP 429) x${ledger.budgetExceededCount}` : '';
+        summary.append(
+          element(
+            'p',
+            'agy-muted',
+            `Estimated cumulative spend: $${ledger.totalEstimatedCostUsd.toFixed(4)}${budgetSuffix}${exceededSuffix}`,
+          ),
+        );
+        for (const [name, entry] of Object.entries(ledger.models)) {
+          if (!entry.budgetUsd && !entry.estimatedCostUsd && !entry.budgetExceededCount) continue;
+          const remaining =
+            entry.budgetUsd !== undefined ? ` · $${(entry.budgetUsd - entry.estimatedCostUsd).toFixed(4)} left` : '';
+          const expires = entry.expiresAt ? ` · expires ${entry.expiresAt}` : '';
+          const exhausted = entry.budgetExceededCount > 0 ? ' · budget exceeded' : '';
+          summary.append(
+            element(
+              'p',
+              'agy-muted',
+              `${name}: $${entry.estimatedCostUsd.toFixed(4)}${entry.budgetUsd !== undefined ? ` / $${entry.budgetUsd.toFixed(2)}` : ''}${remaining}${expires}${exhausted} (${token(entry.inputTokens)} in · ${token(entry.outputTokens)} out · ${token(entry.cachedTokens)} cached)`,
+            ),
+          );
+        }
+      }
       failoverSection.replaceChildren();
       const fo = snapshot.failover;
       if (fo) {
@@ -2860,12 +2910,12 @@ window.addEventListener('DOMContentLoaded', () => {
     const root = settingsRoot || (settingsRoute ? document.body : null);
     if (!root) return null;
     const headings = Array.from(root.querySelectorAll<HTMLElement>('h1,h2,h3,h4,[role="heading"],div,span'));
-    const heading = headings.find(
-      (node) =>
-        node.children.length === 0 &&
-        /^(Models\s*(?:&|and)\s*Usage|Model Settings|MCP Servers|MCP)$/i.test(node.textContent?.trim() || '') &&
-        isSettingsContent(node),
-    );
+    const heading = headings.find((node) => {
+      if (node.children.length !== 0 || !isSettingsContent(node)) return false;
+      const text = node.textContent?.trim() || '';
+      if (/^(Models\s*(?:&|and)\s*Usage|Model Settings|MCP Servers|MCP)$/i.test(text)) return true;
+      return (/^H[1-4]$/.test(node.tagName) || node.getAttribute('role') === 'heading') && /^Models$/i.test(text);
+    });
     if (heading) {
       const section = heading.closest('section');
       if (section && root.contains(section)) return section;

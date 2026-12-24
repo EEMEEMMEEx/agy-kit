@@ -6,8 +6,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   createExchangeRateStore, createPricingStore, CURRENCIES, CURRENCY_META, DEFAULT_CNY_RATE, DEFAULT_FX_RATES,
-  estimateCacheSavingsUsd, estimateCost, formatCurrency, FX_CURRENCIES, isValidFxRate, parseExchangeRate,
-  parseExchangeRates, parseOfficialPricing
+  DEFAULT_GATEWAY_API_PORT, estimateCacheSavingsUsd, estimateCost, formatCurrency, FX_CURRENCIES, isValidFxRate,
+  KNOWN_PRICING_MODELS, OPENCODE_GO_DOCS, OPENCODE_GO_SOURCE, parseExchangeRate, parseExchangeRates,
+  parseGatewayPricing, parseOfficialPricing, parseOpenCodeGoLimits, parseOpenCodeGoPricing, PRICE_CURRENCY, PRICE_UNIT,
+  resolveGatewayConfig, resolveModelRate, stripCustomPrefix, validatePriceOverride
 } from '../lib/pricing.mjs';
 import { nativeSource, startNativeIntegration } from '../lib/native-host.mjs';
 import { createSettingsStore } from '../lib/settings.mjs';
@@ -500,4 +502,669 @@ test('Issue #264: estimateCacheSavingsUsd computes cache savings respecting pric
   assert.equal(estimateCacheSavingsUsd([], rates), 0);
   assert.equal(estimateCacheSavingsUsd([{ model: 'Unknown', cacheReadTokens: 500_000 }], rates), 0);
   assert.equal(estimateCacheSavingsUsd([{ model: 'Gemini 4 Neon', cacheReadTokens: 0 }], rates), 0);
+});
+
+test('Phase 1: resolveGatewayConfig reads gateway API_PORT and Basic auth from .env without leaking secrets or hardcoding credentials', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'agy-gw-cfg-'));
+  try {
+    // Missing .env uses default API_PORT 51001 and sends no Authorization header
+    const defaultsCfg = resolveGatewayConfig({ home: dir, env: {} });
+    assert.equal(defaultsCfg.origin, `http://127.0.0.1:${DEFAULT_GATEWAY_API_PORT}`);
+    assert.equal(defaultsCfg.headers.Authorization, undefined);
+
+    // Gateway .env with JSON-quoted values written by settings.ts
+    const gwDir = join(dir, 'gateway');
+    mkdirSync(gwDir, { recursive: true });
+    writeFileSync(join(gwDir, '.env'), [
+      'AG_GATEWAY_HOST="0.0.0.0"',
+      'API_PORT="51022"',
+      'DASHBOARD_USER="gw-admin"',
+      'DASHBOARD_PASSWORD="test-secret-value-123"',
+      'AG_GATEWAY_TOKEN="should-not-be-used-for-dashboard"'
+    ].join('\n'), 'utf8');
+
+    const cfg = resolveGatewayConfig({ gatewayDataDir: gwDir, env: {} });
+    assert.equal(cfg.origin, 'http://127.0.0.1:51022');
+    const expectedAuth = `Basic ${Buffer.from('gw-admin:test-secret-value-123', 'utf8').toString('base64')}`;
+    assert.equal(cfg.headers.Authorization, expectedAuth);
+
+    // Reject URLs with embedded credentials
+    const rejected = resolveGatewayConfig({ gatewayUrl: 'http://user:pass@127.0.0.1:51001', env: {} });
+    assert.equal(rejected.origin, 'http://127.0.0.1:51001');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('Phase 1: parseGatewayPricing, resolveModelRate, and estimateCost cover exact match, custom- prefix match, missing price, and gemini-helium', () => {
+  const gwPricing = {
+    $meta: { autoFree: true },
+    openai: {
+      'gpt-6-3-astra': { input: 5, output: 20 },
+      'custom-gpt-6-3-astra': { input: 7, output: 28 },
+      default: { input: 2.5, output: 10 }
+    },
+    'opencode-go': {
+      'deepseek-v4.1-flash': { input: 0.4, output: 1.2 },
+      default: { input: 0, output: 0, _note: 'Flat subscription' }
+    },
+    google: {
+      'gemini-2.5-flash': { input: 0.3, output: 2.5 },
+      default: { input: 1.25, output: 5 }
+    }
+  };
+  const gwModels = {
+    _global_provider_priority: ['opencode-go', 'openai', 'google'],
+    _provider_models: {
+      'custom-hy4-flash': { 'opencode-go': 'hy4-flash-unpriced' },
+      'alias-deepseek': { 'opencode-go': 'deepseek-v4.1-flash' }
+    }
+  };
+  const parsed = parseGatewayPricing(gwPricing, gwModels, { source: 'http://127.0.0.1:51001/api/pricing', date: '2026-12-22' });
+
+  // Normalized unit/currency, excludes provider default entries
+  assert.equal(parsed.some(r => r.model === 'default'), false);
+  assert.equal(parsed.some(r => r.model === 'custom-hy4-flash'), false);
+  const astra = parsed.find(r => r.model === 'gpt-6-3-astra');
+  assert.equal(astra.unit, PRICE_UNIT);
+  assert.equal(astra.currency, PRICE_CURRENCY);
+  assert.equal(astra.sourceType, 'gateway');
+
+  // 1. Exact match (direct + gateway alias)
+  const exactAlias = resolveModelRate('alias-deepseek', parsed);
+  assert.equal(exactAlias.matchType, 'exact');
+  assert.equal(exactAlias.active.input, 0.4);
+  assert.equal(exactAlias.active.output, 1.2);
+  assert.equal(exactAlias.unit, 'USD/1M tokens');
+  assert.equal(exactAlias.currency, 'USD');
+
+  // 2. Exact custom-* beats stripped base model
+  const customExact = resolveModelRate('custom-gpt-6-3-astra', parsed);
+  assert.equal(customExact.matchType, 'exact');
+  assert.equal(customExact.active.input, 7);
+  assert.equal(customExact.active.output, 28);
+
+  // 3. custom- prefix stripping falls back to base model when exact custom-* is absent
+  assert.equal(stripCustomPrefix('custom-gemini-2.5-flash'), 'gemini-2.5-flash');
+  assert.equal(stripCustomPrefix('gemini-2.5-flash'), null);
+  const stripped = resolveModelRate('custom-gemini-2.5-flash', parsed);
+  assert.equal(stripped.matchType, 'prefix-stripped');
+  assert.equal(stripped.matchedModel, 'gemini-2.5-flash');
+  assert.equal(stripped.active.input, 0.3);
+  assert.equal(stripped.active.output, 2.5);
+  const strippedCost = estimateCost(
+    { model: 'custom-gemini-2.5-flash', inputTokens: 1_000_000, cacheReadTokens: 500_000, outputTokens: 1_000_000 },
+    parsed
+  );
+  assert.ok(Math.abs(strippedCost - 2.8) < 1e-10, `expected 2.8, got ${strippedCost}`);
+
+  // 4. Boundary safety: prefix must match on hyphen boundary, not arbitrary substring
+  assert.equal(resolveModelRate('custom-gemini-2.5-flashx', parsed), null);
+
+  // 5. Missing price returns null (never 0) and gemini-helium is known with no hardcoded price
+  assert.ok(KNOWN_PRICING_MODELS.includes('gemini-helium'));
+  assert.equal(resolveModelRate('gemini-helium', parsed), null);
+  assert.equal(estimateCost({ model: 'gemini-helium', inputTokens: 1000, outputTokens: 1000 }, parsed), null);
+  assert.equal(resolveModelRate('unknown-model-xyz', parsed), null);
+  assert.equal(estimateCost({ model: 'unknown-model-xyz', inputTokens: 1000, outputTokens: 1000 }, parsed), null);
+
+  // 6. When gateway provides gemini-helium, it resolves cleanly
+  const withHelium = parseGatewayPricing({
+    google: { 'gemini-helium': { input: 2.25, output: 11.25 } }
+  }, null, { source: 'http://127.0.0.1:51001/api/pricing', date: '2026-12-22' });
+  const helium = resolveModelRate('gemini-helium', withHelium);
+  assert.equal(helium.matchType, 'exact');
+  assert.equal(helium.active.input, 2.25);
+  assert.equal(helium.active.output, 11.25);
+});
+
+test('Phase 1: createPricingStore caches gateway prices, includes gemini-helium unpriced by default, and stays usable on gateway or external failure', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'agy-gw-store-'));
+  const gwDir = mkdtempSync(join(tmpdir(), 'agy-gw-env-'));
+  try {
+    writeFileSync(join(gwDir, '.env'), 'API_PORT="51011"\nDASHBOARD_USER="ops"\nDASHBOARD_PASSWORD="super-secret-password"\n', 'utf8');
+    const neonMd = [
+      '## Gemini 4 Neon {% id="gemini-4-neon" %}', '{% tab title="Standard" %}',
+      '* Input price', '$3', '---', '* Output price', '$15', '---',
+      '* Context caching price', '$0.15', '{% /tab %}'
+    ].join('\n');
+
+    const seenGwCalls = [];
+    let gwMode = 'ok';
+    let extOk = true;
+    const store = createPricingStore(dir, {
+      gatewayDataDir: gwDir,
+      env: {},
+      fetcher: async () => extOk
+        ? { ok: true, status: 200, text: async () => neonMd }
+        : { ok: false, status: 503, text: async () => 'offline' },
+      gatewayFetcher: async (url, opts) => {
+        seenGwCalls.push({ url, auth: opts?.headers?.Authorization });
+        if (gwMode === 'network-fail') throw new Error('connect ECONNREFUSED Basic c2VjcmV0');
+        if (gwMode === 'auth-fail') return { ok: false, status: 401, text: async () => '{}' };
+        if (gwMode === 'bad-schema') return { ok: true, status: 200, text: async () => '[]' };
+        if (String(url).endsWith('/api/pricing')) {
+          return {
+            ok: true,
+            status: 200,
+            text: async () => JSON.stringify({
+              openai: { 'gpt-6-3-astra': { input: 6, output: 24 }, default: { input: 2.5, output: 10 } },
+              google: { 'gemini-helium': { input: 1.8, output: 9 } }
+            })
+          };
+        }
+        return { ok: true, status: 200, text: async () => JSON.stringify({ _provider_models: {} }) };
+      }
+    });
+
+    // Initial snapshot includes gemini-helium in knownModels with NO hardcoded price
+    const initial = store.get();
+    assert.ok(initial.knownModels.includes('gemini-helium'));
+    assert.equal(resolveModelRate('gemini-helium', initial.rates), null);
+
+    // 1. Successful refresh fetches /api/pricing & /api/models with Basic auth and persists cache
+    const live = await store.refresh();
+    assert.equal(live.gateway.status, 'ok');
+    assert.equal(live.unit, 'USD/1M tokens');
+    assert.equal(live.currency, 'USD');
+    assert.equal(seenGwCalls[0].url, 'http://127.0.0.1:51011/api/pricing');
+    assert.equal(seenGwCalls[1].url, 'http://127.0.0.1:51011/api/models');
+    assert.equal(seenGwCalls[0].auth, `Basic ${Buffer.from('ops:super-secret-password').toString('base64')}`);
+    assert.equal(resolveModelRate('gemini-helium', live.rates).active.input, 1.8);
+    assert.equal(resolveModelRate('custom-gpt-6-3-astra', live.rates).matchType, 'prefix-stripped');
+    assert.equal(resolveModelRate('custom-gpt-6-3-astra', live.rates).active.output, 24);
+
+    // Fresh store instance reads cached gateway rates from disk without refetching
+    const reloaded = createPricingStore(dir, { gatewayDataDir: gwDir, env: {} });
+    assert.equal(resolveModelRate('gemini-helium', reloaded.get().rates).active.output, 9);
+
+    // 2. Gateway network failure -> does not throw, keeps cached gateway prices, redacts secrets
+    gwMode = 'network-fail';
+    const afterNetFail = await store.refresh();
+    assert.equal(afterNetFail.gateway.status, 'unavailable');
+    assert.equal(afterNetFail.gateway.error.includes('c2VjcmV0'), false);
+    assert.ok(afterNetFail.gateway.error.includes('[REDACTED]'));
+    assert.equal(resolveModelRate('gemini-helium', afterNetFail.rates).active.input, 1.8);
+
+    // 3. Gateway auth failure (401) -> non-fatal, records auth-required
+    gwMode = 'auth-fail';
+    const afterAuthFail = await store.refresh();
+    assert.equal(afterAuthFail.gateway.status, 'auth-required');
+    assert.equal(resolveModelRate('gpt-6-3-astra', afterAuthFail.rates).active.input, 6);
+
+    // 4. Invalid gateway schema -> non-fatal, records invalid
+    gwMode = 'bad-schema';
+    const afterBadSchema = await store.refresh();
+    assert.equal(afterBadSchema.gateway.status, 'invalid');
+    assert.equal(resolveModelRate('gpt-6-3-astra', afterBadSchema.rates).active.input, 6);
+
+    // 5. External Google pricing offline, gateway online -> still refreshes & returns usable data
+    extOk = false;
+    gwMode = 'ok';
+    const gwOnly = await store.refresh();
+    assert.equal(gwOnly.status, 'gateway');
+    assert.equal(gwOnly.gateway.status, 'ok');
+    assert.equal(resolveModelRate('gemini-helium', gwOnly.rates).active.input, 1.8);
+    assert.equal(resolveModelRate('gemini-4-neon', gwOnly.rates).active.input, 3);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(gwDir, { recursive: true, force: true });
+  }
+});
+
+test('Phase 2: validatePriceOverride, local override persistence, priority order, and reset survive refresh', async () => {
+  // Validation rejects negative, NaN, Infinity, blank, non-numeric, and unsafe keys
+  for (const [m, i, o] of [
+    ['gemini-helium', -0.01, 1],
+    ['gemini-helium', 1, -5],
+    ['gemini-helium', '', 1],
+    ['gemini-helium', 1, ''],
+    ['gemini-helium', 'abc', 1],
+    ['gemini-helium', Number.NaN, 1],
+    ['gemini-helium', Number.POSITIVE_INFINITY, 1],
+    ['__proto__', 1, 1],
+    ['constructor', 1, 1],
+    ['', 1, 1]
+  ]) {
+    assert.equal(validatePriceOverride(m, i, o).ok, false, `expected invalid for (${m}, ${i}, ${o})`);
+  }
+  assert.deepEqual(validatePriceOverride('Gemini Helium (High)', '0', 0), {
+    ok: true,
+    model: 'gemini-helium',
+    input: 0,
+    output: 0
+  });
+
+  const dir = mkdtempSync(join(tmpdir(), 'agy-price-override-'));
+  try {
+    const store = createPricingStore(dir, {
+      env: {},
+      fetcher: async () => ({
+        ok: true,
+        status: 200,
+        text: async () => [
+          '## Gemini 4 Neon {% id="gemini-4-neon" %}', '{% tab title="Standard" %}',
+          '* Input price', '$3', '---', '* Output price', '$15', '---',
+          '* Context caching price', '$0.15', '{% /tab %}'
+        ].join('\n')
+      }),
+      gatewayFetcher: async url => String(url).endsWith('/api/pricing')
+        ? {
+            ok: true,
+            status: 200,
+            text: async () => JSON.stringify({
+              openai: {
+                'gpt-6-3-astra': { input: 5, output: 20 },
+                'custom-gpt-6-3-astra': { input: 7, output: 28 }
+              },
+              'opencode-go': {
+                'hy4-flash': { input: 0.2, output: 0.8 }
+              }
+            })
+          }
+        : { ok: true, status: 200, text: async () => JSON.stringify({}) }
+    });
+
+    await store.refresh();
+
+    // Baseline priority before overrides: gateway exact > gateway prefix-stripped > N/A
+    assert.equal(resolveModelRate('custom-gpt-6-3-astra', store.get().rates).active.input, 7);
+    assert.equal(resolveModelRate('custom-hy4-flash', store.get().rates).matchType, 'prefix-stripped');
+    assert.equal(resolveModelRate('custom-hy4-flash', store.get().rates).active.input, 0.2);
+    assert.equal(resolveModelRate('gemini-helium', store.get().rates), null);
+
+    // Invalid writes throw without mutating state
+    assert.throws(() => store.setOverride('gemini-helium', -1, 5));
+    assert.throws(() => store.setOverride('gemini-helium', 1, 'not-a-number'));
+    assert.equal(Object.keys(store.getOverrides()).length, 0);
+
+    // User override on gemini-helium + custom-gpt-6-3-astra + $0 free model
+    store.setOverride('gemini-helium', 1.25, 6.25);
+    store.setOverride('custom-gpt-6-3-astra', 9, 36);
+    store.setOverride('custom-free-model', 0, 0);
+    const snap1 = store.get();
+    const snap2 = store.get();
+    assert.equal(snap1.rates, snap2.rates, 'unchanged get() should memoize merged rates reference');
+
+    const helium = resolveModelRate('gemini-helium', snap1.rates);
+    assert.equal(helium.sourceType, 'user');
+    assert.equal(helium.matchType, 'override');
+    assert.equal(helium.active.input, 1.25);
+    assert.equal(helium.active.output, 6.25);
+    assert.equal(estimateCost({ model: 'gemini-helium', inputTokens: 1_000_000, outputTokens: 1_000_000 }, snap1.rates), 7.5);
+
+    // User override beats gateway exact match
+    const customAstra = resolveModelRate('custom-gpt-6-3-astra', snap1.rates);
+    assert.equal(customAstra.sourceType, 'user');
+    assert.equal(customAstra.matchType, 'override');
+    assert.equal(customAstra.active.input, 9);
+
+    // Explicit $0 user override returns 0 (distinct from missing null)
+    assert.equal(estimateCost({ model: 'custom-free-model', inputTokens: 500_000, outputTokens: 500_000 }, snap1.rates), 0);
+
+    // Unsorted direct call to resolveModelRate still enforces user > gateway > official priority
+    const unsorted = [
+      { model: 'gemini-4-neon', input: 3, output: 15, cache: 0.15, sourceType: 'official' },
+      { model: 'gemini-4-neon', input: 4, output: 16, cache: null, sourceType: 'gateway' },
+      { model: 'gemini-4-neon', input: 1, output: 2, cache: null, sourceType: 'user' }
+    ];
+    assert.equal(resolveModelRate('gemini-4-neon', unsorted).sourceType, 'user');
+    assert.equal(resolveModelRate('gemini-4-neon', unsorted.slice(0, 2)).sourceType, 'gateway');
+
+    // Persistence across store reload and refresh()
+    const reloaded = createPricingStore(dir, { env: {} });
+    assert.equal(resolveModelRate('gemini-helium', reloaded.get().rates).active.output, 6.25);
+    const refreshed = await store.refresh();
+    assert.equal(resolveModelRate('gemini-helium', refreshed.rates).active.input, 1.25);
+    assert.equal(resolveModelRate('custom-gpt-6-3-astra', refreshed.rates).active.input, 9);
+
+    // Reset reverts to gateway exact (for custom-gpt-6-3-astra) or N/A (for gemini-helium)
+    store.resetOverride('custom-gpt-6-3-astra');
+    store.resetOverride('gemini-helium');
+    assert.notEqual(store.get().rates, snap1.rates, 'resetOverride must invalidate memoized rates reference');
+    assert.equal(resolveModelRate('custom-gpt-6-3-astra', store.get().rates).sourceType, 'gateway');
+    assert.equal(resolveModelRate('custom-gpt-6-3-astra', store.get().rates).active.input, 7);
+    assert.equal(resolveModelRate('gemini-helium', store.get().rates), null);
+
+    // Verify pricing-overrides.json exists and stays clean
+    const disk = JSON.parse(readFileSync(join(dir, 'pricing-overrides.json'), 'utf8'));
+    assert.equal(disk.unit, 'USD/1M tokens');
+    assert.equal(disk.currency, 'USD');
+    assert.equal(disk.overrides['gemini-helium'], undefined);
+    assert.deepEqual(Object.keys(disk.overrides), ['custom-free-model']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('Phase 2: native-host RPC handles pricing.setOverride and pricing.resetOverride and validates negative inputs', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'agy-price-rpc-'));
+  const dataDir = join(dir, 'data');
+  mkdirSync(dataDir, { recursive: true });
+  const portFile = join(dir, 'DevToolsActivePort');
+  writeFileSync(portFile, '12356\n/devtools/browser/test\n');
+  const originalFetch = globalThis.fetch;
+  const target = { id: 'price-win', type: 'page', title: 'Local - Antigravity', url: 'https://127.0.0.1:5055/c/conv-price', webSocketDebuggerUrl: 'ws://127.0.0.1:12356/devtools/page/price-win' };
+  globalThis.fetch = async () => ({ ok: true, json: async () => [target] });
+
+  let capturedClient = null;
+  let stop;
+  try {
+    stop = startNativeIntegration({
+      portFile,
+      dataDir,
+      wsl: false,
+      onStatus() {},
+      parseSessionData: () => ({ conversationId: 'conv-price', requests: [], turns: [], errors: [] }),
+      discover: async () => ['sampleNativeName'],
+      connect: async () => {
+        const listeners = new Set();
+        const replies = [];
+        const client = {
+          listeners,
+          replies,
+          onEvent(fn) { listeners.add(fn); },
+          emit(event) { return Promise.all([...listeners].map(fn => fn(event))); },
+          socket: { addEventListener() {}, close() {} },
+          async send(method, params = {}) {
+            if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: 'main-frame' } } };
+            if (method === 'Page.addScriptToEvaluateOnNewDocument') return { identifier: 'script-price' };
+            if (method === 'Runtime.evaluate') {
+              const expr = String(params.expression || '');
+              if (expr.includes('navigator.userAgent')) return { result: { value: { ua: 'Antigravity/2.35.2', isHub: true, sshKind: '', sshHost: '', title: target.title } } };
+              if (expr.includes('globalThis.__agyPowertoolsReceive')) {
+                const match = expr.match(/globalThis\.__agyPowertoolsReceive\?\.\((\d+),([\s\S]+)\)$/);
+                if (match) replies.push({ id: Number(match[1]), payload: JSON.parse(match[2]) });
+                return { result: { value: true } };
+              }
+              return { result: { value: false } };
+            }
+            return {};
+          }
+        };
+        capturedClient = client;
+        return client;
+      }
+    });
+
+    await stop.ready;
+    await capturedClient.emit({ method: 'Runtime.executionContextCreated', params: { context: { id: 21, origin: 'https://127.0.0.1:5055', auxData: { isDefault: true, frameId: 'main-frame' } } } });
+    const rpc = async (id, body) => {
+      await capturedClient.emit({
+        method: 'Runtime.bindingCalled',
+        params: { name: '__agyPowertoolsHost', executionContextId: 21, payload: JSON.stringify({ id, ...body }) }
+      });
+      return capturedClient.replies.find(r => r.id === id)?.payload;
+    };
+
+    const bad = await rpc(1, { method: 'pricing.setOverride', model: 'gemini-helium', input: -2, output: 5 });
+    assert.ok(bad.error);
+
+    const saved = await rpc(2, { method: 'pricing.setOverride', model: 'gemini-helium', input: 2.5, output: 12.5 });
+    assert.equal(saved.overrides['gemini-helium'].input, 2.5);
+    assert.equal(saved.overrides['gemini-helium'].output, 12.5);
+
+    const dash1 = await rpc(3, { method: 'dashboard', force: false });
+    assert.equal(dash1.pricing.overrides['gemini-helium'].input, 2.5);
+
+    const reset = await rpc(4, { method: 'pricing.resetOverride', model: 'gemini-helium' });
+    assert.equal(reset.overrides['gemini-helium'], undefined);
+
+    const dash2 = await rpc(5, { method: 'dashboard', force: false });
+    assert.equal(dash2.pricing.overrides['gemini-helium'], undefined);
+  } finally {
+    await stop?.();
+    globalThis.fetch = originalFetch;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('parseOfficialPricing supports heading {#gemini-...} with Standard HTML table format and ignores Batch/multi-tier tables', () => {
+  const md = [
+    '## Gemini Helium {#gemini-helium}',
+    'Standard',
+    '<table><thead><tr><th>Feature</th><th>Free Tier</th><th>Paid Tier, per 1M tokens in USD</th></tr></thead><tbody>',
+    '<tr><th>Input price</th><th>Free of charge</th><th>$1.50</th></tr>',
+    '<tr><td>Output price (including thinking tokens)</td><td>Free of charge</td><td>$7.50</td></tr>',
+    '<tr><td>Context caching price</td><td>Free of charge</td><td>$0.075 Implicit caching only</td></tr>',
+    '</tbody></table>',
+    'Batch',
+    '<table><tbody>',
+    '<tr><th>Input price</th><th>Not available</th><th>$0.75</th></tr>',
+    '<tr><td>Output price</td><td>Not available</td><td>$3.75</td></tr>',
+    '</tbody></table>',
+    '## Gemini 3.8 Flash {#gemini-3.8-flash}',
+    'Standard',
+    '<table><tbody>',
+    '<tr><th>Input price</th><th>Free</th><td>$0.75 / $1.00 starting January 1, 2027</td></tr>',
+    '<tr><td>Output price</td><td>Free</td><td>$3.75 / $5.00 starting January 1, 2027</td></tr>',
+    '<tr><td>Context caching price</td><td>Free</td><td>$0.075 / $0.10 starting January 1, 2027</td></tr>',
+    '</tbody></table>',
+    '## Gemini Multi Tier {#gemini-9-multi}',
+    'Standard',
+    '<table><tbody>',
+    '<tr><th>Input price</th><th>Free</th><td>$1.00 / $2.00</td></tr>',
+    '<tr><td>Output price</td><td>Free</td><td>$4.00 / $8.00</td></tr>',
+    '<tr><td>Context caching price</td><td>Free</td><td>$0.10 / $0.20</td></tr>',
+    '</tbody></table>'
+  ].join('\n');
+  const parsed = parseOfficialPricing(md, '2026-12-22');
+  assert.equal(parsed.length, 2);
+  const helium = parsed.find(r => r.model === 'gemini-helium');
+  assert.equal(helium.input, 1.5);
+  assert.equal(helium.output, 7.5);
+  assert.equal(helium.cache, 0.075);
+  assert.equal(helium.sourceType, 'official');
+  assert.equal(helium.unit, 'USD/1M tokens');
+  assert.equal(helium.currency, 'USD');
+  const flash = parsed.find(r => r.model === 'gemini-3.8-flash');
+  assert.equal(flash.until, '2027-01-01');
+  assert.equal(flash.next.input, 1);
+  assert.equal(flash.next.output, 5);
+  assert.equal(flash.next.cache, 0.1);
+  assert.equal(parsed.some(r => r.model === 'gemini-9-multi'), false);
+});
+
+test('OpenCode Go: parseOpenCodeGoPricing normalizes dotted IDs, matches custom- models, preserves priority, and stays usable on failure', async () => {
+  const samplePayload = {
+    object: 'list',
+    data: [
+      {
+        id: 'deepseek-v4.1-flash',
+        type: 'chat',
+        cost: {
+          text: { input: { price: 0.15, cache: { read: 0.003 } }, output: { price: 0.6 } },
+          multipliers: [{ factor: 2 }]
+        }
+      },
+      {
+        id: 'gpt-6-luna',
+        type: 'chat',
+        cost: {
+          text: {
+            input: { price: 0.1, cache: { read: 0.01, write: { '30m': 0.125, '12h': 0.25 } }, overrides: [{ price: 0.2 }] },
+            output: { price: 0.5, overrides: [{ price: 0.75 }] }
+          }
+        }
+      },
+      {
+        id: 'hy4-flash',
+        type: 'chat',
+        cost: { text: { input: { price: 0.07, cache: { read: 0.003 } }, output: { price: 0.281 } } }
+      },
+      {
+        id: 'subq-savant-1.4-free',
+        type: 'chat',
+        cost: { text: { input: { price: 0, cache: { read: 0 } }, output: { price: 0 } } }
+      },
+      {
+        id: 'gemini-embedding-2',
+        type: 'embedding',
+        cost: { text: { input: { price: 0.02 } } }
+      },
+      {
+        id: 'gemini-4-neon',
+        type: 'chat',
+        cost: { text: { input: { price: 99, cache: { read: 9 } }, output: { price: 99 } } }
+      }
+    ]
+  };
+  const parsed = parseOpenCodeGoPricing(samplePayload, { date: '2026-12-22' });
+  assert.equal(parsed.some(r => r.model === 'gemini-embedding-2'), false);
+  const deepseek = resolveModelRate('custom-deepseek-v4-1-flash', parsed);
+  assert.equal(deepseek.sourceType, 'opencode-go');
+  assert.equal(deepseek.matchType, 'prefix-stripped');
+  assert.equal(deepseek.active.input, 0.15);
+  assert.equal(deepseek.active.output, 0.6);
+  assert.equal(deepseek.active.cache, 0.003);
+  assert.ok(deepseek.rate.note.includes('peak x2'));
+
+  // Dotted query also resolves cleanly against normalized OpenCode Go entry
+  assert.equal(resolveModelRate('deepseek-v4.1-flash', parsed).active.input, 0.15);
+
+  const luna = resolveModelRate('custom-gpt-6-luna', parsed);
+  assert.equal(luna.active.input, 0.1);
+  assert.equal(luna.active.output, 0.5);
+  assert.equal(luna.active.cacheWrite, 0.125);
+  assert.equal(luna.active.cacheWriteTtl, '30m');
+  assert.ok(luna.rate.note.includes('long-context'));
+
+  const hy4 = resolveModelRate('custom-hy4-flash', parsed);
+  assert.equal(hy4.active.input, 0.07);
+  assert.equal(hy4.active.output, 0.281);
+
+  const savant = resolveModelRate('custom-subq-savant-1-4-free', parsed);
+  assert.equal(savant.active.input, 0);
+  assert.equal(savant.active.output, 0);
+  assert.equal(savant.source, OPENCODE_GO_DOCS);
+
+  // Store caches OpenCode Go rates, enforces user > gateway > official > opencode-go, and survives failures
+  const dir = mkdtempSync(join(tmpdir(), 'agy-opencode-pricing-'));
+  try {
+    let ocMode = 'ok';
+    const seenUrls = [];
+    const store = createPricingStore(dir, {
+      env: {},
+      fetcher: async () => ({
+        ok: true,
+        status: 200,
+        text: async () => [
+          '## Gemini Neon {#gemini-4-neon}',
+          'Standard',
+          '<table><tbody>',
+          '<tr><th>Input price</th><th>Not available</th><th>$3.00</th></tr>',
+          '<tr><td>Output price</td><td>Not available</td><td>$15.00</td></tr>',
+          '<tr><td>Context caching price</td><td>Not available</td><td>$0.15</td></tr>',
+          '</tbody></table>'
+        ].join('\n')
+      }),
+      gatewayFetcher: async () => { throw new Error('gateway down'); },
+      opencodeFetcher: async url => {
+        seenUrls.push(url);
+        if (ocMode === 'fail') throw new Error('opencode timeout');
+        return { ok: true, status: 200, text: async () => JSON.stringify(samplePayload) };
+      }
+    });
+    const live = await store.refresh();
+    assert.deepEqual(seenUrls, [OPENCODE_GO_SOURCE]);
+    assert.equal(resolveModelRate('gemini-4-neon', live.rates).sourceType, 'official');
+    assert.equal(resolveModelRate('gemini-4-neon', live.rates).active.input, 3);
+    assert.equal(resolveModelRate('custom-deepseek-v4-1-flash', live.rates).sourceType, 'opencode-go');
+    assert.equal(resolveModelRate('custom-gpt-6-3-astra', live.rates), null);
+
+    // Reload from disk keeps cached OpenCode Go rates
+    const reloaded = createPricingStore(dir, { env: {} });
+    assert.equal(resolveModelRate('custom-hy4-flash', reloaded.get().rates).active.output, 0.281);
+
+    // OpenCode Go failure keeps previous cached rates without throwing
+    ocMode = 'fail';
+    const afterFail = await store.refresh();
+    assert.equal(resolveModelRate('custom-hy4-flash', afterFail.rates).active.output, 0.281);
+
+    // User override beats OpenCode Go
+    store.setOverride('custom-hy4-flash', 1, 2);
+    assert.equal(resolveModelRate('custom-hy4-flash', store.get().rates).sourceType, 'user');
+    assert.equal(resolveModelRate('custom-hy4-flash', store.get().rates).active.input, 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('Gemini 4 codename aliases without version resolve to gemini-4-* without affecting gemini-helium or exact overrides', () => {
+  const rates = [
+    { model: 'gemini-4-carbon', input: 4, cache: 0.2, output: 20, sourceType: 'official' },
+    { model: 'gemini-4-argon', input: 4, cache: 0.2, output: 20, sourceType: 'official' },
+    { model: 'gemini-4-neon', input: 3, cache: 0.15, output: 15, sourceType: 'official' },
+    { model: 'gemini-4-hydrogen', input: 1.5, cache: 0.075, output: 7.5, sourceType: 'official' },
+    { model: 'gemini-helium', input: 1.5, cache: 0.075, output: 7.5, sourceType: 'official' }
+  ];
+  assert.equal(resolveModelRate('Gemini Neon (High)', rates).matchedModel, 'gemini-4-neon');
+  assert.equal(resolveModelRate('Gemini Neon (Medium)', rates).active.input, 3);
+  assert.equal(resolveModelRate('Gemini Hydrogen (High)', rates).matchedModel, 'gemini-4-hydrogen');
+  assert.equal(resolveModelRate('Gemini Carbon', rates).matchedModel, 'gemini-4-carbon');
+  assert.equal(resolveModelRate('Gemini Argon', rates).matchedModel, 'gemini-4-argon');
+  assert.equal(resolveModelRate('Gemini Helium (High)', rates).matchedModel, 'gemini-helium');
+  assert.ok(
+    Math.abs(estimateCost({ model: 'Gemini Neon (High)', inputTokens: 1_000_000, outputTokens: 1_000_000 }, rates) - 18) < 1e-10
+  );
+  // Exact user override on gemini-neon still takes priority over alias fallback
+  const withOverride = [{ model: 'gemini-neon', input: 9, output: 19, cache: null, sourceType: 'user' }, ...rates];
+  assert.equal(resolveModelRate('Gemini Neon (High)', withOverride).sourceType, 'user');
+  assert.equal(resolveModelRate('Gemini Neon (High)', withOverride).active.input, 9);
+});
+
+test('OpenCode Go: parseOpenCodeGoLimits extracts go/go-plus/go-teams caps and marks free models unlimited', async () => {
+  const payload = {
+    object: 'list',
+    data: [
+      {
+        id: 'deepseek-v4.1-flash',
+        type: 'chat',
+        cost: { text: { input: { price: 0.15, cache: { read: 0.003 } }, output: { price: 0.6 } } },
+        go: { monthly_usage: { go: 100, 'go-plus': 200, 'go-teams': 105 } }
+      },
+      {
+        id: 'subq-savant-1.4-free',
+        type: 'chat',
+        cost: { text: { input: { price: 0 }, output: { price: 0 } } },
+        go: { training: true }
+      },
+      {
+        id: 'embed-model',
+        type: 'embedding',
+        go: { monthly_usage: { go: 10 } }
+      }
+    ]
+  };
+  const limits = parseOpenCodeGoLimits(payload, { source: OPENCODE_GO_DOCS, date: '2026-12-22' });
+  assert.equal(limits.length, 2);
+  assert.deepEqual(limits[0].monthlyUsage, { go: 100, 'go-plus': 200, 'go-teams': 105 });
+  assert.equal(limits[0].model, 'deepseek-v4-1-flash');
+  assert.equal(limits[0].unlimited, false);
+  assert.equal(limits[1].model, 'subq-savant-1-4-free');
+  assert.equal(limits[1].unlimited, true);
+
+  const dir = mkdtempSync(join(tmpdir(), 'agy-go-limits-'));
+  try {
+    let failOc = false;
+    const store = createPricingStore(dir, {
+      env: {},
+      fetcher: async () => ({ ok: false, status: 503, text: async () => '' }),
+      gatewayFetcher: async () => { throw new Error('gw down'); },
+      opencodeFetcher: async () => {
+        if (failOc) throw new Error('offline');
+        return { ok: true, status: 200, text: async () => JSON.stringify(payload) };
+      }
+    });
+    const refreshed = await store.refresh();
+    assert.equal(refreshed.opencodeLimits.length, 2);
+    const reloaded = createPricingStore(dir, { env: {} });
+    assert.deepEqual(reloaded.get().opencodeLimits[0].monthlyUsage, { go: 100, 'go-plus': 200, 'go-teams': 105 });
+
+    failOc = true;
+    await assert.rejects(() => store.refresh());
+    assert.equal(store.get().opencodeLimits.length, 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

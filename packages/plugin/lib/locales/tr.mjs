@@ -3734,6 +3734,26 @@ export default {
     "Token distribution": "Token dağılımı",
     "Cost distribution": "Maliyet dağılımı",
     "Device token distribution": "Cihaza göre token dağılımı",
-    "Device cost distribution": "Cihaza göre maliyet dağılımı"
+    "Device cost distribution": "Cihaza göre maliyet dağılımı",
+    "User override": "Kullanıcı geçersiz kılması",
+    "Gateway": "Ağ geçidi",
+    "Gateway (base)": "Ağ geçidi (temel)",
+    "OpenCode Go (base)": "OpenCode Go (temel)",
+    "Official": "Resmi",
+    "Official (base)": "Resmi (temel)",
+    "Input and output prices must be non-negative numbers (USD/1M tokens)": "Girdi ve çıktı fiyatları negatif olmayan sayılar olmalıdır (USD/1M token)",
+    "Edit price (USD/1M tokens)": "Fiyatı düzenle (USD/1M token)",
+    "Local estimate": "Yerel tahmin",
+    "OpenCode Go plan": "OpenCode Go planı",
+    "Refresh limits": "Limitleri yenile",
+    "Refreshing…": "Yenileniyor…",
+    "Estimated from local usage_ledger.json vs OpenCode Go monthly cap": "Yerel usage_ledger.json ile OpenCode Go aylık üst sınırı karşılaştırmalı tahmini",
+    "OpenCode Go monthly limits have not been fetched yet. Click \"Refresh limits\" to load them.": "OpenCode Go aylık limitleri henüz alınmadı. Yüklemek için \"Limitleri yenile\"ye tıklayın.",
+    "Over cap": "Sınır aşıldı",
+    "Unlimited": "Sınırsız",
+    "Monthly cap": "Aylık üst sınır",
+    "No monthly dollar cap": "Aylık dolar sınırı yok",
+    "Source: ledger estimate": "Kaynak: ledger tahmini",
+    "Cumulative local estimate from usage_ledger.json (Agy Kit traffic only; excludes external clients and does not auto-reset on billing date).": "usage_ledger.json tabanlı kümülatif yerel tahmin (yalnızca Agy Kit trafiği; harici istemciler hariçtir ve fatura tarihinde otomatik sıfırlanmaz)."
   }
 };

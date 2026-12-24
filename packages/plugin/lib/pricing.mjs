@@ -3,17 +3,35 @@ import { join } from 'node:path';
 import { atomicWriteJson } from './atomic-fs.mjs';
 import { createProxyFetcher } from './proxy.mjs';
 const SOURCE = 'https://aistudio.google.com/docs/pricing';
+const OPENCODE_GO_SOURCE = 'https://opencode.ai/inference/go/openai/v1/models';
+const OPENCODE_GO_DOCS = 'https://opencode.ai/docs/go/';
 const verifiedAt = '2026-11-19';
+export const OPENCODE_GO_PLANS = Object.freeze(['go', 'go-plus', 'go-teams']);
+export { OPENCODE_GO_SOURCE, OPENCODE_GO_DOCS };
+export const PRICE_UNIT = 'USD/1M tokens';
+export const PRICE_CURRENCY = 'USD';
+export const KNOWN_PRICING_MODELS = Object.freeze(['gemini-helium']);
+export const DEFAULT_GATEWAY_HOST = '127.0.0.1';
+export const DEFAULT_GATEWAY_API_PORT = 51001;
+const GATEWAY_TIMEOUT_MS = 3000;
+const isPlainObject = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+const isNonNegativeNumber = value => typeof value === 'number' && Number.isFinite(value) && value >= 0;
 // Official Standard API prices, USD per million tokens. Output includes thinking.
 const baseline = [
   { model: 'gemini-4-carbon', input:2, cache:.1, output:10, until:'2026-12-01', next:{input:4,cache:.2,output:20} },
   { model: 'gemini-4-argon', input:2, cache:.1, output:10, until:'2026-12-01', next:{input:4,cache:.2,output:20} },
   { model: 'gemini-4-neon', input:3, cache:.15, output:15 },
   { model: 'gemini-4-hydrogen', input:1.5, cache:.075, output:7.5 }
-].map(r=>({...r,source:SOURCE,verifiedAt}));
+].map(r=>({...r,source:SOURCE,sourceType:'official',unit:PRICE_UNIT,currency:PRICE_CURRENCY,verifiedAt}));
 const PARTNER_SOURCE='https://cloud.google.com/model-garden/partner-models/pricing';
-const partnerBaseline=[{model:'claude-opus-5-5',input:4,output:20,cache:.2,cacheWrite:5,cacheWriteTtl:'5m'},{model:'claude-sonnet-5-5',input:2,output:10,cache:.1,cacheWrite:2.5,cacheWriteTtl:'5m'}].map(r=>({...r,source:PARTNER_SOURCE,verifiedAt}));
+const partnerBaseline=[{model:'claude-opus-5-5',input:4,output:20,cache:.2,cacheWrite:5,cacheWriteTtl:'5m'},{model:'claude-sonnet-5-5',input:2,output:10,cache:.1,cacheWrite:2.5,cacheWriteTtl:'5m'}].map(r=>({...r,source:PARTNER_SOURCE,sourceType:'official',unit:PRICE_UNIT,currency:PRICE_CURRENCY,verifiedAt}));
 export function modelKey(label) { return String(label||'').toLowerCase().replace(/\([^)]*\)/g,'').trim().replace(/\s+/g,'-').replace(/(claude-(?:opus|sonnet|haiku)-\d+)\.(\d+)/,'$1-$2'); }
+export function stripCustomPrefix(label) {
+  const key = modelKey(label);
+  if (!key.startsWith('custom-')) return null;
+  const stripped = key.slice('custom-'.length).trim();
+  return stripped || null;
+}
 function pricingKey(request) {
   const raw = String(request?.model || '').trim();
   if (/orchestrator/i.test(raw)) {
@@ -40,29 +58,97 @@ export function resolveRate(rate, { pricingMode = 'promo', date } = {}) {
   const active = pricingMode === 'standard' ? standard : (hasScheduled && day >= rate.until ? rate.next : rate);
   return { active, standard, promo: hasScheduled ? rate : null, hasScheduled, promoActive, until: rate.until || null };
 }
-function resolveActiveRate(request, rates, options = {}) {
-  if (!request || !Array.isArray(rates) || !rates.length) return null;
-  const key = pricingKey(request);
-  let rate = rates.find(candidate => key === candidate.model);
-  if (!rate) {
-    for (const candidate of rates) {
-      if (key.startsWith(`${candidate.model}-`) && (!rate || candidate.model.length > rate.model.length)) {
-        rate = candidate;
+const SOURCE_PRIORITY = Object.freeze({ user: 0, gateway: 1, official: 2, 'opencode-go': 3 });
+const sourceRank = rate => Object.hasOwn(SOURCE_PRIORITY, rate?.sourceType) ? SOURCE_PRIORITY[rate.sourceType] : 2;
+export const comparableKey = label => {
+  let s = modelKey(label);
+  while (/\d\.\d/.test(s)) s = s.replace(/(\d)\.(\d)/g, '$1-$2');
+  return s;
+};
+function findBestRateMatch(targetKey, rates) {
+  if (!targetKey || !Array.isArray(rates) || !rates.length) return null;
+  const cmpTarget = comparableKey(targetKey);
+  let exact = null;
+  let bestPrefix = null;
+  for (const candidate of rates) {
+    if (!candidate?.model) continue;
+    const cmpCandidate = comparableKey(candidate.model);
+    if (targetKey === candidate.model || (cmpTarget && cmpTarget === cmpCandidate)) {
+      if (!exact || sourceRank(candidate) < sourceRank(exact)) exact = candidate;
+      continue;
+    }
+    if (targetKey.startsWith(`${candidate.model}-`) || (cmpCandidate && cmpTarget.startsWith(`${cmpCandidate}-`))) {
+      if (
+        !bestPrefix ||
+        cmpCandidate.length > bestPrefix.cmpLen ||
+        (cmpCandidate.length === bestPrefix.cmpLen && sourceRank(candidate) < sourceRank(bestPrefix.rate))
+      ) {
+        bestPrefix = { rate: candidate, cmpLen: cmpCandidate.length };
       }
     }
   }
-  if (!rate) return null;
+  if (exact) return { rate: exact, matchKind: 'exact' };
+  return bestPrefix ? { rate: bestPrefix.rate, matchKind: 'prefix' } : null;
+}
+const GEMINI_4_ALIAS_RE = /^gemini-(carbon|argon|neon|hydrogen)(?=-|$)/;
+export function resolveModelRate(modelId, rates, options = {}) {
+  if (!modelId || !Array.isArray(rates) || !rates.length) return null;
+  const key = modelKey(modelId);
+  if (!key) return null;
+  let found = findBestRateMatch(key, rates);
+  let strippedUsed = false;
+  if (!found || found.matchKind !== 'exact') {
+    const stripped = stripCustomPrefix(key);
+    if (stripped) {
+      const strippedFound = findBestRateMatch(stripped, rates);
+      if (strippedFound && (!found || strippedFound.matchKind === 'exact')) {
+        found = strippedFound;
+        strippedUsed = true;
+      }
+    }
+  }
+  if (!found && GEMINI_4_ALIAS_RE.test(key)) {
+    const aliasedKey = key.replace(GEMINI_4_ALIAS_RE, 'gemini-4-$1');
+    found = findBestRateMatch(aliasedKey, rates);
+  }
+  if (!found) return null;
+  const resolved = resolveRate(found.rate, {
+    pricingMode: options?.pricingMode === 'standard' ? 'standard' : 'promo',
+    date: options?.date
+  });
+  const active = resolved?.active || null;
+  if (!active) return null;
+  const sourceType = found.rate.sourceType || 'official';
+  const matchType = sourceType === 'user'
+    ? (strippedUsed ? 'override-prefix-stripped' : 'override')
+    : (strippedUsed ? 'prefix-stripped' : found.matchKind);
+  return {
+    rate: found.rate,
+    active,
+    resolved,
+    matchType,
+    matchedModel: found.rate.model,
+    source: found.rate.source || null,
+    sourceType,
+    unit: found.rate.unit || PRICE_UNIT,
+    currency: found.rate.currency || PRICE_CURRENCY
+  };
+}
+function resolveActiveRate(request, rates, options = {}) {
+  if (!request || !Array.isArray(rates) || !rates.length) return null;
+  const key = pricingKey(request);
   const date = request.timestampMs ? new Date(request.timestampMs).toISOString().slice(0, 10) : options?.date;
   const pricingMode = options?.pricingMode === 'standard' ? 'standard' : 'promo';
-  return resolveRate(rate, { pricingMode, date })?.active || null;
+  return resolveModelRate(key, rates, { pricingMode, date })?.active || null;
 }
 export function estimateCost(request, rates, options = {}) {
   const active = resolveActiveRate(request, rates, options);
-  if (!active) return null;
+  if (!active || !isNonNegativeNumber(active.input) || !isNonNegativeNumber(active.output)) return null;
   const finiteTokens = value => Number.isFinite(value) ? value : 0;
+  const cacheRate = isNonNegativeNumber(active.cache) ? active.cache : 0;
   const cost = (
     finiteTokens(request.inputTokens) * active.input +
-    finiteTokens(request.cacheReadTokens) * active.cache +
+    finiteTokens(request.cacheReadTokens) * cacheRate +
     finiteTokens(request.outputTokens) * active.output
   ) / 1e6;
   return Number.isFinite(cost) ? cost : null;
@@ -82,16 +168,37 @@ export function estimateCacheSavingsUsd(requests = [], rates = [], options = {})
 }
 export function parseOfficialPricing(markdown, date=new Date().toISOString().slice(0,10)) {
   const rates=[];
+  const stripHtml=html=>String(html||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  const extractPrices=text=>text?.match(/\$([\d.]+)/g)?.map(s=>Number(s.slice(1))).filter(Number.isFinite)||[];
   for (const section of markdown.split(/^## /m).slice(1)) {
-    const id=section.match(/id="(gemini-[^"]+)"/i)?.[1];
+    const id=section.match(/id="(gemini-[^"]+)"/i)?.[1]||section.match(/^[^\n]*\{#(gemini-[^}\s]+)\}/i)?.[1];
     if (!id || /image|live|tts|embedding|robotics/.test(id)) continue;
-    const standard=section.split(/tab title="Standard"/)[1]?.split(/\{% \/tab %\}/)[0];
-    if (!standard) continue;
-    const price=label=>{const chunk=standard.split(new RegExp(`\\* ${label}[^\\n]*\\n`,'i'))[1]?.split(/\n\s*---/)[0];return chunk?.match(/\$([\d.]+)/g)?.map(s=>Number(s.slice(1)))||[];};
-    const input=price('Input price'), output=price('Output price'), cache=price('Context caching price');
+    let input=[],output=[],cache=[],futureText='';
+    const standardTab=section.split(/tab title="Standard"/)[1]?.split(/\{% \/tab %\}/)[0];
+    if (standardTab) {
+      const price=label=>{const chunk=standardTab.split(new RegExp(`\\* ${label}[^\\n]*\\n`,'i'))[1]?.split(/\n\s*---/)[0];return extractPrices(chunk);};
+      input=price('Input price'); output=price('Output price'); cache=price('Context caching price');
+      futureText=standardTab;
+    } else {
+      const standardTable=section.match(/(?:^|\n)Standard\s*\n+([\s\S]*?<\/table>)/i)?.[1];
+      if (!standardTable) continue;
+      const rows=[...standardTable.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)];
+      const cellFor=labelRe=>{
+        for (const row of rows) {
+          const cells=[...row[1].matchAll(/<t[hd]\b[^>]*>([\s\S]*?)<\/t[hd]>/gi)].map(m=>stripHtml(m[1]));
+          if (cells.length>=2 && labelRe.test(cells[0])) return cells.length>=3?cells[2]:cells[cells.length-1];
+        }
+        return '';
+      };
+      const inCell=cellFor(/^Input price\b/i);
+      const outCell=cellFor(/^Output price\b/i);
+      const cacheCell=cellFor(/^Context caching price\b/i);
+      input=extractPrices(inCell); output=extractPrices(outCell); cache=extractPrices(cacheCell);
+      futureText=`${inCell} ${outCell} ${cacheCell}`;
+    }
     if (!input.length||!output.length||!cache.length) continue;
-    const r={model:id,input:input[0],output:output[0],cache:cache[0],source:SOURCE,verifiedAt:date};
-    const future=standard.match(/starting ([A-Z][a-z]+ \d{1,2}, \d{4})/i);
+    const r={model:id,input:input[0],output:output[0],cache:cache[0],source:SOURCE,sourceType:'official',unit:PRICE_UNIT,currency:PRICE_CURRENCY,verifiedAt:date};
+    const future=futureText.match(/starting ([A-Z][a-z]+ \d{1,2}, \d{4})/i);
     if (future && input[1] != null && output[1] != null && cache[1] != null) {
       const parsedUntil = new Date(`${future[1]} 00:00:00 UTC`);
       if (Number.isFinite(parsedUntil.getTime())) {
@@ -130,6 +237,180 @@ export function parsePartnerPricing(html, date=new Date().toISOString().slice(0,
   }
   return rates;
 }
+function parseEnvFile(text) {
+  const parsed = {};
+  if (typeof text !== 'string' || !text) return parsed;
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eq = line.indexOf('=');
+    if (eq <= 0) continue;
+    const key = line.slice(0, eq).trim();
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) continue;
+    let value = line.slice(eq + 1).trim();
+    if (value.startsWith('"') && value.endsWith('"') && value.length >= 2) {
+      try { value = JSON.parse(value); } catch { value = value.slice(1, -1); }
+    } else if (value.startsWith("'") && value.endsWith("'") && value.length >= 2) {
+      value = value.slice(1, -1);
+    }
+    parsed[key] = value;
+  }
+  return parsed;
+}
+function normalizeGatewayOrigin(rawUrl) {
+  if (typeof rawUrl !== 'string' || !rawUrl.trim()) return null;
+  try {
+    const parsed = new URL(rawUrl.trim());
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    if (parsed.username || parsed.password) return null;
+    return parsed.origin;
+  } catch {
+    return null;
+  }
+}
+export function resolveGatewayConfig({ home, env = process.env, gatewayDataDir = '', gatewayUrl = '', gatewayAuth = null } = {}) {
+  const appData = typeof env?.ANTIGRAVITY_APP_DATA_DIR === 'string' && env.ANTIGRAVITY_APP_DATA_DIR.trim()
+    ? env.ANTIGRAVITY_APP_DATA_DIR.trim()
+    : (home ? join(home, '.gemini', 'antigravity') : '');
+  const gwDir = gatewayDataDir
+    || (typeof env?.AG_GATEWAY_DATA_DIR === 'string' && env.AG_GATEWAY_DATA_DIR.trim())
+    || (appData ? join(appData, 'gateway') : '');
+  let fileEnv = {};
+  if (gwDir) {
+    try { fileEnv = parseEnvFile(readFileSync(join(gwDir, '.env'), 'utf8')); } catch {}
+  }
+  const effective = { ...fileEnv, ...(env || {}) };
+  let origin = gatewayUrl ? normalizeGatewayOrigin(gatewayUrl) : null;
+  if (!origin) {
+    const rawHost = String(effective.AG_GATEWAY_HOST || DEFAULT_GATEWAY_HOST).trim();
+    const connectHost = rawHost === '0.0.0.0' ? '127.0.0.1' : rawHost === '::' ? '[::1]' : (rawHost.includes(':') && !rawHost.startsWith('[') ? `[${rawHost}]` : rawHost);
+    const parsedPort = Number.parseInt(String(effective.API_PORT || DEFAULT_GATEWAY_API_PORT), 10);
+    const port = Number.isInteger(parsedPort) && parsedPort >= 1 && parsedPort <= 65535 ? parsedPort : DEFAULT_GATEWAY_API_PORT;
+    origin = normalizeGatewayOrigin(`http://${connectHost}:${port}`);
+  }
+  const user = gatewayAuth && typeof gatewayAuth === 'object'
+    ? String(gatewayAuth.user ?? gatewayAuth.username ?? '').trim()
+    : String(effective.DASHBOARD_USER || '').trim();
+  const password = gatewayAuth && typeof gatewayAuth === 'object'
+    ? String(gatewayAuth.password ?? '')
+    : String(effective.DASHBOARD_PASSWORD || '');
+  const headers = { Accept: 'application/json' };
+  if (password) {
+    headers.Authorization = `Basic ${Buffer.from(`${user}:${password}`, 'utf8').toString('base64')}`;
+  }
+  return { origin, headers, dataDir: gwDir || null };
+}
+function lookupProviderModelEntry(providerTable, rawTarget) {
+  if (!isPlainObject(providerTable) || typeof rawTarget !== 'string' || !rawTarget.trim()) return null;
+  const target = rawTarget.trim();
+  const toValidPrice = (key, val) => {
+    if (!isPlainObject(val) || !isNonNegativeNumber(val.input) || !isNonNegativeNumber(val.output)) return null;
+    return {
+      gatewayModel: key,
+      input: val.input,
+      output: val.output,
+      cache: isNonNegativeNumber(val.cache) ? val.cache : null,
+      ...(isNonNegativeNumber(val.cacheWrite) ? { cacheWrite: val.cacheWrite, cacheWriteTtl: typeof val.cacheWriteTtl === 'string' && val.cacheWriteTtl ? val.cacheWriteTtl : '5m' } : {})
+    };
+  };
+  const exact = toValidPrice(target, providerTable[target]);
+  if (exact) return exact;
+  const normTarget = modelKey(target);
+  let bestPrefix = null;
+  for (const [key, val] of Object.entries(providerTable)) {
+    if (!key || key === 'default' || key.startsWith('$') || key.startsWith('_')) continue;
+    const price = toValidPrice(key, val);
+    if (!price) continue;
+    const normKey = modelKey(key);
+    if (normKey === normTarget) return price;
+    if (normKey && normTarget.startsWith(`${normKey}-`) && (!bestPrefix || normKey.length > bestPrefix.len)) {
+      bestPrefix = { len: normKey.length, price };
+    }
+  }
+  return bestPrefix ? bestPrefix.price : null;
+}
+export function parseGatewayPricing(pricingPayload, modelsPayload = null, { source = '', date = new Date().toISOString().slice(0, 10) } = {}) {
+  if (!isPlainObject(pricingPayload)) return [];
+  const ratesByModel = new Map();
+  const priority = isPlainObject(modelsPayload) && Array.isArray(modelsPayload._global_provider_priority)
+    ? modelsPayload._global_provider_priority.map(p => String(p || '').trim()).filter(Boolean)
+    : [];
+  const providerNames = Object.keys(pricingPayload).filter(k => k && !k.startsWith('$') && !k.startsWith('_') && isPlainObject(pricingPayload[k]));
+  const orderedProviders = [
+    ...priority.filter(p => providerNames.includes(p)),
+    ...providerNames.filter(p => !priority.includes(p))
+  ];
+  const putRate = (model, info) => {
+    const id = modelKey(model);
+    if (!id || id === 'default' || ratesByModel.has(id)) return;
+    ratesByModel.set(id, {
+      model: id,
+      input: info.input,
+      output: info.output,
+      cache: info.cache ?? null,
+      ...(info.cacheWrite != null ? { cacheWrite: info.cacheWrite, cacheWriteTtl: info.cacheWriteTtl || '5m' } : {}),
+      source: source || null,
+      sourceType: 'gateway',
+      provider: info.provider || null,
+      gatewayModel: info.gatewayModel || id,
+      ...(info.matchKind ? { matchKind: info.matchKind } : {}),
+      unit: PRICE_UNIT,
+      currency: PRICE_CURRENCY,
+      verifiedAt: date
+    });
+  };
+  for (const provider of orderedProviders) {
+    const table = pricingPayload[provider];
+    for (const [rawModel, val] of Object.entries(table)) {
+      if (!rawModel || rawModel === 'default' || rawModel.startsWith('$') || rawModel.startsWith('_')) continue;
+      if (!isPlainObject(val) || !isNonNegativeNumber(val.input) || !isNonNegativeNumber(val.output)) continue;
+      putRate(rawModel, {
+        input: val.input,
+        output: val.output,
+        cache: isNonNegativeNumber(val.cache) ? val.cache : null,
+        ...(isNonNegativeNumber(val.cacheWrite) ? { cacheWrite: val.cacheWrite, cacheWriteTtl: typeof val.cacheWriteTtl === 'string' && val.cacheWriteTtl ? val.cacheWriteTtl : '5m' } : {}),
+        provider,
+        gatewayModel: rawModel
+      });
+    }
+  }
+  if (isPlainObject(modelsPayload)) {
+    if (isPlainObject(modelsPayload._provider_models)) {
+      for (const [alias, provMap] of Object.entries(modelsPayload._provider_models)) {
+        if (!alias || alias === 'default' || alias.startsWith('_') || !isPlainObject(provMap)) continue;
+        const aliasProviders = [
+          ...priority.filter(p => Object.hasOwn(provMap, p)),
+          ...Object.keys(provMap).filter(p => !priority.includes(p))
+        ];
+        for (const provider of aliasProviders) {
+          const mapped = provMap[provider];
+          const primaryTarget = Array.isArray(mapped) ? mapped[0] : mapped;
+          if (typeof primaryTarget !== 'string' || !primaryTarget.trim()) continue;
+          const found = lookupProviderModelEntry(pricingPayload[provider], primaryTarget);
+          if (found) {
+            putRate(alias, { ...found, provider, matchKind: 'alias' });
+            break;
+          }
+        }
+      }
+    }
+    for (const [alias, target] of Object.entries(modelsPayload)) {
+      if (!alias || alias === 'default' || alias.startsWith('_') || typeof target !== 'string' || !target.trim()) continue;
+      for (const provider of orderedProviders) {
+        const found = lookupProviderModelEntry(pricingPayload[provider], target);
+        if (found) {
+          putRate(alias, { ...found, provider, matchKind: 'alias' });
+          break;
+        }
+      }
+    }
+  }
+  return [...ratesByModel.values()];
+}
+function sanitizeGatewayError(err) {
+  const msg = typeof err?.message === 'string' && err.message.trim() ? err.message.trim() : 'Gateway request failed';
+  return msg.replace(/Basic\s+[A-Za-z0-9+/=]+/gi, 'Basic [REDACTED]').slice(0, 180);
+}
 function cachedJsonFile(path, normalize) {
   let cached;
   return {
@@ -155,35 +436,382 @@ function cachedJsonFile(path, normalize) {
   };
 }
 
-export function createPricingStore(directory, { home, env, fetcher } = {}) {
+const FORBIDDEN_MODEL_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const CONTROL_CHARS_RE = /[\u0000-\u001f\u007f]/;
+const parseNonNegativePrice = value => {
+  if (typeof value === 'number') return Number.isFinite(value) && value >= 0 ? value : null;
+  if (typeof value === 'string' && value.trim() !== '') {
+    const num = Number(value.trim());
+    return Number.isFinite(num) && num >= 0 ? num : null;
+  }
+  return null;
+};
+export function validatePriceOverride(rawModel, rawInput, rawOutput) {
+  const model = modelKey(rawModel);
+  if (!model || model.length > 160 || CONTROL_CHARS_RE.test(model) || FORBIDDEN_MODEL_KEYS.has(model)) {
+    return { ok: false, error: 'Invalid model ID' };
+  }
+  const input = parseNonNegativePrice(rawInput);
+  if (input == null) {
+    return { ok: false, error: 'Input price must be a non-negative number' };
+  }
+  const output = parseNonNegativePrice(rawOutput);
+  if (output == null) {
+    return { ok: false, error: 'Output price must be a non-negative number' };
+  }
+  return { ok: true, model, input, output };
+}
+function normalizeOverridesMap(raw) {
+  const source = isPlainObject(raw?.overrides) ? raw.overrides : (isPlainObject(raw) ? raw : {});
+  const out = {};
+  for (const [k, v] of Object.entries(source)) {
+    if (!isPlainObject(v)) continue;
+    const checked = validatePriceOverride(k, v.input, v.output);
+    if (!checked.ok) continue;
+    out[checked.model] = {
+      input: checked.input,
+      output: checked.output,
+      ...(typeof v.updatedAt === 'string' && v.updatedAt ? { updatedAt: v.updatedAt } : {})
+    };
+  }
+  return out;
+}
+function overridesToRates(overrides) {
+  return Object.entries(overrides || {}).map(([model, entry]) => ({
+    model,
+    input: entry.input,
+    output: entry.output,
+    cache: null,
+    source: null,
+    sourceType: 'user',
+    unit: PRICE_UNIT,
+    currency: PRICE_CURRENCY,
+    ...(entry.updatedAt ? { updatedAt: entry.updatedAt } : {})
+  }));
+}
+export function parseOpenCodeGoPricing(payload, { source = OPENCODE_GO_DOCS, date = new Date().toISOString().slice(0, 10) } = {}) {
+  const list = Array.isArray(payload?.data) ? payload.data : null;
+  if (!list) return [];
+  const seen = new Set();
+  const rates = [];
+  for (const item of list) {
+    if (!isPlainObject(item) || typeof item.id !== 'string' || !item.id.trim()) continue;
+    if (item.type && item.type !== 'chat') continue;
+    const textCost = item.cost?.text;
+    const input = textCost?.input?.price;
+    const output = textCost?.output?.price;
+    if (!isNonNegativeNumber(input) || !isNonNegativeNumber(output)) continue;
+    const id = comparableKey(item.id);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const cache = isNonNegativeNumber(textCost?.input?.cache?.read) ? textCost.input.cache.read : null;
+    const rawWrite = textCost?.input?.cache?.write;
+    let cacheWrite = null;
+    let cacheWriteTtl = null;
+    if (isNonNegativeNumber(rawWrite)) {
+      cacheWrite = rawWrite;
+      cacheWriteTtl = '5m';
+    } else if (isPlainObject(rawWrite)) {
+      const preferred = ['5m', '30m', '1h', '12h'].find(k => isNonNegativeNumber(rawWrite[k]));
+      const ttl = preferred || Object.keys(rawWrite).find(k => isNonNegativeNumber(rawWrite[k]));
+      if (ttl) {
+        cacheWrite = rawWrite[ttl];
+        cacheWriteTtl = ttl;
+      }
+    }
+    const notes = [];
+    if (Array.isArray(item.cost?.multipliers) && item.cost.multipliers.length > 0) {
+      const factor = item.cost.multipliers.find(m => typeof m?.factor === 'number' && m.factor > 1)?.factor;
+      notes.push(factor ? `Base off-peak rate (peak x${factor})` : 'Has time-based multiplier');
+    }
+    if ((Array.isArray(textCost?.input?.overrides) && textCost.input.overrides.length > 0) ||
+        (Array.isArray(textCost?.output?.overrides) && textCost.output.overrides.length > 0)) {
+      notes.push('Base tier rate (long-context tier higher)');
+    }
+    rates.push({
+      model: id,
+      input,
+      output,
+      cache,
+      ...(cacheWrite != null ? { cacheWrite, cacheWriteTtl } : {}),
+      source,
+      sourceType: 'opencode-go',
+      canonicalModel: item.id.trim(),
+      ...(notes.length ? { note: notes.join('; ') } : {}),
+      unit: PRICE_UNIT,
+      currency: PRICE_CURRENCY,
+      verifiedAt: date
+    });
+  }
+  return rates;
+}
+export function parseOpenCodeGoLimits(payload, { source = OPENCODE_GO_DOCS, date = new Date().toISOString().slice(0, 10) } = {}) {
+  const list = Array.isArray(payload?.data) ? payload.data : null;
+  if (!list) return [];
+  const seen = new Set();
+  const limits = [];
+  for (const item of list) {
+    if (!isPlainObject(item) || typeof item.id !== 'string' || !item.id.trim()) continue;
+    if (item.type && item.type !== 'chat') continue;
+    const id = comparableKey(item.id);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    const rawUsage = isPlainObject(item.go?.monthly_usage) ? item.go.monthly_usage : null;
+    const monthlyUsage = {
+      go: isNonNegativeNumber(rawUsage?.go) ? rawUsage.go : null,
+      'go-plus': isNonNegativeNumber(rawUsage?.['go-plus']) ? rawUsage['go-plus'] : null,
+      'go-teams': isNonNegativeNumber(rawUsage?.['go-teams']) ? rawUsage['go-teams'] : null
+    };
+    const unlimited = OPENCODE_GO_PLANS.every(plan => monthlyUsage[plan] === null);
+    limits.push({
+      model: id,
+      canonicalModel: item.id.trim(),
+      monthlyUsage,
+      unlimited,
+      source,
+      verifiedAt: date
+    });
+  }
+  return limits;
+}
+function mergePricingRates(overrideRates = [], gatewayRates = [], externalRates = [], defaults = [], opencodeRates = []) {
+  const seen = new Set();
+  const merged = [];
+  for (const list of [overrideRates, gatewayRates, externalRates, defaults, opencodeRates]) {
+    for (const rate of Array.isArray(list) ? list : []) {
+      if (!rate?.model || seen.has(rate.model)) continue;
+      seen.add(rate.model);
+      merged.push(rate);
+    }
+  }
+  return merged;
+}
+
+export function createPricingStore(directory, { home, env, fetcher, gatewayFetcher, opencodeFetcher, gatewayDataDir, gatewayUrl, gatewayAuth, gatewayTimeoutMs = GATEWAY_TIMEOUT_MS } = {}) {
   const path=join(directory,'pricing.json');
+  const overridesPath=join(directory,'pricing-overrides.json');
   const defaults=[...baseline,...partnerBaseline];
-  const snapshot = { rates: defaults, checkedAt: verifiedAt, source: SOURCE, status: 'snapshot' };
+  const emptyOverrides = Object.freeze({});
+  const snapshot = {
+    rates: defaults,
+    gatewayRates: [],
+    opencodeRates: [],
+    opencodeLimits: [],
+    knownModels: [...KNOWN_PRICING_MODELS],
+    unit: PRICE_UNIT,
+    currency: PRICE_CURRENCY,
+    gateway: { status: 'idle', url: null, checkedAt: null, error: null },
+    checkedAt: verifiedAt,
+    source: SOURCE,
+    status: 'snapshot'
+  };
   const file = cachedJsonFile(path, data => {
     if (!Array.isArray(data?.rates)) return null;
-    return { ...data, rates: [...data.rates, ...defaults.filter(r => !data.rates.some(p => p.model === r.model))] };
+    const cachedGw = Array.isArray(data.gatewayRates) ? data.gatewayRates : data.rates.filter(r => r?.sourceType === 'gateway');
+    const cachedOc = Array.isArray(data.opencodeRates) ? data.opencodeRates : data.rates.filter(r => r?.sourceType === 'opencode-go');
+    const cachedOcLimits = Array.isArray(data.opencodeLimits) ? data.opencodeLimits : [];
+    return {
+      ...data,
+      rates: [...data.rates, ...defaults.filter(r => !data.rates.some(p => p.model === r.model))],
+      gatewayRates: cachedGw,
+      opencodeRates: cachedOc,
+      opencodeLimits: cachedOcLimits,
+      knownModels: Array.isArray(data.knownModels) && data.knownModels.length ? [...new Set([...KNOWN_PRICING_MODELS, ...data.knownModels])] : [...KNOWN_PRICING_MODELS],
+      unit: PRICE_UNIT,
+      currency: PRICE_CURRENCY,
+      gateway: isPlainObject(data.gateway) ? data.gateway : { status: 'idle', url: null, checkedAt: null, error: null }
+    };
   });
-  const get = () => file.read() ?? snapshot;
-  return {get,async refresh(){
+  const overridesFile = cachedJsonFile(overridesPath, data => normalizeOverridesMap(data));
+  let memoBase = null;
+  let memoOverrides = null;
+  let memoValue = null;
+  const getOverrides = () => overridesFile.read(emptyOverrides) ?? emptyOverrides;
+  const get = () => {
+    const base = file.read() ?? snapshot;
+    const overrides = getOverrides();
+    if (memoBase === base && memoOverrides === overrides && memoValue) return memoValue;
+    const overrideRates = overridesToRates(overrides);
+    const hasOverrides = overrideRates.length > 0;
+    const value = {
+      ...base,
+      overrides,
+      rates: hasOverrides ? mergePricingRates(overrideRates, base.rates, [], []) : base.rates
+    };
+    memoBase = base;
+    memoOverrides = overrides;
+    memoValue = value;
+    return value;
+  };
+  const writeOverrides = nextMap => {
+    atomicWriteJson(overridesPath, {
+      version: 1,
+      unit: PRICE_UNIT,
+      currency: PRICE_CURRENCY,
+      overrides: nextMap
+    });
+    overridesFile.invalidate();
+    memoOverrides = null;
+    memoValue = null;
+    return get();
+  };
+  const setOverride = (rawModel, rawInput, rawOutput) => {
+    const checked = validatePriceOverride(rawModel, rawInput, rawOutput);
+    if (!checked.ok) throw new Error(checked.error);
+    const next = { ...getOverrides() };
+    next[checked.model] = {
+      input: checked.input,
+      output: checked.output,
+      updatedAt: new Date().toISOString()
+    };
+    return writeOverrides(next);
+  };
+  const resetOverride = rawModel => {
+    const key = modelKey(rawModel);
+    if (!key || FORBIDDEN_MODEL_KEYS.has(key)) throw new Error('Invalid model ID');
+    const current = getOverrides();
+    if (!Object.hasOwn(current, key)) return get();
+    const next = { ...current };
+    delete next[key];
+    return writeOverrides(next);
+  };
+  const fetchGateway = async () => {
+    const cfg = resolveGatewayConfig({ home, env, gatewayDataDir, gatewayUrl, gatewayAuth });
+    const gwSource = cfg.origin ? `${cfg.origin}/api/pricing` : null;
+    if (!cfg.origin) {
+      return { ok: false, gateway: { status: 'invalid', url: null, checkedAt: new Date().toISOString(), error: 'Invalid gateway URL' }, rates: [] };
+    }
+    const doGwFetch = gatewayFetcher || globalThis.fetch;
+    if (typeof doGwFetch !== 'function') {
+      return { ok: false, gateway: { status: 'unavailable', url: gwSource, checkedAt: new Date().toISOString(), error: 'Fetch unavailable' }, rates: [] };
+    }
+    const checkedAt = new Date().toISOString();
+    try {
+      const pricingRes = await doGwFetch(`${cfg.origin}/api/pricing`, {
+        headers: cfg.headers,
+        signal: AbortSignal.timeout(gatewayTimeoutMs)
+      });
+      if (!pricingRes?.ok) {
+        const status = pricingRes?.status;
+        const authErr = status === 401 || status === 403;
+        return {
+          ok: false,
+          gateway: {
+            status: authErr ? 'auth-required' : 'unavailable',
+            url: gwSource,
+            checkedAt,
+            error: authErr ? `Gateway auth required (HTTP ${status})` : `Gateway HTTP ${status || 'error'}`
+          },
+          rates: []
+        };
+      }
+      const pricingPayload = typeof pricingRes.text === 'function'
+        ? JSON.parse(await pricingRes.text())
+        : (typeof pricingRes.json === 'function' ? await pricingRes.json() : null);
+      if (!isPlainObject(pricingPayload)) {
+        return { ok: false, gateway: { status: 'invalid', url: gwSource, checkedAt, error: 'Invalid gateway pricing schema' }, rates: [] };
+      }
+      let modelsPayload = null;
+      try {
+        const modelsRes = await doGwFetch(`${cfg.origin}/api/models`, {
+          headers: cfg.headers,
+          signal: AbortSignal.timeout(gatewayTimeoutMs)
+        });
+        if (modelsRes?.ok) {
+          const parsedModels = typeof modelsRes.text === 'function'
+            ? JSON.parse(await modelsRes.text())
+            : (typeof modelsRes.json === 'function' ? await modelsRes.json() : null);
+          if (isPlainObject(parsedModels)) modelsPayload = parsedModels;
+        }
+      } catch {}
+      const rates = parseGatewayPricing(pricingPayload, modelsPayload, { source: gwSource, date: checkedAt.slice(0, 10) });
+      return { ok: true, gateway: { status: 'ok', url: gwSource, checkedAt, error: null }, rates };
+    } catch (err) {
+      return { ok: false, gateway: { status: 'unavailable', url: gwSource, checkedAt, error: sanitizeGatewayError(err) }, rates: [] };
+    }
+  };
+  return {get,getOverrides,setOverride,resetOverride,async refresh(){
+    const current = file.read() ?? snapshot;
     const doFetch=fetcher||createProxyFetcher({...(home!==undefined?{home}:{}),...(env!==undefined?{env}:{})});
-    const [mainRes,partnerRes]=await Promise.allSettled([
+    const doOpenCodeFetch = opencodeFetcher || (!fetcher ? doFetch : null);
+    const [mainRes,partnerRes,gwRes,ocRes]=await Promise.allSettled([
       doFetch(SOURCE,{headers:{Accept:'text/markdown'},signal:AbortSignal.timeout(10000),timeoutMs:10000}),
-      doFetch(PARTNER_SOURCE,{signal:AbortSignal.timeout(8000),timeoutMs:8000})
+      doFetch(PARTNER_SOURCE,{signal:AbortSignal.timeout(8000),timeoutMs:8000}),
+      fetchGateway(),
+      doOpenCodeFetch
+        ? doOpenCodeFetch(OPENCODE_GO_SOURCE,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(8000),timeoutMs:8000})
+        : Promise.resolve(null)
     ]);
-    if(mainRes.status!=='fulfilled'||!mainRes.value.ok)throw Error(`价格查询失败 (${mainRes.status==='fulfilled'?mainRes.value.status:'network'})`);
-    const rates=parseOfficialPricing(await mainRes.value.text());
-    if(!rates.length)throw Error('官方价格页面格式已变化');
+    const gwResult = gwRes.status === 'fulfilled'
+      ? gwRes.value
+      : { ok: false, gateway: { status: 'unavailable', url: null, checkedAt: new Date().toISOString(), error: sanitizeGatewayError(gwRes.reason) }, rates: [] };
+    let officialRates = [];
+    let externalOk = false;
+    let externalError = null;
+    if (mainRes.status === 'fulfilled' && mainRes.value?.ok) {
+      const parsedOfficial = parseOfficialPricing(await mainRes.value.text());
+      if (parsedOfficial.length) {
+        officialRates = parsedOfficial.map(r => ({ ...r, sourceType: 'official', unit: PRICE_UNIT, currency: PRICE_CURRENCY }));
+        externalOk = true;
+      } else {
+        externalError = Error('官方价格页面格式已变化');
+      }
+    } else {
+      externalError = Error(`价格查询失败 (${mainRes.status==='fulfilled'?mainRes.value?.status:'network'})`);
+    }
+    let opencodeRates = [];
+    let opencodeLimits = [];
+    let opencodeOk = false;
+    try {
+      if (ocRes.status === 'fulfilled' && ocRes.value?.ok) {
+        const ocJson = typeof ocRes.value.text === 'function'
+          ? JSON.parse(await ocRes.value.text())
+          : (typeof ocRes.value.json === 'function' ? await ocRes.value.json() : null);
+        const parsedOc = parseOpenCodeGoPricing(ocJson, { source: OPENCODE_GO_DOCS });
+        const parsedLimits = parseOpenCodeGoLimits(ocJson, { source: OPENCODE_GO_DOCS });
+        if (parsedOc.length) {
+          opencodeRates = parsedOc;
+          opencodeOk = true;
+        }
+        if (parsedLimits.length) {
+          opencodeLimits = parsedLimits;
+        }
+      }
+    } catch {}
+    if (!externalOk && !gwResult.ok && !opencodeOk && !opencodeLimits.length) throw externalError;
     let partnerRates=[];
     try{
-      if(partnerRes.status==='fulfilled'&&partnerRes.value.ok){
-        partnerRates=parsePartnerPricing(await partnerRes.value.text());
+      if(partnerRes.status==='fulfilled'&&partnerRes.value?.ok){
+        partnerRates=parsePartnerPricing(await partnerRes.value.text()).map(r => ({ ...r, sourceType: 'official', unit: PRICE_UNIT, currency: PRICE_CURRENCY }));
       }
     }catch{}
-    const merged=[...rates,...(partnerRates.length?partnerRates:get().rates.filter(r=>r.model.startsWith('claude-')))];
-    const data={rates:[...merged,...defaults.filter(r=>!merged.some(p=>p.model===r.model))],checkedAt:new Date().toISOString(),source:SOURCE,status:'live'};
+    const prevNonGateway = current.rates.filter(r => r?.sourceType !== 'gateway' && r?.sourceType !== 'user' && r?.sourceType !== 'opencode-go');
+    const prevClaude = prevNonGateway.filter(r => r.model.startsWith('claude-'));
+    const externalMerged = externalOk
+      ? [...officialRates, ...(partnerRates.length ? partnerRates : prevClaude)]
+      : prevNonGateway;
+    const nextGatewayRates = gwResult.ok ? gwResult.rates : (Array.isArray(current.gatewayRates) ? current.gatewayRates : []);
+    const nextOpencodeRates = opencodeOk ? opencodeRates : (Array.isArray(current.opencodeRates) ? current.opencodeRates : []);
+    const nextOpencodeLimits = opencodeLimits.length ? opencodeLimits : (Array.isArray(current.opencodeLimits) ? current.opencodeLimits : []);
+    const mergedRates = mergePricingRates([], nextGatewayRates, externalMerged, defaults, nextOpencodeRates);
+    const data={
+      rates: mergedRates,
+      gatewayRates: nextGatewayRates,
+      opencodeRates: nextOpencodeRates,
+      opencodeLimits: nextOpencodeLimits,
+      knownModels: [...KNOWN_PRICING_MODELS],
+      unit: PRICE_UNIT,
+      currency: PRICE_CURRENCY,
+      gateway: gwResult.gateway,
+      checkedAt:new Date().toISOString(),
+      source: externalOk ? SOURCE : (gwResult.ok ? gwResult.gateway.url : OPENCODE_GO_DOCS),
+      status: externalOk ? 'live' : (gwResult.ok ? 'gateway' : 'opencode-go')
+    };
     atomicWriteJson(path,data);
     file.invalidate();
-    return data;
+    memoBase = null;
+    memoValue = null;
+    return get();
   }};
 }
 export const DEFAULT_CNY_RATE = 6.7;

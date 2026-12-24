@@ -187,6 +187,12 @@
       .pt-price-mode-btn:focus-visible{outline:2px solid var(--primary);outline-offset:-1px}
       .pt-price-promo-tag{display:inline-flex;align-items:center;font-size:10.5px;line-height:16px;padding:0 6px;border-radius:4px;font-weight:var(--agy-fw-medium,500);white-space:nowrap;border:1px solid var(--border);background:color-mix(in srgb,var(--secondary) 70%,transparent);color:var(--muted-foreground)}
       .pt-price-promo-tag[data-active=true]{background:color-mix(in srgb,var(--warning) 14%,transparent);border-color:color-mix(in srgb,var(--warning) 34%,transparent);color:var(--warning)}
+      .pt-price-source-tag{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;line-height:16px;padding:0 6px;border-radius:4px;font-weight:var(--agy-fw-medium,500);white-space:nowrap;border:1px solid var(--border);color:var(--muted-foreground);background:color-mix(in srgb,var(--secondary) 55%,transparent)}
+      .pt-price-source-tag[data-source=user]{color:var(--primary);border-color:color-mix(in srgb,var(--primary) 38%,var(--border));background:color-mix(in srgb,var(--primary) 12%,transparent)}
+      .pt-price-source-tag[data-source=gateway],.pt-price-source-tag[data-source=gateway-prefix-stripped],.pt-price-source-tag[data-source=opencode-go],.pt-price-source-tag[data-source=opencode-go-prefix-stripped]{color:var(--pt-success-text);border-color:color-mix(in srgb,var(--success) 34%,var(--border));background:color-mix(in srgb,var(--success) 10%,transparent)}
+      .pt-price-input{width:78px;height:26px;padding:0 7px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--foreground);font:inherit;font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+      .pt-price-input:focus-visible{outline:2px solid var(--primary);outline-offset:-1px}
+      .pt-price-actions{display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap}
       .pt-model-cell{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
       .pt-compaction-tag{display:inline-flex;align-items:center;padding:0 5px;height:16px;border-radius:4px;font-size:10px;font-weight:var(--agy-fw-medium,500);line-height:1;white-space:nowrap;border:1px solid color-mix(in srgb,var(--primary) 28%,var(--border));background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary)}
       .pt-cost-th{text-decoration:underline dotted color-mix(in srgb,var(--muted-foreground) 55%,transparent);text-underline-offset:3px;cursor:help}
@@ -4933,10 +4939,13 @@
         h(SwitchConfirmModal,{target:switchTarget,active,runningTurn:!!env.isTurnRunning?.(),busy,error,isRemoteSsh,sshHost,onConfirm:()=>{void doSwitch();},onCancel:()=>{setSwitchTarget(null);setError('');}}),
         h(AddAccountModal,{open:addOpen,runningTurn:!!env.isTurnRunning?.(),busy,error,isRemoteSsh,sshHost,onSubmit:alias=>{void doAdd(alias);},onClose:()=>{setAddOpen(false);setError('');}}));
     }
-    function Quotas(){
+    function Quotas({dashboard}={}){
       useData();
       const H=helpers(),store=env.accounts?.(),opts=env.options(),lang=opts.language,now=Date.now();
+      const dash=dashboard||env.dashboard?.()||null;
+      const goQuota=dash?.openCodeGoQuota||null;
       const [switchTarget,setSwitchTarget]=R.useState(null),[addOpen,setAddOpen]=R.useState(false),[editingId,setEditingId]=R.useState(''),[editingAlias,setEditingAlias]=R.useState(''),[busy,setBusy]=R.useState(false),[busyAction,setBusyAction]=R.useState(''),[error,setError]=R.useState(''),[notice,setNotice]=R.useState('');
+      const [goBusy,setGoBusy]=R.useState(false),[goError,setGoError]=R.useState('');
       const [query,setQuery]=R.useState(''),[tierFilter,setTierFilter]=R.useState('all');
       const [dragId,setDragId]=R.useState(''),[dragOverId,setDragOverId]=R.useState('');
       const viewMode=opts.accountViewMode==='card'?'card':'list';
@@ -5023,9 +5032,80 @@
       const autoSwitchTip=activeAutoSwitchGroupLabel
         ?`${autoSwitchBaseTip} (${text('触发额度分组','Trigger quota group')}: ${activeAutoSwitchGroupLabel})`
         :autoSwitchBaseTip;
+      const goPlans=[['go','Go'],['go-plus','Go Plus'],['go-teams','Go Teams']];
+      const selectedGoPlan=goPlans.some(([id])=>id===opts.openCodeGoPlan)?opts.openCodeGoPlan:(goQuota?.plan||'go');
+      const refreshGoLimits=async()=>{if(goBusy)return;setGoBusy(true);setGoError('');try{await env.request('pricing.refresh');await Promise.all([env.refreshState?.(),env.loadDashboard?.(true,{refreshQuota:false})]);}catch(e){setGoError(e.message);}finally{setGoBusy(false);}};
+      const renderOpenCodeGoSection=()=>{
+        if(!goQuota?.available||!Array.isArray(goQuota.models)||!goQuota.models.length)return null;
+        return h('section',{className:'pt-stack',style:{gap:12},'data-testid':'agy-opencode-go-quota'},
+          h('div',{className:'pt-row',style:{minHeight:34,flexWrap:'wrap',gap:8}},
+            h('div',{style:{display:'flex',alignItems:'center',gap:8,minWidth:0,flexWrap:'wrap'}},
+              h('h2',{className:'pt-section-title'},'OpenCode Go'),
+              h('span',{className:'pt-price-source-tag','data-source':'opencode-go','data-pt-tip':text('基于本机 usage_ledger.json 与 OpenCode Go 月限额估算','Estimated from local usage_ledger.json vs OpenCode Go monthly cap')},text('本地估算','Local estimate'))),
+            h('div',{className:'pt-price-controls'},
+              h('div',{className:'pt-price-mode',role:'group','aria-label':text('OpenCode Go 套餐','OpenCode Go plan'),'data-testid':'agy-opencode-go-plan-toggle'},
+                ...goPlans.map(([id,label])=>h('button',{
+                  key:id,type:'button',className:'pt-price-mode-btn','aria-pressed':selectedGoPlan===id,
+                  'data-testid':`agy-opencode-go-plan-${id}`,
+                  onClick:()=>{if(selectedGoPlan!==id)void env.change?.({openCodeGoPlan:id});}
+                },label))),
+              h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:goBusy,'data-testid':'agy-opencode-go-refresh',onClick:()=>{void refreshGoLimits();}},
+                icon('refresh',14,{className:goBusy?'animate-spin':''}),
+                h('span',null,text(goBusy?'正在刷新…':'刷新限额',goBusy?'Refreshing…':'Refresh limits'))))),
+          !goQuota.hasLimits&&h('div',{className:'pt-acct-warn-box',role:'status','data-testid':'agy-opencode-go-limits-missing'},
+            icon('info',15,{style:{flexShrink:0,marginTop:2,color:'var(--primary)'}}),
+            h('span',null,text('尚未拉取 OpenCode Go 月限额数据，点击「刷新限额」获取最新额度上限。','OpenCode Go monthly limits have not been fetched yet. Click "Refresh limits" to load them.'))),
+          goError&&h('div',{role:'alert',className:'text-error',style:{fontSize:12},'data-testid':'agy-opencode-go-error'},goError),
+          h('div',{className:'pt-grid2'},
+            ...goQuota.models.map(m=>{
+              const hasPlanMap=Boolean(m?.monthlyUsage&&typeof m.monthlyUsage==='object'&&Object.hasOwn(m.monthlyUsage,selectedGoPlan));
+              const rawLimit=hasPlanMap?m.monthlyUsage[selectedGoPlan]:m?.limitUsd;
+              const limitUsd=(typeof rawLimit==='number'&&Number.isFinite(rawLimit)&&rawLimit>=0)?rawLimit:null;
+              const spentUsd=(typeof m?.estimatedCostUsd==='number'&&Number.isFinite(m.estimatedCostUsd)&&m.estimatedCostUsd>=0)?m.estimatedCostUsd:null;
+              const usedFraction=(limitUsd!=null&&limitUsd>0&&spentUsd!=null)?spentUsd/limitUsd:null;
+              const remainingFraction=usedFraction!=null?Math.max(0,Math.min(1,1-usedFraction)):null;
+              const overLimit=limitUsd!=null&&spentUsd!=null&&spentUsd>limitUsd;
+              const isUnlimited=!m?.limitMissing&&(m?.unlimited||limitUsd==null);
+              const statusLabel=overLimit
+                ?`${text('已超额','Over cap')} 0.0%`
+                :(remainingFraction!=null?`${(remainingFraction*100).toFixed(1)}%`:(isUnlimited?text('不限额','Unlimited'):'-'));
+              const fillWidth=remainingFraction!=null?`${remainingFraction*100}%`:'0%';
+              const fillBg=(overLimit||(remainingFraction!=null&&remainingFraction<.1))?'var(--error)':(remainingFraction!=null&&remainingFraction<.25?'var(--warning)':undefined);
+              const totalTokens=(m?.inputTokens||0)+(m?.outputTokens||0);
+              const tokenTipParts=[
+                `${text('未缓存输入','Uncached input')}: ${n(m?.uncachedInputTokens||0)}`,
+                `${text('缓存读取','Cache read')}: ${n(m?.cachedTokens||0)}`,
+                `${text('输出','Output')}: ${n(m?.outputTokens||0)}`
+              ];
+              const costText=(limitUsd!=null&&spentUsd!=null)
+                ?`${money(spentUsd)} / ${money(limitUsd)}`
+                :(spentUsd!=null?money(spentUsd):'-');
+              const costTipParts=[
+                limitUsd!=null?`${text('月限额','Monthly cap')}: ${money(limitUsd)}`:text('无固定月限额','No monthly dollar cap'),
+                m?.costSource==='ledger'?text('来源: ledger 估算','Source: ledger estimate'):null,
+                m?.note||null
+              ].filter(Boolean);
+              return h('div',{key:m.id,className:'pt-card pt-quota','data-testid':`agy-opencode-go-model-${m.id}`,'data-over-limit':overLimit?'true':undefined},
+                h('div',{className:'pt-row'},
+                  h('span',{style:{fontWeight:'var(--agy-fw-medium,500)',minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},m.id),
+                  h('span',{className:'font-medium tabular-nums',style:overLimit?{color:'var(--error)'}:undefined},statusLabel)),
+                remainingFraction!=null&&h('div',{className:'pt-bar'},
+                  h('div',{className:'pt-fill',style:{width:fillWidth,background:fillBg}})),
+                h('div',{className:'pt-row'},
+                  h('span',{className:'pt-estimate'},
+                    h(Tip,{label:tokenTipParts.join(' | ')},
+                      h('span',{className:'inline-flex items-center gap-1'},icon('token',14),n(totalTokens))),
+                    h(Tip,{label:costTipParts.join(' | ')},
+                      h('span',{className:'inline-flex items-center gap-1'},icon('payments',14),costText))),
+                  h('span',{className:'pt-muted tabular-nums'},`${n(m?.requests||0)} ${text('次请求','req')}`)));
+            })),
+          h('div',{className:'pt-muted',style:{fontSize:12},'data-testid':'agy-opencode-go-disclaimer'},
+            text('基于本机 usage_ledger.json 累计估算（仅含经由 Agy Kit 的请求，不含外部客户端，且不随账单日自动清零）。','Cumulative local estimate from usage_ledger.json (Agy Kit traffic only; excludes external clients and does not auto-reset on billing date).')));
+      };
       return h('div',{className:'pt-stack'},
         section(opts.multiAccount?text('当前账号额度','Current account quota'):text('订阅','Subscription'),h(TP,null,h(UP,{label:currentLabel,'data-testid':'agy-setting-row-current-plan',rightElement:h(PlanBadge)}))),
         ...groups.map((group,gIdx)=>{const visibleBuckets=(Array.isArray(group?.buckets)?group.buckets:[]).filter(b=>b&&b.disabled!==true);if(!visibleBuckets.length)return null;return card(group.displayName,h('div',{className:'pt-grid2'},...visibleBuckets.map((bucket,bIdx)=>{const fraction=readBucketFraction(bucket),reset=readBucketResetMs(bucket,fraction),isWeekly=bucket.window==='weekly'||/weekly/i.test(bucket.bucketId||''),estimate=env.estimates()?.find(e=>e.bucketId===bucket.bucketId);return h('div',{key:bucket.bucketId||`${gIdx}-${bIdx}`,className:'pt-quota'},h('div',{className:'pt-row'},h('span',null,t(isWeekly?'周限额':'5 小时限额')),h('span',{className:'font-medium tabular-nums'},fraction==null?'-':`${(fraction*100).toFixed(1)}%`)),h('div',{className:'pt-bar'},h('div',{className:'pt-fill',style:{width:`${Math.max(0,Math.min(1,fraction||0))*100}%`,background:fraction!=null&&fraction<.1?'var(--error)':fraction!=null&&fraction<.25?'var(--warning)':undefined}})),h('div',{className:'pt-row'},h('span',{className:'pt-estimate'},h(Tip,{label:estimate?.estimateTokens==null?text('按本周期消耗推算100%的额度（消耗满 1% 后显示）','Estimated 100% quota from current cycle usage (shown after 1% use)'):text(`按本周期消耗推算100%的额度：${n(estimate.estimateTokens)} Token`,`Estimated 100% quota from current cycle usage: ${n(estimate.estimateTokens)} tokens`)},h('span',{className:'inline-flex items-center gap-1'},icon('token',14),n(estimate?.estimateTokens))),h(Tip,{label:estimate?.estimateUsd==null?text('按本周期消耗推算100%的额度（消耗满 1% 后显示）','Estimated 100% quota from current cycle usage (shown after 1% use)'):text(`按本周期消耗推算100%的额度：${money(estimate.estimateUsd)}`,`Estimated 100% quota from current cycle usage: ${money(estimate.estimateUsd)}`)},h('span',{className:'inline-flex items-center gap-1'},icon('payments',14),estimate?.estimateUsd==null?'-':money(estimate.estimateUsd)))),h('span',{className:'pt-muted'},reset?new Date(reset).toLocaleString(env.options().language,{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'')));})));}),
+        renderOpenCodeGoSection(),
         H&&opts.multiAccount&&sshReadOnly&&h('div',{className:'pt-acct-warn-box',role:'status','data-testid':'agy-accounts-ssh-notice'},icon('info',15,{style:{flexShrink:0,marginTop:2,color:'var(--primary)'}}),h('span',null,store?.vaultReason||text('当前 SSH 远端主机不支持文件型凭据切换，上方仅展示当前远端登录账号的实时额度。','Remote multi-account switching is unavailable on this SSH host; only the active remote account quota is shown above.'))),
         H&&opts.multiAccount&&!sshReadOnly&&h('section',{className:'pt-stack',style:{gap:12},'data-testid':'agy-accounts-overview'},
           h('div',{className:'pt-row',style:{minHeight:34}},
@@ -5185,17 +5265,85 @@
     }
     function Pricing({dashboard}){
       const [busy,setBusy]=R.useState(false),[error,setError]=R.useState('');
+      const [editingId,setEditingId]=R.useState(''),[draftInput,setDraftInput]=R.useState(''),[draftOutput,setDraftOutput]=R.useState('');
       const catalog=env.capabilities()?.models||[],models=new Map();
       for(const config of catalog){const {id,effort}=D.modelIdentity(config.modelId||config.label);if(!models.has(id))models.set(id,new Set());if(effort)models.get(id).add(effort);}
       const pricingInfo=dashboard?.pricing||{};
       const rates=pricingInfo.rates||[];
+      const overrides=(pricingInfo.overrides&&typeof pricingInfo.overrides==='object'&&!Array.isArray(pricingInfo.overrides))?pricingInfo.overrides:{};
+      const knownModels=Array.isArray(pricingInfo.knownModels)&&pricingInfo.knownModels.length?pricingInfo.knownModels:['gemini-helium'];
       const pricingMode=activePricingMode(dashboard);
       const cur=activeCurrency();
-      const formatUnitRate=val=>val==null?'-':(cur==='USD'?`$${val}`:money(val));
+      const formatUnitRate=val=>val==null?'N/A':(cur==='USD'?`$${val}`:money(val));
+      const formatOptionalRate=val=>val==null?'-':(cur==='USD'?`$${val}`:money(val));
       const today=new Date().toISOString().slice(0,10);
-      const all=[...new Set([...rates.map(r=>r.model),...models.keys()])];
-      const refresh=async()=>{setBusy(true);setError('');try{await env.request('pricing.refresh');await Promise.all([env.refreshState?.(),env.loadDashboard(true,{refreshQuota:false})]);}catch(e){setError(e.message);}finally{setBusy(false);}};
+      const stripCustom=id=>{const lower=String(id||'').toLowerCase();return lower.startsWith('custom-')&&lower.length>7?lower.slice(7):null;};
+      const cmpKey=id=>{let s=String(id||'').toLowerCase();while(/\d\.\d/.test(s))s=s.replace(/(\d)\.(\d)/g,'$1-$2');return s;};
+      const srcRank=r=>r?.sourceType==='user'?0:r?.sourceType==='gateway'?1:r?.sourceType==='opencode-go'?3:2;
+      const bestMatch=key=>{
+        const targetCmp=cmpKey(key);
+        let exact=null;
+        for(const r of rates){
+          const rm=String(r?.model||'').toLowerCase();
+          if((rm===key||cmpKey(rm)===targetCmp)&&(!exact||srcRank(r)<srcRank(exact)))exact=r;
+        }
+        return exact;
+      };
+      const lookupRate=id=>{
+        const key=String(id||'').toLowerCase();
+        const exact=bestMatch(key);
+        if(exact){
+          const st=exact.sourceType||'official';
+          return {rate:exact,matchType:st==='user'?'override':'exact',sourceKind:st};
+        }
+        const stripped=stripCustom(key);
+        if(stripped){
+          const baseExact=bestMatch(stripped);
+          if(baseExact){
+            const st=baseExact.sourceType||'official';
+            return {rate:baseExact,matchType:st==='user'?'override-prefix-stripped':'prefix-stripped',sourceKind:st==='user'?'user':`${st}-prefix-stripped`};
+          }
+        }
+        return {rate:null,matchType:null,sourceKind:'missing'};
+      };
+      const sourceLabel=sourceKind=>{
+        if(sourceKind==='user')return text('自定义覆盖','User override');
+        if(sourceKind==='gateway')return text('网关','Gateway');
+        if(sourceKind==='gateway-prefix-stripped')return text('网关 (基础模型)','Gateway (base)');
+        if(sourceKind==='opencode-go')return 'OpenCode Go';
+        if(sourceKind==='opencode-go-prefix-stripped')return text('OpenCode Go (基础模型)','OpenCode Go (base)');
+        if(sourceKind==='official')return text('官方','Official');
+        if(sourceKind==='official-prefix-stripped')return text('官方 (基础模型)','Official (base)');
+        return 'N/A';
+      };
+      const parseNonNeg=raw=>{
+        const s=String(raw??'').trim();
+        if(!s)return null;
+        const num=Number(s);
+        return Number.isFinite(num)&&num>=0?num:null;
+      };
+      const all=[...new Set([...Object.keys(overrides),...rates.map(r=>r.model),...models.keys(),...knownModels])];
+      const reloadPricing=async()=>{await Promise.all([env.refreshState?.(),env.loadDashboard(true,{refreshQuota:false})]);};
+      const refresh=async()=>{setBusy(true);setError('');try{await env.request('pricing.refresh');await reloadPricing();}catch(e){setError(e.message);}finally{setBusy(false);}};
+      const startEdit=(id,active)=>{setError('');setEditingId(id);setDraftInput(active?.input!=null?String(active.input):'');setDraftOutput(active?.output!=null?String(active.output):'');};
+      const cancelEdit=()=>{setEditingId('');setDraftInput('');setDraftOutput('');setError('');};
+      const saveEdit=async id=>{
+        const inputVal=parseNonNeg(draftInput);
+        const outputVal=parseNonNeg(draftOutput);
+        if(inputVal==null||outputVal==null){setError(text('输入和输出价格必须为大于或等于 0 的数字 (USD/1M tokens)','Input and output prices must be non-negative numbers (USD/1M tokens)'));return;}
+        setBusy(true);setError('');
+        try{await env.request('pricing.setOverride',{model:id,input:inputVal,output:outputVal});setEditingId('');await reloadPricing();}
+        catch(e){setError(e.message);}
+        finally{setBusy(false);}
+      };
+      const resetEdit=async id=>{
+        setBusy(true);setError('');
+        try{await env.request('pricing.resetOverride',{model:id});if(editingId===id)setEditingId('');await reloadPricing();}
+        catch(e){setError(e.message);}
+        finally{setBusy(false);}
+      };
       const switchMode=next=>{if(next===pricingMode)return;void env.change?.({pricingMode:next});};
+      const gwNotice=pricingInfo.gateway?.error?text(`网关价格不可用: ${pricingInfo.gateway.error}`,`Gateway pricing unavailable: ${pricingInfo.gateway.error}`):'';
       return h('div',{className:'pt-stack'},
         h('div',{className:'pt-row pt-muted'},
           h('span',{'data-testid':'agy-price-unit-label'},text(`每百万 Token 单价 (${cur})`,`Price per 1M tokens (${cur})`)),
@@ -5204,32 +5352,56 @@
               h('button',{type:'button',className:'pt-price-mode-btn','aria-pressed':pricingMode==='standard','data-testid':'agy-pricing-mode-standard',onClick:()=>switchMode('standard')},text('正式标准价','Standard')),
               h('button',{type:'button',className:'pt-price-mode-btn','aria-pressed':pricingMode==='promo','data-testid':'agy-pricing-mode-promo',onClick:()=>switchMode('promo')},text('含 API 优惠','API promo'))),
             h(Uy,{variant:'secondary',size:'sm',onClick:()=>{void refresh();},disabled:busy,'data-testid':'agy-price-refresh'},text(busy?'正在拉取…':'重新拉取价格',busy?'Fetching…':'Fetch prices again')))),
-        error&&h('div',{role:'alert'},error),
+        gwNotice&&h('div',{role:'status',className:'pt-muted',style:{fontSize:12},'data-testid':'agy-price-gateway-status'},gwNotice),
+        error&&h('div',{role:'alert',style:{color:'var(--error)',fontSize:12},'data-testid':'agy-price-error'},error),
         h('div',{className:'pt-card pt-table-wrap'},
           h('table',{className:'pt-table','data-testid':'agy-price-table'},
-            h('thead',null,h('tr',null,...['模型','输入','输出','缓存读取',text('缓存写入','Cache write'),''].map((label,index)=>h('th',{key:index,className:index?'numeric':''},t(label))))),
+            h('thead',null,h('tr',null,...['模型','输入','输出','缓存读取',text('缓存写入','Cache write'),text('来源','Source'),text('操作','Actions')].map((label,index)=>h('th',{key:index,className:index?'numeric':''},t(label))))),
             h('tbody',null,...all.map(id=>{
-              const rate=rates.find(r=>r.model===id);
+              const key=String(id||'').toLowerCase();
+              const hasOverride=Object.hasOwn(overrides,key);
+              const {rate,matchType,sourceKind}=lookupRate(id);
               const hasScheduled=Boolean(rate?.until&&rate?.next);
               const promoActive=Boolean(hasScheduled&&today<rate.until);
               const active=hasScheduled?(pricingMode==='standard'?rate.next:(today>=rate.until?rate.next:rate)):rate;
               const through=promoActive?promoThroughDate(rate.until):'';
               const efforts=[...(models.get(id)||[])].sort((a,b)=>['minimal','low','medium','high','xhigh','max'].indexOf(a)-['minimal','low','medium','high','xhigh','max'].indexOf(b));
-              const isOrchestrator=!active&&/orchestrator/i.test(id);
+              const isOrchestrator=!active&&!hasOverride&&/orchestrator/i.test(id);
+              const isEditing=editingId===id;
               const promoTagText=text(`API 优惠至 ${through}`,`API promo thru ${through}`);
               const showPromoTag=promoActive&&pricingMode==='promo';
               const promoTagTip=showPromoTag?text(`${rate.until} 起恢复正式标准价（输入 ${formatUnitRate(rate.next.input)} / 输出 ${formatUnitRate(rate.next.output)}）`,`Standard list pricing (${formatUnitRate(rate.next.input)} in / ${formatUnitRate(rate.next.output)} out) starts ${rate.until}`):undefined;
-              return h('tr',{key:id,'data-model':id},
+              const matchTip=(matchType==='prefix-stripped'||matchType==='override-prefix-stripped')?text(`匹配基础模型 ${rate.model}`,`Matched base model ${rate.model}`):undefined;
+              const safeHref=rate?.source&&/^https?:\/\//i.test(rate.source)?rate.source:null;
+              return h('tr',{key:id,'data-model':id,'data-match-type':matchType||'missing','data-source':sourceKind},
                 h('td',null,
-                  h('div',{className:'pt-price-model'},id),
+                  h('div',{className:'pt-price-model','data-pt-tip':matchTip},id),
                   (efforts.length>0||showPromoTag)&&h('div',{className:'pt-efforts'},
                     ...efforts.map(effort=>h('span',{key:effort,className:'pt-effort','data-pt-tip':text('思考深度','Reasoning effort')},({low:'Low',medium:'Medium',high:'High',xhigh:'XHigh',max:'Max',minimal:'Minimal',thinking:'Thinking'})[effort]||effort)),
                     showPromoTag&&h('span',{className:'pt-price-promo-tag','data-active':'true','data-testid':'agy-price-promo-tag','data-pt-tip':promoTagTip},promoTagText))),
                 isOrchestrator
-                  ?h('td',{colSpan:5,className:'numeric pt-muted'},text('按实际规划 / 执行模型计价','Priced by underlying planner / execution model'))
+                  ?h('td',{colSpan:6,className:'numeric pt-muted'},text('按实际规划 / 执行模型计价','Priced by underlying planner / execution model'))
                   :h(R.Fragment,null,
-                    ...[active?.input,active?.output,active?.cache,active?.cacheWrite].map((value,index)=>h('td',{key:index,className:'numeric','data-pt-tip':index===3&&active?.cacheWriteTtl?text('5 分钟缓存写入','5-minute cache write'):undefined},formatUnitRate(value))),
-                    h('td',{className:'numeric'},rate?.source&&h('a',{href:rate.source,target:'_blank',rel:'noopener noreferrer','aria-label':t('官方价格'),className:'text-muted-foreground hover:text-foreground'},icon('open_in_new')))));
+                    h('td',{className:'numeric'},isEditing
+                      ?h('input',{type:'number',min:'0',step:'any',className:'pt-price-input',value:draftInput,onChange:e=>setDraftInput(e.target.value),placeholder:'USD/1M','aria-label':text(`${id} 输入价格 (USD/1M tokens)`,`${id} input price (USD/1M tokens)`),'data-testid':`agy-price-input-${id}`})
+                      :formatUnitRate(active?.input)),
+                    h('td',{className:'numeric'},isEditing
+                      ?h('input',{type:'number',min:'0',step:'any',className:'pt-price-input',value:draftOutput,onChange:e=>setDraftOutput(e.target.value),placeholder:'USD/1M','aria-label':text(`${id} 输出价格 (USD/1M tokens)`,`${id} output price (USD/1M tokens)`),'data-testid':`agy-price-output-${id}`})
+                      :formatUnitRate(active?.output)),
+                    h('td',{className:'numeric'},active?formatOptionalRate(active?.cache):'N/A'),
+                    h('td',{className:'numeric','data-pt-tip':active?.cacheWriteTtl?(active.cacheWriteTtl==='5m'?text('5 分钟缓存写入','5-minute cache write'):text(`${active.cacheWriteTtl} 缓存写入`,`${active.cacheWriteTtl} cache write`)):undefined},active?formatOptionalRate(active?.cacheWrite):'N/A'),
+                    h('td',{className:'numeric'},
+                      h('span',{className:'pt-price-source-tag','data-source':sourceKind,'data-testid':`agy-price-source-${id}`,'data-pt-tip':[matchTip,rate?.note,safeHref].filter(Boolean).join(' - ')||undefined},
+                        sourceLabel(sourceKind),
+                        safeHref&&h('a',{href:safeHref,target:'_blank',rel:'noopener noreferrer','aria-label':t('官方价格'),className:'text-muted-foreground hover:text-foreground',style:{display:'inline-flex',alignItems:'center'}},icon('open_in_new',12)))),
+                    h('td',{className:'numeric'},
+                      isEditing
+                        ?h('div',{className:'pt-price-actions'},
+                            h(Uy,{variant:'primary',size:'sm',type:'button',disabled:busy,'data-testid':`agy-price-save-${id}`,onClick:()=>{void saveEdit(id);}},t('保存')),
+                            h(Uy,{variant:'ghost',size:'sm',type:'button',disabled:busy,'data-testid':`agy-price-cancel-${id}`,onClick:cancelEdit},t('取消')))
+                        :h('div',{className:'pt-price-actions'},
+                            h(Uy,{variant:'ghost',size:'icon',type:'button',className:'h-7 w-7',disabled:busy,tooltip:text('编辑价格 (USD/1M tokens)','Edit price (USD/1M tokens)'),'aria-label':text(`编辑 ${id} 价格`,`Edit ${id} price`),'data-testid':`agy-price-edit-${id}`,onClick:()=>startEdit(id,active)},icon('edit',13)),
+                            hasOverride&&h(Uy,{variant:'ghost',size:'sm',type:'button',disabled:busy,'data-testid':`agy-price-reset-${id}`,onClick:()=>{void resetEdit(id);}},text('重置','Reset'))))));
             })))));
     }
     function About(){
@@ -8572,7 +8744,7 @@
               :tab==='overview'?h(Overview,{dashboard,viewState:overviewState,onViewStateChange:setOverviewState,onDrillDown:handleDrillDown})
               :tab==='requests'?h(EventTable,{key:drillFilter?.tab==='requests'&&drillFilter?.seq?`requests:${drillFilter.seq}`:'requests',dashboard,initialFilter:drillFilter?.tab==='requests'?drillFilter:null})
               :tab==='errors'?h(EventTable,{key:drillFilter?.tab==='errors'&&drillFilter?.seq?`errors:${drillFilter.seq}`:'errors',dashboard,errors:true,initialFilter:drillFilter?.tab==='errors'?drillFilter:null})
-              :tab==='quota'?h(Quotas)
+              :tab==='quota'?h(Quotas,{dashboard})
               :tab==='pricing'?h(Pricing,{dashboard})
               :h(Settings))));
     }
@@ -8885,7 +9057,7 @@
         const body=tab==='overview'?h(Overview,{dashboard,viewState:overviewState,onViewStateChange:setOverviewState,onDrillDown:handleQuickDrillDown})
           :tab==='requests'?h(EventTable,{key:drillFilter?.tab==='requests'&&drillFilter?.seq?`qp-requests:${drillFilter.seq}`:'qp-requests',dashboard,initialFilter:drillFilter?.tab==='requests'?drillFilter:null})
           :tab==='errors'?h(EventTable,{key:drillFilter?.tab==='errors'&&drillFilter?.seq?`qp-errors:${drillFilter.seq}`:'qp-errors',dashboard,errors:true,initialFilter:drillFilter?.tab==='errors'?drillFilter:null})
-          :tab==='quota'?h(Quotas)
+          :tab==='quota'?h(Quotas,{dashboard})
           :tab==='pricing'?h(Pricing,{dashboard})
           :h(Settings);
         return h('div',{ref:setResponsivePane,className:'pt-qp'},

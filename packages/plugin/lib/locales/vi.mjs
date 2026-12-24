@@ -3733,6 +3733,26 @@ export default {
     "Token distribution": "Phân bổ token",
     "Cost distribution": "Phân bổ chi phí",
     "Device token distribution": "Phân bổ token theo thiết bị",
-    "Device cost distribution": "Phân bổ chi phí theo thiết bị"
+    "Device cost distribution": "Phân bổ chi phí theo thiết bị",
+    "User override": "Ghi đè của người dùng",
+    "Gateway": "Cổng",
+    "Gateway (base)": "Cổng (cơ sở)",
+    "OpenCode Go (base)": "OpenCode Go (cơ sở)",
+    "Official": "Chính thức",
+    "Official (base)": "Chính thức (cơ sở)",
+    "Input and output prices must be non-negative numbers (USD/1M tokens)": "Giá đầu vào và đầu ra phải là số không âm (USD/1M token)",
+    "Edit price (USD/1M tokens)": "Chỉnh sửa giá (USD/1M token)",
+    "Local estimate": "Ước tính cục bộ",
+    "OpenCode Go plan": "Gói OpenCode Go",
+    "Refresh limits": "Làm mới hạn mức",
+    "Refreshing…": "Đang làm mới…",
+    "Estimated from local usage_ledger.json vs OpenCode Go monthly cap": "Ước tính từ usage_ledger.json cục bộ so với hạn mức tháng của OpenCode Go",
+    "OpenCode Go monthly limits have not been fetched yet. Click \"Refresh limits\" to load them.": "Chưa tải được hạn mức tháng của OpenCode Go. Nhấn \"Làm mới hạn mức\" để tải.",
+    "Over cap": "Vượt hạn mức",
+    "Unlimited": "Không giới hạn",
+    "Monthly cap": "Hạn mức tháng",
+    "No monthly dollar cap": "Không có hạn mức tháng theo USD",
+    "Source: ledger estimate": "Nguồn: ước tính ledger",
+    "Cumulative local estimate from usage_ledger.json (Agy Kit traffic only; excludes external clients and does not auto-reset on billing date).": "Ước tính cục bộ tích lũy từ usage_ledger.json (chỉ tính lưu lượng qua Agy Kit; không gồm ứng dụng ngoài và không tự đặt lại theo kỳ thanh toán)."
   }
 };

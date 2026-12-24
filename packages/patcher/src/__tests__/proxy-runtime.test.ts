@@ -687,6 +687,30 @@ describe('real upstream HTTP routing', () => {
     },
   );
 
+  it('does not retry HTTP 429 BudgetExceeded (429003) and records it without leaking raw error text', async () => {
+    let attempts = 0;
+    const upstream = await serve((_req, res) => {
+      attempts++;
+      res.writeHead(429, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          error: {
+            code: '429003',
+            message: 'Budget has been exceeded. secret-key private-user-prompt',
+          },
+        }),
+      );
+    });
+    const response = await fetch(await proxy([model(upstream, { maxRetries: 2 })]));
+    const text = await response.text();
+    expect(response.status).toBe(429);
+    expect(attempts).toBe(1);
+    expect(text).toContain('Provider budget exceeded.');
+    expect(text).not.toContain('secret-key');
+    expect(text).not.toContain('private-user-prompt');
+    expect(getDiagnostics().usageLedger.budgetExceededCount).toBeGreaterThanOrEqual(1);
+  });
+
   it.each([false, true])(
     'normalizes Workers AI tool schemas over HTTP and returns a function call (stream=%s)',
     async (stream) => {
@@ -1646,6 +1670,7 @@ describe('provider and configuration contracts', () => {
       max_completion_tokens: 8192,
       reasoning_effort: 'high',
       stream: true,
+      stream_options: { include_usage: true },
     });
     expect(applyRequestOptions({ max_tokens: 4000, temperature: 0.5 }, base, 'anthropic', false)).toEqual({
       max_tokens: 8192,
@@ -1695,5 +1720,146 @@ describe('provider and configuration contracts', () => {
     expect(parseRetryAfter('2')).toBe(2000);
     expect(parseRetryAfter(new Date(5000).toUTCString(), 1000)).toBe(4000);
     expect(parseRetryAfter('999999')).toBe(30000);
+  });
+
+  it('forwards OpenAI trailing choices:[] usageMetadata, finish-chunk usageMetadata, non-streaming fallback usageMetadata, and Anthropic stream usageMetadata', async () => {
+    const parseSse = async (response: Response) =>
+      (await response.text())
+        .split('\n')
+        .filter((line) => line.startsWith('data: '))
+        .map(
+          (line) =>
+            JSON.parse(line.slice(6)) as {
+              usageMetadata?: Record<string, unknown>;
+              response?: { usageMetadata?: Record<string, unknown> };
+              candidates?: Array<{ finishReason?: string }>;
+            },
+        );
+
+    // 1. OpenAI SSE trailing chunk with choices: [] and full usage (plus cache/reasoning details)
+    const openAiTrailing = await serve((_req, res) => {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+      res.end(
+        [
+          `data: ${JSON.stringify({ id: 'u1', choices: [{ index: 0, delta: { content: 'hi' } }] })}`,
+          `data: ${JSON.stringify({ id: 'u1', choices: [{ index: 0, delta: {}, finish_reason: 'stop' }] })}`,
+          `data: ${JSON.stringify({
+            id: 'u1',
+            choices: [],
+            usage: {
+              prompt_tokens: 1200,
+              completion_tokens: 300,
+              total_tokens: 1500,
+              prompt_tokens_details: { cached_tokens: 800 },
+              completion_tokens_details: { reasoning_tokens: 120 },
+            },
+          })}`,
+          'data: [DONE]',
+          '',
+        ].join('\n\n'),
+      );
+    });
+    const reqBody = { contents: [{ role: 'user', parts: [{ text: 'hi' }] }] };
+    const trailingCfg = model(openAiTrailing, { provider: 'openai', apiFormat: 'openai' });
+    const trailingProxy = await serve(
+      (_req, res) => void runCustomModelRequest(res, trailingCfg, reqBody, true, [trailingCfg], false),
+    );
+    const trailingEvents = await parseSse(await fetch(trailingProxy, { method: 'POST' }));
+    const trailingUsage = trailingEvents.filter((e) => e.usageMetadata);
+    expect(trailingUsage).toHaveLength(1);
+    expect(trailingUsage[0].usageMetadata).toEqual({
+      promptTokenCount: 1200,
+      cachedContentTokenCount: 800,
+      candidatesTokenCount: 300,
+      thoughtsTokenCount: 120,
+      totalTokenCount: 1500,
+    });
+    // No duplicate STOP finishReason on trailing usage frame
+    const stopFrames = trailingEvents.filter((e) => e.candidates?.[0]?.finishReason === 'STOP');
+    expect(stopFrames).toHaveLength(1);
+    expect(trailingUsage[0].candidates?.[0]?.finishReason).toBeUndefined();
+
+    // 2. OpenAI SSE usage attached directly to finish_reason chunk inside cloudEnvelope
+    const openAiFinish = await serve((_req, res) => {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+      res.end(
+        [
+          `data: ${JSON.stringify({ id: 'u2', choices: [{ index: 0, delta: { content: 'ok' } }] })}`,
+          `data: ${JSON.stringify({
+            id: 'u2',
+            choices: [{ index: 0, delta: {}, finish_reason: 'stop' }],
+            usage: { prompt_tokens: 500, completion_tokens: 50, total_tokens: 550 },
+          })}`,
+          'data: [DONE]',
+          '',
+        ].join('\n\n'),
+      );
+    });
+    const finishCfg = model(openAiFinish, { provider: 'openai', apiFormat: 'openai' });
+    const finishProxy = await serve(
+      (_req, res) => void runCustomModelRequest(res, finishCfg, reqBody, true, [finishCfg], true),
+    );
+    const finishEvents = await parseSse(await fetch(finishProxy, { method: 'POST' }));
+    const finishUsage = finishEvents.filter((e) => e.response?.usageMetadata);
+    expect(finishUsage).toHaveLength(1);
+    expect(finishUsage[0].response.usageMetadata).toEqual({
+      promptTokenCount: 500,
+      candidatesTokenCount: 50,
+      totalTokenCount: 550,
+    });
+
+    // 3. OpenAI non-streaming JSON returned for stream=true request forwards usageMetadata
+    const openAiJson = await serve((_req, res) => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          id: 'u3',
+          choices: [{ message: { role: 'assistant', content: 'hello' }, finish_reason: 'stop' }],
+          usage: { prompt_tokens: 200, completion_tokens: 40, total_tokens: 240 },
+        }),
+      );
+    });
+    const jsonCfg = model(openAiJson, { provider: 'openai', apiFormat: 'openai' });
+    const jsonProxy = await serve(
+      (_req, res) => void runCustomModelRequest(res, jsonCfg, reqBody, true, [jsonCfg], false),
+    );
+    const jsonEvents = await parseSse(await fetch(jsonProxy, { method: 'POST' }));
+    expect(jsonEvents.at(-1)?.usageMetadata).toEqual({
+      promptTokenCount: 200,
+      candidatesTokenCount: 40,
+      totalTokenCount: 240,
+    });
+
+    // 4. Anthropic SSE merges message_start + message_delta usageMetadata cumulatively
+    const anthStream = await serve((_req, res) => {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+      res.end(
+        [
+          `data: ${JSON.stringify({
+            type: 'message_start',
+            message: {
+              id: 'm1',
+              usage: { input_tokens: 100, cache_read_input_tokens: 400, cache_creation_input_tokens: 50, output_tokens: 1 },
+            },
+          })}`,
+          `data: ${JSON.stringify({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'yo' } })}`,
+          `data: ${JSON.stringify({ type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 75 } })}`,
+          `data: ${JSON.stringify({ type: 'message_stop' })}`,
+          '',
+        ].join('\n\n'),
+      );
+    });
+    const anthCfg = model(anthStream, { provider: 'anthropic', apiFormat: 'anthropic' });
+    const anthProxy = await serve(
+      (_req, res) => void runCustomModelRequest(res, anthCfg, reqBody, true, [anthCfg], false),
+    );
+    const anthEvents = await parseSse(await fetch(anthProxy, { method: 'POST' }));
+    const lastAnthUsage = anthEvents.filter((e) => e.usageMetadata).at(-1);
+    expect(lastAnthUsage?.usageMetadata).toEqual({
+      promptTokenCount: 550,
+      cachedContentTokenCount: 400,
+      candidatesTokenCount: 75,
+      totalTokenCount: 625,
+    });
   });
 });
