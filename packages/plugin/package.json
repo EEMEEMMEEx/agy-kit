@@ -20,7 +20,7 @@
     "build:release": "node scripts/build-release.mjs"
   },
   "dependencies": {
-    "react-day-picker": "10.0.2"
+    "react-day-picker": "10.0.3"
   },
   "devDependencies": {
     "@agy-kit/shared": "*",
