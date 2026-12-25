@@ -236,6 +236,7 @@ export function resolveRemotePosixPath(uri) {
 function transformEsmToCjsFactory(source) {
   let code = String(source || '');
   code = code.replace(/\bimport\.meta(?:\?\.|\.)url\b/g, '""');
+  code = code.replace(/\bimport\.meta(?:\?\.|\.)dirname\b/g, '""');
   code = code.replace(/^\s*import\s*\{([^}]+)\}\s*from\s*(['"][^'"]+['"])\s*;?/gm, (_, specifiers, mod) => {
     const mapped = specifiers.split(',').map(part => {
       const m = part.trim().match(/^([A-Za-z_$][\w$]*)(?:\s+as\s+([A-Za-z_$][\w$]*))?$/);

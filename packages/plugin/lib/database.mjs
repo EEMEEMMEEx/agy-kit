@@ -6,15 +6,19 @@ import { fields, first, nested, string, milliseconds } from './protobuf.mjs';
 const __pluginHotpaths = ((p) => {
   if (!p || p.env.RUST_ANYTHING_MODE === 'old' || p.env.RUST_ANYTHING_UNIT_PLUGIN_HOTPATHS === 'original') return null;
   try {
-    const req = p.getBuiltinModule?.('node:module')?.createRequire?.(import.meta.url);
+    const metaUrl = import.meta?.url;
+    if (typeof metaUrl !== 'string' || !metaUrl.startsWith('file:')) return null;
+    const req = p.getBuiltinModule?.('node:module')?.createRequire?.(metaUrl);
     const pathMod = p.getBuiltinModule?.('node:path');
-    if (!req || !pathMod || !import.meta.dirname) return null;
+    const urlMod = p.getBuiltinModule?.('node:url');
+    if (!req || !pathMod || !urlMod) return null;
+    const selfDir = pathMod.dirname(urlMod.fileURLToPath(metaUrl));
     for (const rel of [
-      pathMod.join(import.meta.dirname, 'native'),
-      pathMod.join(import.meta.dirname, '../../../rust/plugin-hotpaths-rs'),
+      pathMod.join(selfDir, 'native'),
+      pathMod.join(selfDir, '../../../rust/plugin-hotpaths-rs'),
     ]) {
       try {
-        const loader = req(pathMod.join(rel === pathMod.join(import.meta.dirname, 'native') ? import.meta.dirname : pathMod.join(rel, '..'), 'load-native.cjs'));
+        const loader = req(pathMod.join(rel === pathMod.join(selfDir, 'native') ? selfDir : pathMod.join(rel, '..'), 'load-native.cjs'));
         return loader(rel, 'plugin_hotpaths_rs');
       } catch {}
     }

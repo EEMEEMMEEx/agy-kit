@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.41.1] - 2026-12-25
+
+### Fixed
+- **SSH remote worker `import.meta.dirname` compatibility** (`packages/plugin/lib/database.mjs`, `packages/plugin/lib/transcript-search.mjs`, `packages/plugin/lib/ssh-remote.mjs`): derived `selfDir` from `import.meta?.url` (matching `ssh-remote.mjs`'s inline CJS worker transform) and stripped `import.meta?.dirname` defensively, fixing `Cannot use 'import.meta' outside a module` in `createRemoteTelemetryBridge` while keeping native `plugin-hotpaths-rs` loading in local plugins.
+
 ## [1.41.0] - 2026-12-25
 
 ### Added
