@@ -4,6 +4,25 @@ import { join } from 'node:path';
 import { setImmediate as yieldToLoop } from 'node:timers/promises';
 import { getAppDataDir } from './session-parser.mjs';
 
+const __pluginHotpaths = ((p) => {
+  if (!p || p.env.RUST_ANYTHING_MODE === 'old' || p.env.RUST_ANYTHING_UNIT_PLUGIN_HOTPATHS === 'original') return null;
+  try {
+    const req = p.getBuiltinModule?.('node:module')?.createRequire?.(import.meta.url);
+    const pathMod = p.getBuiltinModule?.('node:path');
+    if (!req || !pathMod || !import.meta.dirname) return null;
+    for (const rel of [
+      pathMod.join(import.meta.dirname, 'native'),
+      pathMod.join(import.meta.dirname, '../../../rust/plugin-hotpaths-rs'),
+    ]) {
+      try {
+        const loader = req(pathMod.join(rel === pathMod.join(import.meta.dirname, 'native') ? import.meta.dirname : pathMod.join(rel, '..'), 'load-native.cjs'));
+        return loader(rel, 'plugin_hotpaths_rs');
+      } catch {}
+    }
+  } catch {}
+  return null;
+})(globalThis.process);
+
 const VALID_ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_~-]{0,127}$/;
 const UNICODE_ESCAPE_RE = /\\u[0-9a-f]{4}/i;
 const INTERRUPTED_RE = /^Error: The stream was interrupted/i;
@@ -29,9 +48,14 @@ function jsonEscape(value) {
 
 function makePrefilter(needleLower) {
   const escaped = jsonEscape(needleLower);
+  const doubleEscaped = jsonEscape(escaped);
   // CommandLine can itself contain a JSON string inside the transcript JSON.
-  const forms = [...new Set([needleLower, escaped, jsonEscape(escaped)])];
+  const forms = [...new Set([needleLower, escaped, doubleEscaped])];
   return raw => {
+    // Only cross the N-API boundary for multi-KB windows/lines where Rust memchr beats crossing overhead.
+    if (__pluginHotpaths && raw.length >= 1024) {
+      return __pluginHotpaths.transcriptPrefilterLine(raw, needleLower, escaped, doubleEscaped);
+    }
     const lower = raw.toLowerCase();
     return forms.some(form => lower.includes(form)) || UNICODE_ESCAPE_RE.test(raw);
   };

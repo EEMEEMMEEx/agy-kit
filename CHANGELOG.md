@@ -2,6 +2,40 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.41.0] - 2026-12-25
+
+### Added
+- **Plugin hot-path `napi` crate (`rust/plugin-hotpaths-rs`)** (`rust/plugin-hotpaths-rs/*`, `packages/plugin/lib/database.mjs`, `packages/plugin/lib/transcript-search.mjs`, `packages/plugin/lib/lifecycle.mjs`, `scripts/build-rust-prebuilds.mjs`, `.github/workflows/release.yml`): added a 10th isolated `napi 3` + `mimalloc` + `memchr` crate leaving the 9 existing crates untouched (**ADR-004**), accelerating batch `decodeGeneration`, `decodeCheckpointTokens`, `estimateTextTokens`, `protobufMilliseconds`, and `transcriptPrefilterLine`/`Batch` with pure JS fallbacks intact for `ssh-remote.mjs` and missing binaries. Wired prebuild packaging into `ACTIVE_RUST_CRATES`, `release.yml`, and `installPlugin` (`lib/load-native.cjs` + `lib/native/*.node` inside `agy-powertools`).
+
+## [1.40.0] - 2026-12-25
+
+### Fixed
+- **Rust CLI `backup.rs` security & Node parity** (`packages/cli/rust/app/src/backup.rs`, `main.rs`, `paths.rs`): aligned `REDACTED_PLACEHOLDER` (`__REDACTED__`) and `is_masked_secret` with `model-store.mjs`, eliminated unmatched-`id` secret leak in `preserve_local_redacted_secrets`, enforced strict JSON validation on export, added positional `file` + full CLI flag support (`--redact`, `--encrypt`, `--passphrase`, `--overwrite-redacted`, `--no-backup`, `--home`, `--json`), fixed `find_node_cli()` relative path (`../../../../bin/agy-kit.mjs`), fixed `migrate.rs` symlink/fields/receipt parity, and fixed `patch compat` validation/warnings.
+
+### Added
+- **Rust CLI `AES-256-GCM` backup encryption & native `doctor`, `update apply`, `init`** (`packages/cli/rust/app/Cargo.toml`, `src/backup.rs`, `src/doctor.rs`, `src/updater.rs`, `src/init.rs`, `src/main.rs`): added offline-cached `scrypt` (`N=16384, r=8, p=1, keyLen=32`, KDF-bounded DoS guard) + `AES-256-GCM` matching Node backup envelopes verbatim, atomic restricted writes (`tempfile`, `0600` non-Windows), native `doctor` (plugin/lock/`addon_settings.json`/ledger/HTTP health probes), native `update apply` (dynamic `package.json` version read, GitHub release check via `ureq`, real `agy-kit-patch.lock`), and native `init` (15 `UNIFIED_PROVIDERS`, non-TTY fallback, plain emoji-free markers `[OK]`/`[WARNING]`/`[ERROR]`/`[INFO]`/`[DRY-RUN]`).
+
+## [1.39.0] - 2026-12-25
+
+### Changed
+- **ADR-006 AST parity expansion & optional `oxc_parser` verifier** (`packages/patcher/scripts/export-ast-parity-fixtures.mjs`, `rust/research/ast-fixtures/*.json`, `rust/patcher-cli/Cargo.toml`, `rust/patcher-cli/src/ast_check.rs`, `scripts/test-patcher-parity.mjs`, `rust/research/ast-spike.md`): fixed `plan.patches` -> `plan.entries()` in the fixture exporter and expanded golden fixtures to 45 cases covering `2.17`, `2.32/2.33`, `2.35`, `2.40.1–2.43.1` (`shared-ls-defaults-http-port`), conflict/already-patched refusals, syntax errors, and sandboxed preload rules with real SHA-256 patched digests, layout modes, and anchor specs. Hardened default `rust-anchor-preflight` to eliminate the false-positive `ok: true` on already-patched `2.43.1` `app.asar`, added optional Cargo feature `ast-oxc` (`oxc_parser 0.158.0`, offline-cached) implementing a real AST read-only verifier, and extended `test-patcher-parity.mjs` to assert `ok`, `code`, `mode`, `anchors`, patched hashes, and read-only `app.asar` refusal while keeping `runtime-patch.mjs` as the sole write path (safeguard **S3**).
+
+## [1.38.0] - 2026-12-25
+
+### Added
+- **ADR-006 Rust read-only `ast-check` anchor verifier** (`rust/patcher-cli/src/ast_check.rs`, `rust/patcher-cli/src/main.rs`, `scripts/test-patcher-parity.mjs`, `rust/research/ast-spike.md`): added `agy-patcher ast-check <dir|app.asar|fixture.json>` verifying `startLanguageServer`, literal `args` array, `baseLsArgs`, `httpServerPort`/`httpsServerPort`, `csrfToken`, and endpoint literals with zero new Cargo dependencies and 3/3 golden fixture parity while keeping `runtime-patch.mjs` as the sole write path (safeguard **S3**).
+
+## [1.37.0] - 2026-12-25
+
+### Added
+- **Unified Custom Models across Sidecar & `Agy Kit` panel** (`packages/plugin/lib/kit-models-store.mjs`, `packages/plugin/lib/sidecar-ui.mjs`, `packages/plugin/lib/native-host.mjs`, `packages/plugin/lib/native-panels.js`, `packages/plugin/lib/locales/*.mjs`): joined read-only `usage_ledger.json` usage/cost/budget alert levels onto `GET /api/kit/models`, added `role="switch"` Enable/Disable toggles preserving stored API keys, exposed authenticated `models.list`/`models.toggle`/`models.test`/`models.save`/`models.delete` RPCs (masked keys only), and rendered a `Custom Models (Agy Kit)` section under `Advanced` with fallback guidance when `app.asar` is unpatched.
+
+## [1.36.0] - 2026-12-25
+
+### Added
+- **OpenCode Go billing-cycle reset & `80%`/`100%` budget alerts** (`packages/plugin/lib/settings.mjs`, `packages/plugin/lib/opencode-go-quota.mjs`, `packages/plugin/lib/native-host.mjs`, `packages/plugin/lib/native-panels.js`, `packages/plugin/lib/locales/*.mjs`): added `openCodeGoBillingDay` (`Cumulative` or `1..31` with month-end clamping), non-destructive `opencode-go-cycle.json` baseline snapshots (`opencodeGo.resetCycle`), partial-cycle notice, per-model/total `warning` (`>=80%`) and `exceeded` (`>=100%` or `budgetExceededCount > 0`) alert banners, and all 7 localized keys across 10 locale packs.
+- **Custom Models budget pill severity** (`packages/patcher/src/customPreload.ts`): added `.agy-pill-danger` styling and highlighted per-model ledger cost pills in warning amber at `>=80%` of `budgetUsd` and danger red at `>=100%` or when `budgetExceededCount > 0`.
+
 ## [1.35.0] - 2026-12-25
 
 ### Added

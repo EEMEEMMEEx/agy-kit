@@ -1,13 +1,37 @@
 {
   "id": "2.17-inline-endpoints",
   "inputs": {
-    "dist/main.js": "const electron_1 = require('electron');\nelectron_1.app.whenReady().then(async () => { /* vendor boot */ });\n",
-    "dist/preload.js": "const electron_1 = require('electron');\nelectron_1.contextBridge.exposeInMainWorld('wsl', { getState: () => electron_1.ipcRenderer.invoke('wsl:get-state') });\n",
-    "dist/languageServer.js": "function startLanguageServer(port, csrf, options = {}) {\n const { headless, wsl } = options;\n return new Promise((resolve, reject) => {\n const args = ['--https_server_port', String(port), '--api_server_url', 'https://generativelanguage.googleapis.com', '--cloud_code_endpoint', 'https://daily-cloudcode-pa.googleapis.com', '--enable_sidecars'];\n resolve({ port, args });\n });\n}\n"
+    "dist/main.js": "const electron_1 = require('electron');\nconst hostBridge = require('./hostBridgeServer');\nelectron_1.app.whenReady().then(async () => { await hostBridge.start(); });\n",
+    "dist/preload.js": "const electron_1 = require('electron');\nconst storageAPI = { getItems: () => electron_1.ipcRenderer.invoke('storage:get-items') };\nelectron_1.contextBridge.exposeInMainWorld('nativeStorage', storageAPI);\nelectron_1.contextBridge.exposeInMainWorld('wsl', { getState: () => electron_1.ipcRenderer.invoke('wsl:get-state') });\n",
+    "dist/languageServer.js": "exports.startLanguageServer = startLanguageServer;\nfunction startLanguageServer(port, csrf, options = {}) {\n  const { headless, hostBridgeUrl, hostBridgeToken, wsl } = options;\n  return new Promise((resolve) => {\n    record('vendor-start');\n    const args = ['--standalone', '--https_server_port', String(port), '--csrf_token', csrf,\n      '--api_server_url', 'https://generativelanguage.googleapis.com',\n      '--cloud_code_endpoint', 'https://daily-cloudcode-pa.googleapis.com', '--enable_sidecars'];\n    if (hostBridgeUrl && hostBridgeToken) args.push('--host_bridge_url=' + hostBridgeUrl, '--host_bridge_token=' + hostBridgeToken);\n    if (headless) args.push('--headless');\n    if (wsl) args.push('--wsl-distro=' + wsl.distro, '--exit_on_stdin_close');\n    resolve({ args, wsl });\n  });\n}\nexports.setupLocalCertTrust = () => 'vendor certificate policy';\n"
   },
   "expected": {
     "ok": true,
-    "mode": "recognized",
-    "patched": {}
+    "mode": "inline-endpoints",
+    "anchors": {
+      "startLanguageServerCount": 1,
+      "literalArgsArray": true,
+      "baseLsArgs": false,
+      "httpServerPort": false,
+      "httpsServerPort": true,
+      "csrfToken": true,
+      "apiServerUrl": true,
+      "cloudCodeEndpoint": true,
+      "hasLsDefaultsFile": false
+    },
+    "patched": {
+      "dist/main.js": {
+        "sha256": "94dab695ef960332d443fb8e676ec665fa929116e61b8925ea4f8745a1608ce4",
+        "bytes": 303
+      },
+      "dist/languageServer.js": {
+        "sha256": "f4b86e1a71aba6e5dca36ef55e459b0878de4604589c8b96ef6729a7ddaad479",
+        "bytes": 1229
+      },
+      "dist/preload.js": {
+        "sha256": "2a132492ea560f8f52474d34f85f41edb6190aed947948c68198830535dcc362",
+        "bytes": 639
+      }
+    }
   }
 }

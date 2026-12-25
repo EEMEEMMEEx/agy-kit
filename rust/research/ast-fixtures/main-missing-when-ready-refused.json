@@ -1,0 +1,13 @@
+{
+  "id": "main-missing-when-ready-refused",
+  "inputs": {
+    "dist/main.js": "require('electron');\n",
+    "dist/preload.js": "const electron_1 = require('electron');\nconst storageAPI = { getItems: () => electron_1.ipcRenderer.invoke('storage:get-items') };\nelectron_1.contextBridge.exposeInMainWorld('nativeStorage', storageAPI);\nelectron_1.contextBridge.exposeInMainWorld('wsl', { getState: () => electron_1.ipcRenderer.invoke('wsl:get-state') });\n",
+    "dist/languageServer.js": "exports.startLanguageServer = startLanguageServer;\nfunction startLanguageServer(port, csrf, options = {}) {\n  const { headless, hostBridgeUrl, hostBridgeToken, wsl } = options;\n  return new Promise((resolve) => {\n    record('vendor-start');\n    const args = ['--standalone', '--https_server_port', String(port), '--csrf_token', csrf,\n      '--api_server_url', 'https://generativelanguage.googleapis.com',\n      '--cloud_code_endpoint', 'https://daily-cloudcode-pa.googleapis.com', '--enable_sidecars'];\n    if (hostBridgeUrl && hostBridgeToken) args.push('--host_bridge_url=' + hostBridgeUrl, '--host_bridge_token=' + hostBridgeToken);\n    if (headless) args.push('--headless');\n    if (wsl) args.push('--wsl-distro=' + wsl.distro, '--exit_on_stdin_close');\n    resolve({ args, wsl });\n  });\n}\nexports.setupLocalCertTrust = () => 'vendor certificate policy';\n"
+  },
+  "expected": {
+    "ok": false,
+    "code": "UNSUPPORTED_RUNTIME",
+    "message": "UNSUPPORTED_RUNTIME: dist/main.js: expected exactly one app.whenReady() startup hook, found 0. Automatic rollback: no application files were changed. If an older patch replaced the runtime without a verified original backup, reinstall a clean vendor build."
+  }
+}

@@ -19,7 +19,8 @@ import { createUsageSyncCoordinator } from './usage-sync.mjs';
 import { shortModelName } from './context.mjs';
 import { isBufferedTailFlush, modelIdentity } from './dashboard.mjs';
 import { createExchangeRateStore, createPricingStore, CURRENCY_META, DEFAULT_FX_RATES, estimateCacheSavingsUsd, estimateCost, FX_CURRENCIES, isValidFxRate } from './pricing.mjs';
-import { buildOpenCodeGoQuotaSnapshot } from './opencode-go-quota.mjs';
+import { buildOpenCodeGoQuotaSnapshot, createCycleBaselineSnapshot, resolveBillingCycle } from './opencode-go-quota.mjs';
+import { deleteCustomModel, listCustomModelsWithUsage, testCustomModel, toggleCustomModel, upsertCustomModel } from './kit-models-store.mjs';
 import { createQuotaTracker } from './quota.mjs';
 import { createAccountsStore } from './accounts.mjs';
 import { installationPaths, updateInstalledComponentSettings } from './lifecycle.mjs';
@@ -1473,13 +1474,31 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
           const prices=pricing.get();
           const currentDashSettings = settings.get();
           const pricingMode = currentDashSettings.pricingMode || 'standard';
+          const goAppDataDir = env.ANTIGRAVITY_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
+          const goCyclePath = join(dataDir, 'opencode-go-cycle.json');
+          const goBillingDay = currentDashSettings.openCodeGoBillingDay ?? null;
+          let goCycleBaseline = null;
+          if (!sshHost) {
+            try {
+              if (existsSync(goCyclePath)) goCycleBaseline = JSON.parse(readFileSync(goCyclePath, 'utf8'));
+            } catch { goCycleBaseline = null; }
+            const resolvedCycle = resolveBillingCycle(new Date(), goBillingDay);
+            if (resolvedCycle.cycleKey && (!goCycleBaseline || goCycleBaseline.cycleKey !== resolvedCycle.cycleKey)) {
+              if (goCycleBaseline?.cycleKey) {
+                goCycleBaseline = createCycleBaselineSnapshot(goAppDataDir, resolvedCycle.cycleKey, new Date());
+                try { await atomicWriteFile(goCyclePath, JSON.stringify(goCycleBaseline, null, 2)); } catch {}
+              }
+            }
+          }
           const openCodeGoQuota = sshHost ? null : buildOpenCodeGoQuotaSnapshot({
-            appDataDir: env.ANTIGRAVITY_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity'),
+            appDataDir: goAppDataDir,
             rates: prices.rates,
             opencodeLimits: prices.opencodeLimits || [],
             plan: currentDashSettings.openCodeGoPlan,
             pricingMode,
-            checkedAt: prices.checkedAt || null
+            checkedAt: prices.checkedAt || null,
+            billingDay: goBillingDay,
+            cycleBaseline: goCycleBaseline
           });
           const annotate = item => {
             if (sshHost) {
@@ -1586,6 +1605,55 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
         }
         else if (request.method === 'pricing.resetOverride') {
           reply = pricing.resetOverride(request.model);
+        }
+        else if (request.method === 'opencodeGo.resetCycle') {
+          const curSettings = settings.get();
+          const goAppDataDir = env.ANTIGRAVITY_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
+          const resolvedCycle = resolveBillingCycle(new Date(), curSettings.openCodeGoBillingDay ?? null);
+          const snapshot = createCycleBaselineSnapshot(goAppDataDir, resolvedCycle.cycleKey || 'manual', new Date());
+          await atomicWriteFile(join(dataDir, 'opencode-go-cycle.json'), JSON.stringify(snapshot, null, 2));
+          reply = { ok: true, cycleKey: snapshot.cycleKey, capturedAt: snapshot.capturedAt };
+        }
+        else if (request.method === 'models.list') {
+          const goAppDataDir = env.ANTIGRAVITY_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
+          const result = listCustomModelsWithUsage({ env, appDataDir: goAppDataDir });
+          reply = { ok: true, models: result.models, ledgerPresent: result.ledgerPresent };
+        }
+        else if (request.method === 'models.toggle') {
+          const goAppDataDir = env.ANTIGRAVITY_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
+          const targetId = typeof request.id === 'string' ? request.id.trim() : '';
+          const enabled = typeof request.enabled === 'boolean' ? request.enabled : undefined;
+          const model = toggleCustomModel(targetId, enabled, { env });
+          const result = listCustomModelsWithUsage({ env, appDataDir: goAppDataDir });
+          reply = { ok: true, model, models: result.models, ledgerPresent: result.ledgerPresent };
+        }
+        else if (request.method === 'models.test') {
+          const input = request.model && typeof request.model === 'object' && !Array.isArray(request.model)
+            ? request.model
+            : {
+                id: typeof request.id === 'string' ? request.id.trim() : '',
+                apiFormat: request.apiFormat,
+                apiUrl: request.apiUrl,
+                modelId: request.modelId,
+                apiKey: request.apiKey,
+              };
+          reply = await testCustomModel(input, { env });
+        }
+        else if (request.method === 'models.save') {
+          const goAppDataDir = env.ANTIGRAVITY_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
+          const input = request.model && typeof request.model === 'object' && !Array.isArray(request.model)
+            ? request.model
+            : request;
+          const model = upsertCustomModel(input, { env });
+          const result = listCustomModelsWithUsage({ env, appDataDir: goAppDataDir });
+          reply = { ok: true, model, models: result.models, ledgerPresent: result.ledgerPresent };
+        }
+        else if (request.method === 'models.delete') {
+          const goAppDataDir = env.ANTIGRAVITY_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
+          const targetId = typeof request.id === 'string' ? request.id.trim() : '';
+          const removed = deleteCustomModel(targetId, { env });
+          const result = listCustomModelsWithUsage({ env, appDataDir: goAppDataDir });
+          reply = { ...removed, models: result.models, ledgerPresent: result.ledgerPresent };
         }
         else if (request.method === 'quota.observe') {
           const currentSettings = settings.get();

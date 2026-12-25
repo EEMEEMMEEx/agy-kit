@@ -6,9 +6,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   buildOpenCodeGoQuotaSnapshot,
+  classifyBudgetAlert,
+  createCycleBaselineSnapshot,
   isOpenCodeGoApiUrl,
   readOpenCodeGoConfiguredModels,
-  readUsageLedger
+  readUsageLedger,
+  resolveBillingCycle
 } from '../lib/opencode-go-quota.mjs';
 import { DEFAULT_SETTINGS, normalizeSettings } from '../lib/settings.mjs';
 import { parseOpenCodeGoLimits, parseOpenCodeGoPricing } from '../lib/pricing.mjs';
@@ -334,4 +337,65 @@ test('Quotas renders OpenCode Go section with plan toggle, unlimited model, disc
   assert.ok(collectText(find(plusTree, 'agy-opencode-go-quota')).includes('$0.06 / $200.00'));
   find(plusTree, 'agy-opencode-go-refresh').props.onClick();
   assert.equal(JSON.stringify(requests), JSON.stringify(['pricing.refresh']));
+});
+
+test('resolveBillingCycle clamps month-end days, classifyBudgetAlert detects 80%/100%, and cycleBaseline subtracts deltas safely', () => {
+  assert.equal(DEFAULT_SETTINGS.openCodeGoBillingDay, null);
+  assert.equal(normalizeSettings({ openCodeGoBillingDay: 15 }).openCodeGoBillingDay, 15);
+  assert.equal(normalizeSettings({ openCodeGoBillingDay: 32 }).openCodeGoBillingDay, null);
+  assert.equal(normalizeSettings({ openCodeGoBillingDay: 0 }).openCodeGoBillingDay, null);
+
+  // Feb non-leap year clamps billingDay 31 -> 2027-02-28
+  const feb = resolveBillingCycle('2027-02-28T12:00:00Z', 31);
+  assert.equal(feb.cycleKey, '2027-02-28');
+  assert.equal(feb.nextResetAt, '2027-03-31T00:00:00.000Z');
+  const mid = resolveBillingCycle('2027-02-10T12:00:00Z', 31);
+  assert.equal(mid.cycleKey, '2027-01-31');
+
+  assert.equal(classifyBudgetAlert(79.9, 100, 0), 'none');
+  assert.equal(classifyBudgetAlert(80, 100, 0), 'warning');
+  assert.equal(classifyBudgetAlert(100, 100, 0), 'exceeded');
+  assert.equal(classifyBudgetAlert(5, 100, 1), 'exceeded');
+  assert.equal(classifyBudgetAlert(5, null, 0), 'none');
+
+  const dir = mkdtempSync(join(tmpdir(), 'agy-go-cycle-'));
+  try {
+    writeFileSync(join(dir, 'custom_models.json'), JSON.stringify({
+      models: [{ name: 'models/opencode-go/deepseek-v4.1-flash', provider: 'opencode-go', apiUrl: 'https://opencode.ai/inference/go/openai/v1', externalModelName: 'deepseek-v4.1-flash' }]
+    }));
+    writeFileSync(join(dir, 'usage_ledger.json'), JSON.stringify({
+      models: { 'deepseek-v4.1-flash': { requests: 10, measuredRequests: 10, inputTokens: 100000, outputTokens: 10000, cachedTokens: 0, estimatedCostUsd: 80 } }
+    }));
+    const baseline = createCycleBaselineSnapshot(dir, '2027-02-01', '2027-02-01T00:00:00Z');
+    // After baseline snapshot, simulate additional usage -> delta should be 20 req / 100000 in / $20
+    writeFileSync(join(dir, 'usage_ledger.json'), JSON.stringify({
+      models: { 'deepseek-v4.1-flash': { requests: 30, measuredRequests: 30, inputTokens: 200000, outputTokens: 20000, cachedTokens: 0, estimatedCostUsd: 100 } }
+    }));
+    const snap = buildOpenCodeGoQuotaSnapshot({
+      appDataDir: dir,
+      opencodeLimits: [{ model: 'deepseek-v4.1-flash', monthlyUsage: { go: 100 } }],
+      billingDay: 1,
+      cycleBaseline: baseline,
+      now: '2027-02-15T00:00:00Z'
+    });
+    assert.equal(snap.cycle.hasBaseline, true);
+    assert.equal(snap.cycle.isPartial, false);
+    assert.equal(snap.models[0].requests, 20);
+    assert.equal(snap.models[0].baselineApplied, true);
+    assert.equal(snap.models[0].estimatedCostUsd, 20);
+    assert.equal(snap.models[0].alertLevel, 'none');
+
+    // Without baseline, cumulative $100 vs $100 cap triggers exceeded alert
+    const unbaselined = buildOpenCodeGoQuotaSnapshot({
+      appDataDir: dir,
+      opencodeLimits: [{ model: 'deepseek-v4.1-flash', monthlyUsage: { go: 100 } }],
+      billingDay: 1,
+      now: '2027-02-15T00:00:00Z'
+    });
+    assert.equal(unbaselined.cycle.isPartial, true);
+    assert.equal(unbaselined.totals.alertLevel, 'exceeded');
+    assert.equal(unbaselined.totals.exceededCount, 1);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

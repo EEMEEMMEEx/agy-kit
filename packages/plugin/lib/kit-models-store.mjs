@@ -10,6 +10,8 @@ import {
   maskApiKey,
   toPluginPublicModel,
 } from './shared-model-store.mjs';
+import { classifyBudgetAlert } from './opencode-go-quota.mjs';
+import { comparableKey } from './pricing.mjs';
 
 export { maskApiKey };
 
@@ -50,6 +52,100 @@ export function listCustomModels(options = {}) {
   } catch {
     return [];
   }
+}
+
+function normalizeLedgerLookupKey(raw) {
+  const s = String(raw || '').trim();
+  return comparableKey(s.replace(/^models\//i, ''));
+}
+
+function toFiniteNonNegative(value) {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0;
+}
+
+export function readModelUsageMap({ appDataDir = '', env = process.env } = {}) {
+  const resolvedAppDataDir = appDataDir || env.ANTIGRAVITY_APP_DATA_DIR || join(homedir(), '.gemini', 'antigravity');
+  const ledgerPath = join(resolvedAppDataDir, 'usage_ledger.json');
+  if (!existsSync(ledgerPath)) return { present: false, byKey: new Map() };
+  try {
+    const parsed = JSON.parse(readFileSync(ledgerPath, 'utf8'));
+    const rawModels = parsed && typeof parsed.models === 'object' && !Array.isArray(parsed.models) ? parsed.models : {};
+    const byKey = new Map();
+    for (const [rawKey, entry] of Object.entries(rawModels)) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
+      const key = normalizeLedgerLookupKey(rawKey);
+      if (!key) continue;
+      const cur = byKey.get(key) || {
+        requests: 0,
+        inputTokens: 0,
+        outputTokens: 0,
+        cachedTokens: 0,
+        estimatedCostUsd: 0,
+        budgetUsd: null,
+        budgetExceededCount: 0,
+      };
+      cur.requests += toFiniteNonNegative(entry.requests);
+      cur.inputTokens += toFiniteNonNegative(entry.inputTokens);
+      cur.outputTokens += toFiniteNonNegative(entry.outputTokens);
+      cur.cachedTokens += toFiniteNonNegative(entry.cachedTokens);
+      cur.estimatedCostUsd += toFiniteNonNegative(entry.estimatedCostUsd);
+      cur.budgetExceededCount += toFiniteNonNegative(entry.budgetExceededCount);
+      if (typeof entry.budgetUsd === 'number' && Number.isFinite(entry.budgetUsd) && entry.budgetUsd > 0) {
+        cur.budgetUsd = entry.budgetUsd;
+      }
+      byKey.set(key, cur);
+    }
+    return { present: true, byKey };
+  } catch {
+    return { present: false, byKey: new Map() };
+  }
+}
+
+export function listCustomModelsWithUsage({ dataDir = '', appDataDir = '', env = process.env } = {}) {
+  const models = listCustomModels({ dataDir, env });
+  const ledger = readModelUsageMap({ appDataDir, env });
+  const enriched = models.map((model) => {
+    const candidates = [model.modelId, model.name].map(normalizeLedgerLookupKey).filter(Boolean);
+    let matched = null;
+    for (const key of candidates) {
+      if (ledger.byKey.has(key)) {
+        matched = ledger.byKey.get(key);
+        break;
+      }
+    }
+    if (!matched) {
+      return { ...model, usage: null };
+    }
+    return {
+      ...model,
+      usage: {
+        requests: matched.requests,
+        inputTokens: matched.inputTokens,
+        outputTokens: matched.outputTokens,
+        cachedTokens: matched.cachedTokens,
+        estimatedCostUsd: matched.estimatedCostUsd,
+        budgetUsd: matched.budgetUsd,
+        budgetExceededCount: matched.budgetExceededCount,
+        alertLevel: classifyBudgetAlert(matched.estimatedCostUsd, matched.budgetUsd, matched.budgetExceededCount),
+      },
+    };
+  });
+  return { models: enriched, ledgerPresent: ledger.present };
+}
+
+export function toggleCustomModel(id, enabled, options = {}) {
+  const targetId = String(id || '').trim();
+  if (!targetId) throw new Error('Model ID is required');
+  const store = getModelStore(options);
+  const existing = store.findById(targetId);
+  if (!existing) throw new Error(`Model not found: ${targetId}`);
+  const saved = store.upsert({
+    ...existing,
+    apiKey: '',
+    enabled: typeof enabled === 'boolean' ? enabled : existing.enabled === false,
+    updatedAt: new Date().toISOString(),
+  });
+  return toPluginPublicModel(saved);
 }
 
 export function upsertCustomModel(input = {}, options = {}) {

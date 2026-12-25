@@ -1337,6 +1337,9 @@ describe('custom model settings in the preserved vendor preload', () => {
     expect(rowText).toContain('3.2M tok');
     expect(rowText).toContain('$2.95/$200');
     expect(rowText).toContain('429 Budget x1');
+    const pills = [...sec.querySelectorAll('.agy-row-meta .agy-pill')];
+    const costPill = pills.find((el) => el.textContent === '$2.95/$200');
+    expect(costPill?.className).toContain('agy-pill-danger');
     const sw = sec.querySelector<HTMLButtonElement>('button[role="switch"]')!;
     expect(sw.getAttribute('aria-checked')).toBe('true');
 
@@ -1345,6 +1348,78 @@ describe('custom model settings in the preserved vendor preload', () => {
     const foCard = f.document.querySelector('#agy-diagnostics-failover .agy-failover-card')!;
     expect(foCard.querySelectorAll('svg rect')).toHaveLength(3);
     expect(foCard.textContent).toContain('สลับบัญชีสำรอง');
+  });
+
+  it('highlights budget cost pill as warning at >=80% and danger at >=100% without 429 count', async () => {
+    const f = await fixture(
+      '<div role="dialog" aria-label="Settings"><div class="overflow-y-auto"><div id="models-content"><h2>Models</h2></div></div></div>',
+      [model],
+      'http://127.0.0.1:54321/c/conversation',
+    );
+    const prevDiag = f.handlers['storage:get-diagnostics'];
+    const remount = () => {
+      f.document.body.innerHTML =
+        '<div role="dialog" aria-label="Settings"><div class="overflow-y-auto"><div id="models-content"><h2>Models</h2></div></div></div>';
+    };
+
+    f.handlers['storage:get-diagnostics'] = () => ({
+      ...(prevDiag() as Record<string, unknown>),
+      usageLedger: {
+        totalEstimatedCostUsd: 165,
+        totalBudgetUsd: 200,
+        remainingBudgetUsd: 35,
+        budgetExceededCount: 0,
+        models: {
+          primary: {
+            requests: 12,
+            measuredRequests: 12,
+            inputTokens: 100_000,
+            outputTokens: 10_000,
+            cachedTokens: 0,
+            estimatedCostUsd: 165,
+            budgetUsd: 200,
+            budgetExceededCount: 0,
+          },
+        },
+      },
+    });
+    remount();
+    await vi.waitFor(() => expect(f.document.querySelector('#agy-custom-models-section .agy-row')).toBeTruthy());
+    const warnPill = [...f.document.querySelectorAll('#agy-custom-models-section .agy-row-meta .agy-pill')].find(
+      (el) => el.textContent === '$165.00/$200',
+    );
+    expect(warnPill?.className).toContain('agy-pill-warn');
+    expect(warnPill?.className).not.toContain('agy-pill-danger');
+
+    f.handlers['storage:get-diagnostics'] = () => ({
+      ...(prevDiag() as Record<string, unknown>),
+      usageLedger: {
+        totalEstimatedCostUsd: 210,
+        totalBudgetUsd: 200,
+        remainingBudgetUsd: 0,
+        budgetExceededCount: 0,
+        models: {
+          primary: {
+            requests: 20,
+            measuredRequests: 20,
+            inputTokens: 200_000,
+            outputTokens: 20_000,
+            cachedTokens: 0,
+            estimatedCostUsd: 210,
+            budgetUsd: 200,
+            budgetExceededCount: 0,
+          },
+        },
+      },
+    });
+    remount();
+    await vi.waitFor(() =>
+      expect(f.document.querySelector('#agy-custom-models-section .agy-row-meta')?.textContent).toContain('$210.00/$200'),
+    );
+    const dangerPill = [...f.document.querySelectorAll('#agy-custom-models-section .agy-row-meta .agy-pill')].find(
+      (el) => el.textContent === '$210.00/$200',
+    );
+    expect(dangerPill?.className).toContain('agy-pill-danger');
   });
 
   it('removes and restores the panel when the Settings dialog is hidden and shown', async () => {

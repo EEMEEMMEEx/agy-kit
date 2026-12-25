@@ -115,8 +115,88 @@ function normalizeMonthlyUsage(raw) {
   };
 }
 
+function clampDay(year, monthIndex, billingDay) {
+  const lastDay = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+  return Math.min(billingDay, lastDay);
+}
+
+/** Resolve active billing cycle start/next reset for a billing day (1..31), or null when cumulative. */
+export function resolveBillingCycle(nowInput = new Date(), billingDay = null) {
+  if (!Number.isInteger(billingDay) || billingDay < 1 || billingDay > 31) {
+    return { billingDay: null, cycleKey: null, cycleStartAt: null, nextResetAt: null };
+  }
+  const now = nowInput instanceof Date ? nowInput : new Date(nowInput);
+  const year = now.getUTCFullYear();
+  const month = now.getUTCMonth();
+  const day = now.getUTCDate();
+  const curMonthDay = clampDay(year, month, billingDay);
+  const startYear = day >= curMonthDay ? year : (month === 0 ? year - 1 : year);
+  const startMonth = day >= curMonthDay ? month : (month === 0 ? 11 : month - 1);
+  const startDay = clampDay(startYear, startMonth, billingDay);
+  const nextYear = startMonth === 11 ? startYear + 1 : startYear;
+  const nextMonth = startMonth === 11 ? 0 : startMonth + 1;
+  const nextDay = clampDay(nextYear, nextMonth, billingDay);
+  const startIso = `${startYear}-${String(startMonth + 1).padStart(2, '0')}-${String(startDay).padStart(2, '0')}`;
+  const startMs = Date.UTC(startYear, startMonth, startDay, 0, 0, 0, 0);
+  const nextMs = Date.UTC(nextYear, nextMonth, nextDay, 0, 0, 0, 0);
+  return {
+    billingDay,
+    cycleKey: startIso,
+    cycleStartAt: new Date(startMs).toISOString(),
+    nextResetAt: new Date(nextMs).toISOString()
+  };
+}
+
+/** Classify spend ratio against cap/budget: >= 100% or budgetExceededCount > 0 -> exceeded, >= 80% -> warning. */
+export function classifyBudgetAlert(usedUsd, limitUsd, budgetExceededCount = 0) {
+  if (finiteNonNegative(budgetExceededCount) > 0) return 'exceeded';
+  if (typeof limitUsd !== 'number' || !Number.isFinite(limitUsd) || limitUsd <= 0) return 'none';
+  if (typeof usedUsd !== 'number' || !Number.isFinite(usedUsd) || usedUsd < 0) return 'none';
+  const ratio = usedUsd / limitUsd;
+  if (ratio >= 1) return 'exceeded';
+  if (ratio >= 0.8) return 'warning';
+  return 'none';
+}
+
+function subtractBaseline(entry, baseline) {
+  if (!isPlainObject(baseline)) return entry;
+  return {
+    ...entry,
+    requests: Math.max(0, entry.requests - finiteNonNegative(baseline.requests)),
+    measuredRequests: Math.max(0, entry.measuredRequests - finiteNonNegative(baseline.measuredRequests)),
+    inputTokens: Math.max(0, entry.inputTokens - finiteNonNegative(baseline.inputTokens)),
+    outputTokens: Math.max(0, entry.outputTokens - finiteNonNegative(baseline.outputTokens)),
+    cachedTokens: Math.max(0, entry.cachedTokens - finiteNonNegative(baseline.cachedTokens)),
+    estimatedCostUsd: Math.max(0, entry.estimatedCostUsd - finiteNonNegative(baseline.estimatedCostUsd)),
+    budgetExceededCount: Math.max(0, entry.budgetExceededCount - finiteNonNegative(baseline.budgetExceededCount))
+  };
+}
+
+/** Build a non-destructive baseline snapshot of usage_ledger.json for the active billing cycle. */
+export function createCycleBaselineSnapshot(appDataDir, cycleKey, nowInput = new Date()) {
+  const ledger = readUsageLedger(appDataDir);
+  const models = {};
+  for (const [key, entry] of ledger.byKey.entries()) {
+    models[key] = {
+      requests: entry.requests,
+      measuredRequests: entry.measuredRequests,
+      inputTokens: entry.inputTokens,
+      outputTokens: entry.outputTokens,
+      cachedTokens: entry.cachedTokens,
+      estimatedCostUsd: entry.estimatedCostUsd,
+      budgetExceededCount: entry.budgetExceededCount
+    };
+  }
+  const now = nowInput instanceof Date ? nowInput : new Date(nowInput);
+  return {
+    cycleKey: cycleKey || 'manual',
+    capturedAt: now.toISOString(),
+    models
+  };
+}
+
 /**
- * Compare local cumulative usage_ledger.json totals against OpenCode Go monthly model caps.
+ * Compare local cumulative (or billing-cycle delta) usage_ledger.json totals against OpenCode Go monthly caps.
  * Never reads or returns API keys, headers, or URL credentials.
  */
 export function buildOpenCodeGoQuotaSnapshot({
@@ -125,9 +205,25 @@ export function buildOpenCodeGoQuotaSnapshot({
   opencodeLimits = [],
   plan = 'go',
   pricingMode = 'standard',
-  checkedAt = null
+  checkedAt = null,
+  billingDay = null,
+  cycleBaseline = null,
+  now = new Date()
 } = {}) {
   const selectedPlan = OPENCODE_GO_PLANS.includes(plan) ? plan : 'go';
+  const cycleInfo = resolveBillingCycle(now, billingDay);
+  const activeBaseline =
+    isPlainObject(cycleBaseline) &&
+    isPlainObject(cycleBaseline.models) &&
+    (cycleInfo.cycleKey ? cycleBaseline.cycleKey === cycleInfo.cycleKey : cycleBaseline.cycleKey === 'manual')
+      ? cycleBaseline
+      : null;
+  const cycle = {
+    ...cycleInfo,
+    hasBaseline: Boolean(activeBaseline),
+    baselineCapturedAt: activeBaseline?.capturedAt || null,
+    isPartial: Boolean(cycleInfo.cycleKey && !activeBaseline)
+  };
   const configured = readOpenCodeGoConfiguredModels(appDataDir);
   if (!configured.length) {
     return {
@@ -138,6 +234,7 @@ export function buildOpenCodeGoQuotaSnapshot({
       checkedAt: checkedAt || null,
       hasLimits: Array.isArray(opencodeLimits) && opencodeLimits.length > 0,
       ledgerPresent: false,
+      cycle,
       models: [],
       totals: {
         configuredCount: 0,
@@ -148,7 +245,10 @@ export function buildOpenCodeGoQuotaSnapshot({
         cachedTokens: 0,
         estimatedCostUsd: 0,
         cappedLimitUsd: 0,
-        budgetExceededCount: 0
+        budgetExceededCount: 0,
+        alertLevel: 'none',
+        warningCount: 0,
+        exceededCount: 0
       }
     };
   }
@@ -177,11 +277,16 @@ export function buildOpenCodeGoQuotaSnapshot({
     cachedTokens: 0,
     estimatedCostUsd: 0,
     cappedLimitUsd: 0,
-    budgetExceededCount: 0
+    budgetExceededCount: 0,
+    alertLevel: 'none',
+    warningCount: 0,
+    exceededCount: 0
   };
 
   for (const model of configured) {
-    const entry = ledger.byKey.get(model.key) || emptyLedgerEntry();
+    const rawEntry = ledger.byKey.get(model.key) || emptyLedgerEntry();
+    const modelBaseline = activeBaseline?.models?.[model.key] || null;
+    const entry = modelBaseline ? subtractBaseline(rawEntry, modelBaseline) : rawEntry;
     const limitEntry = limitByKey.get(model.key) || null;
     const monthlyUsage = limitEntry ? limitEntry.monthlyUsage : { go: null, 'go-plus': null, 'go-teams': null };
     const limitUsd = monthlyUsage[selectedPlan];
@@ -224,6 +329,14 @@ export function buildOpenCodeGoQuotaSnapshot({
     const remainingUsd = limitUsd !== null && estimatedCostUsd !== null ? Math.max(0, limitUsd - estimatedCostUsd) : null;
     const overLimit = limitUsd !== null && estimatedCostUsd !== null && estimatedCostUsd > limitUsd;
     const unlimited = Boolean(limitEntry && (limitEntry.unlimited || limitUsd === null));
+    const alertLevel = classifyBudgetAlert(estimatedCostUsd, limitUsd, entry.budgetExceededCount);
+    if (alertLevel === 'exceeded') {
+      totals.exceededCount += 1;
+      totals.alertLevel = 'exceeded';
+    } else if (alertLevel === 'warning') {
+      totals.warningCount += 1;
+      if (totals.alertLevel === 'none') totals.alertLevel = 'warning';
+    }
 
     totals.requests += entry.requests;
     totals.inputTokens += entry.inputTokens;
@@ -252,6 +365,8 @@ export function buildOpenCodeGoQuotaSnapshot({
       remainingFraction,
       overLimit,
       unlimited,
+      alertLevel,
+      baselineApplied: Boolean(modelBaseline),
       limitMissing: !limitEntry,
       budgetExceededCount: entry.budgetExceededCount,
       note: resolved?.active?.note || null
@@ -266,6 +381,7 @@ export function buildOpenCodeGoQuotaSnapshot({
     checkedAt: checkedAt || null,
     hasLimits: limitByKey.size > 0,
     ledgerPresent: ledger.present,
+    cycle,
     models,
     totals
   };

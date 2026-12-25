@@ -462,6 +462,28 @@ export async function installPlugin({source,bundle,crossVersion=false,home=homed
     try{
       if(existsSync(paths.installed)&&JSON.parse(readFileSync(join(paths.installed,'plugin.json'),'utf8')).name!=='agy-powertools')throw Error('Installation location contains another project');
       receipt=writePackage(payload,stage,{crossVersion});
+      if (source) {
+        const repoRoot = resolve(source, '..', '..');
+        const loaderSrc = join(repoRoot, 'rust', 'load-native.cjs');
+        const hotpathsDir = join(repoRoot, 'rust', 'plugin-hotpaths-rs');
+        if (existsSync(loaderSrc) && existsSync(hotpathsDir)) {
+          const nodeBins = readdirSync(hotpathsDir).filter(name => /^plugin_hotpaths_rs\..+\.node$/.test(name));
+          if (nodeBins.length > 0) {
+            const loaderRel = 'lib/load-native.cjs';
+            const loaderDst = join(stage, loaderRel);
+            mkdirSync(dirname(loaderDst), { recursive: true });
+            cpSync(loaderSrc, loaderDst, { force: true });
+            receipt.files.push({ path: loaderRel, sha256: sha256(readFileSync(loaderDst)) });
+            const nativeDir = join(stage, 'lib', 'native');
+            mkdirSync(nativeDir, { recursive: true });
+            for (const name of nodeBins) {
+              const dst = join(nativeDir, name);
+              cpSync(join(hotpathsDir, name), dst, { force: true });
+              receipt.files.push({ path: `lib/native/${name}`, sha256: sha256(readFileSync(dst)) });
+            }
+          }
+        }
+      }
       const sidecarNode=resolveWindowsSidecarNodeCommand({platform,env,home:paths.home,execPath,...(probeNode?{probeNode}:{}),...(findNodeInPath?{findNodeInPath}:{})});
       if(sidecarNode.patched)patchStagedSidecar(stage,receipt,sidecarNode.command);
       const previousReceipt=existsSync(join(paths.installed,'.agy-install.json'))?JSON.parse(readFileSync(join(paths.installed,'.agy-install.json'),'utf8')):{};

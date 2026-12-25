@@ -31,6 +31,7 @@ test('renderAuxPaneHtml includes agy-kit Control Center with Models & Accounts t
   assert.ok(html.includes('id="kit-accounts-list"'));
   assert.ok(html.includes('/api/kit-status'));
   assert.ok(html.includes('/api/kit/models'));
+  assert.ok(html.includes("setAttribute('role', 'switch')"));
   assert.ok(html.includes('/api/kit/accounts'));
   const panelSlice = html.slice(html.indexOf('id="agy-kit-panel"'), html.indexOf('</section>'));
   assert.doesNotMatch(panelSlice, /\p{Extended_Pictographic}/u);
@@ -80,6 +81,23 @@ test('Sidecar Models & Accounts API supports authenticated CRUD, key masking, te
   const port = await getFreePort();
   const token = 'sidecar-models-token-456';
   const kitDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-kit-sidecar-'));
+  const appDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-kit-appdata-'));
+  fs.writeFileSync(
+    path.join(appDataDir, 'usage_ledger.json'),
+    JSON.stringify({
+      models: {
+        'gpt-4o': {
+          requests: 14,
+          inputTokens: 250000,
+          outputTokens: 12000,
+          cachedTokens: 40000,
+          estimatedCostUsd: 82.5,
+          budgetUsd: 100,
+          budgetExceededCount: 0,
+        },
+      },
+    }),
+  );
   fs.writeFileSync(
     path.join(kitDataDir, 'kit-accounts.json'),
     JSON.stringify({
@@ -94,6 +112,7 @@ test('Sidecar Models & Accounts API supports authenticated CRUD, key masking, te
     token,
     version: '1.8.0',
     kitDataDir,
+    appDataDir,
     getStatus: async () => ({ healthy: true, enabled: true, language: 'en' }),
     testKitModel: async (body) => ({
       ok: true,
@@ -166,6 +185,34 @@ test('Sidecar Models & Accounts API supports authenticated CRUD, key masking, te
     assert.equal(edited.model.name, 'GPT-4o Renamed');
     assert.equal(edited.model.hasApiKey, true);
 
+    // Ledger join + alertLevel + toggle preserving stored API key
+    const ledgerListRes = await fetch(`${base}/api/kit/models`, { headers: { 'x-sidecar-token': token } });
+    const ledgerList = await ledgerListRes.json();
+    assert.equal(ledgerList.ledgerPresent, true);
+    assert.equal(ledgerList.models[0].usage.requests, 14);
+    assert.equal(ledgerList.models[0].usage.alertLevel, 'warning');
+    assert.equal(ledgerList.models[0].usage.budgetUsd, 100);
+    assert.doesNotMatch(JSON.stringify(ledgerList), /sk-live-secret-9999/);
+
+    const toggleRes = await fetch(`${base}/api/kit/models`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        id: created.model.id,
+        name: 'GPT-4o Renamed',
+        provider: 'openai',
+        apiFormat: 'openai',
+        modelId: 'gpt-4o',
+        apiUrl: 'https://api.openai.com/v1/chat/completions',
+        apiKey: '',
+        enabled: false,
+      }),
+    });
+    assert.equal(toggleRes.status, 200);
+    const toggled = await toggleRes.json();
+    assert.equal(toggled.model.enabled, false);
+    assert.equal(toggled.model.hasApiKey, true);
+
     // Test probe
     const testRes = await fetch(`${base}/api/kit/models/test`, {
       method: 'POST',
@@ -200,6 +247,7 @@ test('Sidecar Models & Accounts API supports authenticated CRUD, key masking, te
   } finally {
     await close();
     fs.rmSync(kitDataDir, { recursive: true, force: true });
+    fs.rmSync(appDataDir, { recursive: true, force: true });
   }
 });
 

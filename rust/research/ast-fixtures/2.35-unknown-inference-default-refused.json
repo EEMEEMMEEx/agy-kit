@@ -1,0 +1,14 @@
+{
+  "id": "2.35-unknown-inference-default-refused",
+  "inputs": {
+    "dist/main.js": "const electron_1 = require('electron');\nconst hostBridge = require('./hostBridgeServer');\nelectron_1.app.whenReady().then(async () => { await hostBridge.start(); });\n",
+    "dist/preload.js": "const electron_1 = require('electron');\nconst storageAPI = { getItems: () => electron_1.ipcRenderer.invoke('storage:get-items') };\nelectron_1.contextBridge.exposeInMainWorld('nativeStorage', storageAPI);\nelectron_1.contextBridge.exposeInMainWorld('wsl', { getState: () => electron_1.ipcRenderer.invoke('wsl:get-state') });\n",
+    "dist/languageServer.js": "\nconst lsDefaults_1 = require('./lsDefaults');\nexports.startLanguageServer = startLanguageServer;\nasync function startLanguageServer(port, csrf, options = {}) {\n  const { headless, hostBridgeUrl, hostBridgeToken, wsl } = options;\n  const loginShellEnv = await Promise.resolve({ VENDOR_ENV: 'preserved' });\n  return new Promise((resolve) => {\n    record('vendor-start');\n    const args = [\n      ...(0, lsDefaults_1.baseLsArgs)({ ideVersion: '2.35.2', httpsServerPort: port, appDataDir: 'vendor-data' }),\n      '--enable_sidecars',\n    ];\n    if (hostBridgeUrl && hostBridgeToken) args.push('--host_bridge_url=' + hostBridgeUrl, '--read_host_bridge_token_from_stdin');\n    if (headless) args.push('--headless');\n    if (wsl) args.push('--exit_on_stdin_close');\n    const env = { ...loginShellEnv, ANTIGRAVITY_SERVER_CSRF_TOKEN: csrf };\n    resolve({ args, wsl, env, stdin: hostBridgeToken });\n  });\n}\n",
+    "dist/lsDefaults.js": "\nexports.LS_CLOUD_CODE_ENDPOINT = exports.LS_API_SERVER_URL = void 0;\nexports.baseLsArgs = baseLsArgs;\nexports.LS_API_SERVER_URL = 'https://generativelanguage.googleapis.com';\nexports.LS_CLOUD_CODE_ENDPOINT = 'https://daily-cloudcode-pa.googleapis.com';\nfunction baseLsArgs(opts) {\n  return [\n    '--inference_api_server_url', 'https://other.example', '--override_ide_version', opts.ideVersion,\n    '--https_server_port', String(opts.httpsServerPort),\n    ...(opts.csrfToken !== undefined ? ['--csrf_token', opts.csrfToken] : []),\n    '--app_data_dir', opts.appDataDir,\n    '--api_server_url', exports.LS_API_SERVER_URL,\n    '--cloud_code_endpoint', exports.LS_CLOUD_CODE_ENDPOINT,\n  ];\n}\n"
+  },
+  "expected": {
+    "ok": false,
+    "code": "UNSUPPORTED_RUNTIME",
+    "message": "UNSUPPORTED_RUNTIME: dist/lsDefaults.js: inference endpoint in baseLsArgs is not a recognized layout. Automatic rollback: no application files were changed. If an older patch replaced the runtime without a verified original backup, reinstall a clean vendor build."
+  }
+}

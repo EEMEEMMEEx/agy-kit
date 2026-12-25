@@ -4,20 +4,317 @@
     {
       "id": "2.17-inline-endpoints",
       "file": "2.17-inline-endpoints.json",
-      "sha256": "2f07a31df7354ea4cdc0e9674d8807c33fb3d87a8d91c48ae7275ce53b8c4e50",
-      "ok": true
+      "sha256": "6bbfa1a11ae857ef5d4690a062a627fad7881c895af15e9acd6b8466add79879",
+      "ok": true,
+      "mode": "inline-endpoints"
+    },
+    {
+      "id": "2.17-inline-with-inference",
+      "file": "2.17-inline-with-inference.json",
+      "sha256": "6acca24253476db0200406ae0c11d436968b6a2c50da2482246e23f8e58f5c7f",
+      "ok": true,
+      "mode": "inline-endpoints"
+    },
+    {
+      "id": "2.17-legacy-headless",
+      "file": "2.17-legacy-headless.json",
+      "sha256": "e7b6f2ed016fd569826f1f168a99ffdd63b7bf2a7e21bf3362d80176bc9aa816",
+      "ok": true,
+      "mode": "inline-endpoints"
+    },
+    {
+      "id": "2.17-comment-mentions-allowed",
+      "file": "2.17-comment-mentions-allowed.json",
+      "sha256": "33dfce95dcadc99f110779005cf67152794042f6ad73cb14a602378a90868797",
+      "ok": true,
+      "mode": "inline-endpoints"
+    },
+    {
+      "id": "2.32-shared-ls-defaults-legacy",
+      "file": "2.32-shared-ls-defaults-legacy.json",
+      "sha256": "b2a3ff8b8b205bd0ad95a9b468d39d672673a3e2f62e6a38b38154d6e749afb1",
+      "ok": true,
+      "mode": "shared-ls-defaults-legacy"
     },
     {
       "id": "2.35-shared-ls-defaults-csrf",
       "file": "2.35-shared-ls-defaults-csrf.json",
-      "sha256": "fb235e2c074ae241d7da07b8c9a5c2cffa199dcee30a413c98d7e4b615b3fd0c",
-      "ok": false
+      "sha256": "51d1d0dea1cf64d799b5a9cc56040d0f0fd2926658d6fdc583b4614820fe32d1",
+      "ok": true,
+      "mode": "shared-ls-defaults-csrf"
+    },
+    {
+      "id": "2.40-shared-ls-defaults-http-port",
+      "file": "2.40-shared-ls-defaults-http-port.json",
+      "sha256": "5c0b425931bb558591fbe59268dc1032ee30d85e57ad1b299854740557cf3dbc",
+      "ok": true,
+      "mode": "shared-ls-defaults-http-port"
+    },
+    {
+      "id": "already-patched-refused",
+      "file": "already-patched-refused.json",
+      "sha256": "ed38f66a6dd59b1a58e2982dd1b2dff9b9fc55468de3cc9ef8503024c2952af1",
+      "ok": false,
+      "mode": null
     },
     {
       "id": "broken-anchors-refused",
       "file": "broken-anchors-refused.json",
-      "sha256": "3bbe0990f2d6e576221554929386a8090009890f6af865ac3708504cd3660119",
-      "ok": false
+      "sha256": "29e2675b7f897a383e5f80442730f54fef5e48967a32f1a75b27370d7deccf17",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "conflict-require-proxy-refused",
+      "file": "conflict-require-proxy-refused.json",
+      "sha256": "d80d3dfcc757d0d5aa8abf119ba4068097d5c516c9898af926e3c94c26abaada",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "conflict-require-model-patch-refused",
+      "file": "conflict-require-model-patch-refused.json",
+      "sha256": "b25f0f225d2dee8844dcb44491cf3a5c126f21fb336dc0bb34547c5406ce81a6",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "conflict-on-before-request-refused",
+      "file": "conflict-on-before-request-refused.json",
+      "sha256": "a19f111747c99893aba6675ea4db27b5e4c4b068f3c1fee5ebefaa1b08e16cfb",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "conflict-on-before-request-bracket-refused",
+      "file": "conflict-on-before-request-bracket-refused.json",
+      "sha256": "6ad4d8514873d9b71265b76eacd9e00d720a42ebe71a06c5e97e5d6824f6592e",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "invalid-js-preload-refused",
+      "file": "invalid-js-preload-refused.json",
+      "sha256": "8fc117d85aeb7e65ffd23d1dedf904383364e42d939ba8c2d9d627eec2c11301",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "main-missing-when-ready-refused",
+      "file": "main-missing-when-ready-refused.json",
+      "sha256": "36e56dcb338bbb612726c71a2f951cda7ede24072faba30478fe2245ddc5ebc3",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "main-duplicate-when-ready-refused",
+      "file": "main-duplicate-when-ready-refused.json",
+      "sha256": "47f3f485a54378050745d757be14b8462c56597b7c5a5b8dfb311604c1c3c3ee",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "main-nested-when-ready-refused",
+      "file": "main-nested-when-ready-refused.json",
+      "sha256": "719dbfa847094882977f9240d3bd5f3e44e1b08da66f08b0f1f816959f8a2f1e",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "server-missing-fn-refused",
+      "file": "server-missing-fn-refused.json",
+      "sha256": "e1e4dd0c0f117fb0f0aeb96080712b5acda56d2d599d7af8807f494fa1708ce4",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "server-duplicate-fn-refused",
+      "file": "server-duplicate-fn-refused.json",
+      "sha256": "8e00c407e895ed77ee2319cf51a3d76455c062d7398a59c4afdb11a82da50985",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "server-unknown-signature-refused",
+      "file": "server-unknown-signature-refused.json",
+      "sha256": "b1445bd706e2ea94cb44ad2589f284063f435f50c38997dad09346c59213d049",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "server-missing-endpoint-refused",
+      "file": "server-missing-endpoint-refused.json",
+      "sha256": "fa2cce0e4cab3c162c0a04d4dd810b76b71a70dcaebd1e2b8bdad3b90d5a2b7f",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "server-duplicate-endpoint-refused",
+      "file": "server-duplicate-endpoint-refused.json",
+      "sha256": "a81e32fcb7e9543af05f021d9daccfa50a7d12c2348378c46c876311dba6bc10",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "server-later-endpoint-override-refused",
+      "file": "server-later-endpoint-override-refused.json",
+      "sha256": "19764182caf9fb070c1ec1c8c7baede4779bc1e5a0c4046a28e1c53d89a5baf7",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "server-spread-in-inline-refused",
+      "file": "server-spread-in-inline-refused.json",
+      "sha256": "20bac8e1e38e4de1f536741a4763460246e6e37f774a35f6a689ab6cba12a2cc",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "server-nonliteral-endpoint-refused",
+      "file": "server-nonliteral-endpoint-refused.json",
+      "sha256": "fb830f0b0064807511308b6338d5d0d8980c618645a5c67893bff14396a2590f",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "server-args-outside-promise-refused",
+      "file": "server-args-outside-promise-refused.json",
+      "sha256": "16e30b57964138e655f3608301b67b08303c06f62968729e7ea045d382968e35",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "2.40-http-port-wrong-flag-refused",
+      "file": "2.40-http-port-wrong-flag-refused.json",
+      "sha256": "6e864ea37d02a41d1739e1428aeff853d8cd104165b67cd52038592a69241acc",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "2.40-http-port-no-string-refused",
+      "file": "2.40-http-port-no-string-refused.json",
+      "sha256": "976da61045bc8e77a568f4d29e0ca98b65861b485da7fb601e448d8a452205d3",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "2.40-http-port-wrong-opt-refused",
+      "file": "2.40-http-port-wrong-opt-refused.json",
+      "sha256": "7c74001a7dfb3fc41fdf31458127b59264d72c8c9051b94002ea61d60d93f937",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "2.40-http-port-nonempty-false-refused",
+      "file": "2.40-http-port-nonempty-false-refused.json",
+      "sha256": "5ffc20b76e1365a535874e739eb29c274a72bebab9ccf8251b0c676e0a073716",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "2.40-http-port-duplicate-spread-refused",
+      "file": "2.40-http-port-duplicate-spread-refused.json",
+      "sha256": "4a44eeaf6fa75353469e288c717c5fa573ee5a67eb6ad82c7bd020e591340beb",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "2.35-wrong-helper-export-refused",
+      "file": "2.35-wrong-helper-export-refused.json",
+      "sha256": "139ec3ead0868a65f334f21b1131767df7cbea1cc4dd8f8a5f1ec3d775d17138",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "2.35-async-helper-refused",
+      "file": "2.35-async-helper-refused.json",
+      "sha256": "8d386ff694189b9e6256a48f5c4ff783ac8d9adb8602b64d906813ed644e6778",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "2.35-reassigned-endpoint-refused",
+      "file": "2.35-reassigned-endpoint-refused.json",
+      "sha256": "2b0cf52956c491fd384a051803b882fb1cedd3c1d6bc5014b358999c6d4426b4",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "2.35-void-init-after-literal-refused",
+      "file": "2.35-void-init-after-literal-refused.json",
+      "sha256": "5640815f46c0b515b27b4dffe683165e89e7431578f262f1b4149fc643297bc9",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "2.35-wrong-import-refused",
+      "file": "2.35-wrong-import-refused.json",
+      "sha256": "e113d2b75c0ed5a22ebccd8b9dfafaed79b546ba479e21178423b00d3c6c00ad",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "2.35-missing-ls-defaults-refused",
+      "file": "2.35-missing-ls-defaults-refused.json",
+      "sha256": "ad9606541549b031d9523cb1114d55a0ee7b80a21e6255a67145daf663545732",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "2.35-later-endpoint-override-refused",
+      "file": "2.35-later-endpoint-override-refused.json",
+      "sha256": "44670da0dc1737a675702dadb5a257eb5122073348ca9cfa4d46d88cc68e3496",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "2.35-unknown-helper-spread-refused",
+      "file": "2.35-unknown-helper-spread-refused.json",
+      "sha256": "b80b932f74ebf4942be67ec541847882d986558cc4a66b793a56bbd4eb637422",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "2.35-http-endpoint-refused",
+      "file": "2.35-http-endpoint-refused.json",
+      "sha256": "312824384ebd94cd7e6b104e3e29c8461eb43b5db4908ed2ed7a0ab8876fc86a",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "2.35-unknown-inference-default-refused",
+      "file": "2.35-unknown-inference-default-refused.json",
+      "sha256": "bd18b0c5b58cc1e5b753c09078900399ece7dc84a01bb83d786078d3059fb33a",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "2.32-duplicate-csrf-flag-refused",
+      "file": "2.32-duplicate-csrf-flag-refused.json",
+      "sha256": "a39041375e6e02075f4cea353962628dd4f9ec9991edbd35659c835c3060891f",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "custom-preload-fs-refused",
+      "file": "custom-preload-fs-refused.json",
+      "sha256": "dfdd85f9deb9747f8826bd7f5692962d0837483d17bef120b09fa6d75b127f30",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "context-preload-expose-refused",
+      "file": "context-preload-expose-refused.json",
+      "sha256": "2afe86564ad49069f28a4d24247bbd838bc0c89925516aea43b93f2a681b5cf9",
+      "ok": false,
+      "mode": null
+    },
+    {
+      "id": "context-preload-dynamic-import-refused",
+      "file": "context-preload-dynamic-import-refused.json",
+      "sha256": "287fb994e97c4dd764b8c9bd9320e40a4e8eb73d90d5c864c16cfaece69d8325",
+      "ok": false,
+      "mode": null
     }
   ]
 }

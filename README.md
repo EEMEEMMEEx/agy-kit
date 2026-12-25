@@ -80,11 +80,16 @@ npx agy-kit migrate
 | `agy-kit proxy <start\|stop\|status>` | Manage local desktop proxy service |
 | `agy-kit ide <check\|apply\|restore\|status\|launch\|mcp>` | Configure IDE integration |
 | `agy-kit mcp <model-delegation\|external-agent>` | Launch MCP servers |
-| `agy-kit doctor [--repair] [--dry-run] [--yes]` | Run unified diagnostics and safe one-command repair across patch, plugin, and autostart |
+| `agy-kit doctor [--repair] [--dry-run] [--yes] [--no-services] [--json]` | Run unified diagnostics (plugin, lock, `addon_settings.json`, ledger, `:50999`/`:51000` health) and safe repair |
 | `agy-kit config <providers\|pricing\|sync>` | Inspect or sync unified providers & pricing to Plugin + Gateway |
-| `agy-kit backup <export\|import> [file]` | Export or import configs across machines (`--redact` \| `--encrypt`) |
+| `agy-kit backup <export\|import> [file] [--redact\|--encrypt]` | Export or import configs across machines (Rust/Node parity: `__REDACTED__` preservation & `AES-256-GCM` + `scrypt`) |
 | `agy-kit update <check\|prepare\|apply>` | Preflight or run end-to-end `patch restore → update → build → plugin → patch apply` |
 | `agy-kit migrate [--dry-run] [--json]` | Migrate legacy installations |
+
+## Hybrid Rust Tooling & Native Prebuilds
+
+- Standalone Rust binaries: `agy-gateway` (HTTP/SQLite gateway), `agy-kit` (CLI with native `backup`, `migrate`, `doctor`, `update apply`, and `init` plus Node fallback via `AGY_USE_NODE_CLI=1`), and `agy-patcher` (ASAR/ledger/sidebar checks and read-only `ast-check`, plus optional offline `--features ast-oxc` using `oxc_parser`).
+- Native `napi` modules (`10` crates built by `scripts/build-rust-prebuilds.mjs` and `.github/workflows/release.yml`, including `rust/plugin-hotpaths-rs` for plugin protobuf/transcript hot paths, all with pure JS fallbacks).
 
 ## Surviving Antigravity Updates
 
@@ -105,6 +110,7 @@ npm run release:check
 npm run build            # shared -> patcher (+ vendor) -> gateway
 npm test                 # shared + cli + migrate + release tests
 npm run verify:sidebar:static  # read-only check of the installed sidebar flag guard
+npm run test:parity            # Rust vs Node patcher CLI + 45 AST golden fixtures
 npm run test:gateway     # gateway runtime + dashboard UI tests
 npm run test:patcher     # patcher + proxy + preload UI tests
 npm run test:plugin      # plugin + sidecar + launcher tests

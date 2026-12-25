@@ -7,7 +7,7 @@ import { toZhTw } from './zh-tw.mjs';
 import {
   deleteCustomModel,
   getKitAccountsQuota,
-  listCustomModels,
+  listCustomModelsWithUsage,
   testCustomModel,
   upsertCustomModel,
 } from './kit-models-store.mjs';
@@ -1345,6 +1345,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
         if (kitModelModelIdInput) kitModelModelIdInput.value = '';
         if (kitModelUrlInput) kitModelUrlInput.value = '';
         if (kitModelKeyInput) kitModelKeyInput.value = '';
+        if (kitModelForm) kitModelForm.dataset.enabled = 'true';
         if (kitModelFormTitle) kitModelFormTitle.textContent = 'Add Custom Model';
         if (kitModelCancelBtn) kitModelCancelBtn.hidden = true;
       }
@@ -1360,10 +1361,12 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
           return;
         }
         for (const m of models) {
+          const isEnabled = m.enabled !== false;
           const row = document.createElement('div');
-          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:var(--kit-surface);border:1px solid var(--kit-surface-border);';
+          row.dataset.enabled = String(isEnabled);
+          row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;background:var(--kit-surface);border:1px solid var(--kit-surface-border);flex-wrap:wrap;' + (isEnabled ? '' : 'opacity:0.68;');
           const meta = document.createElement('div');
-          meta.style.cssText = 'min-width:0;flex:1;';
+          meta.style.cssText = 'min-width:140px;flex:1;';
           const nameEl = document.createElement('div');
           nameEl.style.cssText = 'font-weight:600;color:var(--kit-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;';
           nameEl.textContent = m.name;
@@ -1373,8 +1376,71 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
           meta.appendChild(nameEl);
           meta.appendChild(subEl);
 
+          const u = m.usage;
+          if (u && (u.requests > 0 || u.estimatedCostUsd > 0 || u.budgetExceededCount > 0)) {
+            const badges = document.createElement('div');
+            badges.style.cssText = 'display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;';
+            const makePill = (label, tone) => {
+              const pill = document.createElement('span');
+              pill.textContent = label;
+              const color = tone === 'exceeded' ? 'var(--kit-danger)' : (tone === 'warning' ? 'var(--kit-warn)' : 'var(--kit-muted)');
+              const border = tone === 'exceeded' ? 'var(--kit-danger)' : (tone === 'warning' ? 'var(--kit-warn)' : 'var(--kit-surface-border)');
+              pill.style.cssText = 'display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:10px;line-height:1.4;border:1px solid ' + border + ';color:' + color + ';white-space:nowrap;';
+              return pill;
+            };
+            if (u.requests > 0) badges.appendChild(makePill(u.requests + ' req', 'none'));
+            if (u.estimatedCostUsd > 0 || u.budgetUsd != null) {
+              const costText = u.budgetUsd != null
+                ? ('$' + Number(u.estimatedCostUsd || 0).toFixed(2) + '/$' + Number(u.budgetUsd).toFixed(0))
+                : ('$' + Number(u.estimatedCostUsd || 0).toFixed(u.estimatedCostUsd < 0.1 ? 3 : 2));
+              badges.appendChild(makePill(costText, u.alertLevel || 'none'));
+            }
+            if (u.budgetExceededCount > 0) {
+              badges.appendChild(makePill('429 Budget x' + u.budgetExceededCount, 'exceeded'));
+            }
+            meta.appendChild(badges);
+          }
+
           const btns = document.createElement('div');
-          btns.style.cssText = 'display:flex;gap:4px;flex-shrink:0;';
+          btns.style.cssText = 'display:flex;gap:4px;flex-shrink:0;align-items:center;';
+
+          const toggleBtn = document.createElement('button');
+          toggleBtn.type = 'button';
+          toggleBtn.className = 'secondary';
+          toggleBtn.setAttribute('role', 'switch');
+          toggleBtn.setAttribute('aria-checked', String(isEnabled));
+          toggleBtn.setAttribute('aria-label', (isEnabled ? 'Disable ' : 'Enable ') + m.name);
+          toggleBtn.style.cssText = 'padding:3px 7px;font-size:11px;border-radius:999px;' + (isEnabled ? 'color:var(--kit-success);' : 'color:var(--kit-muted);');
+          toggleBtn.textContent = isEnabled ? 'Disable' : 'Enable';
+          toggleBtn.addEventListener('click', async () => {
+            toggleBtn.disabled = true;
+            try {
+              const res = await fetch(authUrl('/api/kit/models'), {
+                method: 'POST',
+                headers: authHeaders(true),
+                body: JSON.stringify({
+                  id: m.id,
+                  name: m.name,
+                  provider: m.provider || 'custom',
+                  apiFormat: m.apiFormat || 'openai',
+                  modelId: m.modelId,
+                  apiUrl: m.apiUrl,
+                  apiKey: '',
+                  enabled: !isEnabled,
+                }),
+              });
+              const data = await res.json();
+              if (!res.ok) {
+                showModelFeedback(data.error || 'Failed to update model', true);
+                return;
+              }
+              await loadKitModels();
+            } catch (err) {
+              showModelFeedback('Update failed: ' + err.message, true);
+            } finally {
+              toggleBtn.disabled = false;
+            }
+          });
 
           const editBtn = document.createElement('button');
           editBtn.type = 'button';
@@ -1389,6 +1455,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
             if (kitModelModelIdInput) kitModelModelIdInput.value = m.modelId;
             if (kitModelUrlInput) kitModelUrlInput.value = m.apiUrl;
             if (kitModelKeyInput) kitModelKeyInput.value = '';
+            if (kitModelForm) kitModelForm.dataset.enabled = String(isEnabled);
             if (kitModelFormTitle) kitModelFormTitle.textContent = 'Edit Custom Model';
             if (kitModelCancelBtn) kitModelCancelBtn.hidden = false;
             showModelFeedback('', false);
@@ -1432,6 +1499,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
             }
           });
 
+          btns.appendChild(toggleBtn);
           btns.appendChild(editBtn);
           btns.appendChild(testBtn);
           btns.appendChild(delBtn);
@@ -1618,6 +1686,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
             modelId: kitModelModelIdInput ? kitModelModelIdInput.value : '',
             apiUrl: kitModelUrlInput ? kitModelUrlInput.value : '',
             apiKey: kitModelKeyInput ? kitModelKeyInput.value : '',
+            enabled: kitModelForm ? kitModelForm.dataset.enabled !== 'false' : true,
           };
           try {
             const res = await fetch(authUrl('/api/kit/models'), {
@@ -1861,6 +1930,7 @@ export function startSidecarWebUi({
   getStatus,
   getKitStatus = defaultGetKitStatus,
   kitDataDir = '',
+  appDataDir = '',
   listKitModels = null,
   saveKitModel = null,
   deleteKitModel = null,
@@ -1939,9 +2009,15 @@ export function startSidecarWebUi({
         res.end(JSON.stringify({ error: 'unauthorized' }));
         return;
       }
-      const models = listKitModels ? await listKitModels() : listCustomModels({ dataDir: kitDataDir, env });
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ok: true, models }));
+      if (listKitModels) {
+        const models = await listKitModels();
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: true, models }));
+      } else {
+        const payload = listCustomModelsWithUsage({ dataDir: kitDataDir, appDataDir, env });
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: true, models: payload.models, ledgerPresent: payload.ledgerPresent }));
+      }
       return;
     }
     if (req.method === 'POST' && url.pathname === '/api/kit/models') {

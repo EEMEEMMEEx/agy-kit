@@ -893,6 +893,7 @@ window.addEventListener('DOMContentLoaded', () => {
       .agy-pill-provider{color:var(--kit-text);background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.12)}
       .agy-pill-accent{color:var(--kit-accent);background:rgba(34,211,238,0.1);border-color:rgba(34,211,238,0.22)}
       .agy-pill-warn{color:#fbbf24;background:rgba(251,191,36,0.09);border-color:rgba(251,191,36,0.22)}
+      .agy-pill-danger{color:var(--kit-danger);background:rgba(248,113,113,0.1);border-color:rgba(248,113,113,0.28)}
       .agy-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:28px 18px;border:1px dashed var(--kit-line);border-radius:12px;background:var(--kit-card);text-align:center;color:var(--kit-muted);font-size:12.5px}
       .agy-empty .agy-icon{opacity:.55}
       #agy-custom-models-section .agy-btn,#agy-modal-overlay .agy-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;font:inherit;font-size:11.5px;font-weight:500;color:var(--kit-text);background:rgba(255,255,255,0.05);border:1px solid var(--kit-line);border-radius:999px;padding:5px 11px;cursor:pointer;white-space:nowrap;transition:background 140ms ease,border-color 140ms ease,color 140ms ease,transform 100ms ease}
@@ -1992,10 +1993,18 @@ window.addEventListener('DOMContentLoaded', () => {
                 usage.budgetUsd !== undefined
                   ? `$${usage.estimatedCostUsd.toFixed(2)}/$${usage.budgetUsd.toFixed(0)}`
                   : `$${usage.estimatedCostUsd.toFixed(usage.estimatedCostUsd < 0.1 ? 3 : 2)}`;
-              rowMeta.append(element('span', 'agy-pill agy-pill-accent', costLabel));
+              const ratio =
+                usage.budgetUsd !== undefined && usage.budgetUsd > 0 ? usage.estimatedCostUsd / usage.budgetUsd : 0;
+              const pillCls =
+                usage.budgetExceededCount > 0 || ratio >= 1
+                  ? 'agy-pill agy-pill-danger'
+                  : ratio >= 0.8
+                    ? 'agy-pill agy-pill-warn'
+                    : 'agy-pill agy-pill-accent';
+              rowMeta.append(element('span', pillCls, costLabel));
             }
             if (usage.budgetExceededCount > 0)
-              rowMeta.append(element('span', 'agy-pill agy-pill-warn', `429 Budget x${usage.budgetExceededCount}`));
+              rowMeta.append(element('span', 'agy-pill agy-pill-danger', `429 Budget x${usage.budgetExceededCount}`));
           }
           info.append(rowTitle, rowMeta);
           if (model.nativePickerAvailable === false)

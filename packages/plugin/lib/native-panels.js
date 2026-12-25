@@ -5034,24 +5034,47 @@
         :autoSwitchBaseTip;
       const goPlans=[['go','Go'],['go-plus','Go Plus'],['go-teams','Go Teams']];
       const selectedGoPlan=goPlans.some(([id])=>id===opts.openCodeGoPlan)?opts.openCodeGoPlan:(goQuota?.plan||'go');
+      const selectedGoBillingDay=Number.isInteger(opts.openCodeGoBillingDay)?opts.openCodeGoBillingDay:0;
       const refreshGoLimits=async()=>{if(goBusy)return;setGoBusy(true);setGoError('');try{await env.request('pricing.refresh');await Promise.all([env.refreshState?.(),env.loadDashboard?.(true,{refreshQuota:false})]);}catch(e){setGoError(e.message);}finally{setGoBusy(false);}};
+      const resetGoCycle=async()=>{if(goBusy)return;setGoBusy(true);setGoError('');try{await env.request('opencodeGo.resetCycle');await env.loadDashboard?.(true,{refreshQuota:false});}catch(e){setGoError(e.message);}finally{setGoBusy(false);}};
       const renderOpenCodeGoSection=()=>{
         if(!goQuota?.available||!Array.isArray(goQuota.models)||!goQuota.models.length)return null;
+        const goCycle=goQuota.cycle||null;
+        const goAlertLevel=goQuota.totals?.alertLevel||'none';
+        const nextResetLabel=goCycle?.nextResetAt?new Date(goCycle.nextResetAt).toLocaleDateString(env.options().language,{month:'2-digit',day:'2-digit'}):'';
         return h('section',{className:'pt-stack',style:{gap:12},'data-testid':'agy-opencode-go-quota'},
           h('div',{className:'pt-row',style:{minHeight:34,flexWrap:'wrap',gap:8}},
             h('div',{style:{display:'flex',alignItems:'center',gap:8,minWidth:0,flexWrap:'wrap'}},
               h('h2',{className:'pt-section-title'},'OpenCode Go'),
               h('span',{className:'pt-price-source-tag','data-source':'opencode-go','data-pt-tip':text('基于本机 usage_ledger.json 与 OpenCode Go 月限额估算','Estimated from local usage_ledger.json vs OpenCode Go monthly cap')},text('本地估算','Local estimate'))),
-            h('div',{className:'pt-price-controls'},
+            h('div',{className:'pt-price-controls',style:{flexWrap:'wrap'}},
               h('div',{className:'pt-price-mode',role:'group','aria-label':text('OpenCode Go 套餐','OpenCode Go plan'),'data-testid':'agy-opencode-go-plan-toggle'},
                 ...goPlans.map(([id,label])=>h('button',{
                   key:id,type:'button',className:'pt-price-mode-btn','aria-pressed':selectedGoPlan===id,
                   'data-testid':`agy-opencode-go-plan-${id}`,
                   onClick:()=>{if(selectedGoPlan!==id)void env.change?.({openCodeGoPlan:id});}
                 },label))),
+              h('select',{
+                'aria-label':text('账单日','Billing day'),
+                'data-testid':'agy-opencode-go-billing-day',
+                className:'pt-acct-input',
+                style:{height:28,padding:'0 8px',fontSize:12,width:'auto',minWidth:96},
+                value:String(selectedGoBillingDay),
+                onChange:e=>{const v=Number(e.target.value);void env.change?.({openCodeGoBillingDay:v>=1&&v<=31?v:null});}
+              },
+                h('option',{value:'0'},text('累计','Cumulative')),
+                ...Array.from({length:31},(_,i)=>h('option',{key:i+1,value:String(i+1)},`${text('账单日','Billing day')} ${i+1}`))),
+              h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:goBusy,'data-testid':'agy-opencode-go-reset-cycle',onClick:()=>{void resetGoCycle();}},
+                h('span',null,text('重置周期','Reset cycle'))),
               h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:goBusy,'data-testid':'agy-opencode-go-refresh',onClick:()=>{void refreshGoLimits();}},
                 icon('refresh',14,{className:goBusy?'animate-spin':''}),
                 h('span',null,text(goBusy?'正在刷新…':'刷新限额',goBusy?'Refreshing…':'Refresh limits'))))),
+          goAlertLevel!=='none'&&h('div',{className:'pt-acct-warn-box',role:'status','data-testid':'agy-opencode-go-budget-alert','data-alert-level':goAlertLevel,style:goAlertLevel==='exceeded'?{borderColor:'var(--error)'}:undefined},
+            icon('warning',15,{style:{flexShrink:0,marginTop:2,color:goAlertLevel==='exceeded'?'var(--error)':'var(--warning)'}}),
+            h('span',null,`${text('预算提醒','Budget alert')}: ${goAlertLevel==='exceeded'?text('已超额','Over cap'):text('接近上限 (80%)','Near cap (80%)')}${nextResetLabel?` | ${text('下次重置','Resets on')} ${nextResetLabel}`:''}`)),
+          goCycle?.isPartial&&h('div',{className:'pt-acct-warn-box',role:'status','data-testid':'agy-opencode-go-cycle-partial'},
+            icon('info',15,{style:{flexShrink:0,marginTop:2,color:'var(--primary)'}}),
+            h('span',null,`${text('当前账单周期尚未记录基线，点击「重置周期」开始按周期增量统计。','No baseline captured yet for this billing cycle.')}${nextResetLabel?` (${text('下次重置','Resets on')} ${nextResetLabel})`:''}`)),
           !goQuota.hasLimits&&h('div',{className:'pt-acct-warn-box',role:'status','data-testid':'agy-opencode-go-limits-missing'},
             icon('info',15,{style:{flexShrink:0,marginTop:2,color:'var(--primary)'}}),
             h('span',null,text('尚未拉取 OpenCode Go 月限额数据，点击「刷新限额」获取最新额度上限。','OpenCode Go monthly limits have not been fetched yet. Click "Refresh limits" to load them.'))),
@@ -5065,12 +5088,13 @@
               const usedFraction=(limitUsd!=null&&limitUsd>0&&spentUsd!=null)?spentUsd/limitUsd:null;
               const remainingFraction=usedFraction!=null?Math.max(0,Math.min(1,1-usedFraction)):null;
               const overLimit=limitUsd!=null&&spentUsd!=null&&spentUsd>limitUsd;
+              const alertLevel=overLimit||(m?.budgetExceededCount||0)>0?'exceeded':(usedFraction!=null&&usedFraction>=0.8?'warning':'none');
               const isUnlimited=!m?.limitMissing&&(m?.unlimited||limitUsd==null);
               const statusLabel=overLimit
                 ?`${text('已超额','Over cap')} 0.0%`
-                :(remainingFraction!=null?`${(remainingFraction*100).toFixed(1)}%`:(isUnlimited?text('不限额','Unlimited'):'-'));
+                :(remainingFraction!=null?`${(remainingFraction*100).toFixed(1)}%${alertLevel==='warning'?` (${text('接近上限 (80%)','Near cap (80%)')})`:''}`:(isUnlimited?text('不限额','Unlimited'):'-'));
               const fillWidth=remainingFraction!=null?`${remainingFraction*100}%`:'0%';
-              const fillBg=(overLimit||(remainingFraction!=null&&remainingFraction<.1))?'var(--error)':(remainingFraction!=null&&remainingFraction<.25?'var(--warning)':undefined);
+              const fillBg=(overLimit||alertLevel==='exceeded'||(remainingFraction!=null&&remainingFraction<.1))?'var(--error)':(alertLevel==='warning'||(remainingFraction!=null&&remainingFraction<.25)?'var(--warning)':undefined);
               const totalTokens=(m?.inputTokens||0)+(m?.outputTokens||0);
               const tokenTipParts=[
                 `${text('未缓存输入','Uncached input')}: ${n(m?.uncachedInputTokens||0)}`,
@@ -5085,7 +5109,7 @@
                 m?.costSource==='ledger'?text('来源: ledger 估算','Source: ledger estimate'):null,
                 m?.note||null
               ].filter(Boolean);
-              return h('div',{key:m.id,className:'pt-card pt-quota','data-testid':`agy-opencode-go-model-${m.id}`,'data-over-limit':overLimit?'true':undefined},
+              return h('div',{key:m.id,className:'pt-card pt-quota','data-testid':`agy-opencode-go-model-${m.id}`,'data-over-limit':overLimit?'true':undefined,'data-alert-level':alertLevel!=='none'?alertLevel:undefined},
                 h('div',{className:'pt-row'},
                   h('span',{style:{fontWeight:'var(--agy-fw-medium,500)',minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},m.id),
                   h('span',{className:'font-medium tabular-nums',style:overLimit?{color:'var(--error)'}:undefined},statusLabel)),
@@ -6823,6 +6847,97 @@
                 h(Uy,{variant:'primary',size:'sm',type:'submit',disabled:saving,'data-testid':'agy-provider-save'},saving?text('保存中…','Saving…'):isEdit?text('保存','Save'):text('添加','Add')))))));
       return typeof globalThis.ReactDOM?.createPortal==='function'&&document?.body?globalThis.ReactDOM.createPortal(modalNode,document.body):modalNode;
     }
+    function KitCustomModelsSection(){
+      const [models,setModels]=R.useState([]);
+      const [loading,setLoading]=R.useState(false);
+      const [busyId,setBusyId]=R.useState('');
+      const [error,setError]=R.useState('');
+      const [feedback,setFeedback]=R.useState(null);
+      const loadModels=async()=>{
+        if(typeof env.request!=='function')return;
+        setLoading(true);setError('');
+        try{
+          const res=await env.request('models.list');
+          if(res?.ok&&Array.isArray(res.models))setModels(res.models);
+        }catch(err){
+          setError(err?.message||text('加载自定义模型失败','Failed to load custom models'));
+        }finally{setLoading(false);}
+      };
+      R.useEffect(()=>{
+        let cancelled=false;
+        const init=async()=>{
+          if(typeof env.request!=='function')return;
+          setLoading(true);setError('');
+          try{
+            const res=await env.request('models.list');
+            if(!cancelled&&res?.ok&&Array.isArray(res.models))setModels(res.models);
+          }catch(err){
+            if(!cancelled)setError(err?.message||text('加载自定义模型失败','Failed to load custom models'));
+          }finally{if(!cancelled)setLoading(false);}
+        };
+        void init();
+        return()=>{cancelled=true;};
+      },[]);
+      const toggleModel=async m=>{
+        if(busyId)return;
+        setBusyId(m.id);setError('');setFeedback(null);
+        try{
+          const res=await env.request('models.toggle',{id:m.id,enabled:m.enabled===false});
+          if(res?.ok&&Array.isArray(res.models))setModels(res.models);
+          else setError(res?.error||text('更新模型失败','Failed to update model'));
+        }catch(err){
+          setError(err?.message||text('更新模型失败','Failed to update model'));
+        }finally{setBusyId('');}
+      };
+      const testModel=async m=>{
+        if(busyId)return;
+        setBusyId(m.id);setError('');setFeedback({tone:'ok',text:text('测试中…','Testing…')});
+        try{
+          const res=await env.request('models.test',{id:m.id});
+          setFeedback({
+            tone:res?.ok?'ok':'error',
+            text:`${m.name}: ${res?.message||(res?.ok?'OK':text('测试失败','Test failed'))}${res?.latencyMs?` (${res.latencyMs}ms)`:''}`
+          });
+        }catch(err){
+          setFeedback({tone:'error',text:err?.message||text('测试失败','Test failed')});
+        }finally{setBusyId('');}
+      };
+      return h(VP,{key:'kitCustomModels',title:text('自定义模型 (Agy Kit)','Custom Models (Agy Kit)')},
+        h('div',{className:'pt-stack',style:{gap:10},'data-testid':'agy-kit-models-section'},
+          h('div',{className:'pt-acct-warn-box',role:'status','data-testid':'agy-kit-models-hint'},
+            icon('info',15,{style:{flexShrink:0,marginTop:2,color:'var(--primary)'}}),
+            h('span',null,text('与 Sidecar 及 Gateway 共享；启用 app.asar 补丁后也可在 Settings -> Models 中管理。','Shared with Sidecar & Gateway. Also available in Settings -> Models when app.asar patch is active.')),
+            h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:loading,style:{marginLeft:'auto',flexShrink:0},'data-testid':'agy-kit-models-refresh',onClick:()=>{void loadModels();}},
+              icon('refresh',14,{className:loading?'animate-spin':''}),
+              h('span',null,text('刷新','Refresh')))),
+          error&&h('div',{role:'alert',className:'text-error',style:{fontSize:12},'data-testid':'agy-kit-models-error'},error),
+          feedback&&h('div',{className:'pt-proxy-feedback','data-tone':feedback.tone,role:feedback.tone==='error'?'alert':'status','data-testid':'agy-kit-models-feedback'},
+            h('span',{style:{flex:1,minWidth:0}},feedback.text)),
+          models.length===0
+            ?h('div',{className:'pt-card p-4 text-center pt-muted','data-testid':'agy-kit-models-empty'},text('尚未配置自定义模型。','No custom models configured yet.'))
+            :h(TP,null,...models.map(m=>{
+                const isEnabled=m.enabled!==false;
+                const u=m.usage;
+                const alertLevel=u?.alertLevel||'none';
+                const hasUsage=Boolean(u&&(u.requests>0||u.estimatedCostUsd>0||u.budgetExceededCount>0));
+                const costLabel=hasUsage&&(u.estimatedCostUsd>0||u.budgetUsd!=null)
+                  ?(u.budgetUsd!=null?`$${Number(u.estimatedCostUsd||0).toFixed(2)}/$${Number(u.budgetUsd).toFixed(0)}`:`$${Number(u.estimatedCostUsd||0).toFixed(u.estimatedCostUsd<0.1?3:2)}`)
+                  :'';
+                return h('div',{key:m.id,className:'pt-row',style:{padding:'10px 12px',gap:10,flexWrap:'wrap',opacity:isEnabled?1:0.68},'data-testid':`agy-kit-model-${m.id}`,'data-enabled':String(isEnabled)},
+                  h('div',{style:{minWidth:150,flex:'1 1 180px'}},
+                    h('div',{style:{fontWeight:'var(--agy-fw-medium,500)',fontSize:13}},m.name),
+                    h('div',{className:'pt-muted',style:{fontSize:11}},`${m.provider} / ${m.modelId}${m.hasApiKey?` (${m.apiKeyPreview})`:''}`),
+                    hasUsage&&h('div',{style:{display:'flex',gap:6,flexWrap:'wrap',marginTop:4}},
+                      u.requests>0&&h('span',{className:'pt-acct-pill'},`${u.requests} req`),
+                      costLabel&&h('span',{className:'pt-acct-pill','data-tone':alertLevel==='exceeded'?'error':(alertLevel==='warning'?'warning':undefined)},costLabel),
+                      alertLevel==='warning'&&h('span',{className:'pt-acct-pill','data-tone':'warning'},text('接近上限 (80%)','Near cap (80%)')),
+                      alertLevel==='exceeded'&&h('span',{className:'pt-acct-pill','data-tone':'error'},text('已超额','Over cap')),
+                      u.budgetExceededCount>0&&h('span',{className:'pt-acct-pill','data-tone':'error'},`429 x${u.budgetExceededCount}`))),
+                  h('div',{style:{display:'flex',alignItems:'center',gap:8,flexShrink:0}},
+                    h(XP,{checked:isEnabled,disabled:busyId===m.id,'aria-label':`${text('切换模型','Toggle model')}: ${m.name}`,'data-testid':`agy-kit-model-toggle-${m.id}`,onCheckedChange:()=>{void toggleModel(m);}}),
+                    h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:busyId===m.id,'data-testid':`agy-kit-model-test-${m.id}`,onClick:()=>{void testModel(m);}},text('测试','Test'))));
+              }))));
+    }
     function BetaCustomAiSection({options,onProvidersChanged}){
       const protocols=aiProtocolOptions();
       const [providers,setProviders]=R.useState(()=>Array.isArray(env.betaProviders?.())?env.betaProviders():[]);
@@ -8527,6 +8642,13 @@
               render:()=>[h(ExternalSubagentsSection,{key:'betaExternalSubagents',options,providersRev,withBetaBadge})]
             }
           ]
+        },
+        {
+          id:'kit-custom-models',
+          category:'beta',
+          custom:true,
+          search:[text('高级功能','Advanced'),text('自定义模型 (Agy Kit)','Custom Models (Agy Kit)'),'custom','models','gateway','sidecar','budget','ledger','model'],
+          render:()=>h(KitCustomModelsSection,{key:'kitCustomModels'})
         },
         {
           id:'beta-ai-model',

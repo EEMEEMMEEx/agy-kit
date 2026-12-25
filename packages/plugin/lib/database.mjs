@@ -3,6 +3,25 @@ import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fields, first, nested, string, milliseconds } from './protobuf.mjs';
 
+const __pluginHotpaths = ((p) => {
+  if (!p || p.env.RUST_ANYTHING_MODE === 'old' || p.env.RUST_ANYTHING_UNIT_PLUGIN_HOTPATHS === 'original') return null;
+  try {
+    const req = p.getBuiltinModule?.('node:module')?.createRequire?.(import.meta.url);
+    const pathMod = p.getBuiltinModule?.('node:path');
+    if (!req || !pathMod || !import.meta.dirname) return null;
+    for (const rel of [
+      pathMod.join(import.meta.dirname, 'native'),
+      pathMod.join(import.meta.dirname, '../../../rust/plugin-hotpaths-rs'),
+    ]) {
+      try {
+        const loader = req(pathMod.join(rel === pathMod.join(import.meta.dirname, 'native') ? import.meta.dirname : pathMod.join(rel, '..'), 'load-native.cjs'));
+        return loader(rel, 'plugin_hotpaths_rs');
+      } catch {}
+    }
+  } catch {}
+  return null;
+})(globalThis.process);
+
 let DatabaseSync;
 try {
   ({ DatabaseSync } = process.getBuiltinModule?.('node:sqlite')
@@ -45,6 +64,9 @@ const KNOWN_MODEL_ENUMS = new Map([
 
 // Field numbers verified against Antigravity 2.31.0's bundled descriptors.
 export function decodeGeneration(bytes) {
+  if (__pluginHotpaths) {
+    return __pluginHotpaths.decodeGeneration(Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes || []));
+  }
   const generation = fields(bytes);
   const chat = nested(generation, 1); // CortexStepGeneratorMetadata.chat_model
   const plannerConfig = nested(generation, 3); // CascadePlannerConfig
@@ -102,6 +124,11 @@ function estimateTextTokens(text = '') {
 
 export function decodeCheckpointTokens(stepPayload) {
   if (!stepPayload || !stepPayload.length) return 0;
+  if (__pluginHotpaths) {
+    try {
+      return __pluginHotpaths.decodeCheckpointTokens(Buffer.isBuffer(stepPayload) ? stepPayload : Buffer.from(stepPayload));
+    } catch { return 0; }
+  }
   try {
     const payload = fields(stepPayload);
     const cp = nested(payload, 30);

@@ -3,6 +3,7 @@
 // on identical temporary fixtures (compat, sidebar-check, fingerprint, backup/restore, repair, macos-clone).
 // Skips cleanly when `agy-patcher` is not built unless `--require-binary` is passed.
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -12,10 +13,28 @@ import * as asar from '@electron/asar';
 import { compatibilityFor } from '../packages/patcher/scripts/compatibility.mjs';
 import { recordVerdict, readLedger } from '../packages/patcher/scripts/compatibility-ledger.mjs';
 import { fingerprint } from '../packages/patcher/scripts/deploy.mjs';
+import { planRuntimePatch } from '../packages/patcher/scripts/runtime-patch.mjs';
 import { staticSidebarReport } from '../packages/patcher/scripts/verify-sidebar.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BIN_NAME = process.platform === 'win32' ? 'agy-patcher.exe' : 'agy-patcher';
+const sha256 = (value) => crypto.createHash('sha256').update(value).digest('hex');
+
+const CUSTOM_PRELOAD_STUB =
+  "\"use strict\";\n" +
+  "const electron_1 = require('electron');\n" +
+  "window.addEventListener('DOMContentLoaded', () => electron_1.ipcRenderer.invoke('models:get-custom-models'));\n";
+const CONTEXT_PRELOAD_STUB = '// context preload fixture\n';
+
+function installedAsarPath() {
+  if (process.platform === 'win32' && process.env.LOCALAPPDATA) {
+    return path.join(process.env.LOCALAPPDATA, 'Programs', 'Antigravity', 'resources', 'app.asar');
+  }
+  if (process.platform === 'darwin') {
+    return '/Applications/Antigravity.app/Contents/Resources/app.asar';
+  }
+  return '/opt/Antigravity/resources/app.asar';
+}
 
 function findBinary() {
   const candidates = [
@@ -106,17 +125,17 @@ export async function runParityChecks({ requireBinary = false } = {}) {
 
     await check('compat ledger verified-local and stale hash match Node', async () => {
       recordVerdict(stateHome, {
-        version: '2.43.0',
+        version: '2.44.0',
         verdict: 'verified-local',
         archiveSha256: expectedFp.archive,
         anchors: 'ok',
       });
       const { ledger } = readLedger(stateHome);
-      const nodeOk = compatibilityFor('2.43.0', { ledger, archiveHash: expectedFp.archive });
+      const nodeOk = compatibilityFor('2.44.0', { ledger, archiveHash: expectedFp.archive });
       const rustOk = runRust(bin, [
         'compat',
         '--version',
-        '2.43.0',
+        '2.44.0',
         '--state-home',
         stateHome,
         '--archive-hash',
@@ -125,11 +144,11 @@ export async function runParityChecks({ requireBinary = false } = {}) {
       assert.equal(rustOk.compatibility.status, nodeOk.status);
 
       const staleHash = '0'.repeat(64);
-      const nodeStale = compatibilityFor('2.43.0', { ledger, archiveHash: staleHash });
+      const nodeStale = compatibilityFor('2.44.0', { ledger, archiveHash: staleHash });
       const rustStale = runRust(bin, [
         'compat',
         '--version',
-        '2.43.0',
+        '2.44.0',
         '--state-home',
         stateHome,
         '--archive-hash',
@@ -163,6 +182,79 @@ export async function runParityChecks({ requireBinary = false } = {}) {
       const plan = runRust(bin, ['repair', '--resources', resources, '--state-home', stateHome, '--dry-run']);
       assert.ok(Array.isArray(plan.steps));
     });
+
+    await check('ast-check matches all ADR-006 golden parity fixtures (read-only)', async () => {
+      const fixturesDir = path.join(REPO_ROOT, 'rust', 'research', 'ast-fixtures');
+      const manifest = JSON.parse(fs.readFileSync(path.join(fixturesDir, 'manifest.json'), 'utf8'));
+      assert.ok(Array.isArray(manifest.fixtures) && manifest.fixtures.length >= 40);
+      for (const item of manifest.fixtures) {
+        const fixturePath = path.join(fixturesDir, item.file);
+        const rawBytes = fs.readFileSync(fixturePath);
+        assert.equal(sha256(rawBytes), item.sha256, `manifest sha256 mismatch for ${item.file}`);
+        const fixture = JSON.parse(rawBytes.toString('utf8'));
+        const res = runRustAllowFail(bin, ['ast-check', fixturePath]);
+        assert.equal(Boolean(res.json?.ok), Boolean(fixture.expected.ok), `ast-check ok mismatch for ${item.file}`);
+        assert.equal(res.json?.code ?? null, fixture.expected.code ?? null, `ast-check code mismatch for ${item.file}`);
+        assert.equal(res.json?.mode ?? null, fixture.expected.mode ?? null, `ast-check mode mismatch for ${item.file}`);
+        if (fixture.expected.anchors) {
+          assert.deepEqual(res.json?.anchors, fixture.expected.anchors, `ast-check anchors mismatch for ${item.file}`);
+        }
+        if (fixture.expected.ok) {
+          const expectedPatched = fixture.expected.patched;
+          assert.ok(expectedPatched && typeof expectedPatched === 'object', `missing patched hashes for ${item.file}`);
+          const plan = planRuntimePatch(
+            (name) => {
+              if (!(name in fixture.inputs)) throw new Error(`ENOENT: ${name}`);
+              return Buffer.from(fixture.inputs[name], 'utf8');
+            },
+            (name) =>
+              Buffer.from(
+                fixture.inputs[name] ?? (name === 'customPreload.js' ? CUSTOM_PRELOAD_STUB : CONTEXT_PRELOAD_STUB),
+                'utf8',
+              ),
+          );
+          assert.deepEqual(
+            Object.keys(expectedPatched),
+            [...plan.keys()],
+            `patched keys mismatch for ${item.file}`,
+          );
+          for (const [rel, buf] of plan.entries()) {
+            assert.equal(expectedPatched[rel]?.sha256, sha256(buf), `patched sha256 drift for ${item.file}:${rel}`);
+            assert.equal(expectedPatched[rel]?.bytes, buf.length, `patched byte length drift for ${item.file}:${rel}`);
+          }
+        }
+      }
+    });
+
+    const hostAsar = installedAsarPath();
+    if (fs.existsSync(hostAsar)) {
+      await check('ast-check matches Node planRuntimePatch on installed app.asar (read-only)', async () => {
+        const before = fs.statSync(hostAsar);
+        let nodeOk = true;
+        let nodeCode = null;
+        let nodeMsg = '';
+        try {
+          planRuntimePatch(
+            (rel) => asar.extractFile(hostAsar, rel),
+            (name) => Buffer.from(name === 'customPreload.js' ? CUSTOM_PRELOAD_STUB : CONTEXT_PRELOAD_STUB, 'utf8'),
+          );
+        } catch (err) {
+          nodeOk = false;
+          nodeCode = err.code ?? null;
+          nodeMsg = String(err.message || '');
+        }
+        const rustRes = runRustAllowFail(bin, ['ast-check', hostAsar]);
+        const after = fs.statSync(hostAsar);
+        assert.equal(after.size, before.size, 'installed app.asar size changed during read-only check');
+        assert.equal(after.mtimeMs, before.mtimeMs, 'installed app.asar mtime changed during read-only check');
+        assert.equal(Boolean(rustRes.json?.ok), nodeOk, `installed app.asar ok mismatch: node=${nodeMsg} rust=${JSON.stringify(rustRes.json)}`);
+        assert.equal(rustRes.json?.code ?? null, nodeCode, 'installed app.asar code mismatch');
+        if (nodeMsg.includes('already patched')) {
+          assert.equal(rustRes.status, 1, 'already-patched installed app.asar must exit non-zero');
+          assert.match(String(rustRes.json?.message || ''), /already patched/);
+        }
+      });
+    }
 
     await check('macos-clone planner rejects overlapping source/dest and accepts valid pair', async () => {
       const srcApp = path.join(work, 'Antigravity.app');

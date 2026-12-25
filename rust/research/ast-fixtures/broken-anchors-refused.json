@@ -1,8 +1,8 @@
 {
   "id": "broken-anchors-refused",
   "inputs": {
-    "dist/main.js": "const electron_1 = require('electron');\nelectron_1.app.whenReady().then(async () => { /* vendor boot */ });\n",
-    "dist/preload.js": "const electron_1 = require('electron');\nelectron_1.contextBridge.exposeInMainWorld('wsl', { getState: () => electron_1.ipcRenderer.invoke('wsl:get-state') });\n",
+    "dist/main.js": "const electron_1 = require('electron');\nconst hostBridge = require('./hostBridgeServer');\nelectron_1.app.whenReady().then(async () => { await hostBridge.start(); });\n",
+    "dist/preload.js": "const electron_1 = require('electron');\nconst storageAPI = { getItems: () => electron_1.ipcRenderer.invoke('storage:get-items') };\nelectron_1.contextBridge.exposeInMainWorld('nativeStorage', storageAPI);\nelectron_1.contextBridge.exposeInMainWorld('wsl', { getState: () => electron_1.ipcRenderer.invoke('wsl:get-state') });\n",
     "dist/languageServer.js": "// unrecognized upstream startup layout\n"
   },
   "expected": {

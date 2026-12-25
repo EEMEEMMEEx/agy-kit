@@ -1,3 +1,4 @@
+mod ast_check;
 mod compatibility;
 mod flows;
 mod ledger;
@@ -10,6 +11,7 @@ use std::process::Stdio;
 use clap::{Parser, Subcommand};
 use serde_json::json;
 
+use crate::ast_check::check_path;
 use crate::compatibility::compatibility_for;
 use crate::flows::{
     backup_original_verified, find_reapply_script, macos_clone_plan, plan_repair,
@@ -52,6 +54,8 @@ enum Commands {
         #[arg(long)]
         archive_hash: Option<String>,
     },
+    /// Read-only AST/anchor preflight verifier (ADR-006 parity check; never writes)
+    AstCheck { path: PathBuf },
     /// Read-only static sidebar guard verification against app.asar
     SidebarCheck {
         #[arg(long)]
@@ -169,6 +173,18 @@ fn main() {
                 }
             }
         }
+        Commands::AstCheck { path } => match check_path(&path) {
+            Ok(report) => {
+                println!("{}", serde_json::to_string_pretty(&report.to_json()).unwrap());
+                if !report.ok {
+                    std::process::exit(1);
+                }
+            }
+            Err(err) => {
+                eprintln!("{err}");
+                std::process::exit(1);
+            }
+        },
         Commands::SidebarCheck { resources, json: _ } => {
             let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
             let report = static_sidebar_report(&resources, &home);

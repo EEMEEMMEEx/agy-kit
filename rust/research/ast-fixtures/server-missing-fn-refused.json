@@ -1,0 +1,13 @@
+{
+  "id": "server-missing-fn-refused",
+  "inputs": {
+    "dist/main.js": "const electron_1 = require('electron');\nconst hostBridge = require('./hostBridgeServer');\nelectron_1.app.whenReady().then(async () => { await hostBridge.start(); });\n",
+    "dist/preload.js": "const electron_1 = require('electron');\nconst storageAPI = { getItems: () => electron_1.ipcRenderer.invoke('storage:get-items') };\nelectron_1.contextBridge.exposeInMainWorld('nativeStorage', storageAPI);\nelectron_1.contextBridge.exposeInMainWorld('wsl', { getState: () => electron_1.ipcRenderer.invoke('wsl:get-state') });\n",
+    "dist/languageServer.js": "exports.start = () => {};\n"
+  },
+  "expected": {
+    "ok": false,
+    "code": "UNSUPPORTED_RUNTIME",
+    "message": "UNSUPPORTED_RUNTIME: dist/languageServer.js: expected exactly one startLanguageServer function, found 0. Automatic rollback: no application files were changed. If an older patch replaced the runtime without a verified original backup, reinstall a clean vendor build."
+  }
+}

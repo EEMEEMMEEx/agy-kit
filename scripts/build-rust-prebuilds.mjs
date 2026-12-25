@@ -15,6 +15,7 @@ export const ACTIVE_RUST_CRATES = [
   { dir: 'node-rs', lib: 'node_rs' },
   { dir: 'node-runtime-rs', lib: 'node_runtime_rs' },
   { dir: 'patcherproviders-rs', lib: 'patcherproviders_rs' },
+  { dir: 'plugin-hotpaths-rs', lib: 'plugin_hotpaths_rs' },
   { dir: 'schemavalidator-rs', lib: 'schemavalidator_rs' },
   { dir: 'utils-rs', lib: 'utils_rs' },
   { dir: 'workspace-context-rs', lib: 'workspace_context_rs' },
