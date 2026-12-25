@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.34.0] - 2026-12-25
+
+### Changed
+- **Antigravity `2.43.0` native-style `Custom Models` UI redesign** (`packages/patcher/src/customPreload.ts`): replaced the heavy outer container and detached boxes with a flat section header, compact search + pill SVG-icon action bar, integrated rounded-xl hairline `.agy-card` provider groups with flush `divide-y` rows, single-row model actions, status indicator dots, provider/capability/context badges (`Vision`, `Thinking`, `Orchestrator`, `Executor`, `Direct API`, context size), dashed empty-state card, and refined `#agy-modal-card` dialog styling (keeping `Add selected` hidden until provider models are fetched and anchoring `Save model` bottom-right). Preserves existing dark select rules, button text labels, and zero emoji.
+
 ## [1.33.4] - 2026-12-24
 
 ### Fixed

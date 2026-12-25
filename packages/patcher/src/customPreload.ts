@@ -418,14 +418,65 @@ window.addEventListener('DOMContentLoaded', () => {
     node.setAttribute('aria-live', 'polite');
     return node;
   }
+  const UI_ICONS = {
+    plus: ['M12 5v14', 'M5 12h14'],
+    search: ['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'm21 21-4.35-4.35'],
+    radar: ['M12 12m-2 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0', 'M16.24 7.76a6 6 0 0 1 0 8.49', 'M7.76 16.24a6 6 0 0 1 0-8.49', 'M19.07 4.93a10 10 0 0 1 0 14.14', 'M4.93 19.07a10 10 0 0 1 0-14.14'],
+    upload: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'm17 8-5-5-5 5', 'M12 3v12'],
+    download: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'm7 10 5 5 5-5', 'M12 15V3'],
+    server: ['M4 4h16a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'M4 14h16a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z', 'M6 7h.01', 'M6 17h.01'],
+    activity: ['M22 12h-4l-3 9L9 3l-3 9H2'],
+    power: ['M18.36 6.64a9 9 0 1 1-12.73 0', 'M12 2v10'],
+    zap: ['M13 2 3 14h9l-1 8 10-12h-9l1-8z'],
+    play: ['m6 4 14 8-14 8V4z'],
+    edit: ['M12 20h9', 'M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z'],
+    copy: ['M9 9h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V11a2 2 0 0 1 2-2z', 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1'],
+    sliders: ['M4 21v-7', 'M4 10V3', 'M12 21v-9', 'M12 8V3', 'M20 21v-5', 'M20 12V3', 'M2 14h4', 'M10 8h4', 'M18 16h4'],
+    trash: ['M3 6h18', 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6', 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'],
+    close: ['M18 6 6 18', 'm6 6 12 12'],
+    layers: ['m12 2 9 5-9 5-9-5 9-5z', 'm3 12 9 5 9-5', 'm3 17 9 5 9-5'],
+  } as const;
+  function svgIcon(paths: readonly string[], size = 14): SVGSVGElement {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('width', String(size));
+    svg.setAttribute('height', String(size));
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.75');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('agy-icon');
+    for (const d of paths) {
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', d);
+      svg.append(path);
+    }
+    return svg;
+  }
+  function formatContextBadge(tokens: unknown): string {
+    const value = Number(tokens);
+    if (!Number.isFinite(value) || value <= 0) return '';
+    if (value >= 1_000_000) return `${Number((value / 1_000_000).toFixed(1))}M ctx`;
+    if (value >= 1_000) return `${Math.round(value / 1_000)}k ctx`;
+    return `${Math.round(value)} ctx`;
+  }
   function button(
     label: string,
     action: () => void | Promise<void>,
     status?: HTMLElement,
     primary = false,
+    options?: { icon?: readonly string[]; className?: string },
   ): HTMLButtonElement {
-    const node = element('button', `agy-btn${primary ? ' agy-primary' : ''}`, label);
+    const classes = ['agy-btn'];
+    if (primary) classes.push('agy-primary');
+    if (options?.className) classes.push(options.className);
+    const node = element('button', classes.join(' '));
     node.type = 'button';
+    if (options?.icon) node.append(svgIcon(options.icon, 13));
+    node.append(document.createTextNode(label));
     node.addEventListener('click', async () => {
       // Fleet saves read and replace complete model records. Other settings
       // actions must not submit an older record while that transaction is pending.
@@ -692,54 +743,100 @@ window.addEventListener('DOMContentLoaded', () => {
     const style = element('style');
     style.id = 'agy-manager-style';
     style.textContent = `
-      #agy-custom-models-section,#agy-modal-overlay{--kit-bg:${t.bg};--kit-surface:${t.surface};--kit-surface2:${t.surface2};--kit-border:${t.border};--kit-border-strong:${t.borderStrong};--kit-text:${t.text};--kit-muted:${t.textMuted};--kit-accent:${t.accent};--kit-success:${t.success};--kit-danger:${t.danger};color-scheme:dark;font:13px/1.5 ${t.fontSans};color:var(--kit-text);box-sizing:border-box;font-variant-numeric:tabular-nums}
+      #agy-custom-models-section,#agy-modal-overlay{--kit-bg:${t.bg};--kit-surface:${t.surface};--kit-surface2:${t.surface2};--kit-border:${t.border};--kit-border-strong:${t.borderStrong};--kit-text:${t.text};--kit-muted:${t.textMuted};--kit-accent:${t.accent};--kit-success:${t.success};--kit-danger:${t.danger};--kit-line:rgba(255,255,255,0.09);--kit-line-soft:rgba(255,255,255,0.06);--kit-card:rgba(255,255,255,0.025);--kit-card-hover:rgba(255,255,255,0.05);color-scheme:dark;font:13px/1.45 ${t.fontSans};color:var(--kit-text);box-sizing:border-box;font-variant-numeric:tabular-nums}
       #agy-custom-models-section *,#agy-modal-overlay *{box-sizing:border-box}
       #agy-custom-models-section [hidden],#agy-modal-overlay [hidden]{display:none!important}
-      #agy-custom-models-section{margin:24px 0;padding:20px;border:1px solid var(--kit-border);border-radius:14px;background:var(--kit-bg);min-width:0;box-shadow:0 8px 32px rgba(0,0,0,0.35)}
-      #agy-custom-models-section h2,#agy-modal-overlay h2{font-size:17px;margin:0;color:${t.selectText};font-weight:600;letter-spacing:-0.015em}
-      #agy-custom-models-section h3{font-size:13px;margin:0;color:${t.text};font-weight:600}
+      #agy-custom-models-section{margin:8px 0 0;padding:24px 0 8px;border-top:1px solid var(--kit-line);background:transparent;min-width:0}
+      #agy-custom-models-section h2{font-size:15px;margin:0;color:var(--kit-text);font-weight:600;letter-spacing:-0.01em}
+      #agy-modal-overlay h2{font-size:16px;margin:0;color:${t.selectText};font-weight:600;letter-spacing:-0.015em}
+      #agy-custom-models-section h3{font-size:13px;margin:0;color:var(--kit-text);font-weight:500}
+      .agy-icon{display:inline-block;flex-shrink:0;vertical-align:middle}
+      .agy-section-header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+      .agy-section-intro{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+      .agy-section-intro p{margin:0}
+      .agy-control-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+      .agy-search-wrap{position:relative;flex:1 1 180px;min-width:160px}
+      .agy-search-wrap .agy-field{margin-bottom:0;gap:0}
+      .agy-search-label-text{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+      .agy-search-wrap .agy-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--kit-muted);pointer-events:none}
+      #agy-custom-models-section .agy-search-wrap input{padding:5px 12px 5px 32px;height:30px;font-size:12px;border-radius:999px;background:var(--kit-card);border:1px solid var(--kit-line)}
       .agy-toolbar,.agy-actions,.agy-group-heading,.agy-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-      .agy-toolbar{justify-content:space-between;margin-bottom:14px}.agy-actions{margin:10px 0}
-      .agy-muted{color:var(--kit-muted);font-size:12px;overflow-wrap:anywhere}.agy-group{margin-top:16px;border-top:1px solid var(--kit-border);padding-top:14px}
-      .agy-group-heading{justify-content:space-between}.agy-row{justify-content:space-between;border:1px solid var(--kit-border);border-radius:10px;padding:12px 14px;margin-top:8px;background:var(--kit-surface);transition:background 150ms ease,border-color 150ms ease}
-      .agy-row:hover{background:var(--kit-surface2);border-color:var(--kit-border-strong)}
-      .agy-row-info{flex:1;min-width:150px;overflow-wrap:anywhere}.agy-row[data-enabled="false"] .agy-row-info{opacity:.55}
-      #agy-custom-models-section .agy-btn,#agy-modal-overlay .agy-btn{appearance:none;font:inherit;font-weight:500;color:var(--kit-text);background:var(--kit-surface2);border:1px solid var(--kit-border-strong);border-radius:7px;padding:6px 11px;cursor:pointer;white-space:nowrap;transition:background 150ms ease,border-color 150ms ease,transform 120ms ease}
-      #agy-custom-models-section .agy-primary,#agy-modal-overlay .agy-primary{background:var(--kit-accent);color:${t.onAccent};border-color:var(--kit-accent);font-weight:600}
-      #agy-custom-models-section .agy-btn:hover,#agy-modal-overlay .agy-btn:hover{filter:brightness(1.1)}
+      .agy-toolbar{justify-content:space-between;margin-bottom:14px}.agy-actions{margin:0;gap:4px}
+      .agy-toolbar-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+      .agy-modal-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:10px 0}
+      .agy-modal-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--kit-line-soft)}
+      .agy-modal-footer>.agy-primary{margin-left:auto}
+      .agy-muted{color:var(--kit-muted);font-size:12px;overflow-wrap:anywhere}
+      .agy-endpoint{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--kit-muted);overflow-wrap:anywhere}
+      .agy-group{margin-top:14px;border:0;padding:0}
+      .agy-group-heading{justify-content:space-between;align-items:center;margin:0;padding:10px 14px;gap:10px;background:rgba(255,255,255,0.03);border-bottom:1px solid var(--kit-line-soft)}
+      .agy-group-status{padding:0 14px}
+      .agy-group-title-block{display:flex;flex-direction:column;gap:2px;min-width:0}
+      .agy-group-title-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+      .agy-card{border:1px solid var(--kit-line);border-radius:12px;overflow:hidden;background:var(--kit-card)}
+      .agy-row{justify-content:space-between;border:1px solid var(--kit-line);border-radius:10px;padding:12px 14px;margin-top:8px;background:var(--kit-card);transition:background 140ms ease,border-color 140ms ease}
+      .agy-row:hover{background:var(--kit-card-hover);border-color:rgba(255,255,255,0.16)}
+      .agy-card>.agy-row{border:0;border-top:1px solid var(--kit-line-soft);border-radius:0;margin-top:0;padding:12px 14px;background:transparent;gap:8px 12px}
+      .agy-card>.agy-group-heading+.agy-row,.agy-card>.agy-group-status+.agy-row{border-top:0}
+      .agy-card>.agy-row:first-child{border-top:0}
+      .agy-card>.agy-row:hover{background:var(--kit-card-hover)}
+      .agy-row-info{flex:1 1 200px;min-width:160px;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:2px}
+      .agy-row-title{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+      .agy-row-title strong{font-size:13px;font-weight:500;color:var(--kit-text)}
+      .agy-row-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;color:var(--kit-muted)}
+      .agy-row-model-id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--kit-muted)}
+      .agy-dot{width:7px;height:7px;border-radius:999px;background:var(--kit-success);flex-shrink:0;box-shadow:0 0 0 2px rgba(16,185,129,0.16)}
+      .agy-row[data-enabled="false"] .agy-dot{background:#64748b;box-shadow:none}
+      .agy-row[data-enabled="false"] .agy-row-title strong,.agy-row[data-enabled="false"] .agy-row-meta{opacity:.6}
+      .agy-pill{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:500;line-height:1.45;border:1px solid var(--kit-line);background:rgba(255,255,255,0.04);color:var(--kit-muted);white-space:nowrap}
+      .agy-pill-provider{color:var(--kit-text);background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.12)}
+      .agy-pill-accent{color:var(--kit-accent);background:rgba(34,211,238,0.1);border-color:rgba(34,211,238,0.22)}
+      .agy-pill-warn{color:#fbbf24;background:rgba(251,191,36,0.09);border-color:rgba(251,191,36,0.22)}
+      .agy-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:28px 18px;border:1px dashed var(--kit-line);border-radius:12px;background:var(--kit-card);text-align:center;color:var(--kit-muted);font-size:12.5px}
+      .agy-empty .agy-icon{opacity:.55}
+      #agy-custom-models-section .agy-btn,#agy-modal-overlay .agy-btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;font:inherit;font-size:11.5px;font-weight:500;color:var(--kit-text);background:rgba(255,255,255,0.05);border:1px solid var(--kit-line);border-radius:999px;padding:5px 11px;cursor:pointer;white-space:nowrap;transition:background 140ms ease,border-color 140ms ease,color 140ms ease,transform 100ms ease}
+      #agy-custom-models-section .agy-primary,#agy-modal-overlay .agy-primary{background:var(--kit-accent);color:${t.onAccent};border-color:var(--kit-accent);font-weight:600;padding:5px 14px}
+      #agy-custom-models-section .agy-btn:hover,#agy-modal-overlay .agy-btn:hover{background:rgba(255,255,255,0.11);border-color:rgba(255,255,255,0.22)}
+      #agy-custom-models-section .agy-primary:hover,#agy-modal-overlay .agy-primary:hover{filter:brightness(1.08);background:var(--kit-accent);border-color:var(--kit-accent)}
+      #agy-custom-models-section .agy-btn-danger:hover,#agy-modal-overlay .agy-btn-danger:hover{color:var(--kit-danger);background:rgba(248,113,113,0.12);border-color:rgba(248,113,113,0.32)}
+      #agy-custom-models-section .agy-btn-ghost,#agy-modal-overlay .agy-btn-ghost{background:transparent;border-color:transparent;color:var(--kit-muted)}
+      #agy-custom-models-section .agy-btn-ghost:hover,#agy-modal-overlay .agy-btn-ghost:hover{background:rgba(255,255,255,0.08);border-color:transparent;color:var(--kit-text)}
+      #agy-custom-models-section .agy-btn-compact{padding:3px 8px;font-size:11px;gap:4px}
       #agy-custom-models-section .agy-btn:active,#agy-modal-overlay .agy-btn:active{transform:translateY(0.5px)}
-      #agy-custom-models-section .agy-btn:disabled,#agy-modal-overlay .agy-btn:disabled{opacity:.5;cursor:wait}
+      #agy-custom-models-section .agy-btn:disabled,#agy-modal-overlay .agy-btn:disabled{opacity:.48;cursor:wait}
       #agy-custom-models-section :focus-visible,#agy-modal-overlay :focus-visible{outline:2px solid var(--kit-accent);outline-offset:2px}
-      .agy-status{color:var(--kit-success);font-size:12px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}.agy-status:empty{display:none}.agy-error{color:var(--kit-danger)}
-      .agy-field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;min-width:0;color:var(--kit-muted)}
-      #agy-custom-models-section input,#agy-modal-overlay input,#agy-modal-overlay select,#agy-modal-overlay textarea{font:inherit;width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--kit-border-strong);border-radius:7px;color:${t.selectText};padding:8px 10px;min-width:0;transition:border-color 150ms ease}
+      .agy-status{color:var(--kit-success);font-size:12px;margin-top:6px;white-space:pre-wrap;overflow-wrap:anywhere}.agy-status:empty{display:none}.agy-error{color:var(--kit-danger)}
+      .agy-warning-note{font-size:11.5px;color:#fbbf24;margin-top:2px}
+      .agy-field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;min-width:0;color:var(--kit-muted);font-size:12px}
+      #agy-custom-models-section input,#agy-modal-overlay input,#agy-modal-overlay select,#agy-modal-overlay textarea{font:inherit;font-size:13px;width:100%;background:rgba(255,255,255,0.04);border:1px solid var(--kit-line);border-radius:8px;color:${t.selectText};padding:7px 10px;min-width:0;transition:border-color 140ms ease,box-shadow 140ms ease}
       #agy-custom-models-section select,#agy-modal-overlay select{color-scheme:dark;background-color:${t.selectBg};color:${t.selectText}}
       #agy-custom-models-section option,#agy-modal-overlay option{color-scheme:dark;background-color:${t.selectBg};color:${t.selectText}}
       #agy-custom-models-section optgroup,#agy-modal-overlay optgroup{color-scheme:dark;background-color:${t.selectOptgroupBg};color:${t.textMuted}}
       #agy-custom-models-section option:checked,#agy-modal-overlay option:checked{background-color:${t.selectActiveBg};color:${t.selectText}}
       .agy-select-wrap{position:relative;width:100%}
       .agy-select-native{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;margin:0;padding:0;border:0;overflow:hidden}
-      .agy-select-trigger{appearance:none;font:inherit;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:${t.selectBg};border:1px solid var(--kit-border-strong);border-radius:7px;color:${t.selectText};padding:8px 10px;cursor:pointer;min-width:0;transition:border-color 150ms ease,background 150ms ease}
-      .agy-select-trigger:hover{background:${t.selectHoverBg};border-color:var(--kit-accent)}
-      .agy-select-trigger[aria-expanded="true"]{border-color:var(--kit-accent)}
+      .agy-select-trigger{appearance:none;font:inherit;font-size:13px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:${t.selectBg};border:1px solid var(--kit-line);border-radius:8px;color:${t.selectText};padding:7px 10px;cursor:pointer;min-width:0;transition:border-color 140ms ease,background 140ms ease}
+      .agy-select-trigger:hover{background:${t.selectHoverBg};border-color:rgba(255,255,255,0.22)}
+      .agy-select-trigger[aria-expanded="true"]{border-color:var(--kit-accent);box-shadow:0 0 0 2px rgba(34,211,238,0.16)}
       .agy-select-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
       .agy-select-chevron{flex-shrink:0;color:var(--kit-muted);transition:transform 150ms ease}
       .agy-select-trigger[aria-expanded="true"] .agy-select-chevron{transform:rotate(180deg);color:var(--kit-accent)}
-      .agy-select-menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;background:${t.selectBg};border:1px solid var(--kit-border-strong);border-radius:8px;padding:4px;max-height:240px;overflow-y:auto;box-shadow:0 14px 36px rgba(0,0,0,0.72);color:${t.selectText};color-scheme:dark}
-      .agy-select-option{padding:7px 10px;border-radius:5px;cursor:pointer;color:${t.selectText};background:transparent;font:inherit;user-select:none;transition:background 100ms ease}
+      .agy-select-menu{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:60;background:${t.selectBg};border:1px solid rgba(255,255,255,0.14);border-radius:10px;padding:4px;max-height:240px;overflow-y:auto;box-shadow:0 16px 40px rgba(0,0,0,0.72);color:${t.selectText};color-scheme:dark}
+      .agy-select-option{padding:7px 10px;border-radius:6px;cursor:pointer;color:${t.selectText};background:transparent;font:inherit;user-select:none;transition:background 100ms ease}
       .agy-select-option:hover,.agy-select-option:focus{background:${t.selectOptionHoverBg};color:${t.selectText};outline:none}
       .agy-select-option[aria-selected="true"]{background:${t.selectActiveBg};color:${t.selectText};font-weight:600}
-      #agy-custom-models-section input:focus,#agy-modal-overlay input:focus,#agy-modal-overlay select:focus,#agy-modal-overlay textarea:focus{border-color:var(--kit-accent)}
-      #agy-modal-overlay textarea{font-family:ui-monospace,monospace;resize:vertical}#agy-modal-overlay input[type=checkbox]{width:auto;accent-color:var(--kit-accent)}
+      #agy-custom-models-section input:focus,#agy-modal-overlay input:focus,#agy-modal-overlay select:focus,#agy-modal-overlay textarea:focus{outline:none;border-color:var(--kit-accent);box-shadow:0 0 0 2px rgba(34,211,238,0.16)}
+      #agy-modal-overlay textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}#agy-modal-overlay input[type=checkbox]{width:auto;accent-color:var(--kit-accent)}
       #agy-modal-overlay{position:fixed;inset:0;z-index:999999;background:rgba(5,5,7,0.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px}
-      #agy-modal-card{width:680px;max-width:100%;max-height:90vh;overflow:auto;background:var(--kit-bg);border:1px solid var(--kit-border-strong);border-radius:14px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,0.65)}
+      #agy-modal-card{width:680px;max-width:100%;max-height:90vh;overflow:auto;background:#101218;border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:20px 22px 22px;box-shadow:0 28px 90px rgba(0,0,0,0.72)}
+      #agy-modal-card>.agy-toolbar{padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--kit-line-soft)}
       .agy-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.agy-discovery{max-height:240px;overflow:auto;margin:12px 0}
       .agy-choice{display:flex;gap:10px;align-items:center;padding:7px 0;overflow-wrap:anywhere}.agy-choice span{min-width:0}
-      #agy-modal-overlay details{border:1px solid var(--kit-border);border-radius:9px;margin:12px 0;padding:12px}#agy-modal-overlay summary{cursor:pointer;margin-bottom:10px;font-weight:500}
-      .agy-fleet{margin:18px 0;border:1px solid var(--kit-border);border-radius:12px;padding:14px;min-width:0;background:var(--kit-surface)}.agy-fleet-table{width:100%;border-collapse:separate;border-spacing:0 12px;text-align:left;table-layout:fixed}.agy-fleet-table td{padding:0}.agy-fleet-card{background:var(--kit-bg);border:1px solid var(--kit-border-strong);border-radius:10px;padding:16px;min-width:0}.agy-fleet-card-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.agy-fleet-card-header .agy-actions{margin:0}.agy-fleet-label{font-size:14px;font-weight:600;overflow-wrap:anywhere}.agy-fleet-pools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}.agy-fleet-pool{border:1px solid var(--kit-border);border-radius:9px;padding:12px;background:var(--kit-surface);min-width:0}.agy-fleet-pool .agy-actions{margin-bottom:0}.agy-fleet-account-state{margin-top:5px}.agy-pool-badge{display:inline-block;padding:2px 7px;border-radius:999px;background:var(--kit-surface2);color:var(--kit-muted);font-size:11px;font-weight:500}.agy-pool-preferred,.agy-plan-pro{color:var(--kit-success)}.agy-pool-disabled{color:var(--kit-danger)}.agy-fleet-quotas{display:grid;gap:10px;margin:12px 0}.agy-quota-group{display:grid;gap:8px}.agy-quota-group-title{font-size:11px;font-weight:600;color:#d4d4d8}.agy-quota-bucket{min-width:0}.agy-quota-heading{display:flex;justify-content:space-between;gap:8px;font-size:12px;flex-wrap:wrap}.agy-quota-bucket progress{display:block;width:100%;height:7px;margin:5px 0;accent-color:var(--kit-success)}.agy-quota-bucket[data-exhausted="true"] progress{accent-color:var(--kit-danger)}.agy-quota-bucket[data-exhausted="true"] .agy-quota-value{color:var(--kit-danger)}.agy-quota-reset{font-size:11px;color:var(--kit-muted)}.agy-fleet-fallback{display:flex;align-items:center;gap:8px;font-size:12px}.agy-fleet-fallback input{width:auto!important;accent-color:var(--kit-success)}.agy-fleet-details[hidden]{display:none}
-      #agy-fleet-target-pool{font:inherit;color-scheme:dark;color:${t.selectText};background-color:${t.selectBg};border:1px solid var(--kit-border-strong);border-radius:7px;padding:6px;max-width:240px}#agy-fleet-target-pool option{color-scheme:dark;background-color:${t.selectBg};color:${t.selectText}}#agy-fleet-target-pool optgroup{color-scheme:dark;background-color:${t.selectOptgroupBg};color:${t.textMuted}}#agy-fleet-target-pool option:checked{background-color:${t.selectActiveBg};color:${t.selectText}}
-      .agy-model-search-box{padding:6px 8px}.agy-model-search-input{box-sizing:border-box;width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--kit-border-strong);border-radius:6px;padding:6px}.agy-model-no-results{padding:8px;color:var(--kit-muted);font-size:12px}
-      @media(max-width:600px){.agy-grid{grid-template-columns:1fr}#agy-modal-card{padding:16px}.agy-row .agy-actions{width:100%}}
+      #agy-modal-overlay details{border:1px solid var(--kit-line);border-radius:10px;margin:12px 0;padding:12px 14px;background:rgba(255,255,255,0.02)}#agy-modal-overlay summary{cursor:pointer;margin-bottom:8px;font-weight:500;color:var(--kit-text)}#agy-modal-overlay details:not([open]) summary{margin-bottom:0}
+      .agy-fleet{margin:16px 0;border:1px solid var(--kit-line);border-radius:12px;padding:14px 16px;min-width:0;background:var(--kit-card)}.agy-fleet-table{width:100%;border-collapse:separate;border-spacing:0 10px;text-align:left;table-layout:fixed}.agy-fleet-table td{padding:0}.agy-fleet-card{background:rgba(255,255,255,0.02);border:1px solid var(--kit-line);border-radius:10px;padding:14px 16px;min-width:0}.agy-fleet-card-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.agy-fleet-card-header .agy-actions{margin:0}.agy-fleet-label{font-size:13.5px;font-weight:600;overflow-wrap:anywhere}.agy-fleet-pools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:12px}.agy-fleet-pool{border:1px solid var(--kit-line-soft);border-radius:9px;padding:12px;background:rgba(255,255,255,0.02);min-width:0}.agy-fleet-pool .agy-actions{margin-bottom:0}.agy-fleet-account-state{margin-top:5px}.agy-pool-badge{display:inline-block;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,0.06);color:var(--kit-muted);font-size:11px;font-weight:500;border:1px solid var(--kit-line)}.agy-pool-preferred,.agy-plan-pro{color:var(--kit-success)}.agy-pool-disabled{color:var(--kit-danger)}.agy-fleet-quotas{display:grid;gap:10px;margin:12px 0}.agy-quota-group{display:grid;gap:8px}.agy-quota-group-title{font-size:11px;font-weight:600;color:#d4d4d8}.agy-quota-bucket{min-width:0}.agy-quota-heading{display:flex;justify-content:space-between;gap:8px;font-size:12px;flex-wrap:wrap}.agy-quota-bucket progress{display:block;width:100%;height:7px;margin:5px 0;accent-color:var(--kit-success)}.agy-quota-bucket[data-exhausted="true"] progress{accent-color:var(--kit-danger)}.agy-quota-bucket[data-exhausted="true"] .agy-quota-value{color:var(--kit-danger)}.agy-quota-reset{font-size:11px;color:var(--kit-muted)}.agy-fleet-fallback{display:flex;align-items:center;gap:8px;font-size:12px}.agy-fleet-fallback input{width:auto!important;accent-color:var(--kit-success)}.agy-fleet-details[hidden]{display:none}
+      #agy-fleet-target-pool{font:inherit;color-scheme:dark;color:${t.selectText};background-color:${t.selectBg};border:1px solid var(--kit-line);border-radius:7px;padding:6px;max-width:240px}#agy-fleet-target-pool option{color-scheme:dark;background-color:${t.selectBg};color:${t.selectText}}#agy-fleet-target-pool optgroup{color-scheme:dark;background-color:${t.selectOptgroupBg};color:${t.textMuted}}#agy-fleet-target-pool option:checked{background-color:${t.selectActiveBg};color:${t.selectText}}
+      .agy-model-search-box{padding:6px 8px}.agy-model-search-input{box-sizing:border-box;width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--kit-line);border-radius:6px;padding:6px}.agy-model-no-results{padding:8px;color:var(--kit-muted);font-size:12px}
+      @media(max-width:640px){.agy-grid{grid-template-columns:1fr}#agy-modal-card{padding:16px}.agy-card>.agy-row{padding:12px}.agy-row .agy-actions{width:100%}.agy-control-bar{flex-direction:column;align-items:stretch}.agy-search-wrap{flex:1 1 auto}}
     `;
     document.head.append(style);
     document.addEventListener('click', (event) => {
@@ -769,7 +866,7 @@ window.addEventListener('DOMContentLoaded', () => {
       overlay.remove();
       if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
     };
-    header.append(heading, button('Close', close));
+    header.append(heading, button('Close', close, undefined, false, { icon: UI_ICONS.close, className: 'agy-btn-ghost agy-btn-compact' }));
     const body = element('div');
     const status = statusNode();
     card.append(header, body, status);
@@ -1701,32 +1798,39 @@ window.addEventListener('DOMContentLoaded', () => {
         const key = `${model.provider}\n${model.apiUrl}`;
         groups.set(key, [...(groups.get(key) || []), model]);
       }
-      if (!groups.size)
-        content.append(
+      if (!groups.size) {
+        const empty = element('div', 'agy-empty');
+        empty.append(
+          svgIcon(UI_ICONS.layers, 22),
           element(
-            'p',
-            'agy-muted',
+            'div',
+            '',
             models.length
               ? 'No models match this search.'
               : 'Add a provider model, discover a local server, or import a configuration to get started.',
           ),
         );
+        content.append(empty);
+      }
       for (const models of groups.values()) {
         const first = models[0];
+        const enabledCount = models.filter((model) => model.enabled !== false).length;
         const group = element('section', 'agy-group');
         const header = element('div', 'agy-group-heading');
-        const heading = element('div');
-        heading.append(
-          element(
-            'h3',
-            '',
-            `${first.provider} · ${models.filter((model) => model.enabled !== false).length}/${models.length} enabled`,
-          ),
-          element('div', 'agy-muted', first.apiUrl),
-        );
+        const heading = element('div', 'agy-group-title-block');
+        const titleRow = element('div', 'agy-group-title-row');
+        const groupTitle = element('h3', '', `${enabledCount}/${models.length} enabled`);
+        titleRow.append(element('span', 'agy-pill agy-pill-provider', first.provider), groupTitle);
+        heading.append(titleRow, element('div', 'agy-endpoint', first.apiUrl));
         const groupStatus = statusNode();
+        groupStatus.classList.add('agy-group-status');
         const actions = element('div', 'agy-actions');
-        actions.append(button('Discover models', () => openModelModal(first, 'discover'), groupStatus));
+        actions.append(
+          button('Discover models', () => openModelModal(first, 'discover'), groupStatus, false, {
+            icon: UI_ICONS.radar,
+            className: 'agy-btn-compact',
+          }),
+        );
         const allEnabled = models.every((model) => model.enabled !== false);
         actions.append(
           button(
@@ -1737,26 +1841,52 @@ window.addEventListener('DOMContentLoaded', () => {
               await modelsChanged();
             },
             groupStatus,
+            false,
+            { icon: UI_ICONS.power, className: 'agy-btn-compact' },
           ),
         );
         header.append(heading, actions);
-        group.append(header, groupStatus);
+        const card = element('div', 'agy-card');
+        card.append(header, groupStatus);
         for (const model of models) {
           const row = element('div', 'agy-row');
           row.dataset.modelName = model.name;
           row.dataset.enabled = String(model.enabled !== false);
           const info = element('div', 'agy-row-info');
-          info.append(
+          const rowTitle = element('div', 'agy-row-title');
+          rowTitle.append(
+            element('span', 'agy-dot'),
             element('strong', '', model.displayName || model.name),
-            element('div', 'agy-muted', model.externalModelName),
           );
-          if (model.nativePickerAvailable === false) info.append(element('div', 'agy-muted',
-            typeof model.nativePickerError === 'string' ? model.nativePickerError :
-              'Not currently available in the native model picker. Direct API access remains available.'));
+          const ctxBadge = formatContextBadge(model.contextWindow);
+          if (ctxBadge) rowTitle.append(element('span', 'agy-pill', ctxBadge));
+          if (model.supportsVision === true) rowTitle.append(element('span', 'agy-pill', 'Vision'));
+          if (model.supportsThinking === true) rowTitle.append(element('span', 'agy-pill agy-pill-accent', 'Thinking'));
+          if (Array.isArray(model.nativeRoles)) {
+            if (model.nativeRoles.includes('orchestrator'))
+              rowTitle.append(element('span', 'agy-pill agy-pill-accent', 'Orchestrator'));
+            if (model.nativeRoles.includes('executor'))
+              rowTitle.append(element('span', 'agy-pill', 'Executor'));
+          }
+          if (model.nativePickerAvailable === false)
+            rowTitle.append(element('span', 'agy-pill agy-pill-warn', 'Direct API'));
+          const rowMeta = element('div', 'agy-row-meta');
+          rowMeta.append(element('span', 'agy-row-model-id', model.externalModelName));
+          info.append(rowTitle, rowMeta);
+          if (model.nativePickerAvailable === false)
+            info.append(
+              element(
+                'div',
+                'agy-warning-note',
+                typeof model.nativePickerError === 'string'
+                  ? model.nativePickerError
+                  : 'Not currently available in the native model picker. Direct API access remains available.',
+              ),
+            );
           const rowStatus = statusNode();
           info.append(rowStatus);
-          const actions = element('div', 'agy-actions');
-          actions.append(
+          const rowActions = element('div', 'agy-actions');
+          rowActions.append(
             button(
               model.enabled === false ? 'Enable' : 'Disable',
               async () => {
@@ -1764,6 +1894,8 @@ window.addEventListener('DOMContentLoaded', () => {
                 await modelsChanged();
               },
               rowStatus,
+              false,
+              { icon: UI_ICONS.power, className: 'agy-btn-compact' },
             ),
             button(
               'Test',
@@ -1773,10 +1905,21 @@ window.addEventListener('DOMContentLoaded', () => {
                 setStatus(rowStatus, result.message || 'Connection successful.');
               },
               rowStatus,
+              false,
+              { icon: UI_ICONS.zap, className: 'agy-btn-compact' },
             ),
-            button('Test generation', () => openGenerationTest(model), rowStatus),
-            button('Edit', () => openModelModal(model, 'edit'), rowStatus),
-            button('Duplicate', () => openModelModal(model, 'duplicate'), rowStatus),
+            button('Test generation', () => openGenerationTest(model), rowStatus, false, {
+              icon: UI_ICONS.play,
+              className: 'agy-btn-compact',
+            }),
+            button('Edit', () => openModelModal(model, 'edit'), rowStatus, false, {
+              icon: UI_ICONS.edit,
+              className: 'agy-btn-compact',
+            }),
+            button('Duplicate', () => openModelModal(model, 'duplicate'), rowStatus, false, {
+              icon: UI_ICONS.copy,
+              className: 'agy-btn-compact',
+            }),
             ...(model.supportsThinking === false
               ? []
               : [
@@ -1805,13 +1948,19 @@ window.addEventListener('DOMContentLoaded', () => {
                       );
                     },
                     rowStatus,
+                    false,
+                    { icon: UI_ICONS.sliders, className: 'agy-btn-compact' },
                   ),
                 ]),
-            button('Delete', () => openDeleteModelModal(model), rowStatus),
+            button('Delete', () => openDeleteModelModal(model), rowStatus, false, {
+              icon: UI_ICONS.trash,
+              className: 'agy-btn-compact agy-btn-danger',
+            }),
           );
-          row.append(info, actions);
-          group.append(row);
+          row.append(info, rowActions);
+          card.append(row);
         }
+        group.append(card);
         content.append(group);
       }
       target.replaceChildren(content);
@@ -2329,9 +2478,11 @@ window.addEventListener('DOMContentLoaded', () => {
               : {}),
         };
       }
+      let addSelectedBtn: HTMLButtonElement | undefined;
       function showChoices(): void {
         discovery.replaceChildren();
         discoveryFilter.hidden = !choices.length;
+        if (addSelectedBtn) addSelectedBtn.hidden = !choices.length;
         if (!choices.length) return;
         const query = discoverySearch.value.trim().toLowerCase();
         const visible = choices.filter((model) =>
@@ -2385,7 +2536,7 @@ window.addEventListener('DOMContentLoaded', () => {
           discovery.append(label);
         }
       }
-      const actions = element('div', 'agy-actions');
+      const actions = element('div', 'agy-modal-tools');
       actions.append(
         button(
           'Test connection',
@@ -2395,6 +2546,8 @@ window.addEventListener('DOMContentLoaded', () => {
             setStatus(status, result.message || 'Connection successful.');
           },
           status,
+          false,
+          { icon: UI_ICONS.zap },
         ),
         button(
           'Test generation (may incur charges)',
@@ -2404,6 +2557,8 @@ window.addEventListener('DOMContentLoaded', () => {
             setStatus(status, result.message || 'Generation succeeded.');
           },
           status,
+          false,
+          { icon: UI_ICONS.play },
         ),
         button(
           'Fetch provider models',
@@ -2423,61 +2578,66 @@ window.addEventListener('DOMContentLoaded', () => {
             );
           },
           status,
-        ),
-        button(
-          'Save model',
-          async () => {
-            requireSuccess(await storageAPI.saveCustomModel(modelConfig(modelId.value, displayName.value.trim())));
-            await modelsChanged();
-            close();
-          },
-          status,
-          true,
+          false,
+          { icon: UI_ICONS.radar },
         ),
       );
-      body.append(actions, discoveryFilter, discovery);
-      body.append(
-        button(
-          'Add selected',
-          async () => {
-            if (!selected.size) throw new Error('Select at least one model from the fetched list.');
-            let saved = 0;
-            for (const choice of choices.filter((model) => selected.has(model.id))) {
-              const prior = modelList.find(
-                (model) =>
-                  model.provider === provider.value &&
-                  model.apiUrl === apiUrl.value.trim() &&
-                  model.externalModelName === choice.id,
-              );
-              const config = modelConfig(
-                choice.id,
-                choice.displayName || choice.id,
-                prior?.name || uniqueName(`models/${provider.value}/${choice.id}`),
-              );
-              // Prefer explicit form overrides; otherwise retain the catalog's advertised limits/capabilities.
-              for (const key of ['contextWindow', 'maxOutputTokens', 'supportsVision', 'supportsThinking'] as const) {
-                if (config[key] === undefined && choice[key] !== undefined) config[key] = choice[key];
-              }
-              if (
-                typeof config.contextWindow === 'number' &&
-                typeof config.maxOutputTokens === 'number' &&
-                config.maxOutputTokens >= config.contextWindow &&
-                !maxOutput.value.trim()
-              ) {
-                config.maxOutputTokens = config.contextWindow > 1 ? config.contextWindow - 1 : undefined;
-              }
-              delete config.originalName;
-              if (prior) config.originalName = prior.name;
-              else if (existing?.name) config.copyFrom = existing.name;
-              requireSuccess(await storageAPI.saveCustomModel(config));
-              saved++;
+      const footer = element('div', 'agy-modal-footer');
+      const saveBtn = button(
+        'Save model',
+        async () => {
+          requireSuccess(await storageAPI.saveCustomModel(modelConfig(modelId.value, displayName.value.trim())));
+          await modelsChanged();
+          close();
+        },
+        status,
+        true,
+      );
+      addSelectedBtn = button(
+        'Add selected',
+        async () => {
+          if (!selected.size) throw new Error('Select at least one model from the fetched list.');
+          let saved = 0;
+          for (const choice of choices.filter((model) => selected.has(model.id))) {
+            const prior = modelList.find(
+              (model) =>
+                model.provider === provider.value &&
+                model.apiUrl === apiUrl.value.trim() &&
+                model.externalModelName === choice.id,
+            );
+            const config = modelConfig(
+              choice.id,
+              choice.displayName || choice.id,
+              prior?.name || uniqueName(`models/${provider.value}/${choice.id}`),
+            );
+            // Prefer explicit form overrides; otherwise retain the catalog's advertised limits/capabilities.
+            for (const key of ['contextWindow', 'maxOutputTokens', 'supportsVision', 'supportsThinking'] as const) {
+              if (config[key] === undefined && choice[key] !== undefined) config[key] = choice[key];
             }
-            await modelsChanged();
-            setStatus(status, `Saved ${saved} models.`);
-          },
-          status,
-        ),
+            if (
+              typeof config.contextWindow === 'number' &&
+              typeof config.maxOutputTokens === 'number' &&
+              config.maxOutputTokens >= config.contextWindow &&
+              !maxOutput.value.trim()
+            ) {
+              config.maxOutputTokens = config.contextWindow > 1 ? config.contextWindow - 1 : undefined;
+            }
+            delete config.originalName;
+            if (prior) config.originalName = prior.name;
+            else if (existing?.name) config.copyFrom = existing.name;
+            requireSuccess(await storageAPI.saveCustomModel(config));
+            saved++;
+          }
+          await modelsChanged();
+          setStatus(status, `Saved ${saved} models.`);
+        },
+        status,
+        false,
+        { icon: UI_ICONS.plus },
       );
+      addSelectedBtn.hidden = !choices.length;
+      footer.append(addSelectedBtn, saveBtn);
+      body.append(actions, discoveryFilter, discovery, footer);
       provider.addEventListener('change', () => {
         apiUrl.value = preset().defaultUrl;
         apiFormat.value = preset().apiFormat;
@@ -2950,24 +3110,35 @@ window.addEventListener('DOMContentLoaded', () => {
     const section = element('section');
     section.id = 'agy-custom-models-section';
     section.setAttribute('aria-label', 'Custom Models');
-    const header = element('div', 'agy-toolbar');
-    const addModel = button('Add model', () => openModelModal(), undefined, true);
-    addModel.id = 'agy-add-model';
-    header.append(element('h2', '', 'Custom Models'), addModel);
-    const actions = element('div', 'agy-actions');
-    actions.append(
-      button('Discover local', discoverLocal),
-      button('Import', () => openImportExport('import')),
-      button('Export', () => openImportExport('export')),
-      button('Remote gateway', openGateway),
-      button('Diagnostics', openDiagnostics),
+    const header = element('div', 'agy-section-header');
+    const intro = element('div', 'agy-section-intro');
+    intro.append(
+      element('h2', '', 'Custom Models'),
+      element('p', 'agy-muted', 'Provider connections, local models and remote gateways.'),
     );
-    const search = field(section, 'Search models', 'agy-model-search', searchTerm, 'search');
+    const addModel = button('Add model', () => openModelModal(), undefined, true, { icon: UI_ICONS.plus });
+    addModel.id = 'agy-add-model';
+    header.append(intro, addModel);
+    const controlBar = element('div', 'agy-control-bar');
+    const searchWrap = element('div', 'agy-search-wrap');
+    const search = field(searchWrap, 'Search models', 'agy-model-search', searchTerm, 'search');
+    const searchSpan = search.previousElementSibling;
+    if (searchSpan) searchSpan.className = 'agy-search-label-text';
+    searchWrap.append(svgIcon(UI_ICONS.search, 14));
     search.placeholder = 'Search by name, model ID or provider';
     search.addEventListener('input', () => {
       searchTerm = search.value.trim().toLowerCase();
       void renderCustomModelsList();
     });
+    const actions = element('div', 'agy-toolbar-actions');
+    actions.append(
+      button('Discover local', discoverLocal, undefined, false, { icon: UI_ICONS.radar }),
+      button('Import', () => openImportExport('import'), undefined, false, { icon: UI_ICONS.upload }),
+      button('Export', () => openImportExport('export'), undefined, false, { icon: UI_ICONS.download }),
+      button('Remote gateway', openGateway, undefined, false, { icon: UI_ICONS.server }),
+      button('Diagnostics', openDiagnostics, undefined, false, { icon: UI_ICONS.activity }),
+    );
+    controlBar.append(searchWrap, actions);
     const content = element('div');
     content.id = 'agy-custom-models-content';
     const fleet = element('div', 'agy-fleet');
@@ -2976,12 +3147,7 @@ window.addEventListener('DOMContentLoaded', () => {
     fleet.hidden = true;
     const status = statusNode();
     status.id = 'agy-main-status';
-    section.prepend(
-      header,
-      element('p', 'agy-muted', 'Provider connections, local models and remote gateways.'),
-      actions,
-    );
-    section.append(status, fleet, content);
+    section.append(header, controlBar, status, fleet, content);
     mount.append(section);
     void renderCustomModelsList();
   }

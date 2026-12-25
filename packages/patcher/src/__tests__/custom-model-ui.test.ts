@@ -730,7 +730,13 @@ describe('custom model settings in the preserved vendor preload', () => {
   it('discovers models with the saved identity and adds only selected IDs', async () => {
     const f = await fixture();
     await f.click('Discover models');
+    const addSelectedBtn = () =>
+      [...f.document.querySelectorAll<HTMLButtonElement>('#agy-modal-card button')].find(
+        (node) => node.textContent === 'Add selected',
+      )!;
+    expect(addSelectedBtn().hidden).toBe(true);
     await f.click('Fetch provider models');
+    expect(addSelectedBtn().hidden).toBe(false);
     expect(f.invoke).toHaveBeenCalledWith(
       'storage:discover-models',
       expect.objectContaining({ name: model.name, apiKey: '********', apiUrl: model.apiUrl }),
@@ -772,7 +778,13 @@ describe('custom model settings in the preserved vendor preload', () => {
       })),
     });
     await f.click('Discover models');
+    const addSelectedBtn = () =>
+      [...f.document.querySelectorAll<HTMLButtonElement>('#agy-modal-card button')].find(
+        (node) => node.textContent === 'Add selected',
+      )!;
+    expect(addSelectedBtn().hidden).toBe(true);
     await f.click('Fetch provider models');
+    expect(addSelectedBtn().hidden).toBe(false);
     const search = f.input('agy-discovery-search', 'model-449');
     search.dispatchEvent(new f.dom.window.Event('input', { bubbles: true }));
     expect(f.document.querySelectorAll('.agy-choice')).toHaveLength(1);
