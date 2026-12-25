@@ -11,3 +11,4 @@ a11y-report-*.json
 packages/plugin/lib/_shared/
 runtime-verification/
 target/
+.github/context-mode/

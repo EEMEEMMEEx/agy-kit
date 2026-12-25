@@ -61,8 +61,8 @@ before any file changes.
 | `<= 2.31.x` | Inline endpoint literals in `dist/languageServer.js` | `startLanguageServer(port, csrf, options)`; literal `--api_server_url` / `--cloud_code_endpoint` in the startup args array | Recognized; historical 2.0.6 / 2.17.0 verification notes |
 | `2.32.x - 2.33.x` | `dist/lsDefaults.js` `baseLsArgs` with four options and plain `--csrf_token` entries | Top-level `require('./lsDefaults')`; literal `baseLsArgs(opts)` return array; exported HTTPS endpoint constants | Verified on 2.32.1 / 2.33.0 (earlier adapter) |
 | `2.34.x - 2.39.x` | `dist/lsDefaults.js` `baseLsArgs` with three options and conditional CSRF spread | Same shared-defaults checks; only the vetted `csrfToken` spread; unknown spreads/endpoint overrides refused | Verified on 2.35.2 |
-| `2.40.1 - 2.42.x` | `dist/lsDefaults.js` `baseLsArgs` with optional `httpServerPort` and `csrfToken` spreads | Shared-defaults checks plus vetted `httpServerPort` / `String(opts.httpServerPort)` spread | Verified on 2.40.1, 2.41.1 (2026-12-15) and 2.42.0 (2026-12-21, 12/12 self-tests + live CDP 4-entry sidebar check) |
-| Other / `2.43+` | Unknown | Still validated by anchored AST preflight | `untested` warning; deploy only if all anchors validate |
+| `2.40.1 - 2.43.x` | `dist/lsDefaults.js` `baseLsArgs` with optional `httpServerPort` and `csrfToken` spreads | Shared-defaults checks plus vetted `httpServerPort` / `String(opts.httpServerPort)` spread | Verified on 2.40.1, 2.41.1 (2026-12-15), 2.42.0 (2026-12-21, 12/12 self-tests + live CDP 4-entry sidebar check), 2.43.0 (2026-12-24, 12/12 self-tests), and 2.43.1 (2026-12-25, 12/12 self-tests + live CDP 4-entry sidebar check) |
+| Other / `2.44+` | Unknown | Still validated by anchored AST preflight | `untested` warning; deploy only if all anchors validate |
 
 On 2026-12-15 the installed standalone **2.41.1** archive was verified read-only
 against its original backup (`SHA-256 e9b27e4583b0809d7a9b209b09553bb65b31beb0e8b9ebc1857ca0a85fe1f123`).

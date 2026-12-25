@@ -167,6 +167,7 @@ export async function diagnose(options = {}) {
   let compatibility = null;
   let sidebar = null;
   let patchStatus = null;
+  let languageServerBinary = null;
 
   if (resources) {
     try {
@@ -240,6 +241,13 @@ export async function diagnose(options = {}) {
       try {
         const info = preflight({ resources, dist, stateHome: stateRoot, platform: options.platform, env: options.env });
         add('installation', 'ok', `Runtime recognized (${info.version || 'version detected'}); patch preflight passed without changes`);
+        const lsMode = info.plan?.mode || 'unknown';
+        languageServerBinary = {
+          mode: lsMode,
+          status: lsMode === 'fixed' ? 'patched' : lsMode === 'dynamic' ? 'unpatched' : 'unrecognized',
+          requiresProxyPort: 50999,
+          remediateCommand: lsMode === 'dynamic' ? 'node scripts/deploy.mjs --patch-language-server' : null,
+        };
         const endpointCheck = languageServerEndpointCheck(info.plan?.mode);
         if (endpointCheck) checks.push(endpointCheck);
       } catch (error) {
@@ -296,6 +304,7 @@ export async function diagnose(options = {}) {
     ledgerPath: ledgerFile,
     patchStatus,
     compatibility,
+    languageServerBinary,
     autostart,
     addonSettings: addonSettingsSummary,
     sidebar: sidebar

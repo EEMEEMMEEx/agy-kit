@@ -463,6 +463,87 @@ window.addEventListener('DOMContentLoaded', () => {
     if (value >= 1_000) return `${Math.round(value / 1_000)}k ctx`;
     return `${Math.round(value)} ctx`;
   }
+  function formatTokensShort(tokens: unknown): string {
+    const value = Number(tokens);
+    if (!Number.isFinite(value) || value <= 0) return '0';
+    if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(value >= 10_000_000 ? 0 : 1)}M`;
+    if (value >= 1_000) return `${(value / 1_000).toFixed(value >= 10_000 ? 0 : 1)}k`;
+    return `${Math.round(value)}`;
+  }
+  const UI_TH: Record<string, string> = {
+    'Custom Models': 'โมเดลกำหนดเอง (Custom Models)',
+    'Provider connections, local models and remote gateways.': 'การเชื่อมต่อผู้ให้บริการ โมเดลในเครื่อง และเกตเวย์ระยะไกล',
+    'Search models': 'ค้นหาโมเดล',
+    'Search by name, model ID or provider': 'ค้นหาตามชื่อ, model ID หรือผู้ให้บริการ',
+    'Add model': 'เพิ่มโมเดล',
+    'Discover local': 'ค้นหาในเครื่อง',
+    Import: 'นำเข้า',
+    Export: 'ส่งออก',
+    'Remote gateway': 'เกตเวย์ระยะไกล',
+    Diagnostics: 'วินิจฉัย',
+    'No models match this search.': 'ไม่พบโมเดลที่ตรงกับคำค้นหา',
+    'Add a provider model, discover a local server, or import a configuration to get started.': 'เพิ่มโมเดลผู้ให้บริการ ค้นหาเซิร์ฟเวอร์ในเครื่อง หรือนำเข้าการตั้งค่าเพื่อเริ่มต้น',
+    'Discover models': 'ค้นหาโมเดล',
+    'Disable group': 'ปิดทั้งกลุ่ม',
+    'Enable group': 'เปิดทั้งกลุ่ม',
+    'Failover & quota': 'การสลับสำรองและโควตา',
+    'Pool failover': 'สลับบัญชีสำรอง',
+    Overflow: 'โมเดลสำรอง',
+  };
+  function detectUiLang(): 'th' | 'en' {
+    try {
+      const saved = window.localStorage?.getItem('agy-powertools-language') || '';
+      if (/^th(?:-|$)/i.test(saved)) return 'th';
+    } catch {
+      /* opaque origins may deny localStorage */
+    }
+    const docLang = document.documentElement?.getAttribute('lang') || '';
+    return /^th(?:-|$)/i.test(docLang) ? 'th' : 'en';
+  }
+  function tr(en: string): string {
+    return detectUiLang() === 'th' ? UI_TH[en] || en : en;
+  }
+  function detectHostTheme(): 'light' | 'dark' {
+    const root = document.documentElement;
+    const body = document.body;
+    const attr = (root?.getAttribute('data-theme') || body?.getAttribute('data-theme') || '').toLowerCase();
+    if (attr === 'light' || attr === 'dark') return attr;
+    if (root?.classList.contains('light') || body?.classList.contains('light')) return 'light';
+    if (root?.classList.contains('dark') || body?.classList.contains('dark')) return 'dark';
+    try {
+      const bg = body ? window.getComputedStyle(body).backgroundColor : '';
+      const rgb = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([0-9.]+))?\)/);
+      if (rgb && (rgb[4] === undefined || Number(rgb[4]) > 0.1)) {
+        const lum = (Number(rgb[1]) * 299 + Number(rgb[2]) * 587 + Number(rgb[3]) * 114) / 1000;
+        if (lum > 155) return 'light';
+      }
+    } catch {
+      /* computed styles unavailable */
+    }
+    return 'dark';
+  }
+  function applyHostTheme(node: HTMLElement | null): void {
+    if (!node) return;
+    node.setAttribute('data-agy-theme', detectHostTheme());
+  }
+  type LedgerEntry = NonNullable<DiagnosticsSnapshot['usageLedger']>['models'][string];
+  function lookupUsageEntry(
+    ledger: DiagnosticsSnapshot['usageLedger'] | undefined,
+    model: CustomModelEntry,
+  ): LedgerEntry | undefined {
+    const map = ledger?.models;
+    if (!map) return undefined;
+    const strip = (s: string) => s.replace(/^models\/[^/]+\//, '').replace(/^models\//, '');
+    const candidates = [model.externalModelName, model.name, strip(model.name || ''), strip(model.externalModelName || '')].filter(Boolean);
+    for (const key of candidates) {
+      if (Object.prototype.hasOwnProperty.call(map, key)) return map[key];
+      const lower = key.toLowerCase();
+      for (const [k, v] of Object.entries(map)) {
+        if (k.toLowerCase() === lower) return v;
+      }
+    }
+    return undefined;
+  }
   function button(
     label: string,
     action: () => void | Promise<void>,
@@ -780,6 +861,26 @@ window.addEventListener('DOMContentLoaded', () => {
       .agy-card>.agy-group-heading+.agy-row,.agy-card>.agy-group-status+.agy-row{border-top:0}
       .agy-card>.agy-row:first-child{border-top:0}
       .agy-card>.agy-row:hover{background:var(--kit-card-hover)}
+      #agy-custom-models-section[data-agy-theme="light"],#agy-modal-overlay[data-agy-theme="light"]{--kit-bg:#ffffff;--kit-surface:rgba(15,23,42,0.03);--kit-surface2:rgba(15,23,42,0.07);--kit-border:rgba(15,23,42,0.12);--kit-border-strong:rgba(15,23,42,0.2);--kit-text:#0f172a;--kit-muted:#475569;--kit-accent:#0284c7;--kit-success:#059669;--kit-danger:#dc2626;--kit-line:rgba(15,23,42,0.12);--kit-line-soft:rgba(15,23,42,0.07);--kit-card:rgba(15,23,42,0.025);--kit-card-hover:rgba(15,23,42,0.05);color-scheme:light}
+      #agy-modal-overlay[data-agy-theme="light"] #agy-modal-card{background:#ffffff;border-color:rgba(15,23,42,0.16);box-shadow:0 24px 72px rgba(15,23,42,0.24)}
+      #agy-custom-models-section[data-agy-theme="light"] input,#agy-modal-overlay[data-agy-theme="light"] input,#agy-modal-overlay[data-agy-theme="light"] textarea{background:rgba(15,23,42,0.03);color:#0f172a;border-color:rgba(15,23,42,0.16)}
+      #agy-custom-models-section[data-agy-theme="light"] .agy-btn,#agy-modal-overlay[data-agy-theme="light"] .agy-btn{background:rgba(15,23,42,0.05);border-color:rgba(15,23,42,0.14);color:#0f172a}
+      #agy-custom-models-section[data-agy-theme="light"] .agy-primary,#agy-modal-overlay[data-agy-theme="light"] .agy-primary{background:#0284c7;border-color:#0284c7;color:#ffffff}
+      #agy-custom-models-section .agy-switch{position:relative;width:32px;height:18px;padding:0;border-radius:999px;background:rgba(100,116,139,0.4);border:1px solid var(--kit-line);flex-shrink:0;transition:background 150ms ease,border-color 150ms ease}
+      #agy-custom-models-section .agy-switch::before{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:999px;background:#f8fafc;box-shadow:0 1px 2px rgba(0,0,0,0.35);transition:transform 150ms ease}
+      #agy-custom-models-section .agy-switch[aria-checked="true"]{background:var(--kit-success);border-color:rgba(16,185,129,0.6)}
+      #agy-custom-models-section .agy-switch[aria-checked="true"]::before{transform:translateX(14px)}
+      .agy-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+      .agy-failover-card{margin:10px 0 12px;border:1px solid var(--kit-line);border-radius:12px;overflow:hidden;background:var(--kit-card)}
+      .agy-failover-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;background:rgba(255,255,255,0.03);border-bottom:1px solid var(--kit-line-soft)}
+      .agy-failover-head p{margin:0}
+      .agy-failover-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--kit-muted)}
+      .agy-legend-item{display:inline-flex;align-items:center;gap:4px}
+      .agy-legend-swatch{width:8px;height:8px;border-radius:2px;display:inline-block}
+      .agy-failover-body{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+      .agy-failover-list{display:flex;flex-direction:column;border-top:1px solid var(--kit-line-soft)}
+      .agy-failover-row{padding:6px 0;font-size:11.5px;color:var(--kit-muted);border-bottom:1px solid var(--kit-line-soft)}
+      .agy-failover-row:last-child{border-bottom:0;padding-bottom:0}
       .agy-row-info{flex:1 1 200px;min-width:160px;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:2px}
       .agy-row-title{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
       .agy-row-title strong{font-size:13px;font-weight:500;color:var(--kit-text)}
@@ -851,6 +952,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const previousFocus = document.activeElement as HTMLElement | null;
     const overlay = element('div');
     overlay.id = 'agy-modal-overlay';
+    applyHostTheme(overlay);
     const card = element('div');
     card.id = 'agy-modal-card';
     card.setAttribute('role', 'dialog');
@@ -1780,7 +1882,15 @@ window.addEventListener('DOMContentLoaded', () => {
     const version = ++renderVersion;
     try {
       const models = await storageAPI.getCustomModels();
+      let usageLedger: DiagnosticsSnapshot['usageLedger'];
+      try {
+        const diag = (await ipcRenderer.invoke('storage:get-diagnostics')) as DiagnosticsSnapshot | undefined;
+        usageLedger = diag?.usageLedger;
+      } catch {
+        /* usage badges remain optional when diagnostics IPC is unavailable */
+      }
       if (version !== renderVersion || !target.isConnected) return;
+      applyHostTheme(document.getElementById('agy-custom-models-section'));
       const restoreScroll = captureScrollPosition(target);
       modelList = models;
       renderGoogleFleet();
@@ -1806,8 +1916,8 @@ window.addEventListener('DOMContentLoaded', () => {
             'div',
             '',
             models.length
-              ? 'No models match this search.'
-              : 'Add a provider model, discover a local server, or import a configuration to get started.',
+              ? tr('No models match this search.')
+              : tr('Add a provider model, discover a local server, or import a configuration to get started.'),
           ),
         );
         content.append(empty);
@@ -1826,7 +1936,7 @@ window.addEventListener('DOMContentLoaded', () => {
         groupStatus.classList.add('agy-group-status');
         const actions = element('div', 'agy-actions');
         actions.append(
-          button('Discover models', () => openModelModal(first, 'discover'), groupStatus, false, {
+          button(tr('Discover models'), () => openModelModal(first, 'discover'), groupStatus, false, {
             icon: UI_ICONS.radar,
             className: 'agy-btn-compact',
           }),
@@ -1834,7 +1944,7 @@ window.addEventListener('DOMContentLoaded', () => {
         const allEnabled = models.every((model) => model.enabled !== false);
         actions.append(
           button(
-            allEnabled ? 'Disable group' : 'Enable group',
+            tr(allEnabled ? 'Disable group' : 'Enable group'),
             async () => {
               for (const model of models)
                 requireSuccess(await storageAPI.saveCustomModel({ ...model, enabled: !allEnabled }));
@@ -1872,6 +1982,21 @@ window.addEventListener('DOMContentLoaded', () => {
             rowTitle.append(element('span', 'agy-pill agy-pill-warn', 'Direct API'));
           const rowMeta = element('div', 'agy-row-meta');
           rowMeta.append(element('span', 'agy-row-model-id', model.externalModelName));
+          const usage = lookupUsageEntry(usageLedger, model);
+          if (usage && (usage.requests > 0 || usage.estimatedCostUsd > 0 || usage.budgetExceededCount > 0)) {
+            const totalTok = (usage.inputTokens || 0) + (usage.outputTokens || 0) + (usage.cachedTokens || 0);
+            if (usage.requests > 0) rowMeta.append(element('span', 'agy-pill', `${usage.requests} req`));
+            if (totalTok > 0) rowMeta.append(element('span', 'agy-pill', `${formatTokensShort(totalTok)} tok`));
+            if (usage.estimatedCostUsd > 0 || usage.budgetUsd !== undefined) {
+              const costLabel =
+                usage.budgetUsd !== undefined
+                  ? `$${usage.estimatedCostUsd.toFixed(2)}/$${usage.budgetUsd.toFixed(0)}`
+                  : `$${usage.estimatedCostUsd.toFixed(usage.estimatedCostUsd < 0.1 ? 3 : 2)}`;
+              rowMeta.append(element('span', 'agy-pill agy-pill-accent', costLabel));
+            }
+            if (usage.budgetExceededCount > 0)
+              rowMeta.append(element('span', 'agy-pill agy-pill-warn', `429 Budget x${usage.budgetExceededCount}`));
+          }
           info.append(rowTitle, rowMeta);
           if (model.nativePickerAvailable === false)
             info.append(
@@ -1886,17 +2011,28 @@ window.addEventListener('DOMContentLoaded', () => {
           const rowStatus = statusNode();
           info.append(rowStatus);
           const rowActions = element('div', 'agy-actions');
+          const isModelEnabled = model.enabled !== false;
+          const toggleBtn = element('button', 'agy-btn agy-switch');
+          toggleBtn.type = 'button';
+          toggleBtn.setAttribute('role', 'switch');
+          toggleBtn.setAttribute('aria-checked', String(isModelEnabled));
+          toggleBtn.title = isModelEnabled ? 'Disable' : 'Enable';
+          const toggleLabel = element('span', 'agy-sr-only', isModelEnabled ? 'Disable' : 'Enable');
+          toggleBtn.append(toggleLabel);
+          toggleBtn.addEventListener('click', async () => {
+            if (toggleBtn.disabled || fleetBusy) return;
+            toggleBtn.disabled = true;
+            try {
+              requireSuccess(await storageAPI.saveCustomModel({ ...model, enabled: !isModelEnabled }));
+              await modelsChanged();
+            } catch (error) {
+              setStatus(rowStatus, error instanceof Error ? error.message : String(error), true);
+            } finally {
+              toggleBtn.disabled = false;
+            }
+          });
           rowActions.append(
-            button(
-              model.enabled === false ? 'Enable' : 'Disable',
-              async () => {
-                requireSuccess(await storageAPI.saveCustomModel({ ...model, enabled: model.enabled === false }));
-                await modelsChanged();
-              },
-              rowStatus,
-              false,
-              { icon: UI_ICONS.power, className: 'agy-btn-compact' },
-            ),
+            toggleBtn,
             button(
               'Test',
               async () => {
@@ -2860,21 +2996,38 @@ window.addEventListener('DOMContentLoaded', () => {
       const fo = snapshot.failover;
       if (fo) {
         const c = fo.counters;
+        const foCard = element('div', 'agy-failover-card');
+        const foHead = element('div', 'agy-failover-head');
         const header = element(
           'p',
           'agy-muted',
-          `Failover & quota: ${c.quota429} HTTP 429 · ${c.overflowAttempts} overflow (${c.overflowSucceeded} succeeded, ${c.overflowFailed} failed) · ${c.poolFailovers} account-pool failovers`,
+          `${tr('Failover & quota')}: ${c.quota429} HTTP 429 · ${c.overflowAttempts} overflow (${c.overflowSucceeded} succeeded, ${c.overflowFailed} failed) · ${c.poolFailovers} account-pool failovers`,
         );
-        failoverSection.append(header);
+        const legend = element('div', 'agy-failover-legend');
+        for (const [color, text] of [
+          ['#e07a5f', '429'],
+          ['#3b82f6', tr('Overflow')],
+          ['#10b981', tr('Pool failover')],
+        ] as const) {
+          const item = element('span', 'agy-legend-item');
+          const swatch = element('span', 'agy-legend-swatch');
+          swatch.style.background = color;
+          item.append(swatch, element('span', '', text));
+          legend.append(item);
+        }
+        foHead.append(header, legend);
+        foCard.append(foHead);
+        const foBody = element('div', 'agy-failover-body');
         if (fo.buckets.length) {
           const maxCount = Math.max(
             1,
             ...fo.buckets.map((b) => Math.max(b.quota429, b.overflowAttempts, b.poolFailovers)),
           );
           const svgNS = 'http://www.w3.org/2000/svg';
-          const barW = Math.max(6, Math.min(20, Math.floor(320 / fo.buckets.length)));
-          const width = Math.max(120, fo.buckets.length * (barW + 2));
-          const height = 40;
+          const barW = Math.max(9, Math.min(24, Math.floor(340 / fo.buckets.length)));
+          const segW = Math.max(2, Math.floor(barW / 3));
+          const width = Math.max(120, fo.buckets.length * (barW + 3));
+          const height = 44;
           const svg = document.createElementNS(svgNS, 'svg');
           svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
           svg.setAttribute('width', '100%');
@@ -2882,32 +3035,29 @@ window.addEventListener('DOMContentLoaded', () => {
           svg.setAttribute('role', 'img');
           svg.setAttribute(
             'aria-label',
-            `Quota 429 and overflow timeline across ${fo.buckets.length} bucket(s) of ${Math.round(fo.bucketMs / 60000)} minute(s)`,
+            `Quota 429, overflow, and pool failover timeline across ${fo.buckets.length} bucket(s) of ${Math.round(fo.bucketMs / 60000)} minute(s)`,
           );
           fo.buckets.forEach((b, i) => {
-            const x = i * (barW + 2);
-            const h429 = Math.round((b.quota429 / maxCount) * (height - 4));
-            if (h429 > 0) {
+            const x = i * (barW + 3);
+            const bars: Array<[number, string, number]> = [
+              [b.quota429, '#e07a5f', 0],
+              [b.overflowAttempts, '#3b82f6', segW],
+              [b.poolFailovers, '#10b981', segW * 2],
+            ];
+            for (const [val, fill, offset] of bars) {
+              const h = Math.round((val / maxCount) * (height - 4));
+              if (h <= 0) continue;
               const rect = document.createElementNS(svgNS, 'rect');
-              rect.setAttribute('x', String(x));
-              rect.setAttribute('y', String(height - h429));
-              rect.setAttribute('width', String(barW));
-              rect.setAttribute('height', String(h429));
-              rect.setAttribute('fill', '#e07a5f');
-              svg.appendChild(rect);
-            }
-            const hOv = Math.round((b.overflowAttempts / maxCount) * (height - 4));
-            if (hOv > 0) {
-              const rect = document.createElementNS(svgNS, 'rect');
-              rect.setAttribute('x', String(x));
-              rect.setAttribute('y', String(height - hOv));
-              rect.setAttribute('width', String(Math.max(2, Math.floor(barW / 2))));
-              rect.setAttribute('height', String(hOv));
-              rect.setAttribute('fill', '#3b82f6');
+              rect.setAttribute('x', String(x + offset));
+              rect.setAttribute('y', String(height - h));
+              rect.setAttribute('width', String(segW));
+              rect.setAttribute('height', String(h));
+              rect.setAttribute('rx', '1');
+              rect.setAttribute('fill', fill);
               svg.appendChild(rect);
             }
           });
-          failoverSection.append(svg);
+          foBody.append(svg);
         }
         const query = search.value.trim().toLowerCase();
         const foEvents = fo.events.filter((e) =>
@@ -2915,15 +3065,21 @@ window.addEventListener('DOMContentLoaded', () => {
             .toLowerCase()
             .includes(query),
         );
-        for (const e of foEvents.slice(0, 12)) {
-          const arrow = e.overflowFrom
-            ? `${e.requestedModel} → ${e.targetModel}`
-            : e.route === 'account-pool'
-              ? `${e.requestedModel} → account-pool`
-              : e.requestedModel;
-          const labelText = `${new Date(e.timestamp).toLocaleTimeString()} · ${arrow}${e.status ? ` · HTTP ${e.status}` : ''} · ${e.overflowFrom ? `overflow ${e.outcome}` : e.outcome}`;
-          failoverSection.append(element('div', 'agy-muted', labelText));
+        if (foEvents.length) {
+          const foList = element('div', 'agy-failover-list');
+          for (const e of foEvents.slice(0, 12)) {
+            const arrow = e.overflowFrom
+              ? `${e.requestedModel} → ${e.targetModel}`
+              : e.route === 'account-pool'
+                ? `${e.requestedModel} → account-pool`
+                : e.requestedModel;
+            const labelText = `${new Date(e.timestamp).toLocaleTimeString()} · ${arrow}${e.status ? ` · HTTP ${e.status}` : ''} · ${e.overflowFrom ? `overflow ${e.outcome}` : e.outcome}`;
+            foList.append(element('div', 'agy-failover-row', labelText));
+          }
+          foBody.append(foList);
         }
+        if (fo.buckets.length || foEvents.length) foCard.append(foBody);
+        failoverSection.append(foCard);
       }
       recent.replaceChildren();
       if (snapshot.recentModels.length)
@@ -3110,33 +3266,34 @@ window.addEventListener('DOMContentLoaded', () => {
     const section = element('section');
     section.id = 'agy-custom-models-section';
     section.setAttribute('aria-label', 'Custom Models');
+    applyHostTheme(section);
     const header = element('div', 'agy-section-header');
     const intro = element('div', 'agy-section-intro');
     intro.append(
-      element('h2', '', 'Custom Models'),
-      element('p', 'agy-muted', 'Provider connections, local models and remote gateways.'),
+      element('h2', '', tr('Custom Models')),
+      element('p', 'agy-muted', tr('Provider connections, local models and remote gateways.')),
     );
-    const addModel = button('Add model', () => openModelModal(), undefined, true, { icon: UI_ICONS.plus });
+    const addModel = button(tr('Add model'), () => openModelModal(), undefined, true, { icon: UI_ICONS.plus });
     addModel.id = 'agy-add-model';
     header.append(intro, addModel);
     const controlBar = element('div', 'agy-control-bar');
     const searchWrap = element('div', 'agy-search-wrap');
-    const search = field(searchWrap, 'Search models', 'agy-model-search', searchTerm, 'search');
+    const search = field(searchWrap, tr('Search models'), 'agy-model-search', searchTerm, 'search');
     const searchSpan = search.previousElementSibling;
     if (searchSpan) searchSpan.className = 'agy-search-label-text';
     searchWrap.append(svgIcon(UI_ICONS.search, 14));
-    search.placeholder = 'Search by name, model ID or provider';
+    search.placeholder = tr('Search by name, model ID or provider');
     search.addEventListener('input', () => {
       searchTerm = search.value.trim().toLowerCase();
       void renderCustomModelsList();
     });
     const actions = element('div', 'agy-toolbar-actions');
     actions.append(
-      button('Discover local', discoverLocal, undefined, false, { icon: UI_ICONS.radar }),
-      button('Import', () => openImportExport('import'), undefined, false, { icon: UI_ICONS.upload }),
-      button('Export', () => openImportExport('export'), undefined, false, { icon: UI_ICONS.download }),
-      button('Remote gateway', openGateway, undefined, false, { icon: UI_ICONS.server }),
-      button('Diagnostics', openDiagnostics, undefined, false, { icon: UI_ICONS.activity }),
+      button(tr('Discover local'), discoverLocal, undefined, false, { icon: UI_ICONS.radar }),
+      button(tr('Import'), () => openImportExport('import'), undefined, false, { icon: UI_ICONS.upload }),
+      button(tr('Export'), () => openImportExport('export'), undefined, false, { icon: UI_ICONS.download }),
+      button(tr('Remote gateway'), openGateway, undefined, false, { icon: UI_ICONS.server }),
+      button(tr('Diagnostics'), openDiagnostics, undefined, false, { icon: UI_ICONS.activity }),
     );
     controlBar.append(searchWrap, actions);
     const content = element('div');

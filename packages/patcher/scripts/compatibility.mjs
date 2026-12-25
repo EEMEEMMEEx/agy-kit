@@ -36,13 +36,13 @@ export const COMPATIBILITY_TABLE = Object.freeze([
   }),
   Object.freeze({
     id: 'shared-ls-defaults-http-port',
-    label: '2.40.1 - 2.42.x',
+    label: '2.40.1 - 2.43.x',
     min: '2.40.1',
-    max: '2.42.999',
+    max: '2.43.999',
     layout: 'dist/lsDefaults.js baseLsArgs with optional HTTP port and CSRF spreads',
     anchors: ['top-level require(\'./lsDefaults\')', 'baseLsArgs(opts) literal args array', 'vetted httpServerPort and csrfToken conditional spreads', 'exported HTTPS endpoints'],
-    verified: ['2.40.1', '2.41.1', '2.42.0'],
-    notes: '2.42.0 was verified live on 2026-12-21 (12/12 post-patch self-tests plus live CDP 4-entry sidebar check); 2.41.1 was verified on 2026-12-15.',
+    verified: ['2.40.1', '2.41.1', '2.42.0', '2.43.0', '2.43.1'],
+    notes: '2.43.0 and 2.43.1 were promoted from local compatibility-ledger evidence (12/12 post-patch self-tests on 2026-12-24 / 2026-12-25); 2.42.0 was verified live on 2026-12-21; 2.41.1 on 2026-12-15.',
   }),
 ]);
 

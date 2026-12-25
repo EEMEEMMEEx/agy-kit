@@ -106,19 +106,19 @@ describe('compatibility ledger', () => {
   it('marks verified-local as stale when archive hash changes', () => {
     const state = tempDir();
     recordVerdict(state, {
-      version: '2.43.0',
+      version: '2.44.0',
       verdict: 'verified-local',
       archiveSha256: '1'.repeat(64),
     });
     const { ledger } = readLedger(state);
-    expect(lookupVerdict(ledger, '2.43.0', '1'.repeat(64))).toMatchObject({ stale: false });
-    expect(lookupVerdict(ledger, '2.43.0', '2'.repeat(64))).toMatchObject({ stale: true });
+    expect(lookupVerdict(ledger, '2.44.0', '1'.repeat(64))).toMatchObject({ stale: false });
+    expect(lookupVerdict(ledger, '2.44.0', '2'.repeat(64))).toMatchObject({ stale: true });
 
-    const matched = compatibilityFor('2.43.0', { ledger, archiveHash: '1'.repeat(64) });
+    const matched = compatibilityFor('2.44.0', { ledger, archiveHash: '1'.repeat(64) });
     expect(matched.status).toBe('verified-local');
     expect(formatCompatibility(matched)).toContain('verified on this machine');
 
-    const drifted = compatibilityFor('2.43.0', { ledger, archiveHash: '2'.repeat(64) });
+    const drifted = compatibilityFor('2.44.0', { ledger, archiveHash: '2'.repeat(64) });
     expect(drifted.status).toBe('untested');
     expect(drifted.stale).toBe(true);
   });
@@ -127,13 +127,15 @@ describe('compatibility ledger', () => {
     const state = tempDir();
     recordVerdict(state, { version: '2.42.0', verdict: 'failed-local', archiveSha256: 'a'.repeat(64) });
     recordVerdict(state, { version: '2.42.1', verdict: 'verified-local', archiveSha256: 'b'.repeat(64) });
-    recordVerdict(state, { version: '2.43.0', verdict: 'failed-local', archiveSha256: 'c'.repeat(64) });
+    recordVerdict(state, { version: '2.44.0', verdict: 'failed-local', archiveSha256: 'c'.repeat(64) });
     const { ledger } = readLedger(state);
     expect(compatibilityFor('2.42.0', { ledger, archiveHash: 'a'.repeat(64) }).status).toBe('verified');
+    expect(compatibilityFor('2.43.0', { ledger, archiveHash: 'a'.repeat(64) }).status).toBe('verified');
+    expect(compatibilityFor('2.43.1', { ledger, archiveHash: 'a'.repeat(64) }).status).toBe('verified');
     expect(compatibilityFor('2.42.1', { ledger, archiveHash: 'b'.repeat(64) }).status).toBe('verified-local');
     expect(compatibilityFor('2.42.2', { ledger }).status).toBe('recognized');
-    expect(compatibilityFor('2.43.0', { ledger, archiveHash: 'c'.repeat(64) }).status).toBe('failed-local');
-    expect(compatibilityFor('2.44.0', { ledger }).status).toBe('untested');
+    expect(compatibilityFor('2.44.0', { ledger, archiveHash: 'c'.repeat(64) }).status).toBe('failed-local');
+    expect(compatibilityFor('2.45.0', { ledger }).status).toBe('untested');
   });
 
   it('summarizes selfTest and proposes promotions via promote-compat helper', () => {
@@ -148,14 +150,14 @@ describe('compatibility ledger', () => {
 
     const state = tempDir();
     recordVerdict(state, {
-      version: '2.43.0',
+      version: '2.44.0',
       verdict: 'verified-local',
       archiveSha256: 'd'.repeat(64),
       selfTest: { passed: 12, failed: 0, warned: 0, failedIds: [] },
     });
-    const exported = exportLedgerEntry(readLedger(state).ledger, '2.43.0');
+    const exported = exportLedgerEntry(readLedger(state).ledger, '2.44.0');
     const proposals = proposePromotions(exported);
     expect(proposals).toHaveLength(1);
-    expect(proposals[0]).toMatchObject({ version: '2.43.0', targetRow: 'new-row' });
+    expect(proposals[0]).toMatchObject({ version: '2.44.0', targetRow: 'new-row' });
   });
 });

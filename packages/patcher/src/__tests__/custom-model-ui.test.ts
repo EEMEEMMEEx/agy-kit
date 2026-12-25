@@ -1276,6 +1276,77 @@ describe('custom model settings in the preserved vendor preload', () => {
     expect(f.document.querySelector('#agy-custom-models-section')).toBeNull();
   });
 
+  it('renders usage ledger badges, role=switch toggle, light theme sync, Thai i18n, and failover card legend', async () => {
+    const f = await fixture(
+      '<div role="dialog" aria-label="Settings"><div class="overflow-y-auto"><div id="models-content"><h2>Models</h2></div></div></div>',
+      [model],
+      'http://127.0.0.1:54321/c/conversation',
+    );
+    const prevDiag = f.handlers['storage:get-diagnostics'];
+    f.handlers['storage:get-diagnostics'] = () => ({
+      ...(prevDiag() as Record<string, unknown>),
+      usageLedger: {
+        totalEstimatedCostUsd: 2.95,
+        totalBudgetUsd: 200,
+        remainingBudgetUsd: 197.05,
+        budgetExceededCount: 1,
+        models: {
+          'primary': {
+            requests: 37,
+            measuredRequests: 37,
+            inputTokens: 1_700_000,
+            outputTokens: 30_000,
+            cachedTokens: 1_500_000,
+            estimatedCostUsd: 2.95,
+            budgetUsd: 200,
+            budgetExceededCount: 1,
+          },
+        },
+      },
+      failover: {
+        counters: { quota429: 2, overflowAttempts: 1, overflowSucceeded: 1, overflowFailed: 0, poolFailovers: 3 },
+        bucketMs: 60_000,
+        buckets: [{ start: Date.now() - 60_000, end: Date.now(), quota429: 2, overflowAttempts: 1, poolFailovers: 3 }],
+        events: [
+          {
+            id: 'e1',
+            timestamp: Date.now(),
+            requestedModel: 'models/primary',
+            overflowFrom: 'models/primary',
+            targetModel: 'models/fallback',
+            targetProvider: 'openai',
+            status: 429,
+            outcome: 'succeeded',
+            latencyMs: 120,
+            route: 'account-pool',
+          },
+        ],
+      },
+    });
+    f.document.documentElement.classList.add('light');
+    f.dom.window.localStorage.setItem('agy-powertools-language', 'th');
+    // Re-trigger mount by replacing the heading container
+    f.document.body.innerHTML =
+      '<div role="dialog" aria-label="Settings"><div class="overflow-y-auto"><div id="models-content"><h2>Models</h2></div></div></div>';
+    await vi.waitFor(() => expect(f.document.querySelector('#agy-custom-models-section .agy-row')).toBeTruthy());
+    const sec = f.document.getElementById('agy-custom-models-section')!;
+    expect(sec.getAttribute('data-agy-theme')).toBe('light');
+    expect(sec.querySelector('h2')!.textContent).toBe('โมเดลกำหนดเอง (Custom Models)');
+    const rowText = sec.querySelector('.agy-row')!.textContent || '';
+    expect(rowText).toContain('37 req');
+    expect(rowText).toContain('3.2M tok');
+    expect(rowText).toContain('$2.95/$200');
+    expect(rowText).toContain('429 Budget x1');
+    const sw = sec.querySelector<HTMLButtonElement>('button[role="switch"]')!;
+    expect(sw.getAttribute('aria-checked')).toBe('true');
+
+    await f.click('วินิจฉัย');
+    await vi.waitFor(() => expect(f.document.querySelector('#agy-diagnostics-failover .agy-failover-card')).toBeTruthy());
+    const foCard = f.document.querySelector('#agy-diagnostics-failover .agy-failover-card')!;
+    expect(foCard.querySelectorAll('svg rect')).toHaveLength(3);
+    expect(foCard.textContent).toContain('สลับบัญชีสำรอง');
+  });
+
   it('removes and restores the panel when the Settings dialog is hidden and shown', async () => {
     const f = await fixture(
       '<div role="dialog" aria-label="Settings"><section><h2>Models &amp; Usage</h2></section></div>',

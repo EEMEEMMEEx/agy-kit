@@ -162,11 +162,22 @@ export function createDefaultHandlers({ spawnNode = defaultSpawnNode } = {}) {
     }
     const kit = kitPaths();
     const legacy = legacyPowertoolsPaths();
+    const kitPluginInstalled = fs.existsSync(path.join(kit.pluginDir, 'plugin.json'));
+    const legacyPowertoolsInstalled = fs.existsSync(path.join(legacy.pluginDir, 'plugin.json'));
+    const activePluginId = kitPluginInstalled ? 'agy-kit' : legacyPowertoolsInstalled ? 'agy-powertools' : null;
+    const pluginStatus = kitPluginInstalled ? 'installed' : legacyPowertoolsInstalled ? 'legacy-installed' : 'missing';
+    const pluginNote =
+      pluginStatus === 'legacy-installed'
+        ? 'Active via legacy plugin ID agy-powertools (fully supported; run `agy-kit migrate` only if you want to switch IDs).'
+        : null;
     stdout(
       JSON.stringify(
         {
-          kitPluginInstalled: fs.existsSync(path.join(kit.pluginDir, 'plugin.json')),
-          legacyPowertoolsInstalled: fs.existsSync(path.join(legacy.pluginDir, 'plugin.json')),
+          kitPluginInstalled,
+          legacyPowertoolsInstalled,
+          activePluginId,
+          pluginStatus,
+          ...(pluginNote ? { pluginNote } : {}),
           patcherStateHome: patcherStateHome(),
           gatewayDataDir: gatewayDataDir(),
           patchLockActive: isLockActive(kit.patchLockFile),

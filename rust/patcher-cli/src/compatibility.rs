@@ -34,10 +34,10 @@ pub const COMPATIBILITY_TABLE: &[CompatRow] = &[
     },
     CompatRow {
         id: "shared-ls-defaults-http-port",
-        label: "2.40.1 - 2.42.x",
+        label: "2.40.1 - 2.43.x",
         min: [2, 40, 1],
-        max: [2, 42, 999],
-        verified: &["2.40.1", "2.41.1", "2.42.0"],
+        max: [2, 43, 999],
+        verified: &["2.40.1", "2.41.1", "2.42.0", "2.43.0", "2.43.1"],
     },
 ];
 
@@ -123,7 +123,15 @@ mod tests {
             "recognized"
         );
         assert_eq!(
-            compatibility_for("2.43.0", None, None)["status"],
+            compatibility_for("2.43.1", None, None)["status"],
+            "verified"
+        );
+        assert_eq!(
+            compatibility_for("2.43.5", None, None)["status"],
+            "recognized"
+        );
+        assert_eq!(
+            compatibility_for("2.44.0", None, None)["status"],
             "untested"
         );
         assert_eq!(

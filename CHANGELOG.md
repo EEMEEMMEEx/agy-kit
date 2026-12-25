@@ -2,6 +2,17 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.35.0] - 2026-12-25
+
+### Added
+- **Custom Models usage badges, native toggle switch, Light/Dark theme sync, and Thai i18n** (`packages/patcher/src/customPreload.ts`): surfaces per-model request/token/estimated-cost and budget-exceeded badges softly from `usage_ledger.json`, renders Enable/Disable as a sleek `role="switch"` toggle pill (preserving exact `'Enable'`/`'Disable'` labels), syncs `data-agy-theme="light"|"dark"` with Antigravity's theme, and adds Thai UI translations when `agy-powertools-language` / `document.documentElement.lang` is `th`.
+- **Upgraded Proxy Failover & Overflow timeline card** (`packages/patcher/src/customPreload.ts`): wraps `#agy-diagnostics-failover` in a clean `.agy-card` with color legend, adds emerald `poolFailovers` SVG bars alongside `429` and `overflow`, and shows compact structured rows.
+- **Structured `doctor` plugin & `language_server` status** (`packages/cli/src/handlers.mjs`, `packages/patcher/scripts/doctor.mjs`): reports `activePluginId`, `pluginStatus` (`installed` / `legacy-installed` / `missing`), `pluginNote` for `agy-powertools`, and structured `languageServerBinary` metadata (`mode`, `status`, `requiresProxyPort`, `remediateCommand`).
+
+### Fixed
+- **Promoted Antigravity `2.43.0` and `2.43.1` compatibility** (`packages/patcher/scripts/compatibility.mjs`, `rust/patcher-cli/src/compatibility.rs`, `docs/wiki/Patch-Survival.md`): promoted both releases from local compatibility-ledger evidence (`12/12` post-patch self-tests, live CDP `4/4` sidebar check on `2.43.1`) into `shared-ls-defaults-http-port` (`2.40.1 - 2.43.x`), and added `.github/context-mode/` to `.gitignore`.
+- **ESLint flat config & Node 26 `proxy-security` test hygiene** (`packages/patcher/eslint.config.mjs`, removed `.eslintignore`, `packages/patcher/src/__tests__/proxy-security.test.ts`): migrated ignores into `eslint.config.mjs` to eliminate `ESLintIgnoreWarning`, and handled Node 26+ `llhttp` dropping duplicate `Host` headers before `req.rawHeaders` while preserving strict `403` assertions for duplicate `Origin` and Node `<26`.
+
 ## [1.34.0] - 2026-12-25
 
 ### Changed

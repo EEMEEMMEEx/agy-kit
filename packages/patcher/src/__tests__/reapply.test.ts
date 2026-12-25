@@ -98,7 +98,10 @@ describe('compatibility table', () => {
     expect(compatibilityFor('2.35.2')).toMatchObject({ status: 'verified', verified: true });
     expect(compatibilityFor('2.42.1')).toMatchObject({ status: 'recognized', verified: false });
     expect(compatibilityFor('2.32.0')).toMatchObject({ status: 'recognized', verified: false });
-    expect(compatibilityFor('2.43.0')).toMatchObject({ status: 'untested', verified: false });
+    expect(compatibilityFor('2.43.0')).toMatchObject({ status: 'verified', verified: true });
+    expect(compatibilityFor('2.43.1')).toMatchObject({ status: 'verified', verified: true });
+    expect(compatibilityFor('2.43.5')).toMatchObject({ status: 'recognized', verified: false });
+    expect(compatibilityFor('2.44.0')).toMatchObject({ status: 'untested', verified: false });
     expect(compatibilityFor('not-a-version')).toMatchObject({ status: 'unknown' });
     expect(compatibilityFor('2.41.1').anchors.join(' ')).toContain('baseLsArgs');
   });
@@ -301,38 +304,38 @@ describe('post-update sidebar verification', () => {
 });
 
 describe('automatic version check and compatibility ledger', () => {
-  it('records verified-local on a new version (2.43.0) without editing compatibility.mjs', async () => {
-    const f = await fixture('2.43.0');
+  it('records verified-local on a new version (2.44.0) without editing compatibility.mjs', async () => {
+    const f = await fixture('2.44.0');
     const applied = await reapply({ ...f, auto: true }, noProcesses());
     expect(applied.ok).toBe(true);
     expect(applied.compatibility.status).toBe('verified-local');
     const { ledger, warning } = readLedger(f.stateHome);
     expect(warning).toBeNull();
-    expect(ledger.entries['2.43.0']).toMatchObject({
+    expect(ledger.entries['2.44.0']).toMatchObject({
       verdict: 'verified-local',
       anchors: 'ok',
       source: 'reapply-auto',
       sidebarStatic: { archiveOk: true, total: 4 },
     });
-    expect(ledger.entries['2.43.0'].selfTest?.failed).toBe(0);
-    expect(ledger.entries['2.43.0'].archiveSha256).toMatch(/^[a-f0-9]{64}$/);
+    expect(ledger.entries['2.44.0'].selfTest?.failed).toBe(0);
+    expect(ledger.entries['2.44.0'].archiveSha256).toMatch(/^[a-f0-9]{64}$/);
   });
 
   it('records failed-local on missing anchors with zero app bytes changed', async () => {
-    const f = await fixture('2.43.0');
-    await installVendor(f.resources, '2.43.0', { brokenAnchors: true });
+    const f = await fixture('2.44.0');
+    await installVendor(f.resources, '2.44.0', { brokenAnchors: true });
     const before = fingerprint(f.resources);
     await expect(reapply(f, noProcesses())).rejects.toThrow(/UNSUPPORTED_RUNTIME/);
     expect(fingerprint(f.resources)).toEqual(before);
     const { ledger } = readLedger(f.stateHome);
-    expect(ledger.entries['2.43.0']).toMatchObject({
+    expect(ledger.entries['2.44.0']).toMatchObject({
       verdict: 'failed-local',
       anchors: 'UNSUPPORTED_RUNTIME',
     });
   });
 
   it('records pending when blocked by a running Antigravity process', async () => {
-    const f = await fixture('2.43.0');
+    const f = await fixture('2.44.0');
     const exe = path.join(path.dirname(f.resources), 'Antigravity.exe');
     put(exe, '');
     const blocked = await reapply(f, {
@@ -341,7 +344,7 @@ describe('automatic version check and compatibility ledger', () => {
     expect(blocked.action).toBe('blocked');
     expect(blocked.exitCode).toBe(3);
     const { ledger } = readLedger(f.stateHome);
-    expect(ledger.entries['2.43.0']?.verdict).toBe('pending');
+    expect(ledger.entries['2.44.0']?.verdict).toBe('pending');
   });
 });
 
