@@ -1,0 +1,44 @@
+agy-kit
+Copyright 2026 EEMEEMMEEx and agy-kit contributors
+
+The combined distribution of agy-kit is provided under the Apache License,
+Version 2.0 (see LICENSE). Individual components retain their original
+upstream licenses and copyright notices as listed below:
+
+- packages/patcher (derived from vahapogut/antigravity-add-model)
+  Apache License, Version 2.0 — see packages/patcher/LICENSE
+
+- packages/plugin (derived from WhiteBr1ck/agy-powertools)
+  MIT License — Copyright (c) 2026 WhiteBr1ck and contributors
+  See packages/plugin/LICENSE
+
+- packages/gateway (derived from vahapogut/antigravity-add-model/gateway)
+  MIT License — Copyright (c) 2026 Antigravity Proxy
+  See packages/gateway/LICENSE.upstream
+
+- packages/shared, packages/cli, and rust/* crates authored for agy-kit
+  MIT License — Copyright (c) 2026 EEMEEMMEEx and agy-kit contributors
+
+MIT License (for the MIT-licensed components listed above)
+
+Copyright (c) 2026 EEMEEMMEEx and agy-kit contributors
+Copyright (c) 2026 WhiteBr1ck and contributors (packages/plugin)
+Copyright (c) 2026 Antigravity Proxy (packages/gateway)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

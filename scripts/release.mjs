@@ -47,6 +47,7 @@ const STAGE_FILES = [
   'package.json',
   'package-lock.json',
   'LICENSE',
+  'NOTICE',
   'README.md',
   'CHANGELOG.md',
   'install.ps1',

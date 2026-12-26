@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.41.4] - 2026-12-26
+
+### Changed
+- **Standard Apache-2.0 `LICENSE` & `NOTICE`** (`LICENSE`, `NOTICE`, `scripts/release.mjs`, `README.md`): replaced the combined root `LICENSE` header with standard verbatim Apache License 2.0 (filling the appendix copyright line), moved component attribution and verbatim MIT notices into `NOTICE` (staged in release archives via `STAGE_FILES`), and updated the README license badge and footer.
+
 ## [1.41.3] - 2026-12-26
 
 ### Changed

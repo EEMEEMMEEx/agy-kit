@@ -9,7 +9,7 @@
     <a href="https://github.com/EEMEEMMEEx/agy-kit/actions/workflows/ui-a11y.yml"><img src="https://github.com/EEMEEMMEEx/agy-kit/actions/workflows/ui-a11y.yml/badge.svg" alt="UI Accessibility Audit" /></a>
     <a href="https://github.com/EEMEEMMEEx/agy-kit/actions/workflows/security.yml"><img src="https://github.com/EEMEEMMEEx/agy-kit/actions/workflows/security.yml/badge.svg" alt="Security Checks" /></a>
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13.0-16a34a?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js >= 22.13.0" />
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0%20AND%20MIT-475569?style=flat-square" alt="License Apache-2.0 AND MIT" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-475569?style=flat-square" alt="License Apache-2.0" /></a>
   </p>
 
   <p>
@@ -256,5 +256,5 @@ Run `npm install`, `npm run release:check`, `npm run build`, and `npm test` for 
 ---
 
 <p align="center">
-  <sub>Licensed under <a href="LICENSE">Apache-2.0 AND MIT</a> · <a href="https://github.com/EEMEEMMEEx/agy-kit/releases">Releases</a> · Built on the legacy foundations of <code>agy-powertools</code> and <code>antigravity-add-model</code>.</sub>
+  <sub>Licensed under <a href="LICENSE">Apache-2.0</a> (component MIT notices in <a href="NOTICE">NOTICE</a>) · <a href="https://github.com/EEMEEMMEEx/agy-kit/releases">Releases</a> · Built on the legacy foundations of <code>agy-powertools</code> and <code>antigravity-add-model</code>.</sub>
 </p>
