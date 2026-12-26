@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.41.2] - 2026-12-26
+
+### Fixed
+- **CI macOS runner capacity timeouts** (`.github/workflows/ci.yml`, `.github/workflows/release.yml`, `.github/workflows/rust-cross-build.yml`): switched macOS matrix jobs from globally capacity-constrained `macos-latest` (arm64) to `macos-15-intel` (cross-compiling `aarch64-apple-darwin` and `x86_64-apple-darwin` reliably within minutes), and updated the stale `release.yml` step label from 9 to 10 active Rust `napi-rs` prebuilds.
+
 ## [1.41.1] - 2026-12-25
 
 ### Fixed

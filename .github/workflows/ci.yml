@@ -86,7 +86,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -109,7 +109,7 @@ jobs:
       - name: Run plugin tests
         run: npm run test:plugin
       - name: Validate macOS launchd plist template
-        if: matrix.os == 'macos-latest'
+        if: matrix.os == 'macos-15-intel'
         run: |
           plutil -lint packages/patcher/scripts/macos/com.agy-kit.reapply.plist
           PLIST_FILE="$(node --input-type=module -e "
