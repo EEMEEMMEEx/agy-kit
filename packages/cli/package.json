@@ -1,7 +1,8 @@
 {
   "name": "@agy-kit/cli",
-  "version": "1.41.2",
+  "version": "1.41.3",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "bin": {
     "agy-kit": "./bin/agy-kit.mjs"

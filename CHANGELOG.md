@@ -2,6 +2,12 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.41.3] - 2026-12-26
+
+### Changed
+- **GitHub landing page & visual branding** (`README.md`, `assets/hero-banner.svg`): added a vector hero banner matching `assets/logo.svg`, workflow/release/license badges, quick navigation links, feature highlight cards, English UI preview gallery with collapsible editor shot, Mermaid architecture diagram, grouped CLI table, `<details>` sections for secondary install/dev docs, documentation index table, and replaced stale `v1.12.0` pin examples with `v<version>`.
+- **Dual-license notice & full texts** (`LICENSE`, `packages/shared/package.json`, `packages/cli/package.json`): expanded root `LICENSE` with SPDX identifier, per-component attribution, full MIT and Apache-2.0 texts preserving upstream copyright notices verbatim, and added `"license": "MIT"` to `packages/shared` and `packages/cli` manifests.
+
 ## [1.41.2] - 2026-12-26
 
 ### Fixed

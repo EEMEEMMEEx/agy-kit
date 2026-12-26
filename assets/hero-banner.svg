@@ -1,0 +1,301 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 336" width="1200" height="336" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">agy-kit — Unified Antigravity Toolkit</title>
+  <desc id="desc">Native plugin UI, Control Center sidecar, Electron app.asar patcher, local proxy, and optional model gateway under one CLI.</desc>
+
+  <defs>
+    <!-- Main Obsidian Carbon Surface -->
+    <linearGradient id="bgMain" x1="0" y1="0" x2="1200" y2="336" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D121D"/>
+      <stop offset="52%" stop-color="#090C13"/>
+      <stop offset="100%" stop-color="#06080D"/>
+    </linearGradient>
+
+    <!-- Soft Glass Top Sheen -->
+    <radialGradient id="topSheen" cx="420" cy="0" r="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.09"/>
+      <stop offset="60%" stop-color="#94A3B8" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Left Logo Ambient Glow -->
+    <radialGradient id="leftGlow" cx="170" cy="168" r="240" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.20"/>
+      <stop offset="52%" stop-color="#D4AF37" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Right Constellation Glow -->
+    <radialGradient id="rightGlow" cx="950" cy="176" r="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.16"/>
+      <stop offset="58%" stop-color="#0D9488" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Outer Champagne Gold Border -->
+    <linearGradient id="outerFrame" x1="0" y1="0" x2="1200" y2="336" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7" stop-opacity="0.62"/>
+      <stop offset="28%" stop-color="#D4AF37" stop-opacity="0.40"/>
+      <stop offset="58%" stop-color="#334155" stop-opacity="0.55"/>
+      <stop offset="86%" stop-color="#38BDF8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#E2E8F0" stop-opacity="0.28"/>
+    </linearGradient>
+
+    <!-- Wordmark Gradient -->
+    <linearGradient id="wordmarkGrad" x1="0" y1="0" x2="260" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="62%" stop-color="#F1F5F9"/>
+      <stop offset="100%" stop-color="#CBD5E1"/>
+    </linearGradient>
+
+    <!-- Accent Divider Line -->
+    <linearGradient id="accentRule" x1="0" y1="0" x2="240" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="48%" stop-color="#D4AF37" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Glass Card Fill -->
+    <linearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141B29" stop-opacity="0.90"/>
+      <stop offset="100%" stop-color="#0B101A" stop-opacity="0.92"/>
+    </linearGradient>
+
+    <!-- Card Highlight Stroke -->
+    <linearGradient id="cardStroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E2E8F0" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#334155" stop-opacity="0.42"/>
+    </linearGradient>
+
+    <!-- Featured Center Card Stroke -->
+    <linearGradient id="hubStroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.80"/>
+      <stop offset="55%" stop-color="#D4AF37" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0.45"/>
+    </linearGradient>
+
+    <!-- Subtle Dot Grid -->
+    <pattern id="dotGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#94A3B8" fill-opacity="0.11"/>
+    </pattern>
+
+    <!-- Logo Mark Gradients (scoped IDs) -->
+    <linearGradient id="lgChassis" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141925"/>
+      <stop offset="48%" stop-color="#0A0D14"/>
+      <stop offset="100%" stop-color="#05070B"/>
+    </linearGradient>
+    <radialGradient id="lgSheen" cx="64" cy="14" r="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="55%" stop-color="#94A3B8" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lgAura" cx="64" cy="68" r="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#D4AF37" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lgGoldBezel" x1="14" y1="10" x2="114" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7" stop-opacity="0.90"/>
+      <stop offset="32%" stop-color="#D4AF37" stop-opacity="0.78"/>
+      <stop offset="68%" stop-color="#786026" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#E2E8F0" stop-opacity="0.44"/>
+    </linearGradient>
+    <linearGradient id="lgInnerRim" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="lgOrbital" x1="88" y1="26" x2="32" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="28%" stop-color="#38BDF8"/>
+      <stop offset="68%" stop-color="#06B6D4"/>
+      <stop offset="100%" stop-color="#14B8A6" stop-opacity="0.20"/>
+    </linearGradient>
+    <linearGradient id="lgGoldArc" x1="34" y1="42" x2="74" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.15"/>
+      <stop offset="50%" stop-color="#FDE68A" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#D4AF37" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="lgPlatinum" x1="40" y1="34" x2="64" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="45%" stop-color="#E2E8F0"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+    <linearGradient id="lgChampagne" x1="64" y1="34" x2="88" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7"/>
+      <stop offset="42%" stop-color="#E5C158"/>
+      <stop offset="82%" stop-color="#B8902E"/>
+      <stop offset="100%" stop-color="#785A18"/>
+    </linearGradient>
+    <linearGradient id="lgPulse" x1="50" y1="90" x2="78" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#67E8F9" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#22D3EE" stop-opacity="0"/>
+    </linearGradient>
+
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <clipPath id="bannerClip">
+      <rect x="2" y="2" width="1196" height="332" rx="22"/>
+    </clipPath>
+    <clipPath id="lgClip">
+      <rect x="8" y="8" width="112" height="112" rx="30"/>
+    </clipPath>
+  </defs>
+
+  <!-- Base Rounded Canvas -->
+  <rect x="2" y="2" width="1196" height="332" rx="22" fill="url(#bgMain)"/>
+  <g clip-path="url(#bannerClip)">
+    <rect x="0" y="0" width="1200" height="336" fill="url(#dotGrid)"/>
+    <ellipse cx="420" cy="10" rx="640" ry="180" fill="url(#topSheen)"/>
+    <circle cx="170" cy="168" r="260" fill="url(#leftGlow)"/>
+    <circle cx="950" cy="168" r="290" fill="url(#rightGlow)"/>
+
+    <!-- Subtle Aerospace Orbital Arcs in Background -->
+    <circle cx="944" cy="168" r="196" stroke="#38BDF8" stroke-opacity="0.08" stroke-width="1"/>
+    <circle cx="944" cy="168" r="142" stroke="#D4AF37" stroke-opacity="0.08" stroke-width="1" stroke-dasharray="3 7"/>
+    <line x1="704" y1="0" x2="704" y2="336" stroke="#1E293B" stroke-opacity="0.55" stroke-width="1"/>
+  </g>
+
+  <!-- Outer Chamfered Frame -->
+  <rect x="2" y="2" width="1196" height="332" rx="22" stroke="url(#outerFrame)" stroke-width="1.5"/>
+  <rect x="8" y="8" width="1184" height="320" rx="17" stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1"/>
+
+  <!-- Left Column: Brand Mark -->
+  <g transform="translate(56, 60) scale(0.92)">
+    <rect x="8" y="8" width="112" height="112" rx="30" fill="url(#lgChassis)"/>
+    <g clip-path="url(#lgClip)">
+      <ellipse cx="64" cy="14" rx="58" ry="30" fill="url(#lgSheen)"/>
+      <circle cx="64" cy="68" r="44" fill="url(#lgAura)"/>
+    </g>
+    <rect x="8.75" y="8.75" width="110.5" height="110.5" rx="29.25" stroke="url(#lgGoldBezel)" stroke-width="1.5"/>
+    <rect x="13" y="13" width="102" height="102" rx="25" stroke="url(#lgInnerRim)" stroke-width="1"/>
+    <circle cx="64" cy="64" r="44" stroke="#D4AF37" stroke-opacity="0.18" stroke-width="0.9" stroke-dasharray="2 5"/>
+    <g stroke="#E5C158" stroke-opacity="0.48" stroke-width="1.2" stroke-linecap="round">
+      <line x1="64" y1="17.5" x2="64" y2="21.5"/>
+      <line x1="64" y1="106.5" x2="64" y2="110.5"/>
+      <line x1="17.5" y1="64" x2="21.5" y2="64"/>
+      <line x1="106.5" y1="64" x2="110.5" y2="64"/>
+    </g>
+    <circle cx="64" cy="64" r="37" stroke="#1E293B" stroke-opacity="0.72" stroke-width="2"/>
+    <path d="M 33.69 42.78 A 37 37 0 0 1 73.58 28.26" stroke="url(#lgGoldArc)" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M 82.5 31.96 A 37 37 0 1 1 29.23 51.35" stroke="url(#lgOrbital)" stroke-width="2.8" stroke-linecap="round" filter="url(#softGlow)"/>
+    <circle cx="82.5" cy="31.96" r="3.1" fill="#F0FDFA" filter="url(#softGlow)"/>
+    <circle cx="82.5" cy="31.96" r="1.4" fill="#38BDF8"/>
+    <path d="M 64 33 L 39.5 86 L 50.5 86 L 64 55.5 Z" fill="url(#lgPlatinum)"/>
+    <path d="M 64 33 L 39.5 86 L 42.8 86 L 64 40 Z" fill="#FFFFFF" fill-opacity="0.4"/>
+    <path d="M 64 33 L 64 55.5 L 77.5 86 L 88.5 86 Z" fill="url(#lgChampagne)"/>
+    <line x1="64" y1="33.5" x2="64" y2="55.5" stroke="#FFFFFF" stroke-opacity="0.78" stroke-width="0.9"/>
+    <g filter="url(#softGlow)">
+      <polygon points="64,65.5 56.5,74 64,74" fill="#E0F2FE"/>
+      <polygon points="64,65.5 71.5,74 64,74" fill="#F0FDFA"/>
+      <polygon points="56.5,74 64,82.5 64,74" fill="#06B6D4"/>
+      <polygon points="71.5,74 64,82.5 64,74" fill="#0D9488"/>
+    </g>
+    <line x1="50" y1="90" x2="78" y2="90" stroke="url(#lgPulse)" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Left Column: Typography -->
+  <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif">
+    <text x="196" y="88" font-size="12.5" font-weight="600" letter-spacing="2.6" fill="#E5C158">UNIFIED ANTIGRAVITY TOOLKIT</text>
+    <text x="194" y="148" font-size="60" font-weight="700" letter-spacing="-1.6" fill="url(#wordmarkGrad)">agy-kit</text>
+    <rect x="196" y="166" width="210" height="2" rx="1" fill="url(#accentRule)"/>
+
+    <text x="64" y="216" font-size="19" font-weight="400" fill="#CBD5E1">
+      Native plugin UI, Control Center sidecar, Electron app.asar patcher,
+    </text>
+    <text x="64" y="244" font-size="19" font-weight="400" fill="#94A3B8">
+      local proxy, and optional model gateway — under one CLI.
+    </text>
+  </g>
+
+  <!-- Bottom Feature Pills -->
+  <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif" font-size="13.5" font-weight="500">
+    <!-- Pill 1 -->
+    <rect x="64" y="272" width="144" height="32" rx="16" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.40" stroke-width="1"/>
+    <circle cx="84" cy="288" r="3.5" fill="#38BDF8"/>
+    <text x="96" y="293" fill="#E2E8F0">Node &gt;= 22.13</text>
+
+    <!-- Pill 2 -->
+    <rect x="220" y="272" width="234" height="32" rx="16" fill="#0F172A" stroke="#D4AF37" stroke-opacity="0.38" stroke-width="1"/>
+    <circle cx="240" cy="288" r="3.5" fill="#E5C158"/>
+    <text x="252" y="293" fill="#E2E8F0">Win · macOS · Linux · WSL</text>
+
+    <!-- Pill 3 -->
+    <rect x="466" y="272" width="194" height="32" rx="16" fill="#0F172A" stroke="#2DD4BF" stroke-opacity="0.38" stroke-width="1"/>
+    <circle cx="486" cy="288" r="3.5" fill="#2DD4BF"/>
+    <text x="498" y="293" fill="#E2E8F0">Hybrid Rust + JS</text>
+  </g>
+
+  <!-- Right Column: Modular Toolkit Architecture Preview -->
+  <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif">
+    <!-- Connecting Vector Lines -->
+    <g stroke-width="1.3" stroke-linecap="round" fill="none">
+      <path d="M 845 108 L 845 132" stroke="#38BDF8" stroke-opacity="0.52" stroke-dasharray="3 4"/>
+      <path d="M 1059 108 L 1059 132" stroke="#D4AF37" stroke-opacity="0.52" stroke-dasharray="3 4"/>
+      <path d="M 845 186 L 845 210" stroke="#2DD4BF" stroke-opacity="0.52" stroke-dasharray="3 4"/>
+      <path d="M 1059 186 L 1059 210" stroke="#38BDF8" stroke-opacity="0.52" stroke-dasharray="3 4"/>
+    </g>
+
+    <!-- Top-Left Card: Plugin & Sidecar -->
+    <rect x="742" y="42" width="206" height="66" rx="12" fill="url(#cardBg)" stroke="url(#cardStroke)" stroke-width="1"/>
+    <rect x="758" y="59" width="32" height="32" rx="8" fill="#0C2536" stroke="#38BDF8" stroke-opacity="0.42" stroke-width="1"/>
+    <g stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="translate(766, 67)">
+      <rect x="1" y="1" width="6" height="6" rx="1"/>
+      <rect x="9" y="1" width="6" height="6" rx="1"/>
+      <rect x="1" y="9" width="6" height="6" rx="1"/>
+      <rect x="9" y="9" width="6" height="6" rx="1"/>
+    </g>
+    <text x="802" y="72" font-size="14.5" font-weight="600" fill="#F8FAFC">Plugin &amp; Sidecar</text>
+    <text x="802" y="92" font-size="12" fill="#94A3B8">UI · CDP Telemetry · Fork</text>
+
+    <!-- Top-Right Card: app.asar Patcher -->
+    <rect x="962" y="42" width="194" height="66" rx="12" fill="url(#cardBg)" stroke="url(#cardStroke)" stroke-width="1"/>
+    <rect x="978" y="59" width="32" height="32" rx="8" fill="#2A220F" stroke="#E5C158" stroke-opacity="0.44" stroke-width="1"/>
+    <g stroke="#E5C158" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="translate(986, 67)">
+      <path d="M8 1L14 3.6V7.6C14 11.4 11.4 14.2 8 15.2C4.6 14.2 2 11.4 2 7.6V3.6L8 1Z"/>
+      <path d="M5.5 8.1L7.3 9.9L10.8 6.4"/>
+    </g>
+    <text x="1022" y="72" font-size="14.5" font-weight="600" fill="#F8FAFC">app.asar Patcher</text>
+    <text x="1022" y="92" font-size="12" fill="#94A3B8">AST Checks · Rollback</text>
+
+    <!-- Center Hub Bar: Unified CLI & Catalog -->
+    <rect x="742" y="132" width="414" height="54" rx="12" fill="#0F172A" stroke="url(#hubStroke)" stroke-width="1.35"/>
+    <circle cx="770" cy="159" r="5" fill="#38BDF8" filter="url(#softGlow)"/>
+    <text x="786" y="156" font-size="14" font-weight="600" fill="#F8FAFC" letter-spacing="0.3">Unified CLI &amp; Shared Data Layer</text>
+    <text x="786" y="174" font-size="11.5" fill="#94A3B8">kit-config.json · agy-kit-patch.lock · single version source</text>
+    <rect x="1076" y="146" width="66" height="26" rx="7" fill="#17253B" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="1109" y="164" text-anchor="middle" font-size="11.5" font-weight="600" fill="#7DD3FC">10 napi</text>
+
+    <!-- Bottom-Left Card: Local Proxy -->
+    <rect x="742" y="210" width="206" height="66" rx="12" fill="url(#cardBg)" stroke="url(#cardStroke)" stroke-width="1"/>
+    <rect x="758" y="227" width="32" height="32" rx="8" fill="#0D2A28" stroke="#2DD4BF" stroke-opacity="0.44" stroke-width="1"/>
+    <g stroke="#2DD4BF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="translate(766, 235)">
+      <path d="M2 5H13"/>
+      <path d="M10 2L13 5L10 8"/>
+      <path d="M14 11H3"/>
+      <path d="M6 8L3 11L6 14"/>
+    </g>
+    <text x="802" y="240" font-size="14.5" font-weight="600" fill="#F8FAFC">Local Proxy</text>
+    <text x="802" y="260" font-size="12" fill="#94A3B8">Loopback · :50999</text>
+
+    <!-- Bottom-Right Card: Model Gateway -->
+    <rect x="962" y="210" width="194" height="66" rx="12" fill="url(#cardBg)" stroke="url(#cardStroke)" stroke-width="1"/>
+    <rect x="978" y="227" width="32" height="32" rx="8" fill="#14233C" stroke="#60A5FA" stroke-opacity="0.44" stroke-width="1"/>
+    <g stroke="#60A5FA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="translate(986, 235)">
+      <circle cx="8" cy="8" r="6"/>
+      <path d="M2.5 8H13.5"/>
+      <path d="M8 2C9.8 4 10.6 6 10.6 8C10.6 10 9.8 12 8 14C6.2 12 5.4 10 5.4 8C5.4 6 6.2 4 8 2Z"/>
+    </g>
+    <text x="1022" y="240" font-size="14.5" font-weight="600" fill="#F8FAFC">Model Gateway</text>
+    <text x="1022" y="260" font-size="12" fill="#94A3B8">SQLite · :51000</text>
+
+    <!-- Subtle Bottom Caption Inside Right Panel -->
+    <text x="949" y="302" text-anchor="middle" font-size="11.5" letter-spacing="1.4" fill="#64748B">WCAG 2.1 AA · AES-256-GCM BACKUP · IDEMPOTENT REAPPLY</text>
+  </g>
+</svg>
