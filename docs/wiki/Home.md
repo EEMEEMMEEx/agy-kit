@@ -47,7 +47,7 @@ Version 2 consolidates the toolkit into one package (`src/` + `native/`) with a 
 | Page | What it covers |
 | :--- | :--- |
 | [[Installation]] | Fresh setup, component installs, upgrades, uninstall, and legacy migration |
-| [[CLI-Usage-and-Commands|CLI Usage & Commands]] | Command reference, workflows, and development scripts |
+| [[CLI Usage & Commands|CLI-Usage-and-Commands]] | Command reference, workflows, and development scripts |
 | [[Architecture]] | Single-package layout (`src/`, `native/`), data paths, and coordination |
-| [[Patch-Survival|Patch Survival]] | Compatibility table, drift states, exit codes, and autostart |
+| [[Patch Survival|Patch-Survival]] | Compatibility table, drift states, exit codes, and autostart |
 | [[Troubleshooting]] | Diagnostics, recovery, port conflicts, migration issues, and Git SHA-256 notes |

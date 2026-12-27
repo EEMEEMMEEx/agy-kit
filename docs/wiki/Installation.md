@@ -135,7 +135,7 @@ agy-kit patch reapply
 
 `--reapply` restores from the verified pristine backup for repeated patches of the same version, creates a fresh backup for a new Antigravity version, and runs a post-patch self-test that rolls back on failure. If Antigravity is still running, it exits with code `3` and writes nothing.
 
-See [[Patch-Survival|Patch Survival]] for the compatibility table, drift states, exit codes, and autostart details.
+See [[Patch Survival|Patch-Survival]] for the compatibility table, drift states, exit codes, and autostart details.
 
 ## Uninstalling
 

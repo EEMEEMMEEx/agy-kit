@@ -2,9 +2,9 @@
 
 - [[Home]]
 - [[Installation]]
-- [[CLI-Usage-and-Commands|CLI Usage & Commands]]
+- [[CLI Usage & Commands|CLI-Usage-and-Commands]]
 - [[Architecture]]
-- [[Patch-Survival|Patch Survival]]
+- [[Patch Survival|Patch-Survival]]
 - [[Troubleshooting]]
 
 ---
