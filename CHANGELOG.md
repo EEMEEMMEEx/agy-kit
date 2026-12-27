@@ -2,6 +2,15 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.0.6] - 2026-12-27
+
+### Changed
+- **Agy Kit Overview & Model Picker Apple Design overhaul** (`src/features/plugin/lib/native-panels.js`, `src/features/patcher/src/customPreload.ts`):
+  - Fixed the wrapped date-range capsule (`Last 30 days`) with `nowrap` single-line pill layout and elevated the active segmented tab pill contrast without blue tinting.
+  - Added Apple-style layered card elevation, `tabular-nums`, comma-formatted request/priced counts, a semantic retry indicator, rounded sparklines, and a `Less -> More` heatmap density legend.
+  - Fixed the misleading `100% Success` rounding in `Model health timeline` (caps `<100%` rates when errors exist), switched partial-error buckets to warning amber while reserving red for majority failures, and added a legend.
+  - Redesigned the injected Model Picker search bar into a full-width recessed Spotlight-style row with a search icon SVG and focus ring when mounted inside a flex header.
+
 ## [2.0.5] - 2026-12-27
 
 ### Changed

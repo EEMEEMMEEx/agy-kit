@@ -937,10 +937,10 @@ window.addEventListener('DOMContentLoaded', () => {
       #agy-modal-overlay details{border:1px solid var(--kit-line);border-radius:10px;margin:12px 0;padding:12px 14px;background:rgba(255,255,255,0.02)}#agy-modal-overlay summary{cursor:pointer;margin-bottom:8px;font-weight:500;color:var(--kit-text)}#agy-modal-overlay details:not([open]) summary{margin-bottom:0}
       .agy-fleet{margin:16px 0;border:1px solid var(--kit-line);border-radius:12px;padding:14px 16px;min-width:0;background:var(--kit-card)}.agy-fleet-table{width:100%;border-collapse:separate;border-spacing:0 10px;text-align:left;table-layout:fixed}.agy-fleet-table td{padding:0}.agy-fleet-card{background:rgba(255,255,255,0.02);border:1px solid var(--kit-line);border-radius:10px;padding:14px 16px;min-width:0}.agy-fleet-card-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.agy-fleet-card-header .agy-actions{margin:0}.agy-fleet-label{font-size:13.5px;font-weight:600;overflow-wrap:anywhere}.agy-fleet-pools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:12px}.agy-fleet-pool{border:1px solid var(--kit-line-soft);border-radius:9px;padding:12px;background:rgba(255,255,255,0.02);min-width:0}.agy-fleet-pool .agy-actions{margin-bottom:0}.agy-fleet-account-state{margin-top:5px}.agy-pool-badge{display:inline-block;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,0.06);color:var(--kit-muted);font-size:11px;font-weight:500;border:1px solid var(--kit-line)}.agy-pool-preferred,.agy-plan-pro{color:var(--kit-success)}.agy-pool-disabled{color:var(--kit-danger)}.agy-fleet-quotas{display:grid;gap:10px;margin:12px 0}.agy-quota-group{display:grid;gap:8px}.agy-quota-group-title{font-size:11px;font-weight:600;color:#d4d4d8}.agy-quota-bucket{min-width:0}.agy-quota-heading{display:flex;justify-content:space-between;gap:8px;font-size:12px;flex-wrap:wrap}.agy-quota-bucket progress{display:block;width:100%;height:7px;margin:5px 0;accent-color:var(--kit-success)}.agy-quota-bucket[data-exhausted="true"] progress{accent-color:var(--kit-danger)}.agy-quota-bucket[data-exhausted="true"] .agy-quota-value{color:var(--kit-danger)}.agy-quota-reset{font-size:11px;color:var(--kit-muted)}.agy-fleet-fallback{display:flex;align-items:center;gap:8px;font-size:12px}.agy-fleet-fallback input{width:auto!important;accent-color:var(--kit-success)}.agy-fleet-details[hidden]{display:none}
       #agy-fleet-target-pool{font:inherit;color-scheme:dark;color:${t.selectText};background-color:${t.selectBg};border:1px solid var(--kit-line);border-radius:7px;padding:6px;max-width:240px}#agy-fleet-target-pool option{color-scheme:dark;background-color:${t.selectBg};color:${t.selectText}}#agy-fleet-target-pool optgroup{color-scheme:dark;background-color:${t.selectOptgroupBg};color:${t.textMuted}}#agy-fleet-target-pool option:checked{background-color:${t.selectActiveBg};color:${t.selectText}}
-      .agy-model-search-box{padding:6px 8px}.agy-model-search-input{box-sizing:border-box;width:100%;font:inherit;color:inherit;background:transparent;border:1px solid var(--kit-line);border-radius:6px;padding:6px}.agy-model-no-results{padding:8px;color:var(--kit-muted);font-size:12px}
+      .agy-model-search-box{position:relative;display:block;width:100%;box-sizing:border-box;padding:6px 8px 8px;border-bottom:1px solid rgba(255,255,255,0.08)}.agy-model-search-icon{position:absolute;left:17px;top:50%;transform:translateY(calc(-50% - 1px));width:13px;height:13px;color:var(--kit-muted);pointer-events:none;opacity:.8}.agy-model-search-input{box-sizing:border-box;width:100%;height:32px;font:inherit;font-size:12.5px;color:${t.selectText};background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:0 10px 0 34px;transition:border-color 140ms ease,box-shadow 140ms ease,background-color 140ms ease}.agy-model-search-input::placeholder{color:${t.textMuted}}.agy-model-search-input:focus{outline:none;border-color:var(--kit-accent);background:rgba(255,255,255,0.08);box-shadow:0 0 0 2px rgba(34,211,238,0.18)}.agy-model-no-results{padding:12px 10px;text-align:center;color:var(--kit-muted);font-size:12px}
       @media(max-width:640px){.agy-grid{grid-template-columns:1fr}#agy-modal-card{padding:16px}.agy-card>.agy-row{padding:12px}.agy-row .agy-actions{width:100%}.agy-control-bar{flex-direction:column;align-items:stretch}.agy-search-wrap{flex:1 1 auto}}
       @media(prefers-reduced-transparency:reduce){#agy-modal-overlay{background:rgba(5,5,7,0.92);backdrop-filter:none;-webkit-backdrop-filter:none}}
-      @media(prefers-reduced-motion:reduce){#agy-custom-models-section .agy-switch,#agy-custom-models-section .agy-switch::before,#agy-custom-models-section .agy-btn,#agy-modal-overlay .agy-btn,.agy-row,.agy-select-trigger,.agy-select-chevron,.agy-select-option,#agy-custom-models-section input,#agy-modal-overlay input,#agy-modal-overlay select,#agy-modal-overlay textarea{transition:none!important}}
+      @media(prefers-reduced-motion:reduce){#agy-custom-models-section .agy-switch,#agy-custom-models-section .agy-switch::before,#agy-custom-models-section .agy-btn,#agy-modal-overlay .agy-btn,.agy-row,.agy-select-trigger,.agy-select-chevron,.agy-select-option,.agy-model-search-input,#agy-custom-models-section input,#agy-modal-overlay input,#agy-modal-overlay select,#agy-modal-overlay textarea{transition:none!important}}
     `;
     document.head.append(style);
     document.addEventListener('click', (event) => {
@@ -3349,15 +3349,36 @@ window.addEventListener('DOMContentLoaded', () => {
     if (!menu) return;
     installStyles();
     const box = element('div', 'agy-model-search-box');
+    const searchIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    searchIcon.setAttribute('class', 'agy-model-search-icon');
+    searchIcon.setAttribute('viewBox', '0 0 24 24');
+    searchIcon.setAttribute('fill', 'none');
+    searchIcon.setAttribute('stroke', 'currentColor');
+    searchIcon.setAttribute('stroke-width', '2');
+    searchIcon.setAttribute('stroke-linecap', 'round');
+    searchIcon.setAttribute('stroke-linejoin', 'round');
+    searchIcon.setAttribute('aria-hidden', 'true');
+    const iconCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    iconCircle.setAttribute('cx', '11');
+    iconCircle.setAttribute('cy', '11');
+    iconCircle.setAttribute('r', '8');
+    const iconLine = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    iconLine.setAttribute('d', 'm21 21-4.3-4.3');
+    searchIcon.append(iconCircle, iconLine);
     const input = element('input', 'agy-model-search-input');
     input.type = 'search';
     input.placeholder = 'Search models…';
     input.setAttribute('aria-label', 'Search models');
     const empty = element('div', 'agy-model-no-results', 'No matching models');
     empty.hidden = true;
-    box.append(input);
+    box.append(searchIcon, input);
     const header = Array.from(menu.querySelectorAll<HTMLElement>('*')).find((node) => !node.children.length && node.textContent?.trim() === 'Model');
-    (header || menu).insertAdjacentElement(header ? 'afterend' : 'afterbegin', box);
+    const headerRow = header?.parentElement;
+    const isFlexHeader = Boolean(
+      headerRow && headerRow !== menu && /flex/i.test(window.getComputedStyle(headerRow).display || ''),
+    );
+    const anchor = isFlexHeader && headerRow ? headerRow : header;
+    (anchor || menu).insertAdjacentElement(anchor ? 'afterend' : 'afterbegin', box);
     box.after(empty);
     const displays = new Map<HTMLElement, { value: string; priority: string }>();
     const items = () => Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"], [role="option"], button'))
