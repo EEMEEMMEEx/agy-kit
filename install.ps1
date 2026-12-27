@@ -1,6 +1,10 @@
 [CmdletBinding(PositionalBinding=$false)]
 param(
   [ValidateSet('Install','Uninstall')][string]$Mode='Install',
+  [switch]$DryRun,
+  [string]$PayloadDir='',
+  [string]$StateDir='',
+  [Alias('Home')][string]$TargetHome='',
   [Parameter(ValueFromRemainingArguments=$true)][string[]]$Arguments=@()
 )
 $ErrorActionPreference = 'Stop'
@@ -26,6 +30,28 @@ if (-not $modeExplicit -and $Arguments.Count -gt 0) {
 if (-not $modeExplicit -and $env:AGY_KIT_MODE -and ($env:AGY_KIT_MODE -eq 'Install' -or $env:AGY_KIT_MODE -eq 'Uninstall')) {
   $Mode = if ($env:AGY_KIT_MODE -eq 'Uninstall') { 'Uninstall' } else { 'Install' }
 }
+
+$dryRunRequested = [bool]$DryRun
+$allowTempDownloadRequested = $false
+$resolvedPayloadDir = $PayloadDir
+$resolvedStateDir = $StateDir
+$resolvedTargetHome = $TargetHome
+$jsonRequested = $false
+$filteredArgs = New-Object System.Collections.Generic.List[string]
+for ($i = 0; $i -lt $Arguments.Count; $i += 1) {
+  $tok = $Arguments[$i]
+  if ($tok -eq '--dry-run') { $dryRunRequested = $true; continue }
+  if ($tok -eq '--allow-temp-download' -or $tok -ieq '-AllowTempDownload') { $allowTempDownloadRequested = $true; continue }
+  if ($tok -eq '--json') { $jsonRequested = $true; $filteredArgs.Add($tok); continue }
+  if ($tok -eq '--payload-dir' -and $i + 1 -lt $Arguments.Count) { $resolvedPayloadDir = $Arguments[++$i]; continue }
+  if ($tok -like '--payload-dir=*') { $resolvedPayloadDir = $tok.Substring('--payload-dir='.Length); continue }
+  if ($tok -eq '--state-dir' -and $i + 1 -lt $Arguments.Count) { $resolvedStateDir = $Arguments[++$i]; continue }
+  if ($tok -like '--state-dir=*') { $resolvedStateDir = $tok.Substring('--state-dir='.Length); continue }
+  if ($tok -eq '--home' -and $i + 1 -lt $Arguments.Count) { $resolvedTargetHome = $Arguments[++$i]; continue }
+  if ($tok -like '--home=*') { $resolvedTargetHome = $tok.Substring('--home='.Length); continue }
+  $filteredArgs.Add($tok)
+}
+$Arguments = @($filteredArgs.ToArray())
 $reapplyFlags = @('--reapply', '--auto', '--check', '--install-autostart', '--remove-autostart', '--autostart-status')
 $reapplyRequested = @($Arguments | Where-Object { $reapplyFlags -contains $_ }).Count -gt 0
 $repairRequested = $Arguments -contains '--repair'
@@ -310,12 +336,65 @@ if ($reapplyRequested) {
   exit $reapplyExit
 }
 
+$subcommand = if ($Mode -eq 'Uninstall') { 'uninstall' } else { 'install' }
+$localCli = ''
+if (-not [string]::IsNullOrWhiteSpace($resolvedPayloadDir)) {
+  $payloadV2 = Join-Path $resolvedPayloadDir 'bin\agy-kit.mjs'
+  $payloadV1 = Join-Path $resolvedPayloadDir 'packages\cli\bin\agy-kit.mjs'
+  if (Test-Path -LiteralPath $payloadV2 -PathType Leaf) { $localCli = $payloadV2 }
+  elseif (Test-Path -LiteralPath $payloadV1 -PathType Leaf) { $localCli = $payloadV1 }
+  else { Fail-Installer "PayloadDir ($resolvedPayloadDir) does not contain bin\agy-kit.mjs or packages\cli\bin\agy-kit.mjs." }
+} elseif (-not $isPiped) {
+  $checkoutV2 = Join-Path $PSScriptRoot 'bin\agy-kit.mjs'
+  $checkoutV1 = Join-Path $PSScriptRoot 'packages\cli\bin\agy-kit.mjs'
+  if (Test-Path -LiteralPath $checkoutV1 -PathType Leaf) { $localCli = $checkoutV1 }
+  elseif (Test-Path -LiteralPath $checkoutV2 -PathType Leaf) { $localCli = $checkoutV2 }
+}
+
+if ($dryRunRequested -and -not $localCli -and -not $allowTempDownloadRequested) {
+  $repo = if ($env:AGY_KIT_REPO) { $env:AGY_KIT_REPO.Trim() } else { 'EEMEEMMEEx/agy-kit' }
+  $tag = if ($env:AGY_KIT_VERSION) {
+    $t = $env:AGY_KIT_VERSION.Trim()
+    if ($t.StartsWith('v')) { $t } else { "v$t" }
+  } else { 'latest (remote resolution deferred)' }
+  $rawInstallDir = if ($env:AGY_KIT_HOME) { $env:AGY_KIT_HOME } elseif ($resolvedTargetHome) { Join-Path $resolvedTargetHome '.agy-kit' } else { Join-Path $HOME '.agy-kit' }
+  $targetInstallDir = Normalize-InstallPath -Path $rawInstallDir
+  $archivePattern = "https://github.com/$repo/releases/download/<tag>/agy-kit-<tag>.zip"
+  if ($jsonRequested) {
+    @{
+      ok = $true
+      mode = 'remote-dry-run'
+      dryRun = $true
+      networkAttempted = $false
+      writesPerformed = $false
+      cliPlan = 'DEFERRED'
+      reason = 'requires local payload or --payload-dir'
+      action = $subcommand
+      repo = $repo
+      version = $tag
+      targetInstallDir = $targetInstallDir
+      archivePattern = $archivePattern
+      checksumStep = 'SHA256SUMS.txt'
+    } | ConvertTo-Json -Compress
+  } else {
+    Write-Host "[agy-kit] Remote bootstrap dry-run (no network, no download, no writes)"
+    Write-Host "  Action: $subcommand"
+    Write-Host "  Repo: $repo"
+    Write-Host "  Version: $tag"
+    Write-Host "  Target AGY_KIT_HOME: $targetInstallDir"
+    Write-Host "  Archive URL: $archivePattern"
+    Write-Host "  Verification: SHA256SUMS.txt"
+    Write-Host "  CLI Plan: DEFERRED (requires local payload or --payload-dir)"
+  }
+  if ($isPiped) { return }
+  exit 0
+}
+
 $runtime = Resolve-NodeRuntime
 if (-not $runtime) {
   Fail-Installer 'Node.js (>= 22.13) was not found in PATH and no bundled Antigravity Node runtime was detected.'
 }
 
-$localCli = if (-not $isPiped) { Join-Path $PSScriptRoot 'packages\cli\bin\agy-kit.mjs' } else { '' }
 $cli = $null
 
 if ($localCli -and (Test-Path -LiteralPath $localCli -PathType Leaf)) {
@@ -418,9 +497,17 @@ if ($localCli -and (Test-Path -LiteralPath $localCli -PathType Leaf)) {
 }
 
 $subcommand = if ($Mode -eq 'Uninstall') { 'uninstall' } else { 'install' }
-& $runtime $cli $subcommand @Arguments
+$forwardArgs = New-Object System.Collections.Generic.List[string]
+if ($dryRunRequested) { $forwardArgs.Add('--dry-run') }
+if ($resolvedTargetHome) { $forwardArgs.Add('--home'); $forwardArgs.Add($resolvedTargetHome) }
+if ($resolvedStateDir) { $forwardArgs.Add('--state-dir'); $forwardArgs.Add($resolvedStateDir) }
+foreach ($a in $Arguments) { $forwardArgs.Add($a) }
+if ($dryRunRequested -and $allowTempDownloadRequested -and -not $localCli) {
+  Write-Host '[agy-kit] Mode: staged-temp-dry-run (ephemeral temp staging only; target Home/StateDir/AGY_KIT_HOME untouched)'
+}
+& $runtime $cli $subcommand @($forwardArgs.ToArray())
 $exitCode = $LASTEXITCODE
-if ($Mode -eq 'Install' -and $exitCode -eq 0) {
+if (-not $dryRunRequested -and $Mode -eq 'Install' -and $exitCode -eq 0) {
   $overviewRoot = if ($isPiped -or -not $PSScriptRoot) { $installDir } else { $PSScriptRoot }
   if ($overviewRoot) {
     Update-PluginOverview -RepoRoot $overviewRoot -Runtime $runtime -HomeDir $HOME

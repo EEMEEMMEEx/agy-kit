@@ -2,6 +2,26 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.41.10] - 2026-12-27
+
+### Added
+- **v2 refactor Phase 5 declarative patch engine & feature consolidation** (`src/features/{patch,routing,accounts,models,gateway}/*`, `tests/unit/features/features-consolidation.test.mjs`): extracted `PatchDefinition` registry with overlap/supersession conflict checks, canonical `vendor-runtime-v2` self-test, state-schema-3 transactional apply/restore (never-patch-twice skip, verified-backup legacy rebuild, drift refusal, automatic rollback), and unified `routing`, `accounts`, `models`, and `gateway` adapters bound to `src/core/` without duplicating v1 provider/model tables.
+
+## [1.41.9] - 2026-12-27
+
+### Added
+- **v2 refactor Phase 4 unified installer & two-mode dry-run** (`src/installer/*`, `install.ps1`, `install.sh`, `tests/integration/installer-bootstrap.test.mjs`): added component registry (`plugin`, `patch`, `gateway`, `proxy`, `ide`, `autostart`), dependency-ordered `planInstall`/`applyInstall` with reverse rollback on failure, reverse-order `planUninstall`/`applyUninstall` preserving user data and native chat history by default, and two-mode bootstrap dry-run (`-PayloadDir`/`--payload-dir` offline zero-write vs remote metadata-only `DEFERRED` with zero network/writes).
+
+## [1.41.8] - 2026-12-27
+
+### Added
+- **v2 refactor Phase 3 migration & rollback engine** (`src/core/migration/*`, `tests/safety/migration-rollback.test.mjs`): added isolated `legacy-vocabulary`, strictly read-only WAL-safe SQLite snapshotting (`VACUUM INTO` + deterministic logical baseline/diff without source mutation or raw fallback), neutral secret-free phased receipts, read-only `planMigration` with pre-lock disk-space preflight, two-phase journaled `executeMigration` (with crash recovery, concurrent-write `cleanupBlocked` guard, and explicit `finalizeMigration` retention), and crash-safe `rollbackToV1` (`rollback-prepared` → `rollback-committed` → `rolled-back`).
+
+## [1.41.7] - 2026-12-27
+
+### Added
+- **v2 refactor Phase 1–2 coexisting foundation** (`src/core/*`, `tests/characterization/v1-baseline.test.mjs`, `tests/unit/core/core-contracts.test.mjs`): added baseline v1 characterization tests and standalone v2 core contracts (`version`, `state-layout`, `atomic-fs` with `fsync`/disk-space preflight, unified JSON `locks`, redacted rotating JSONL `logging`, schema-v2 `config`, and conflict-safe `backup-store`) without changing existing v1 runtime paths.
+
 ## [1.41.6] - 2026-12-27
 
 ### Changed

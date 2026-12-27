@@ -190,9 +190,120 @@ replace_install_dir() {
 
 main() {
   agy_cmd=install
+  dry_run=0
+  allow_temp_download=0
+  json_mode=0
+  payload_override=''
+  target_home=''
+  state_dir=''
+
   if [ "${1-}" = '--uninstall' ]; then
     agy_cmd=uninstall
     shift
+  elif [ "${1-}" = 'Uninstall' ]; then
+    agy_cmd=uninstall
+    shift
+  elif [ "${1-}" = 'Install' ]; then
+    agy_cmd=install
+    shift
+  fi
+
+  # Extract bootstrap flags while keeping all remaining arguments in order.
+  saved_args_count=$#
+  idx=0
+  set -- "$@" --__agy_end__
+  while [ "$1" != '--__agy_end__' ]; do
+    tok="$1"
+    shift
+    case "$tok" in
+      --dry-run)
+        dry_run=1
+        ;;
+      --allow-temp-download)
+        allow_temp_download=1
+        ;;
+      --json)
+        json_mode=1
+        set -- "$@" "$tok"
+        ;;
+      --payload-dir)
+        payload_override="${1-}"
+        [ "$1" != '--__agy_end__' ] && shift
+        ;;
+      --payload-dir=*)
+        payload_override="${tok#--payload-dir=}"
+        ;;
+      --home)
+        target_home="${1-}"
+        [ "$1" != '--__agy_end__' ] && shift
+        ;;
+      --home=*)
+        target_home="${tok#--home=}"
+        ;;
+      --state-dir)
+        state_dir="${1-}"
+        [ "$1" != '--__agy_end__' ] && shift
+        ;;
+      --state-dir=*)
+        state_dir="${tok#--state-dir=}"
+        ;;
+      *)
+        set -- "$@" "$tok"
+        ;;
+    esac
+    idx=$((idx + 1))
+    [ "$idx" -gt $((saved_args_count + 2)) ] && break
+  done
+  [ "${1-}" = '--__agy_end__' ] && shift
+
+  agy_root=''
+  if [ -f "$0" ]; then
+    agy_root=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+  fi
+
+  local_cli=''
+  if [ -n "$payload_override" ]; then
+    if [ -f "$payload_override/bin/agy-kit.mjs" ]; then
+      local_cli="$payload_override/bin/agy-kit.mjs"
+    elif [ -f "$payload_override/packages/cli/bin/agy-kit.mjs" ]; then
+      local_cli="$payload_override/packages/cli/bin/agy-kit.mjs"
+    else
+      printf 'Error: --payload-dir (%s) does not contain bin/agy-kit.mjs or packages/cli/bin/agy-kit.mjs.\n' "$payload_override" >&2
+      exit 1
+    fi
+  elif [ -n "$agy_root" ]; then
+    if [ -f "$agy_root/packages/cli/bin/agy-kit.mjs" ]; then
+      local_cli="$agy_root/packages/cli/bin/agy-kit.mjs"
+    elif [ -f "$agy_root/bin/agy-kit.mjs" ]; then
+      local_cli="$agy_root/bin/agy-kit.mjs"
+    fi
+  fi
+
+  if [ "$dry_run" -eq 1 ] && [ -z "$local_cli" ] && [ "$allow_temp_download" -eq 0 ]; then
+    repo="${AGY_KIT_REPO:-EEMEEMMEEx/agy-kit}"
+    tag="${AGY_KIT_VERSION:-latest (remote resolution deferred)}"
+    case "$tag" in
+      latest*) ;;
+      v*) ;;
+      *) tag="v$tag" ;;
+    esac
+    raw_dir="${AGY_KIT_HOME:-${target_home:-$HOME}/.agy-kit}"
+    target_install_dir=$(normalize_install_dir "$raw_dir")
+    archive_pattern="https://github.com/$repo/releases/download/<tag>/agy-kit-<tag>.tar.gz"
+    if [ "$json_mode" -eq 1 ]; then
+      printf '{"ok":true,"mode":"remote-dry-run","dryRun":true,"networkAttempted":false,"writesPerformed":false,"cliPlan":"DEFERRED","reason":"requires local payload or --payload-dir","action":"%s","repo":"%s","version":"%s","targetInstallDir":"%s","archivePattern":"%s","checksumStep":"SHA256SUMS.txt"}\n' \
+        "$agy_cmd" "$repo" "$tag" "$target_install_dir" "$archive_pattern"
+    else
+      printf '%s\n' '[agy-kit] Remote bootstrap dry-run (no network, no download, no writes)'
+      printf '  Action: %s\n' "$agy_cmd"
+      printf '  Repo: %s\n' "$repo"
+      printf '  Version: %s\n' "$tag"
+      printf '  Target AGY_KIT_HOME: %s\n' "$target_install_dir"
+      printf '  Archive URL: %s\n' "$archive_pattern"
+      printf '%s\n' '  Verification: SHA256SUMS.txt'
+      printf '%s\n' '  CLI Plan: DEFERRED (requires local payload or --payload-dir)'
+    fi
+    exit 0
   fi
 
   agy_runtime=$(resolve_node_runtime || true)
@@ -201,13 +312,17 @@ main() {
     exit 1
   fi
 
-  agy_root=''
-  if [ -f "$0" ]; then
-    agy_root=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
-  fi
-
-  if [ -n "$agy_root" ] && [ -f "$agy_root/packages/cli/bin/agy-kit.mjs" ]; then
-    exec "$agy_runtime" "$agy_root/packages/cli/bin/agy-kit.mjs" "$agy_cmd" "$@"
+  if [ -n "$local_cli" ]; then
+    if [ "$dry_run" -eq 1 ]; then
+      set -- --dry-run "$@"
+    fi
+    if [ -n "$target_home" ]; then
+      set -- --home "$target_home" "$@"
+    fi
+    if [ -n "$state_dir" ]; then
+      set -- --state-dir "$state_dir" "$@"
+    fi
+    exec "$agy_runtime" "$local_cli" "$agy_cmd" "$@"
   fi
 
   repo="${AGY_KIT_REPO:-EEMEEMMEEx/agy-kit}"
