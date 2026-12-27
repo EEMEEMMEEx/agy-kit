@@ -151,6 +151,28 @@ export function mapLegacyEnvToCanonical(env = {}) {
   return mapped;
 }
 
+export function buildIsolatedEnv(home, baseEnv = process.env, platform = process.platform) {
+  if (!home) return baseEnv;
+  const pathMod = pathModuleFor(platform);
+  const resolvedHome = pathMod.resolve(home);
+  const isInside = (value) => {
+    if (!value) return false;
+    const rel = pathMod.relative(resolvedHome, pathMod.resolve(value));
+    return !rel.startsWith('..') && !pathMod.isAbsolute(rel);
+  };
+  const next = { ...baseEnv };
+  for (const key of [
+    'LOCALAPPDATA',
+    'APPDATA',
+    'XDG_STATE_HOME',
+    'XDG_CONFIG_HOME',
+    ...Object.values(LEGACY_ENV_KEYS),
+  ]) {
+    if (next[key] && !isInside(next[key])) delete next[key];
+  }
+  return next;
+}
+
 export function containsLegacyLiteral(value) {
   if (typeof value === 'string') return LEGACY_LITERAL_SCAN_RE.test(value);
   if (Array.isArray(value)) return value.some((item) => containsLegacyLiteral(item));

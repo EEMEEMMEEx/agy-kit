@@ -1,6 +1,6 @@
 {
   "name": "agy-kit",
-  "version": "1.41.10",
+  "version": "1.41.11",
   "private": true,
   "description": "Unified Antigravity toolkit: native plugin UI, sidecar, patcher, local proxy, and model gateway",
   "type": "module",
@@ -12,18 +12,22 @@
     "packages/*"
   ],
   "bin": {
-    "agy-kit": "./packages/cli/bin/agy-kit.mjs"
+    "agy-kit": "./bin/agy-kit.mjs"
   },
   "scripts": {
-    "test": "npm run test:shared && npm run test:cli",
-    "test:shared": "node --test packages/shared/tests/*.test.mjs",
-    "test:cli": "node --test packages/cli/tests/*.test.mjs",
+    "test": "node tests/run.mjs",
+    "test:v2": "node tests/run.mjs --suite v2",
+    "test:shared": "node tests/run.mjs --suite shared",
+    "test:cli": "node tests/run.mjs --suite cli",
     "test:plugin": "npm --workspace=packages/plugin test",
     "test:patcher": "npm --workspace=packages/patcher test",
     "test:gateway": "npm --workspace=packages/gateway test",
-    "test:ui": "node --test tests/e2e/dashboard.playwright.test.mjs tests/e2e/sidecar.playwright.test.mjs",
-    "test:a11y": "node --test tests/e2e/a11y.playwright.test.mjs",
-    "test:all": "npm run test:shared && npm run test:cli && npm run test:plugin && npm run test:patcher && npm run test:gateway && npm run test:ui && npm run test:a11y",
+    "test:ui": "node tests/run.mjs --suite ui",
+    "test:a11y": "node tests/run.mjs --suite a11y",
+    "test:all": "node tests/run.mjs --suite all",
+    "lint": "npm --workspace=packages/patcher run lint -- --max-warnings=0",
+    "typecheck": "npm --workspace=packages/gateway run typecheck",
+    "verify:legacy": "node tools/verify-legacy-names.mjs --scope v2",
     "verify:sidebar": "node packages/patcher/scripts/verify-sidebar.mjs",
     "verify:sidebar:static": "node packages/patcher/scripts/verify-sidebar.mjs --static",
     "test:parity": "node scripts/test-patcher-parity.mjs",

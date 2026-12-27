@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.41.11] - 2026-12-27
+
+### Changed
+- **v2 refactor Phase 6A canonical entrypoints & test manifest** (`bin/agy-kit.mjs`, `src/cli/main.mjs`, `tests/run.mjs`, `tools/verify-legacy-names.mjs`, `package.json`): routed root `agy-kit` bin and `install`/`uninstall`/`migrate` v2 commands through the unified engine, consolidated root `npm test` behind `tests/run.mjs` (plus `test:v2`, `lint`, `typecheck`, `verify:legacy`), added `verify-legacy-names.mjs`, and removed 5 unused duplicate patcher OS wrapper scripts (`deploy.ps1`, `deploy.sh`, `deploy_linux.sh`, `repack.ps1`, `repatch.bat`).
+
 ## [1.41.10] - 2026-12-27
 
 ### Added
