@@ -308,7 +308,7 @@ test('remote SSH worker extracts standalone OAuth email and timeline on dashboar
           ...process.env,
           HOME: fakeHome,
           USERPROFILE: fakeHome,
-          ANTIGRAVITY_APP_DATA_DIR: appDataDir
+          AGY_KIT_APP_DATA_DIR: appDataDir
         }
       }),
       requestTimeoutMs: 5000,
@@ -329,7 +329,7 @@ test('remote SSH worker extracts standalone OAuth email and timeline on dashboar
       assert.equal(rawDash.includes('TOP-SECRET-REFRESH'), false);
 
       // Persisted remote ssh-account-timeline.json on remote host
-      const timelineFile = join(appDataDir, 'plugin_data', 'agy-powertools', 'ssh-account-timeline.json');
+      const timelineFile = join(appDataDir, 'plugin_data', 'agy-kit', 'ssh-account-timeline.json');
       const savedTimeline = JSON.parse(readFileSync(timelineFile, 'utf8'));
       assert.equal(savedTimeline.length, 1);
       assert.equal(savedTimeline[0].email, 'primary@example.com');

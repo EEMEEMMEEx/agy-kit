@@ -6,11 +6,11 @@ import type { AddressInfo, Socket } from 'net';
 
 /** The optional binary patch cannot follow the language server's dynamic port flag. */
 export function getRequiredProxyPort(appPath: string): number | undefined {
-  const marker = path.join(appPath, 'antigravity-proxy.json');
+  const marker = path.join(appPath, 'agy-kit-proxy.json');
   if (!fs.existsSync(marker)) return undefined;
   const value = JSON.parse(fs.readFileSync(marker, 'utf8'));
   if (value?.requiredPort !== 50999) {
-    throw new Error('Invalid antigravity-proxy.json: the binary patch requires port 50999');
+    throw new Error('Invalid agy-kit-proxy.json: the binary patch requires port 50999');
   }
   return value.requiredPort;
 }

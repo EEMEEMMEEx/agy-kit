@@ -142,7 +142,7 @@ Ağ geçidi bağlantısını kaydet, model takma adlarını içe aktar ve yönet
 
 ```sh
 git clone https://github.com/vahapogut/antigravity-add-model.git
-cd antigravity-add-model
+cd agy-kit
 npm ci --ignore-scripts
 npm run build
 ```

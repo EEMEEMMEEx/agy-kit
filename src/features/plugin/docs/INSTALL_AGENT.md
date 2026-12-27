@@ -4,10 +4,10 @@
 
 ## 已下载项目
 
-1. 确认目录内有 `plugin.json`，其中 `name` 是 `agy-powertools`。读取 `package.json` 获取版本。
+1. 确认目录内有 `plugin.json`，其中 `name` 是 `agy-kit`。读取 `package.json` 获取版本。
 2. Windows 在项目目录执行 `powershell -NoProfile -ExecutionPolicy Bypass -File ./install.ps1`；macOS、Linux 执行 `sh ./install.sh`。
 3. 安装器优先使用已有 Node.js 22.13 或更高版本，再尝试 Antigravity 自带的 `agy-node`。不需要 `npm install`，发行包已包含编译后的日历组件。
-4. 检查命令成功退出，并核对 `~/.gemini/config/plugins/agy-powertools/.agy-install.json` 的版本。
+4. 检查命令成功退出，并核对 `~/.gemini/config/plugins/agy-kit/.agy-install.json` 的版本。
 5. 告知用户安装结果。如果当前客户端尚未显示入口，让用户完成当前任务后重新打开 Antigravity。不要强制关闭正在承载本次会话的客户端。
 
 ## 从 GitHub 安装

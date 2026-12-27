@@ -16,7 +16,7 @@ process.stdin.on('end', () => {
     if (logPath && createSettingsStore().get().enabled) {
       mkdirSync(dirname(logPath), { recursive: true });
       appendFileSync(logPath, JSON.stringify({
-        pluginId:'agy-powertools',event: process.argv[2] || 'Unknown', ts: Date.now(), iso: new Date().toISOString(),
+        pluginId:'agy-kit',event: process.argv[2] || 'Unknown', ts: Date.now(), iso: new Date().toISOString(),
         conversationId: payload.conversationId || '', invocationNum: payload.invocationNum ?? null,
         initialNumSteps: payload.initialNumSteps ?? null, modelName: payload.modelName || ''
       }) + '\n', 'utf8');

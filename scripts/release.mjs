@@ -290,7 +290,7 @@ export function checkVersionSync(rootDir = getRootDir()) {
   const sidecarFull = path.join(rootDir, SIDECAR_MANIFEST);
   if (fs.existsSync(sidecarFull)) {
     const sidecar = JSON.parse(fs.readFileSync(sidecarFull, 'utf8'));
-    const found = sidecar?.env?.AGY_POWERTOOLS_VERSION;
+    const found = sidecar?.env?.AGY_KIT_VERSION;
     if (found !== expected) {
       mismatches.push({ file: SIDECAR_MANIFEST, found, expected });
     }
@@ -343,8 +343,8 @@ export function syncVersions(rootDir = getRootDir()) {
   const sidecarFull = path.join(rootDir, SIDECAR_MANIFEST);
   if (fs.existsSync(sidecarFull)) {
     const sidecar = JSON.parse(fs.readFileSync(sidecarFull, 'utf8'));
-    if (sidecar?.env?.AGY_POWERTOOLS_VERSION !== targetVersion) {
-      sidecar.env = { ...(sidecar.env || {}), AGY_POWERTOOLS_VERSION: targetVersion };
+    if (sidecar?.env?.AGY_KIT_VERSION !== targetVersion) {
+      sidecar.env = { ...(sidecar.env || {}), AGY_KIT_VERSION: targetVersion };
       atomicWriteFileSync(sidecarFull, `${JSON.stringify(sidecar, null, 2)}\n`);
       updated.push(SIDECAR_MANIFEST);
     }

@@ -7,8 +7,8 @@ import { afterAll } from 'vitest';
 // Tests must never write there: every test file gets its own temporary directories instead.
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'antigravity-addon-state-'));
 const appData = fs.mkdtempSync(path.join(os.tmpdir(), 'antigravity-addon-appdata-'));
-process.env.ANTIGRAVITY_ADDON_STATE_DIR = home;
-process.env.ANTIGRAVITY_APP_DATA_DIR = appData;
+process.env.AGY_KIT_STATE_DIR = home;
+process.env.AGY_KIT_APP_DATA_DIR = appData;
 
 afterAll(() => {
   fs.rmSync(home, { recursive: true, force: true });

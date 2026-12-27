@@ -239,7 +239,7 @@ function resolveFetcher({ fetcher, home, env, protocol, conversationId, openCode
       const outbound = isGoGeneration && request.method === 'POST' && isOpenCodeGoGenerationUrl(currentUrl)
         ? {
             ...request,
-            headers: { ...request.headers, 'User-Agent': 'agy-powertools', 'x-opencode-session': goSessionId }
+            headers: { ...request.headers, 'User-Agent': 'agy-kit', 'x-opencode-session': goSessionId }
           }
         : request;
       const response = await fetchFn(currentUrl.href, outbound);

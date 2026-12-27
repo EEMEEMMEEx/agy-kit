@@ -497,8 +497,8 @@ test('native-host settings.export and settings.import RPCs strip proxy credentia
             if (method === 'Runtime.evaluate') {
               const expr = String(params.expression || '');
               if (expr.includes('navigator.userAgent')) return { result: { value: { ua: 'Antigravity/2.35.2', isHub: true, sshKind: '', sshHost: '', title: target.title } } };
-              if (expr.includes('globalThis.__agyPowertoolsReceive')) {
-                const match = expr.match(/globalThis\.__agyPowertoolsReceive\?\.\((\d+),([\s\S]+)\)$/);
+              if (expr.includes('globalThis.__agyKitReceive')) {
+                const match = expr.match(/globalThis\.__agyKitReceive\?\.\((\d+),([\s\S]+)\)$/);
                 if (match) replies.push({ id: Number(match[1]), payload: JSON.parse(match[2]) });
                 return { result: { value: true } };
               }
@@ -517,7 +517,7 @@ test('native-host settings.export and settings.import RPCs strip proxy credentia
     const rpc = async (id, body) => {
       await capturedClient.emit({
         method: 'Runtime.bindingCalled',
-        params: { name: '__agyPowertoolsHost', executionContextId: 10, payload: JSON.stringify({ id, ...body }) }
+        params: { name: '__agyKitHost', executionContextId: 10, payload: JSON.stringify({ id, ...body }) }
       });
       return capturedClient.replies.find(r => r.id === id)?.payload;
     };
@@ -619,14 +619,14 @@ test('multi-device sync settings validate, normalize SSH hosts, and keep local-o
 
     const updated = store.set({
       syncEnabled: true,
-      syncDir: '  C:\\Sync\\agy-powertools  ',
+      syncDir: '  C:\\Sync\\agy-kit  ',
       syncDeviceName: '  PC-Perso  ',
       syncSshHosts: 'nas, user@100.64.0.2:2222 ; nas',
       syncPrivacyMode: true,
       syncSharedQuotaPool: true
     });
     assert.equal(updated.syncEnabled, true);
-    assert.equal(updated.syncDir, 'C:\\Sync\\agy-powertools');
+    assert.equal(updated.syncDir, 'C:\\Sync\\agy-kit');
     assert.equal(updated.syncDeviceName, 'PC-Perso');
     assert.equal(updated.syncSshHosts, 'nas, user@100.64.0.2:2222');
     assert.equal(updated.syncPrivacyMode, true);
@@ -958,8 +958,8 @@ test('PR #155 native-host proxy.detect RPC returns detected proxies locally and 
             if (method === 'Runtime.evaluate' && String(params.expression || '').includes('navigator.userAgent')) {
               return { result: { value: { ua: 'Antigravity/2.33.0', isHub: true, sshKind: sshHost ? 'ssh' : '', sshHost, title: sshHost ? `Antigravity (SSH: ${sshHost})` : 'Antigravity' } } };
             }
-            if (method === 'Runtime.evaluate' && String(params.expression || '').includes('__agyPowertoolsReceive')) {
-              const m = String(params.expression).match(/__agyPowertoolsReceive\?\.\((\d+),([\s\S]+)\)$/);
+            if (method === 'Runtime.evaluate' && String(params.expression || '').includes('__agyKitReceive')) {
+              const m = String(params.expression).match(/__agyKitReceive\?\.\((\d+),([\s\S]+)\)$/);
               if (m) replies.set(Number(m[1]), JSON.parse(m[2]));
             }
             return { result: { value: true } };
@@ -974,7 +974,7 @@ test('PR #155 native-host proxy.detect RPC returns detected proxies locally and 
         });
         await emitEvent({
           method: 'Runtime.bindingCalled',
-          params: { name: '__agyPowertoolsHost', executionContextId: 10, payload: JSON.stringify({ id: 1, method: 'proxy.detect' }) }
+          params: { name: '__agyKitHost', executionContextId: 10, payload: JSON.stringify({ id: 1, method: 'proxy.detect' }) }
         });
       } finally {
         await stop();

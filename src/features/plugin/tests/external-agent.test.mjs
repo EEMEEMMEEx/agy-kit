@@ -790,7 +790,7 @@ test('scripts/external-agent-mcp.mjs exposes exact 3 clean Direct-API tools and 
         method: 'initialize',
         params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'test', version: '1.0' } }
       });
-      assert.equal(initRes.result.serverInfo.name, 'agy-powertools_external');
+      assert.equal(initRes.result.serverInfo.name, 'agy-kit_external');
 
       await sendRpc({ jsonrpc: '2.0', method: 'notifications/initialized' });
       assert.deepEqual((await sendRpc({ jsonrpc: '2.0', id: 2, method: 'ping' })).result, {});
@@ -2404,7 +2404,7 @@ test('per-session attribution resolves parentConversationId via explicit, transc
   const tmp = makeTempDir('agy-ext-session-scope-');
   try {
     const appDataDir = join(tmp.dir, 'app');
-    const dataDir = join(appDataDir, 'plugin_data', 'agy-powertools');
+    const dataDir = join(appDataDir, 'plugin_data', 'agy-kit');
     const wsAlpha = join(tmp.dir, 'repo-alpha');
     const wsBeta = join(tmp.dir, 'repo-beta');
     mkdirSync(dataDir, { recursive: true });
@@ -2442,7 +2442,7 @@ test('per-session attribution resolves parentConversationId via explicit, transc
         step_index: 1,
         type: 'PLANNER_RESPONSE',
         content: '',
-        tool_calls: [{ name: 'mcp_agy-powertools_external_external_worker_run', args: { prompt: 'Inspect alpha router', role: 'Alpha Auditor', cwd: wsAlpha } }]
+        tool_calls: [{ name: 'mcp_agy-kit_external_external_worker_run', args: { prompt: 'Inspect alpha router', role: 'Alpha Auditor', cwd: wsAlpha } }]
       }
     ], 1000);
 
@@ -2455,7 +2455,7 @@ test('per-session attribution resolves parentConversationId via explicit, transc
         tool_calls: [{
           name: 'call_mcp_tool',
           args: {
-            ServerName: 'agy-powertools_external',
+            ServerName: 'agy-kit_external',
             ToolName: 'external_worker_run',
             Arguments: JSON.stringify({ prompt: 'Inspect beta parser', role: 'Beta Parser', cwd: wsBeta })
           }
@@ -2667,7 +2667,7 @@ test('resolveParentConversationId disambiguates concurrent identical requests cl
   const tmp = makeTempDir('agy-ext-concurrent-scope-');
   try {
     const appDataDir = join(tmp.dir, 'app');
-    const dataDir = join(appDataDir, 'plugin_data', 'agy-powertools');
+    const dataDir = join(appDataDir, 'plugin_data', 'agy-kit');
     const wsShared = join(tmp.dir, 'repo-shared');
     const wsOther = join(tmp.dir, 'repo-other');
     mkdirSync(dataDir, { recursive: true });
@@ -2834,8 +2834,8 @@ test('cleanup invariants: deleted files gone, zero-hook hooks.json, clean mcp_co
   assert.equal(resolveEffectivePermission('full-access', 'workspace-write'), 'workspace-write');
 
   const hooksCfg = JSON.parse(readFileSync(resolve('hooks.json'), 'utf8'));
-  assert.equal(Object.hasOwn(hooksCfg, 'agy-powertools-external-collab'), false);
-  assert.equal(hooksCfg['agy-powertools-telemetry']?.enabled, true);
+  assert.equal(Object.hasOwn(hooksCfg, 'agy-kit-external-collab'), false);
+  assert.equal(hooksCfg['agy-kit-telemetry']?.enabled, true);
 
   const mcpCfg = JSON.parse(readFileSync(resolve('mcp_config.json'), 'utf8'));
   assert.ok(mcpCfg.mcpServers.external, 'mcp_config.json server key must be "external"');

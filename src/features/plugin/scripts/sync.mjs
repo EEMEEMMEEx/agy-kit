@@ -117,7 +117,7 @@ export async function runSyncCli(argv = process.argv.slice(2), { env = process.e
   const dataDir = flags.dataDir ? resolve(flags.dataDir) : paths.data;
   const appDataDir = flags.appDataDir
     ? resolve(flags.appDataDir)
-    : (env.ANTIGRAVITY_APP_DATA_DIR || join(paths.root, 'antigravity'));
+    : (env.AGY_KIT_APP_DATA_DIR || join(paths.root, 'antigravity'));
 
   const settings = createSettingsStore(dataDir);
   const quota = createQuotaTracker(dataDir);

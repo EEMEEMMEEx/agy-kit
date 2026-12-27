@@ -19,7 +19,7 @@ const ALLOWED_FORMATS = new Set(['openai', 'anthropic', 'google']);
 
 export function resolveKitDataDir({ dataDir = '', env = process.env } = {}) {
   if (dataDir) return dataDir;
-  const appData = env.ANTIGRAVITY_APP_DATA_DIR || join(homedir(), '.gemini', 'antigravity');
+  const appData = env.AGY_KIT_APP_DATA_DIR || join(homedir(), '.gemini', 'antigravity');
   return join(appData, 'plugin_data', 'agy-kit');
 }
 
@@ -64,7 +64,7 @@ function toFiniteNonNegative(value) {
 }
 
 export function readModelUsageMap({ appDataDir = '', env = process.env } = {}) {
-  const resolvedAppDataDir = appDataDir || env.ANTIGRAVITY_APP_DATA_DIR || join(homedir(), '.gemini', 'antigravity');
+  const resolvedAppDataDir = appDataDir || env.AGY_KIT_APP_DATA_DIR || join(homedir(), '.gemini', 'antigravity');
   const ledgerPath = join(resolvedAppDataDir, 'usage_ledger.json');
   if (!existsSync(ledgerPath)) return { present: false, byKey: new Map() };
   try {

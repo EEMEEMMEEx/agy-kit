@@ -88,7 +88,7 @@ export function fetchGoogleUserInfo(
           headers: {
             Authorization: `Bearer ${accessToken}`,
             Accept: 'application/json',
-            'User-Agent': 'antigravity-add-model',
+            'User-Agent': 'agy-kit',
           },
         },
         (res) => {

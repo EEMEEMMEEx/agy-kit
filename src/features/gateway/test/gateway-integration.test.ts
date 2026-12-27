@@ -11,7 +11,7 @@ const GATEWAY_CLI_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url
 import { DatabaseSync } from 'node:sqlite';
 import { BUILTIN_PROVIDERS } from '../src/provider-catalog.js';
 
-process.env.AG_GATEWAY_DATA_DIR ||= fs.mkdtempSync(path.join(os.tmpdir(), 'ag-gateway-integration-'));
+process.env.AGY_KIT_GATEWAY_DATA_DIR ||= fs.mkdtempSync(path.join(os.tmpdir(), 'ag-gateway-integration-'));
 const token = 'gateway-test-token-only-0123456789';
 const password = 'dashboard-test-password-only-012345';
 const basic = 'Basic ' + Buffer.from(`admin:${password}`).toString('base64');
@@ -47,7 +47,7 @@ before(async () => {
   const { writeSettings } = await import('../src/settings.js');
   writeSettings({ PROXY_PORT: '0', API_PORT: '0', AG_GATEWAY_TOKEN: token, DASHBOARD_USER: 'admin', DASHBOARD_PASSWORD: password,
     PROVIDER_PRIORITY: 'openai,nvidia', OPENAI_API_KEY: 'fake-primary-key', NVIDIA_API_KEY: 'fake-secondary-key', OPENAI_BASE_URL: `http://127.0.0.1:${port}/primary/v1`, NVIDIA_BASE_URL: `http://127.0.0.1:${port}/secondary/v1`, PROXY_RETRIES: '0', LOG_LEVEL: 'error' });
-  fs.writeFileSync(path.join(process.env.AG_GATEWAY_DATA_DIR!, 'models.json'), JSON.stringify(setup));
+  fs.writeFileSync(path.join(process.env.AGY_KIT_GATEWAY_DATA_DIR!, 'models.json'), JSON.stringify(setup));
   const { startGateway } = await import('../src/server.js');
   instance = await startGateway();
   generation = `http://127.0.0.1:${instance.generationPort}`;
@@ -133,7 +133,7 @@ test('invalid Workers AI dashboard updates leave settings and routing intact', a
   const { initializeConfig } = await import('../src/settings.js');
   const filename = initializeConfig();
   const before = fs.readFileSync(filename, 'utf8');
-  const modelsFilename = path.join(process.env.AG_GATEWAY_DATA_DIR!, 'models.json');
+  const modelsFilename = path.join(process.env.AGY_KIT_GATEWAY_DATA_DIR!, 'models.json');
   const modelsBefore = fs.readFileSync(modelsFilename, 'utf8');
   try {
     for (const badUrl of ['', 'https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/ai/v1']) {
@@ -298,7 +298,7 @@ test('SQLite history, sessions, search, pricing/cost, and replay are functional'
   assert.equal(cost.total.totalRequests, history.filter((row:any) => row.direction === 'outgoing').length);
   const replay = await (await api('/api/replay', { model: 'demo', requestId: history.find(row => row.direction === 'outgoing' && row.content === 'Hello world').id })).json() as any;
   assert.equal(replay.text, 'Hello world');
-  const disk = new DatabaseSync(path.join(process.env.AG_GATEWAY_DATA_DIR!, 'data', 'gateway.db'), { readOnly: true });
+  const disk = new DatabaseSync(path.join(process.env.AGY_KIT_GATEWAY_DATA_DIR!, 'data', 'gateway.db'), { readOnly: true });
   assert.ok((disk.prepare('select count(*) as count from requests').get() as any).count > 0); disk.close();
 });
 
@@ -330,7 +330,7 @@ test('history replay restores the full original request from incoming or outgoin
     assert.equal((await api('/api/replay', { requestId: 'not-a-saved-request', model: 'demo' })).status, 404);
     const after = await (await api('/api/requests')).json() as any[];
     assert.ok(after.filter(row => row.model === 'replay-alias' && row.direction === 'outgoing').length >= 2);
-    const disk = new DatabaseSync(path.join(process.env.AG_GATEWAY_DATA_DIR!, 'data', 'gateway.db'), { readOnly: true });
+    const disk = new DatabaseSync(path.join(process.env.AGY_KIT_GATEWAY_DATA_DIR!, 'data', 'gateway.db'), { readOnly: true });
     assert.deepEqual(JSON.parse((disk.prepare('SELECT input_json FROM request_snapshots WHERE request_id = ?').get(incoming.id) as any).input_json), input);
     disk.close();
     await api('/api/sessions?file=replay-fixture', undefined, 'DELETE');
@@ -402,8 +402,8 @@ test('compaction effort overrides only the summary request and settings reload r
 });
 
 test('invalid compaction effort updates preserve the complete saved settings and model routing', async () => {
-  const envFile = path.join(process.env.AG_GATEWAY_DATA_DIR!, '.env');
-  const modelsFile = path.join(process.env.AG_GATEWAY_DATA_DIR!, 'models.json');
+  const envFile = path.join(process.env.AGY_KIT_GATEWAY_DATA_DIR!, '.env');
+  const modelsFile = path.join(process.env.AGY_KIT_GATEWAY_DATA_DIR!, 'models.json');
   const beforeEnv = fs.readFileSync(envFile, 'utf8');
   const beforeModels = fs.readFileSync(modelsFile, 'utf8');
   assert.equal((await api('/api/config', { COMPACTION_REASONING_EFFORT: 'turbo', LOG_LEVEL: 'debug' })).status, 400);
@@ -459,7 +459,7 @@ test('applied local endpoints are routable and persist separately', async () => 
   const applied = await api('/api/local/apply', { providers: [provider] }); assert.equal(applied.status, 200);
   await api('/api/models', { ...setup, _routing_mode: 'per-model-per-provider', _provider_models: { demo: { testlocal: 'local-model' } } });
   const response = await generate(); assert.equal((await response.json() as any).modelVersion, 'local-model');
-  const stored = JSON.parse(fs.readFileSync(path.join(process.env.AG_GATEWAY_DATA_DIR!, 'local-providers.json'), 'utf8'));
+  const stored = JSON.parse(fs.readFileSync(path.join(process.env.AGY_KIT_GATEWAY_DATA_DIR!, 'local-providers.json'), 'utf8'));
   assert.equal(stored[0].id, 'testlocal');
   await api('/api/local/apply', { providers: [] }); await api('/api/models', setup);
 });
@@ -470,7 +470,7 @@ test('invalid matrix updates preserve working routes and key/base URL reload inv
   await api('/api/config', { OPENAI_API_KEY: 'fake-rotated-key' });
   await generate(); assert.equal(requested.at(-1)?.authorization, 'Bearer fake-rotated-key');
   await api('/api/config', { OPENAI_API_KEY: 'fake-primary-key' });
-  const envFile = path.join(process.env.AG_GATEWAY_DATA_DIR!, '.env');
+  const envFile = path.join(process.env.AGY_KIT_GATEWAY_DATA_DIR!, '.env');
   const original = fs.readFileSync(envFile, 'utf8');
   fs.writeFileSync(envFile, original.replace(/^DASHBOARD_PASSWORD=.*$/m, 'DASHBOARD_PASSWORD='));
   await api('/api/reload', {});
@@ -484,6 +484,6 @@ test('safe CLI status reports only gateway and config is masked by default', asy
     let result = ''; child.stdout.on('data', c => result += c); child.stderr.on('data', c => result += c);
     child.on('exit', code => code ? reject(new Error(result)) : resolve(result));
   });
-  assert.match(await run(['status']), /antigravity-model-gateway/);
+  assert.match(await run(['status']), /agy-kit-gateway/);
   const shown = await run(['config']); assert.ok(!shown.includes(token)); assert.match(shown, /\*{8}/);
 });

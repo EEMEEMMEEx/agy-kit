@@ -49,10 +49,10 @@ function makeHubVm({ initialSettings = {}, customCss = '', customCssRevision = 0
     __agyCustomCss: customCss,
     __agyCustomCssRevision: customCssRevision,
     __agyPanels(value) { env = value; return { dispose() {} }; },
-    __agyPowertoolsHost(raw) {
+    __agyKitHost(raw) {
       const req = JSON.parse(raw);
       if (hostHandler) {
-        hostHandler(req, reply => queueMicrotask(() => ctx.__agyPowertoolsReceive?.(req.id, reply)), () => stored, next => { stored = next; });
+        hostHandler(req, reply => queueMicrotask(() => ctx.__agyKitReceive?.(req.id, reply)), () => stored, next => { stored = next; });
         return;
       }
       if (req.method === 'settings.set') stored = { ...stored, ...req.settings };
@@ -60,13 +60,13 @@ function makeHubVm({ initialSettings = {}, customCss = '', customCssRevision = 0
       else if (req.method === 'settings.import') stored = { ...stored, ...(req.payload?.settings || {}) };
       queueMicrotask(() => {
         if (req.method === 'settings.import') {
-          ctx.__agyPowertoolsReceive?.(req.id, { settings: stored, appliedCount: 1, importedKeys: Object.keys(req.payload?.settings || {}), skippedKeys: [] });
+          ctx.__agyKitReceive?.(req.id, { settings: stored, appliedCount: 1, importedKeys: Object.keys(req.payload?.settings || {}), skippedKeys: [] });
         } else if (req.method.startsWith('settings.')) {
-          ctx.__agyPowertoolsReceive?.(req.id, stored);
+          ctx.__agyKitReceive?.(req.id, stored);
         } else if (req.method === 'i18n.pack') {
-          ctx.__agyPowertoolsReceive?.(req.id, { pack: null, custom: [] });
+          ctx.__agyKitReceive?.(req.id, { pack: null, custom: [] });
         } else {
-          ctx.__agyPowertoolsReceive?.(req.id, {});
+          ctx.__agyKitReceive?.(req.id, {});
         }
       });
     },
@@ -139,7 +139,7 @@ test('Hub applies an explicit false immediately, retains it for CSS-only updates
   const { ctx, document } = makeHubVm();
   try {
     const css = '.test { color: red; }';
-    const id = 'agy-powertools-custom-css';
+    const id = 'agy-kit-custom-css';
     ctx.__agyApplyCustomCss(css, true, 7);
     assert.equal(document.getElementById(id)?.textContent, css);
     ctx.__agyApplyCustomCss(css, false);
@@ -154,13 +154,13 @@ test('Hub applies an explicit false immediately, retains it for CSS-only updates
     assert.equal(ctx.__agyCustomCssAppliedRev, 7);
     assert.equal(ctx.__agyCustomCssAppliedActive, false);
   } finally {
-    ctx.__agyPowertools.dispose();
+    ctx.__agyKit.dispose();
   }
 });
 
 test('local options toggles (customCssEnabled / enabled) take effect immediately without being suppressed by stale hostCustomCssActive', async () => {
   const { ctx, document, env } = makeHubVm({ customCss: '.a { color: red; }', customCssRevision: 1 });
-  const id = 'agy-powertools-custom-css';
+  const id = 'agy-kit-custom-css';
   try {
     // 1. Host pushes an explicit active=true broadcast (latches hostCustomCssActive)
     ctx.__agyApplyCustomCss('.a { color: red; }', true, 2);
@@ -189,7 +189,7 @@ test('local options toggles (customCssEnabled / enabled) take effect immediately
     assert.equal(document.getElementById(id)?.textContent, '.a { color: blue; }');
     assert.equal(ctx.__agyCustomCssAppliedActive, true);
   } finally {
-    ctx.__agyPowertools.dispose();
+    ctx.__agyKit.dispose();
   }
 });
 
@@ -211,7 +211,7 @@ test('concurrent __agyApplyCustomCss push arriving during async i18n.pack fetch 
       }
     }
   });
-  const id = 'agy-powertools-custom-css';
+  const id = 'agy-kit-custom-css';
   try {
     assert.equal(document.getElementById(id)?.textContent, '.live { color: red; }');
     // Start a language change that pauses inside acceptSettings awaiting i18n.pack
@@ -227,7 +227,7 @@ test('concurrent __agyApplyCustomCss push arriving during async i18n.pack fetch 
     assert.equal(document.getElementById(id), undefined);
     assert.equal(ctx.__agyCustomCssAppliedActive, false);
   } finally {
-    ctx.__agyPowertools.dispose();
+    ctx.__agyKit.dispose();
   }
 });
 
@@ -373,13 +373,13 @@ test('customCssEnabled defaults to false: zero style injection on boot, editor h
     // Hub with default settings (customCssEnabled: false) injects zero <style> even if customCss text is present
     const { ctx, document, env } = makeHubVm({ initialSettings: { customCssEnabled: false }, customCss: '.default-off { color: red; }', customCssRevision: 1 });
     try {
-      assert.equal(document.getElementById('agy-powertools-custom-css'), undefined, 'Default OFF must not inject custom CSS <style>');
+      assert.equal(document.getElementById('agy-kit-custom-css'), undefined, 'Default OFF must not inject custom CSS <style>');
       assert.equal(ctx.__agyCustomCssAppliedActive, false);
       await env().change({ customCssEnabled: true });
-      assert.equal(document.getElementById('agy-powertools-custom-css')?.textContent, '.default-off { color: red; }');
+      assert.equal(document.getElementById('agy-kit-custom-css')?.textContent, '.default-off { color: red; }');
       assert.equal(ctx.__agyCustomCssAppliedActive, true);
     } finally {
-      ctx.__agyPowertools.dispose();
+      ctx.__agyKit.dispose();
     }
 
     // Settings UI hides Custom CSS editor & skips disk load while customCssEnabled is false
@@ -484,7 +484,7 @@ test('nativeSource and swarmI18nSource skip custom.css when default off and embe
     assert.ok(hubActive.includes(`globalThis.__agyCustomCss=${JSON.stringify(css)};`));
 
     const swarmActive = swarmI18nSource({ enabled: true, customCssEnabled: true, language: 'zh-CN' }, { dataDir: tmp.dir });
-    assert.ok(swarmActive.includes("const styleId = 'agy-powertools-custom-css';"));
+    assert.ok(swarmActive.includes("const styleId = 'agy-kit-custom-css';"));
     assert.ok(swarmActive.includes('let active = true;'));
     assert.ok(swarmActive.includes(`applyCss(${JSON.stringify(css)});`));
 
@@ -547,7 +547,7 @@ test('native-host customCss.get/set RPCs work even when disabled and hot-reload 
           if (params.expression.includes('ready:Boolean(globalThis.__agyLocalization)')) {
             return { result: { value: { ready: true, lang: 'zh-CN', cssRev: 0 } } };
           }
-          if (params.expression.includes('__agyPowertoolsPending')) {
+          if (params.expression.includes('__agyKitPending')) {
             return { result: { value: hubCssState } };
           }
           return { result: { value: true } };
@@ -585,14 +585,14 @@ test('native-host customCss.get/set RPCs work even when disabled and hot-reload 
       await bindingHandler({
         method: 'Runtime.bindingCalled',
         params: {
-          name: '__agyPowertoolsHost',
+          name: '__agyKitHost',
           executionContextId: 1,
           payload: JSON.stringify({ id, ...payload })
         }
       });
-      const replyExpr = hubEvals.slice(before).find(e => e.includes(`__agyPowertoolsReceive?.(${id},`) || e.includes(`__agyPowertoolsReceive(${id},`));
+      const replyExpr = hubEvals.slice(before).find(e => e.includes(`__agyKitReceive?.(${id},`) || e.includes(`__agyKitReceive(${id},`));
       assert.ok(replyExpr, `Expected reply for RPC ${id}`);
-      const m = replyExpr.match(/__agyPowertoolsReceive(?:\?\.)?\(\d+,([\s\S]+)\)$/);
+      const m = replyExpr.match(/__agyKitReceive(?:\?\.)?\(\d+,([\s\S]+)\)$/);
       return JSON.parse(m[1]);
     };
 

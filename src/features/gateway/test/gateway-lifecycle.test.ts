@@ -11,7 +11,7 @@ const CLI_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 test('CLI setup/start/status/stop works in an isolated profile without desktop processes', { timeout: 30000 }, async () => {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-gateway-lifecycle-'));
   const run = (args: string[]) => new Promise<string>((resolve, reject) => {
-    const child = spawn(process.execPath, [CLI_PATH, ...args], { env: { ...process.env, AG_GATEWAY_DATA_DIR: profile }, windowsHide: true });
+    const child = spawn(process.execPath, [CLI_PATH, ...args], { env: { ...process.env, AGY_KIT_GATEWAY_DATA_DIR: profile }, windowsHide: true });
     let output = ''; child.stdout.on('data', c => output += c); child.stderr.on('data', c => output += c);
     child.on('error', reject); child.on('exit', code => code ? reject(new Error(output)) : resolve(output));
   });
@@ -23,7 +23,7 @@ test('CLI setup/start/status/stop works in an isolated profile without desktop p
     const first = JSON.parse(fs.readFileSync(path.join(profile, 'runtime.json'), 'utf8'));
     assert.match(await run(['start']), /already running/);
     assert.equal(JSON.parse(fs.readFileSync(path.join(profile, 'runtime.json'), 'utf8')).pid, first.pid);
-    assert.match(await run(['status']), /antigravity-model-gateway/);
+    assert.match(await run(['status']), /agy-kit-gateway/);
     assert.ok(fs.existsSync(path.join(profile, 'data', 'gateway.db')));
     assert.match(await run(['stop']), /shutdown requested/);
     for (let i = 0; i < 30 && fs.existsSync(path.join(profile, 'runtime.json')); i++) await new Promise(resolve => setTimeout(resolve, 100));

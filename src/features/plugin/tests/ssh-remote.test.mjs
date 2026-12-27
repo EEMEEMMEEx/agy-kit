@@ -210,7 +210,7 @@ test('createRemoteTelemetryBridge runs in-memory worker over child stdio, tolera
       spawnCalls.push({ command, args });
       const child = spawn(process.execPath, ['--no-warnings', '-e', harnessScript], {
         stdio: ['pipe', 'pipe', 'pipe'],
-        env: { ...opts.env, ANTIGRAVITY_APP_DATA_DIR: appDataDir }
+        env: { ...opts.env, AGY_KIT_APP_DATA_DIR: appDataDir }
       });
       childRefs.push(child);
       return child;
@@ -273,7 +273,7 @@ test('createRemoteTelemetryBridge runs in-memory worker over child stdio, tolera
     }
     assert.notEqual((await bridge.state('homelab', stateParams)).rev, remoteState.rev);
     assert.notEqual((await bridge.subagents('homelab', subagentParams)).rev, remoteSubagents.rev);
-    const timelineDir = join(appDataDir, 'plugin_data', 'agy-powertools');
+    const timelineDir = join(appDataDir, 'plugin_data', 'agy-kit');
     writeFileSync(join(timelineDir, 'account-timeline.json'), JSON.stringify([{ email: 'ssh@example.test', sinceMs: Date.now() - 1000 }]));
     const withAccount = await bridge.dashboard('homelab', { force: true, knownRev: remoteDash.rev });
     assert.notEqual(withAccount.rev, remoteDash.rev);
@@ -283,7 +283,7 @@ test('createRemoteTelemetryBridge runs in-memory worker over child stdio, tolera
     await bridge.close();
   }
 
-  // Verify remote worker also merges ~/.gemini/antigravity-cli when ANTIGRAVITY_APP_DATA_DIR points to ~/.gemini/antigravity
+  // Verify remote worker also merges ~/.gemini/antigravity-cli when AGY_KIT_APP_DATA_DIR points to ~/.gemini/antigravity
   const remoteGeminiAppDir = join(dir, '.gemini', 'antigravity');
   const remoteGeminiCliDir = join(dir, '.gemini', 'antigravity-cli');
   seedConversationFixture(remoteGeminiAppDir, 'remote-app-conv', 'Remote desktop prompt');
@@ -295,7 +295,7 @@ test('createRemoteTelemetryBridge runs in-memory worker over child stdio, tolera
     spawnProcess: (_command, _args, opts) => {
       const child = spawn(process.execPath, ['--no-warnings', '-e', harnessScript], {
         stdio: ['pipe', 'pipe', 'pipe'],
-        env: { ...opts.env, ANTIGRAVITY_APP_DATA_DIR: remoteGeminiAppDir }
+        env: { ...opts.env, AGY_KIT_APP_DATA_DIR: remoteGeminiAppDir }
       });
       childRefs.push(child);
       return child;
@@ -460,8 +460,8 @@ test('startNativeIntegration routes SSH windows to remoteTelemetry, isolates dis
                   }
                 };
               }
-              if (expr.includes('globalThis.__agyPowertoolsReceive')) {
-                const match = expr.match(/globalThis\.__agyPowertoolsReceive\?\.\((\d+),([\s\S]+)\)$/);
+              if (expr.includes('globalThis.__agyKitReceive')) {
+                const match = expr.match(/globalThis\.__agyKitReceive\?\.\((\d+),([\s\S]+)\)$/);
                 if (match) replies.push({ id: Number(match[1]), payload: JSON.parse(match[2]) });
                 return { result: { value: true } };
               }
@@ -491,7 +491,7 @@ test('startNativeIntegration routes SSH windows to remoteTelemetry, isolates dis
 
     const sendRpc = (client, id, body) => client.emit({
       method: 'Runtime.bindingCalled',
-      params: { name: '__agyPowertoolsHost', executionContextId: 10, payload: JSON.stringify({ id, ...body }) }
+      params: { name: '__agyKitHost', executionContextId: 10, payload: JSON.stringify({ id, ...body }) }
     });
 
     await sendRpc(localClient, 1, { method: 'state', conversationId: 'c-local' });
@@ -547,8 +547,8 @@ test('local state cache invalidates on task.md edits, execution.live/subagent ti
   const portFile = join(dir, 'DevToolsActivePort');
   writeFileSync(portFile, '12346\n/devtools/browser/test\n');
   const originalFetch = globalThis.fetch;
-  const originalAppData = process.env.ANTIGRAVITY_APP_DATA_DIR;
-  process.env.ANTIGRAVITY_APP_DATA_DIR = appDataDir;
+  const originalAppData = process.env.AGY_KIT_APP_DATA_DIR;
+  process.env.AGY_KIT_APP_DATA_DIR = appDataDir;
 
   const target = { id: 'local-cache', type: 'page', title: 'Local - Antigravity', url: 'https://127.0.0.1:5011/c/conv-cache-62', webSocketDebuggerUrl: 'ws://127.0.0.1:12346/devtools/page/local-cache' };
   globalThis.fetch = async () => ({ ok: true, json: async () => [target] });
@@ -582,8 +582,8 @@ test('local state cache invalidates on task.md edits, execution.live/subagent ti
             if (method === 'Runtime.evaluate') {
               const expr = String(params.expression || '');
               if (expr.includes('navigator.userAgent')) return { result: { value: { ua: 'Antigravity/2.35.2', isHub: true, sshKind: '', sshHost: '', title: target.title } } };
-              if (expr.includes('globalThis.__agyPowertoolsReceive')) {
-                const match = expr.match(/globalThis\.__agyPowertoolsReceive\?\.\((\d+),([\s\S]+)\)$/);
+              if (expr.includes('globalThis.__agyKitReceive')) {
+                const match = expr.match(/globalThis\.__agyKitReceive\?\.\((\d+),([\s\S]+)\)$/);
                 if (match) replies.push({ id: Number(match[1]), payload: JSON.parse(match[2]) });
                 return { result: { value: true } };
               }
@@ -602,7 +602,7 @@ test('local state cache invalidates on task.md edits, execution.live/subagent ti
     const rpc = async (id, body) => {
       await capturedClient.emit({
         method: 'Runtime.bindingCalled',
-        params: { name: '__agyPowertoolsHost', executionContextId: 10, payload: JSON.stringify({ id, ...body }) }
+        params: { name: '__agyKitHost', executionContextId: 10, payload: JSON.stringify({ id, ...body }) }
       });
       return capturedClient.replies.find(r => r.id === id)?.payload;
     };
@@ -701,8 +701,8 @@ test('local state cache invalidates on task.md edits, execution.live/subagent ti
   } finally {
     await stop?.();
     globalThis.fetch = originalFetch;
-    if (originalAppData === undefined) delete process.env.ANTIGRAVITY_APP_DATA_DIR;
-    else process.env.ANTIGRAVITY_APP_DATA_DIR = originalAppData;
+    if (originalAppData === undefined) delete process.env.AGY_KIT_APP_DATA_DIR;
+    else process.env.AGY_KIT_APP_DATA_DIR = originalAppData;
     rmSync(dir, { recursive: true, force: true });
   }
 });

@@ -467,9 +467,9 @@ function createUpdateBannerHarness({ settings, onHost }) {
       setEnabled() {}, setStageUpdates() {}, setEfficientIO() {}, setContextLimit() {}, setSidebarProjectLimit() {},
       dispose() {}
     },
-    __agyPowertoolsHost: raw => {
+    __agyKitHost: raw => {
       const msg = JSON.parse(raw);
-      onHost(msg, reply => ctx.__agyPowertoolsReceive(msg.id, reply));
+      onHost(msg, reply => ctx.__agyKitReceive(msg.id, reply));
     },
     MutationObserver: class { observe() {} disconnect() {} },
     setInterval: (fn, ms) => { const item = { fn, ms, cleared: false }; intervals.push(item); return intervals.length; },
@@ -490,15 +490,15 @@ function createUpdateBannerHarness({ settings, onHost }) {
 
 test('update.status failure does not stall on Preparing and autoInstallUpdates still surfaces failure banner (Issue #177)', async () => {
   const settings = { enabled: true, autoCheckUpdates: true, autoInstallUpdates: true, language: 'zh-CN' };
-  const statusReply = { status: 'failed', version: '1.99.0', error: '安装包包含无效或重复路径' };
+  const statusReply = { status: 'failed', version: '2.99.0', error: '安装包包含无效或重复路径' };
   const h = createUpdateBannerHarness({
     settings,
     onHost(msg, reply) {
       if (msg.method === 'settings.get') reply({ ...settings });
-      else if (msg.method === 'update.autoCheck') reply({ status: 'available', version: '1.99.0', canInstall: true, dismissedVersion: '', releaseUrl: 'https://github.com/test/repo/releases/tag/v1.99.0' });
+      else if (msg.method === 'update.autoCheck') reply({ status: 'available', version: '2.99.0', canInstall: true, dismissedVersion: '', releaseUrl: 'https://github.com/test/repo/releases/tag/v2.99.0' });
       else if (msg.method === 'update.install') reply({ status: 'preparing', version: msg.version });
       else if (msg.method === 'update.status') reply(statusReply);
-      else if (msg.method === 'update.dismiss') reply({ status: 'available', version: '1.99.0', dismissedVersion: msg.version });
+      else if (msg.method === 'update.dismiss') reply({ status: 'available', version: '2.99.0', dismissedVersion: msg.version });
       else reply({});
     }
   });
@@ -530,7 +530,7 @@ test('update.status failure does not stall on Preparing and autoInstallUpdates s
   await tick();
   assert.equal(h.activeBanner(), null, 'dismissing a failed update clears the banner');
 
-  h.ctx.__agyPowertools.dispose();
+  h.ctx.__agyKit.dispose();
 });
 
 test('floating update banner exposes close button during installing states without cancelling poll and resurfaces on completion or failure (Issue #197)', async () => {
@@ -634,7 +634,7 @@ test('floating update banner exposes close button during installing states witho
   assert.ok(completedBanner, 'banner must resurface automatically on completion');
   assert.ok(h.walk(completedBanner, n => n.dataset?.testid === 'agy-update-banner-done'));
 
-  h.ctx.__agyPowertools.dispose();
+  h.ctx.__agyKit.dispose();
 });
 
 test('About renders updateChannel selector, displays Beta badge for prerelease updates, resets stale notice/localizedMap on channel switch, and handles prerelease completed versions', async () => {
@@ -867,7 +867,7 @@ test('floating update banner shows Beta tag for prerelease updates, supports pre
   assert.ok(stableBanner, 'stable update must render floating update banner');
   assert.equal(h.walk(stableBanner, n => n.dataset?.testid === 'agy-update-banner-beta'), null, 'stable banner must not show Beta tag');
 
-  h.ctx.__agyPowertools.dispose();
+  h.ctx.__agyKit.dispose();
 });
 
 test('Settings search matches updateChannel keywords without rendering empty search state', () => {

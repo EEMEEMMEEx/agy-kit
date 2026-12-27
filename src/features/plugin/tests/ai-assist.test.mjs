@@ -3070,8 +3070,8 @@ test('native-host Beta AI RPCs manage providers, model discovery, tests, transla
               if (expr.includes('navigator.userAgent')) {
                 return { result: { value: { ua: 'Antigravity/2.35.2', isHub: true, sshKind: '', sshHost: '', title: target.title } } };
               }
-              if (expr.includes('globalThis.__agyPowertoolsReceive')) {
-                const match = expr.match(/globalThis\.__agyPowertoolsReceive\?\.\((\d+),([\s\S]+)\)$/);
+              if (expr.includes('globalThis.__agyKitReceive')) {
+                const match = expr.match(/globalThis\.__agyKitReceive\?\.\((\d+),([\s\S]+)\)$/);
                 if (match) replies.push({ id: Number(match[1]), payload: JSON.parse(match[2]) });
                 return { result: { value: true } };
               }
@@ -3096,7 +3096,7 @@ test('native-host Beta AI RPCs manage providers, model discovery, tests, transla
       const id = ++seq;
       await capturedClient.emit({
         method: 'Runtime.bindingCalled',
-        params: { name: '__agyPowertoolsHost', executionContextId: 11, payload: JSON.stringify({ id, ...body }) }
+        params: { name: '__agyKitHost', executionContextId: 11, payload: JSON.stringify({ id, ...body }) }
       });
       return capturedClient.replies.find(r => r.id === id)?.payload;
     };

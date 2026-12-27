@@ -15,7 +15,7 @@ const SCRUB_ENV_EXACT = new Set([
   'ANTIGRAVITY_LS_ADDRESS',
   'ANTIGRAVITY_CSRF_TOKEN',
   'ANTIGRAVITY_AGENTAPI_EXE',
-  'AGY_POWERTOOLS_VERSION'
+  'AGY_KIT_VERSION'
 ]);
 const SCRUB_ENV_PREFIXES = [
   'ANTIGRAVITY_SIDECAR_',
@@ -28,7 +28,7 @@ const CLEAR_PROXY_ENV_UPPER = new Set([
   'HTTPS_PROXY',
   'ALL_PROXY',
   'NO_PROXY',
-  'AGY_POWERTOOLS_PROXY_SPEC'
+  'AGY_KIT_PROXY_SPEC'
 ]);
 const PROXY_URL_ENV_KEYS = new Set([
   'HTTP_PROXY',
@@ -50,7 +50,7 @@ export function buildWindowsProxyEnv(spec) {
     all_proxy: spec.url,
     NO_PROXY: spec.bypass,
     no_proxy: spec.bypass,
-    AGY_POWERTOOLS_PROXY_SPEC: spec.specKey,
+    AGY_KIT_PROXY_SPEC: spec.specKey,
     ...(spec.forceHttp1 ? { GODEBUG: 'http2client=0' } : {})
   };
 }
@@ -86,7 +86,7 @@ export function buildWindowsTargetEnv(baseEnv = process.env, spec = { enabled: f
   }
 
   const hasPluginProxySpec = Object.keys(env).some(
-    key => key.toUpperCase() === 'AGY_POWERTOOLS_PROXY_SPEC' && Boolean(env[key])
+    key => key.toUpperCase() === 'AGY_KIT_PROXY_SPEC' && Boolean(env[key])
   );
   if (hasPluginProxySpec) {
     for (const key of Object.keys(env)) {
@@ -129,7 +129,7 @@ export function buildWindowsDirectLaunchPlan({
     throw new Error('Antigravity.exe was not found in standard installation directories.');
   }
 
-  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools');
+  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-kit');
   const liveSettings = settings && typeof settings === 'object'
     ? settings
     : createSettingsStore(resolvedDataDir).get();
@@ -167,7 +167,7 @@ export function sanitizeWindowsLaunchPlanForOutput(plan) {
   for (const [key, value] of Object.entries(plan?.proxyEnv || {})) {
     if (PROXY_URL_ENV_KEYS.has(key)) {
       safeProxyEnv[key] = maskProxyUrl(value);
-    } else if (key === 'AGY_POWERTOOLS_PROXY_SPEC') {
+    } else if (key === 'AGY_KIT_PROXY_SPEC') {
       safeProxyEnv[key] = rawUrl && displayUrl && rawUrl !== displayUrl
         ? String(value).replaceAll(rawUrl, displayUrl)
         : value;

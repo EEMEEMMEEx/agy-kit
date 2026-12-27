@@ -130,7 +130,7 @@ test('progress supports native-style collapsing with compact status badge and pe
   assert.ok(collectText(expanded).includes('Read app.js'));
 
   toggle.props.onClick();
-  assert.equal(storage.get('agy-powertools:ov-open:progress'), '0');
+  assert.equal(storage.get('agy-kit:ov-open:progress'), '0');
 
   idx = 0;
   const collapsed = panels.Progress();
@@ -145,7 +145,7 @@ test('progress supports native-style collapsing with compact status badge and pe
 
 test('progress renders subagent and background phases in expanded and collapsed views', () => {
   const renderWith = (progress, language = 'zh-CN', initiallyOpen = true) => {
-    const storage = new Map([['agy-powertools:ov-open:progress', initiallyOpen ? '1' : '0']]);
+    const storage = new Map([['agy-kit:ov-open:progress', initiallyOpen ? '1' : '0']]);
     const states = [];
     let idx = 0;
     const R = {

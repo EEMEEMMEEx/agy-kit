@@ -24,7 +24,7 @@ import {
 
 function findPreloadJs(env) {
   const candidates = [
-    env.ANTIGRAVITY_APP_DATA_DIR && join(env.ANTIGRAVITY_APP_DATA_DIR, 'lib', 'node_modules', 'sidecar_sdk', 'preload.js'),
+    env.AGY_KIT_APP_DATA_DIR && join(env.AGY_KIT_APP_DATA_DIR, 'lib', 'node_modules', 'sidecar_sdk', 'preload.js'),
     join(homedir(), '.gemini', 'antigravity', 'lib', 'node_modules', 'sidecar_sdk', 'preload.js')
   ].filter(Boolean);
   for (const path of candidates) {

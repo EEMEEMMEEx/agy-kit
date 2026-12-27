@@ -293,7 +293,7 @@ export function findIdentifier(result, keys = ['conversationId', 'conversation_i
 const nativeDeclarations=createNativeDeclarationCache();
 const pluginVersion=KIT_VERSION;
 const CUSTOM_I18N_MAX_BYTES = 512 * 1024;
-const PASTE_HOST_BINDING = '__agyPowertoolsPasteHost';
+const PASTE_HOST_BINDING = '__agyKitPasteHost';
 const PASTE_FILE_MAX_BYTES = 32 * 1024 * 1024;
 const PASTE_BASE64_MAX_LENGTH = Math.ceil(PASTE_FILE_MAX_BYTES / 3) * 4;
 const PASTE_FILE_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
@@ -328,7 +328,7 @@ export const CUSTOM_CSS_MAX_BYTES = 256 * 1024;
 
 import { getLocalePack, LANGUAGE_LABELS, SUPPORTED_LANGUAGES } from './locales/index.mjs';
 
-export function loadCustomI18n(dataDir = join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'agy-powertools'), language = 'zh-CN') {
+export function loadCustomI18n(dataDir = join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'agy-kit'), language = 'zh-CN') {
   const filePath = join(dataDir, 'custom-i18n.json');
   try {
     const st = statSync(filePath);
@@ -458,7 +458,7 @@ export function nativeBundleHash() {
   return loadNativeBundle().bundleHash;
 }
 
-export function nativeSource(origin,declaredNames=[],{dataDir=join(homedir(),'.gemini','antigravity','plugin_data','agy-powertools'), settingsObj=createSettingsStore(dataDir).get(), fxRate, fxRates, customCss, customCssRevision=0, bundle}={}) {
+export function nativeSource(origin,declaredNames=[],{dataDir=join(homedir(),'.gemini','antigravity','plugin_data','agy-kit'), settingsObj=createSettingsStore(dataDir).get(), fxRate, fxRates, customCss, customCssRevision=0, bundle}={}) {
   const { dashboard, cache, accountHelpers, zhTw, bindings, scripts, bundleHash } = bundle || loadNativeBundle();
   const aliases=['B','HC','IC','JC','KC','GC','Uy','XP','UP','TP','VP','dq','k0','Sy','kT','lT','mT','nT','um','HU','I','tc','Wb','IJ','LN','VD','Wz','YF','MUa','Gy','Shd','createProjectMsg','convActions'];
   const customI18n=loadCustomI18n(dataDir,settingsObj.language);
@@ -471,7 +471,7 @@ export function nativeSource(origin,declaredNames=[],{dataDir=join(homedir(),'.g
   }
   if(isValidFxRate(fxRate,'CNY'))resolvedFxRates.CNY=fxRate;
   const resolvedFxRate=resolvedFxRates.CNY;
-  return `if(location.origin===${JSON.stringify(origin)} && window===window.top && (globalThis.__agyPowertools?.version!==${JSON.stringify(pluginVersion)}||globalThis.__agyPowertools?.bundleHash!==${JSON.stringify(bundleHash)}||globalThis.__agyPowertools?.status?.healthy===false) && !globalThis.__agyNativeBootPending){
+  return `if(location.origin===${JSON.stringify(origin)} && window===window.top && (globalThis.__agyKit?.version!==${JSON.stringify(pluginVersion)}||globalThis.__agyKit?.bundleHash!==${JSON.stringify(bundleHash)}||globalThis.__agyKit?.status?.healthy===false) && !globalThis.__agyNativeBootPending){
 globalThis.__agyKitVersion=${JSON.stringify(pluginVersion)};
 globalThis.__agyBundleHash=${JSON.stringify(bundleHash)};
 globalThis.__agyDefaultSettings=${JSON.stringify(DEFAULT_SETTINGS)};
@@ -485,10 +485,10 @@ globalThis.__agyLocalePack=${JSON.stringify(getLocalePack(settingsObj.language))
 globalThis.__agyCustomI18n=${JSON.stringify(customI18n)};
 globalThis.__agyCustomCss=${JSON.stringify(resolvedCustomCss)};
 globalThis.__agyCustomCssRevision=${JSON.stringify(customCssRevision)};
-globalThis.__agyProject=${JSON.stringify(projectInfo())};\nglobalThis.__agyPlatform=${JSON.stringify(process.platform)};\n(()=>{${dashboard}\n${cache}\n${accountHelpers}\n${zhTw}\nglobalThis.__agyToZhTw=toZhTw;\nglobalThis.__agyDashboard={modelIdentity,timestampToMs,resolveWeeklyQuotaWindow,dateRange,summarizeRequests,subscriptionIdentity,cacheObservation,distributionModels,summarizeDevices,distributionDevices,projectIdentity,summarizeProjects,distributionProjects,annotateCacheAnomalies,isBufferedTailFlush,resolveRequestSpeed,robustPeakTps};\nglobalThis.__agyAccounts={resolveCurrentAccount,quotaGroupMeta,resolveModelQuotaGroup,accountBucketStatus,summarizeAccountQuota,formatRelativeTime,formatResetCountdown,formatCompactCountdown,accountInitials,selectAutoSwitchCandidate};})();\n${bindings}\nglobalThis.__agyNativeBootPending=true;\n(function boot(){if(!document.head||!document.body||!globalThis.ReactDOM?.createRoot||!globalThis.createFileRoute){setTimeout(boot,100);return;}try{globalThis.__agyPowertools?.dispose();const resolved=globalThis.__agyResolveNativeBindings(${JSON.stringify(declaredNames)});globalThis.__agyNativeBindings=resolved.bindings;globalThis.__agyNativeBindingNames=resolved.names;delete globalThis.__agyCompatibilityError;(function({${aliases.join(',')}}){\n${scripts}\n})(resolved.bindings);}catch(error){globalThis.__agyCompatibilityError=error.message;console.error(error);}finally{delete globalThis.__agyNativeBootPending;}})();\n}`;
+globalThis.__agyProject=${JSON.stringify(projectInfo())};\nglobalThis.__agyPlatform=${JSON.stringify(process.platform)};\n(()=>{${dashboard}\n${cache}\n${accountHelpers}\n${zhTw}\nglobalThis.__agyToZhTw=toZhTw;\nglobalThis.__agyDashboard={modelIdentity,timestampToMs,resolveWeeklyQuotaWindow,dateRange,summarizeRequests,subscriptionIdentity,cacheObservation,distributionModels,summarizeDevices,distributionDevices,projectIdentity,summarizeProjects,distributionProjects,annotateCacheAnomalies,isBufferedTailFlush,resolveRequestSpeed,robustPeakTps};\nglobalThis.__agyAccounts={resolveCurrentAccount,quotaGroupMeta,resolveModelQuotaGroup,accountBucketStatus,summarizeAccountQuota,formatRelativeTime,formatResetCountdown,formatCompactCountdown,accountInitials,selectAutoSwitchCandidate};})();\n${bindings}\nglobalThis.__agyNativeBootPending=true;\n(function boot(){if(!document.head||!document.body||!globalThis.ReactDOM?.createRoot||!globalThis.createFileRoute){setTimeout(boot,100);return;}try{globalThis.__agyKit?.dispose();const resolved=globalThis.__agyResolveNativeBindings(${JSON.stringify(declaredNames)});globalThis.__agyNativeBindings=resolved.bindings;globalThis.__agyNativeBindingNames=resolved.names;delete globalThis.__agyCompatibilityError;(function({${aliases.join(',')}}){\n${scripts}\n})(resolved.bindings);}catch(error){globalThis.__agyCompatibilityError=error.message;console.error(error);}finally{delete globalThis.__agyNativeBootPending;}})();\n}`;
 }
 
-export function swarmI18nSource(settingsObj, { dataDir = join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'agy-powertools'), customCss, customCssRevision = 0 } = {}) {
+export function swarmI18nSource(settingsObj, { dataDir = join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'agy-kit'), customCss, customCssRevision = 0 } = {}) {
   settingsObj ??= createSettingsStore(dataDir).get();
   const zhTw = readFileSync(join(dirname(scriptPath), 'zh-tw.mjs'), 'utf8').replaceAll('export function', 'function');
   const i18n = readFileSync(join(dirname(scriptPath), 'native-i18n.js'), 'utf8');
@@ -506,7 +506,7 @@ globalThis.__agyLocalePack=${JSON.stringify(getLocalePack(initial.language))};
 globalThis.__agyCustomI18n=${JSON.stringify(customI18n)};
 globalThis.__agyCustomCssRevision=${JSON.stringify(customCssRevision)};
 {
-  const styleId = 'agy-powertools-custom-css';
+  const styleId = 'agy-kit-custom-css';
   let active = ${JSON.stringify(customCssActive(initial))};
   const syncStyle = () => {
     const css = globalThis.__agyCustomCss;
@@ -582,7 +582,7 @@ const isTransientTimeoutError = error => {
   return name === 'TimeoutError' || name === 'AbortError' || code === 'ABORT_ERR' || code === 'UND_ERR_HEADERS_TIMEOUT' || code === 'UND_ERR_BODY_TIMEOUT';
 };
 
-export function startNativeIntegration({ parseSessionData, portFile, dataDir = join(homedir(),'.gemini','antigravity','plugin_data','agy-powertools'), onStatus = console.log, onMissingDebugPort, onDebugPortReady, connect=connectCdp,discover=nativeDeclarations, remoteTelemetry, wsl = isWslEnvironment(), createCdpBridge = createWslCdpBridge, scheduleRelaunch = scheduleRelaunchWithDebugPort, verifyRelaunch = verifyRelaunchStarted, installUpdate = startUpdate, settings = createSettingsStore(dataDir), accountsStore, accountsVault, sshHostAccountsStore, fxStore, macLauncher, windowsLauncher, detectProxies: detectProxiesOverride, translator: translatorOverride, titleRenamer: titleRenamerOverride, conversationServiceFetcher, intentPredictor: intentPredictorOverride, aiProvidersStore: aiProvidersStoreOverride, aiProvider: aiProviderOverride, externalAgent: externalAgentOverride, platform = process.platform, home, env = process.env, pluginDir = defaultPluginDir, forceReload = false }) {
+export function startNativeIntegration({ parseSessionData, portFile, dataDir = join(homedir(),'.gemini','antigravity','plugin_data','agy-kit'), onStatus = console.log, onMissingDebugPort, onDebugPortReady, connect=connectCdp,discover=nativeDeclarations, remoteTelemetry, wsl = isWslEnvironment(), createCdpBridge = createWslCdpBridge, scheduleRelaunch = scheduleRelaunchWithDebugPort, verifyRelaunch = verifyRelaunchStarted, installUpdate = startUpdate, settings = createSettingsStore(dataDir), accountsStore, accountsVault, sshHostAccountsStore, fxStore, macLauncher, windowsLauncher, detectProxies: detectProxiesOverride, translator: translatorOverride, titleRenamer: titleRenamerOverride, conversationServiceFetcher, intentPredictor: intentPredictorOverride, aiProvidersStore: aiProvidersStoreOverride, aiProvider: aiProviderOverride, externalAgent: externalAgentOverride, platform = process.platform, home, env = process.env, pluginDir = defaultPluginDir, forceReload = false }) {
   const bootBundle = loadNativeBundle();
   const expectedBundleHash = bootBundle.bundleHash;
   const resolvedHome = home || installationPaths().home;
@@ -745,7 +745,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
   };
   const usageSync = createUsageSyncCoordinator({
     dataDir,
-    appDataDirGetter: () => env.ANTIGRAVITY_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity'),
+    appDataDirGetter: () => env.AGY_KIT_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity'),
     settingsGetter: () => settings.get(),
     quotaTracker: quota,
     remoteBridge: remote,
@@ -947,7 +947,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
     if (Date.now() - worker.finishedAt > 60_000) return;
     void readCodexQuota({ finishedAt: worker.finishedAt, ephemeral: worker.ephemeral === true }).then(codexQuota => {
       if (stopped || !codexQuotaEnabled()) return;
-      const expression = `globalThis.__agyPowertoolsSetCodexQuota?.(${JSON.stringify(codexQuota)})`;
+      const expression = `globalThis.__agyKitSetCodexQuota?.(${JSON.stringify(codexQuota)})`;
       for (const client of clients.values()) {
         if (!client.sshHost && client.sshKind !== 'ssh') void client.send('Runtime.evaluate', { expression }).catch(() => {});
       }
@@ -996,7 +996,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
     const cnyVal = validCny ? rate : (validRates && isValidFxRate(rates.CNY, 'CNY') ? rates.CNY : null);
     for (const client of clients.values()) {
       void client.send('Runtime.evaluate', {
-        expression: `globalThis.__agyPowertoolsSetFxRate?.(${JSON.stringify(cnyVal)},${JSON.stringify(validRates ? rates : null)})`
+        expression: `globalThis.__agyKitSetFxRate?.(${JSON.stringify(cnyVal)},${JSON.stringify(validRates ? rates : null)})`
       }).catch(() => {});
     }
   };
@@ -1149,7 +1149,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
     dispatchBinding = async event => {
       if (event.method !== 'Runtime.bindingCalled') return;
       const pasteBinding = event.params.name === PASTE_HOST_BINDING;
-      if (!pasteBinding && event.params.name !== '__agyPowertoolsHost') return;
+      if (!pasteBinding && event.params.name !== '__agyKitHost') return;
       const contextId = event.params.executionContextId;
       if (!contexts.has(contextId)) return;
       // The larger payload allowance belongs only to the pasted-text save operation.
@@ -1474,7 +1474,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
           const prices=pricing.get();
           const currentDashSettings = settings.get();
           const pricingMode = currentDashSettings.pricingMode || 'standard';
-          const goAppDataDir = env.ANTIGRAVITY_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
+          const goAppDataDir = env.AGY_KIT_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
           const goCyclePath = join(dataDir, 'opencode-go-cycle.json');
           const goBillingDay = currentDashSettings.openCodeGoBillingDay ?? null;
           let goCycleBaseline = null;
@@ -1608,19 +1608,19 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
         }
         else if (request.method === 'opencodeGo.resetCycle') {
           const curSettings = settings.get();
-          const goAppDataDir = env.ANTIGRAVITY_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
+          const goAppDataDir = env.AGY_KIT_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
           const resolvedCycle = resolveBillingCycle(new Date(), curSettings.openCodeGoBillingDay ?? null);
           const snapshot = createCycleBaselineSnapshot(goAppDataDir, resolvedCycle.cycleKey || 'manual', new Date());
           await atomicWriteFile(join(dataDir, 'opencode-go-cycle.json'), JSON.stringify(snapshot, null, 2));
           reply = { ok: true, cycleKey: snapshot.cycleKey, capturedAt: snapshot.capturedAt };
         }
         else if (request.method === 'models.list') {
-          const goAppDataDir = env.ANTIGRAVITY_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
+          const goAppDataDir = env.AGY_KIT_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
           const result = listCustomModelsWithUsage({ env, appDataDir: goAppDataDir });
           reply = { ok: true, models: result.models, ledgerPresent: result.ledgerPresent };
         }
         else if (request.method === 'models.toggle') {
-          const goAppDataDir = env.ANTIGRAVITY_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
+          const goAppDataDir = env.AGY_KIT_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
           const targetId = typeof request.id === 'string' ? request.id.trim() : '';
           const enabled = typeof request.enabled === 'boolean' ? request.enabled : undefined;
           const model = toggleCustomModel(targetId, enabled, { env });
@@ -1640,7 +1640,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
           reply = await testCustomModel(input, { env });
         }
         else if (request.method === 'models.save') {
-          const goAppDataDir = env.ANTIGRAVITY_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
+          const goAppDataDir = env.AGY_KIT_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
           const input = request.model && typeof request.model === 'object' && !Array.isArray(request.model)
             ? request.model
             : request;
@@ -1649,7 +1649,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
           reply = { ok: true, model, models: result.models, ledgerPresent: result.ledgerPresent };
         }
         else if (request.method === 'models.delete') {
-          const goAppDataDir = env.ANTIGRAVITY_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
+          const goAppDataDir = env.AGY_KIT_APP_DATA_DIR || join(resolvedHome, '.gemini', 'antigravity');
           const targetId = typeof request.id === 'string' ? request.id.trim() : '';
           const removed = deleteCustomModel(targetId, { env });
           const result = listCustomModelsWithUsage({ env, appDataDir: goAppDataDir });
@@ -2444,12 +2444,12 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
       } catch (error) { reply = { error: error.message, ...(error?.code ? { errorCode: String(error.code) } : {}) }; }
       try {
         await client.send('Runtime.evaluate', {
-          expression: `globalThis.__agyPowertoolsReceive?.(${JSON.stringify(request.id)},${JSON.stringify(reply)})`,
+          expression: `globalThis.__agyKitReceive?.(${JSON.stringify(request.id)},${JSON.stringify(reply)})`,
           contextId: event.params.executionContextId
         });
       } catch { /* Navigation invalidates the old context. */ }
     };
-    await client.send('Runtime.addBinding', { name: '__agyPowertoolsHost' });
+    await client.send('Runtime.addBinding', { name: '__agyKitHost' });
     await client.send('Runtime.addBinding', { name: PASTE_HOST_BINDING });
     const version = String(probe.ua || '').match(/Antigravity\/([0-9.]+)/)?.[1] || 'unknown';
     const fallbackFetch = async (_origin, reqHeaders = {}) => {
@@ -2476,7 +2476,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
     const installed = await client.send('Page.addScriptToEvaluateOnNewDocument', { source });
     client.scriptId = installed.identifier;
     if (forceReload) {
-      await client.send('Runtime.evaluate', { expression: 'try { globalThis.__agyPowertools?.dispose(); } catch {}' }).catch(() => {});
+      await client.send('Runtime.evaluate', { expression: 'try { globalThis.__agyKit?.dispose(); } catch {}' }).catch(() => {});
     }
     await hydrateClosureScope(client);
     const result = await client.send('Runtime.evaluate', { expression: source });
@@ -2533,7 +2533,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
           else {
             // A live CDP connection does not guarantee that its renderer survived.
             const result = await client.send('Runtime.evaluate', {
-              expression: `location.origin===${JSON.stringify(client.origin)} ? ({restore:(!globalThis.__agyPowertools||globalThis.__agyPowertools.version!==${JSON.stringify(pluginVersion)}||globalThis.__agyPowertools.bundleHash!==${JSON.stringify(expectedBundleHash)}||globalThis.__agyPowertools.status?.healthy===false) && !globalThis.__agyNativeBootPending && !globalThis.__agyPowertoolsPending && document.readyState!=='loading',cssReady:typeof globalThis.__agyApplyCustomCss==='function',cssRev:globalThis.__agyCustomCssAppliedRev,cssActive:globalThis.__agyCustomCssAppliedActive}) : null`,
+              expression: `location.origin===${JSON.stringify(client.origin)} ? ({restore:(!globalThis.__agyKit||globalThis.__agyKit.version!==${JSON.stringify(pluginVersion)}||globalThis.__agyKit.bundleHash!==${JSON.stringify(expectedBundleHash)}||globalThis.__agyKit.status?.healthy===false) && !globalThis.__agyNativeBootPending && !globalThis.__agyKitPending && document.readyState!=='loading',cssReady:typeof globalThis.__agyApplyCustomCss==='function',cssRev:globalThis.__agyCustomCssAppliedRev,cssActive:globalThis.__agyCustomCssAppliedActive}) : null`,
               returnByValue: true
             });
             const v = result.result?.value;
@@ -2565,7 +2565,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
             const cur = settings.get();
             const wantLang = cur.enabled ? cur.language : 'en';
             const check = await swarmClient.send('Runtime.evaluate', {
-              expression: `(() => {const style=document.getElementById('agy-powertools-custom-css');const active=globalThis.__agyCustomCssAppliedActive;return {ready:Boolean(globalThis.__agyLocalization),lang:globalThis.__agyLocalization?.language||'',cssRev:globalThis.__agyCustomCssAppliedRev,cssActive:active,cssStyleOk:active&&globalThis.__agyCustomCss?Boolean(style&&style.parentNode===document.head&&!style.nextSibling):!style};})()`,
+              expression: `(() => {const style=document.getElementById('agy-kit-custom-css');const active=globalThis.__agyCustomCssAppliedActive;return {ready:Boolean(globalThis.__agyLocalization),lang:globalThis.__agyLocalization?.language||'',cssRev:globalThis.__agyCustomCssAppliedRev,cssActive:active,cssStyleOk:active&&globalThis.__agyCustomCss?Boolean(style&&style.parentNode===document.head&&!style.nextSibling):!style};})()`,
               returnByValue: true
             });
             const v = check?.result?.value;
@@ -2636,8 +2636,8 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
       abortClientBetaRequests(client);
       try {
         await client.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: client.scriptId });
-        if(purge)await client.send('Runtime.evaluate',{expression:`(async()=>{if(location.pathname==='/powertools')await globalThis.__agyNativeAdapter?.router()?.navigate({to:'/customizations'});localStorage.removeItem('agy-powertools-language');})()`,awaitPromise:true});
-        await client.send('Runtime.evaluate', { expression: 'globalThis.__agyPowertools?.dispose()' });
+        if(purge)await client.send('Runtime.evaluate',{expression:`(async()=>{if(location.pathname==='/powertools')await globalThis.__agyNativeAdapter?.router()?.navigate({to:'/customizations'});localStorage.removeItem('agy-kit-language');})()`,awaitPromise:true});
+        await client.send('Runtime.evaluate', { expression: 'globalThis.__agyKit?.dispose()' });
       } catch {}
       client.socket.close();
     }
@@ -2677,7 +2677,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
     for(const client of clients.values()){
       try{
         const result=await client.send('Runtime.evaluate',{
-          expression:`({version:globalThis.__agyPowertools?.version,bundleHash:globalThis.__agyPowertools?.bundleHash||'',healthy:globalThis.__agyPowertools?.status?.healthy,mounted:globalThis.__agyPowertools?.status?.mounted,conversationId:globalThis.__agyPowertools?.status?.conversationId||'',compatibilityError:globalThis.__agyCompatibilityError||'',clientVersion:navigator.userAgent.match(/Antigravity\\/([0-9.]+)/)?.[1]||''})`,
+          expression:`({version:globalThis.__agyKit?.version,bundleHash:globalThis.__agyKit?.bundleHash||'',healthy:globalThis.__agyKit?.status?.healthy,mounted:globalThis.__agyKit?.status?.mounted,conversationId:globalThis.__agyKit?.status?.conversationId||'',compatibilityError:globalThis.__agyCompatibilityError||'',clientVersion:navigator.userAgent.match(/Antigravity\\/([0-9.]+)/)?.[1]||''})`,
           returnByValue:true
         });
         const v=result.result?.value;

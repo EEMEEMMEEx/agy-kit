@@ -44,7 +44,7 @@ agy-kit patch restore
 
 **Fix:**
 - Verify no `agy-kit patch` or `agy-kit update` process is active.
-- Remove the lock file at `~/.gemini/antigravity/agy-kit-patch.lock` (or `$ANTIGRAVITY_APP_DATA_DIR/agy-kit-patch.lock`) and re-run `agy-kit doctor`.
+- Remove the lock file at `~/.gemini/antigravity/agy-kit-patch.lock` (or `$AGY_KIT_APP_DATA_DIR/agy-kit-patch.lock`) and re-run `agy-kit doctor`.
 
 ### 4. Gateway (`:51000`) or Proxy (`:50999`) Port Already in Use
 
@@ -61,14 +61,14 @@ agy-kit patch restore
   agy-kit gateway stop
   agy-kit proxy stop
   ```
-- Confirm no legacy `antigravity-add-model` background process is still bound to ports `50999` or `51000`.
+- Confirm no legacy `agy-kit` background process is still bound to ports `50999` or `51000`.
 
-### 5. Duplicate Sidecar After Upgrading from `agy-powertools`
+### 5. Duplicate Sidecar After Upgrading from `agy-kit`
 
 **Symptom:** Two sidecars appear or compete for state.
 
 **Fix:**
-Run `agy-kit migrate` to copy legacy data and disable the old `agy-powertools` entry in `~/.gemini/config/config.json`.
+Run `agy-kit migrate` to copy legacy data and disable the old `agy-kit` entry in `~/.gemini/config/config.json`.
 
 ### 6. Git SHA-256 Object Format in CI or Older Git Clients
 

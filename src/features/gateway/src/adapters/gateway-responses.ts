@@ -1,4 +1,5 @@
 import { getEffortForModel } from '../reasoning-effort.js';
+import { formatUserAgent } from '@agy-kit/shared/version';
 /**
  * OpenAI Responses API over an OpenCode gateway base URL (Go /responses,
  * Zen /responses). Used for models the gateways do NOT serve over
@@ -171,7 +172,7 @@ export class GatewayResponsesAdapter implements ModelAdapter {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${this.apiKey}`,
       'x-opencode-session': String(sessionId),
-      'User-Agent': 'antigravity-add-model-gateway/1.0.0',
+      'User-Agent': formatUserAgent('agy-kit-gateway'),
     };
   }
 

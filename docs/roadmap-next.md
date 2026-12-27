@@ -73,7 +73,7 @@ flowchart TD
 - Maintainer flow: `agy-kit patch compat export --version 2.43.0` prints evidence JSON, and `node scripts/promote-compat.mjs <file>` proposes the table edit (layout row + `verified` entry). A table edit is needed only when a release becomes officially supported, not before users can trust it locally.
 
 **Edge cases and risks.**
-- `stateHome` differs between root hooks (`ANTIGRAVITY_ADDON_STATE_DIR=/var/lib/agy-kit`) and the user's doctor. Doctor must print which ledger it read and accept `--state-home`.
+- `stateHome` differs between root hooks (`AGY_KIT_STATE_DIR=/var/lib/agy-kit`) and the user's doctor. Doctor must print which ledger it read and accept `--state-home`.
 - A corrupt or unreadable ledger is ignored with a warning and never blocks reapply; it is rewritten fresh on the next record.
 - Downgrades (2.42.0 after 2.43.0) keep both entries; the verdict is looked up by version plus hash.
 - `blocked` runs record only `pending` (no verdict), so a running app never produces "failed".
@@ -255,7 +255,7 @@ Save sends `expectedHash` (optimistic concurrency). The host refuses if the file
 **Design and data flow.** App update writes `app.asar` → launchd `WatchPaths` / systemd `PathChanged` fires → the service waits for file stability (size and mtime unchanged for about 10 s, at most 2 min) → `reapply --auto` → POSIX guard: running means exit `3` and a log entry, otherwise `deploy` (with backup, self-test and rollback) → item-1 ledger entry → doctor shows it. Because a blocked run does not re-fire the path unit, also run at login (`RunAtLoad` / `WantedBy=default.target`) so a later login picks it up.
 
 **Edge cases and risks.**
-- Root-owned `/opt` or `/usr/lib` installs: a user unit cannot write there. Never use `sudo` automatically. Print a system-unit or pacman/dpkg hook template plus instructions instead (the existing pacman hook model with `ANTIGRAVITY_ADDON_STATE_DIR=/var/lib/agy-kit`).
+- Root-owned `/opt` or `/usr/lib` installs: a user unit cannot write there. Never use `sudo` automatically. Print a system-unit or pacman/dpkg hook template plus instructions instead (the existing pacman hook model with `AGY_KIT_STATE_DIR=/var/lib/agy-kit`).
 - AppImage and Flatpak have no stable `resources` path, so they are unsupported. Report that clearly.
 - Event storms during package writes: debounce, stability wait and the existing `deploy.lock`.
 - macOS: TCC/Gatekeeper prompts for the clone. `codesign` must be available. If the official app path moves, the agent goes stale (doctor detects this through the item-5 stale check).

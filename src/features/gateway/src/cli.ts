@@ -21,7 +21,7 @@ const address = () => {
 async function health(): Promise<any> {
   const response = await fetch(`${address()}/health`, { signal: AbortSignal.timeout(1500) });
   const value = await response.json() as any;
-  if (value.service !== 'antigravity-model-gateway') throw new Error('The port belongs to another service');
+  if (value.service !== 'agy-kit-gateway') throw new Error('The port belongs to another service');
   return value;
 }
 

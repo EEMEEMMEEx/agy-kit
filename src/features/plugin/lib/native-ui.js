@@ -1,12 +1,12 @@
 (() => {
   const version = typeof globalThis.__agyKitVersion === 'string' && globalThis.__agyKitVersion ? globalThis.__agyKitVersion : '0.0.0';
   const bundleHash = typeof globalThis.__agyBundleHash === 'string' ? globalThis.__agyBundleHash : '';
-  if (globalThis.__agyPowertools?.version === version && (!bundleHash || globalThis.__agyPowertools?.bundleHash === bundleHash)) return;
-  globalThis.__agyPowertools?.dispose();
+  if (globalThis.__agyKit?.version === version && (!bundleHash || globalThis.__agyKit?.bundleHash === bundleHash)) return;
+  globalThis.__agyKit?.dispose();
   if (!document.head || !document.body || !globalThis.ReactDOM?.createRoot || typeof HC !== 'function') {
-    if (!globalThis.__agyPowertoolsPending) {
-      globalThis.__agyPowertoolsPending = true;
-      const retry = () => { delete globalThis.__agyPowertoolsPending; initialize(); };
+    if (!globalThis.__agyKitPending) {
+      globalThis.__agyKitPending = true;
+      const retry = () => { delete globalThis.__agyKitPending; initialize(); };
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', retry, { once: true });
       else setTimeout(retry, 200);
     }
@@ -15,7 +15,7 @@
   initialize();
 
   function initialize() {
-    if (globalThis.__agyPowertools) return;
+    if (globalThis.__agyKit) return;
     if (!document.body || !globalThis.ReactDOM?.createRoot || typeof HC !== 'function') return;
     const R = globalThis.React;
     const h = R.createElement;
@@ -203,7 +203,7 @@
       }
       return true;
     };
-    globalThis.__agyPowertoolsSetFxRate = (rate, rates) => { adoptFxRate(rate, { triggerUpdate: true, rates }); };
+    globalThis.__agyKitSetFxRate = (rate, rates) => { adoptFxRate(rate, { triggerUpdate: true, rates }); };
     let customFontKey = '', customFontError = null, fontSaveError = null, fontSyncSequence = 0;
     let installedFontFamilies = null, customFontAccessError = null;
     const validFontName = name => typeof name === 'string' && name.length <= 128 && !/[;{}\\<>\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(name);
@@ -318,7 +318,7 @@
     const Boundary=R.Component?class extends R.Component{
       constructor(props){super(props);this.state={failed:false};}
       static getDerivedStateFromError(){return{failed:true};}
-      componentDidCatch(error){renderError=error?.message||String(error||'');try{console.error('[agy-powertools] render error:',error);}catch{}}
+      componentDidCatch(error){renderError=error?.message||String(error||'');try{console.error('[agy-kit] render error:',error);}catch{}}
       render(){return this.state.failed?(this.props.page?h('div',{role:'alert',className:'p-6 text-muted-foreground'},uiText('Agy Kit 需要更新','Agy Kit needs an update')):null):this.props.children;}
     }:null;
     const signalController = new AbortController();
@@ -370,7 +370,7 @@
       ? globalThis.__agyPasteFileMaxBytes
       : 32 * 1024 * 1024;
     const PASTE_COLLAPSE_MAX_ATTACHMENTS = 5;
-    const PASTE_COMPOSER_EXCLUDED_SELECTOR = '[data-agy-powertools-root],[data-agy-management-page],[data-testid="agy-powertools-page"],.xterm,.monaco-editor,.monaco-diff-editor,input,textarea';
+    const PASTE_COMPOSER_EXCLUDED_SELECTOR = '[data-agy-kit-root],[data-agy-management-page],[data-testid="agy-kit-page"],.xterm,.monaco-editor,.monaco-diff-editor,input,textarea';
     const PASTE_COMPOSER_ROOT_SELECTOR = '.surface-composer-card,[data-testid="agent-input-box"],[aria-label="Message input"],[data-agy-original-aria-label="Message input"],[data-testid="agy-inline-edit-host"]';
     const attachOversizedPaste = async (editable, blob) => {
       const title = uiText('无法自动引用粘贴文本', 'Could not attach pasted text');
@@ -555,8 +555,8 @@
         html[data-agy-compact] [data-testid="agent-response"] [data-markdown-root] > :last-child{margin-block-end:0!important}
       }
       html[data-agy-compact] [data-testid="user-input-step"]{padding-top:.75rem}
-      html[data-agy-compact] [data-agy-powertools-root="completion"]{margin-block:.125rem}
-      [data-agy-powertools-root="compact-turn-meta"]{display:flex;flex:0 0 auto;align-self:stretch;justify-content:flex-end;margin-block:2px 4px;text-align:right}
+      html[data-agy-compact] [data-agy-kit-root="completion"]{margin-block:.125rem}
+      [data-agy-kit-root="compact-turn-meta"]{display:flex;flex:0 0 auto;align-self:stretch;justify-content:flex-end;margin-block:2px 4px;text-align:right}
       [data-testid="user-input-step"][data-agy-editing-target]{align-items:stretch!important}
       [data-testid="user-input-step"][data-agy-editing-target] > :not([data-agy-editor-slot]){display:none!important}
       [data-agy-editor-slot]{width:100%}
@@ -580,9 +580,9 @@
       @keyframes agy-beam-dash{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
       .agy-beam-fallback-arc{animation:agy-beam-dash calc(2.8s / var(--agy-beam-speed,1)) linear infinite}
       .agy-beam-fallback-svg:not([data-active=true]) .agy-beam-fallback-arc{animation-play-state:paused}
-      [data-agy-powertools-root="ring"],[data-agy-powertools-root="progress"],[data-agy-powertools-root="overview-quota"]{animation:agy-soft-in 140ms ease-out both}
-      @media(prefers-reduced-motion:reduce){[data-agy-powertools-root="ring"],[data-agy-powertools-root="progress"],[data-agy-powertools-root="overview-quota"]{animation:none}.agy-quota-halo-svg,.agy-quota-halo-track,.agy-quota-halo-glow,.agy-quota-halo-stroke{transition:none}}
-      .agy-composer-footer:has([data-agy-powertools-root="ring"],[data-agy-powertools-root="subagent-composer"]) > :first-child{overflow:hidden}
+      [data-agy-kit-root="ring"],[data-agy-kit-root="progress"],[data-agy-kit-root="overview-quota"]{animation:agy-soft-in 140ms ease-out both}
+      @media(prefers-reduced-motion:reduce){[data-agy-kit-root="ring"],[data-agy-kit-root="progress"],[data-agy-kit-root="overview-quota"]{animation:none}.agy-quota-halo-svg,.agy-quota-halo-track,.agy-quota-halo-glow,.agy-quota-halo-stroke{transition:none}}
+      .agy-composer-footer:has([data-agy-kit-root="ring"],[data-agy-kit-root="subagent-composer"]) > :first-child{overflow:hidden}
       @container input-footer (max-width: 500px){
         [data-testid="agy-speed-stats-trigger"],[data-testid="agy-subagent-speed-stats-trigger"],[data-testid="agy-composer-quota-trigger"]{width:28px;min-width:28px;padding-inline:0;gap:0;justify-content:center}
         [data-testid="agy-speed-stats-trigger"] .agy-composer-label,[data-testid="agy-subagent-speed-stats-trigger"] .agy-composer-label,[data-testid="agy-composer-quota-trigger"] .agy-composer-label{display:none}
@@ -617,13 +617,13 @@
       [data-testid="aux-pane-split"][data-agy-ext-aux-open="split"] > :first-child{flex:1 1 0%!important;min-width:0!important;width:auto!important;max-width:none!important}
       [data-testid="aux-pane-split"][data-agy-ext-aux-open="overlay-aux"]{position:relative}
       [data-agy-ext-aux-body="1"]{position:relative!important}
-      [data-agy-powertools-root="ext-aux-pane"]{position:relative;display:flex;flex-direction:column;height:100%;min-width:0;max-width:calc(100vw - 300px);box-sizing:border-box;border-left:1px solid var(--border);background:var(--background);z-index:25;overflow:hidden}
-      [data-agy-powertools-root="ext-aux-pane"][data-aux-mode="native-tab"]{position:absolute!important;inset:0!important;width:auto!important;max-width:none!important;height:auto!important;flex:none!important;border-left:0!important;z-index:15!important;background:var(--background);overflow:hidden}
-      [data-agy-powertools-root="ext-aux-pane"][data-aux-mode="overlay-aux"]{position:absolute;top:0;right:0;bottom:0;flex:none}
-      [data-agy-powertools-root="ext-aux-pane"][data-aux-mode="fallback"]{position:fixed;top:36px;right:0;bottom:0;flex:none;box-shadow:-4px 0 20px rgba(0,0,0,.14)}
-      [data-agy-powertools-root="ext-aux-tab"]{display:inline-flex;align-items:center;flex:none;max-width:220px;min-width:0}
-      [data-agy-ext-tab-active="1"] > :not([data-agy-powertools-root="ext-aux-tab"]){opacity:.65}
-      [data-agy-ext-tab-active="1"] > :not([data-agy-powertools-root="ext-aux-tab"]):hover{opacity:1}
+      [data-agy-kit-root="ext-aux-pane"]{position:relative;display:flex;flex-direction:column;height:100%;min-width:0;max-width:calc(100vw - 300px);box-sizing:border-box;border-left:1px solid var(--border);background:var(--background);z-index:25;overflow:hidden}
+      [data-agy-kit-root="ext-aux-pane"][data-aux-mode="native-tab"]{position:absolute!important;inset:0!important;width:auto!important;max-width:none!important;height:auto!important;flex:none!important;border-left:0!important;z-index:15!important;background:var(--background);overflow:hidden}
+      [data-agy-kit-root="ext-aux-pane"][data-aux-mode="overlay-aux"]{position:absolute;top:0;right:0;bottom:0;flex:none}
+      [data-agy-kit-root="ext-aux-pane"][data-aux-mode="fallback"]{position:fixed;top:36px;right:0;bottom:0;flex:none;box-shadow:-4px 0 20px rgba(0,0,0,.14)}
+      [data-agy-kit-root="ext-aux-tab"]{display:inline-flex;align-items:center;flex:none;max-width:220px;min-width:0}
+      [data-agy-ext-tab-active="1"] > :not([data-agy-kit-root="ext-aux-tab"]){opacity:.65}
+      [data-agy-ext-tab-active="1"] > :not([data-agy-kit-root="ext-aux-tab"]):hover{opacity:1}
       .agy-step-cache-seg{height:100%;transition:width 220ms ease}
       .agy-spark-card{margin:4px 8px 6px;padding:8px 10px 7px;border-radius:8px;border:1px solid var(--border);background:color-mix(in srgb,var(--secondary) 45%,transparent);display:flex;flex-direction:column;gap:5px}
       .agy-spark-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11px;line-height:1.35;font-variant-numeric:tabular-nums;min-height:15px}
@@ -681,7 +681,7 @@
         max-width: min(360px, calc(var(--agy-viewport-width, 100vw) - 20px)) !important;
         max-height: min(240px, calc(var(--agy-viewport-height, 100vh) - 20px)) !important;
       }
-      html[data-agy-linux-viewport] [data-agy-powertools-root="ext-aux-pane"][data-aux-mode="fallback"] {
+      html[data-agy-linux-viewport] [data-agy-kit-root="ext-aux-pane"][data-aux-mode="fallback"] {
         right: var(--agy-viewport-excess-w, 0px) !important;
         bottom: var(--agy-viewport-excess-h, 0px) !important;
       }
@@ -806,7 +806,7 @@
       }
     };
     syncViewportBounds();
-    const CUSTOM_CSS_STYLE_ID = 'agy-powertools-custom-css';
+    const CUSTOM_CSS_STYLE_ID = 'agy-kit-custom-css';
     let customCssStyle = null;
     let liveCustomCss = typeof globalThis.__agyCustomCss === 'string' ? globalThis.__agyCustomCss : '';
     let customCssRevision = globalThis.__agyCustomCssRevision;
@@ -895,7 +895,7 @@
         } catch {
           candidate = null;
         }
-        if (!candidate || candidate.closest?.('[data-agy-powertools-root]')) return null;
+        if (!candidate || candidate.closest?.('[data-agy-kit-root]')) return null;
         const origAttr = String(candidate.getAttribute?.('data-agy-original-title') || '').trim();
         const raw = origAttr || String(candidate.getAttribute?.('title') || '').trim();
         if (!raw) return null;
@@ -1167,7 +1167,7 @@
     };
     const windowStartedAtMs = Number.isFinite(globalThis.performance?.timeOrigin) ? Math.floor(globalThis.performance.timeOrigin) : Date.now();
     const request = (method, payload, timeoutMs) => new Promise((resolve, reject) => {
-      const host = method === 'file.savePastedText' ? globalThis.__agyPowertoolsPasteHost : globalThis.__agyPowertoolsHost;
+      const host = method === 'file.savePastedText' ? globalThis.__agyKitPasteHost : globalThis.__agyKitHost;
       if (typeof host !== 'function') throw new Error(t('连接中断'));
       const id = ++sequence;
       const effectiveTimeout = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : requestTimeoutMs(method);
@@ -1181,7 +1181,7 @@
         reject(error);
       }
     });
-    globalThis.__agyPowertoolsReceive = (id, reply) => {
+    globalThis.__agyKitReceive = (id, reply) => {
       const entry = pending.get(id); if (!entry) return;
       clearTimeout(entry.timer); pending.delete(id);
       if (reply?.error && reply.ok !== false && typeof reply.status !== 'string') {
@@ -1379,7 +1379,7 @@
       let paused = false;
 
       const host = document.createElement('div');
-      host.dataset.agyPowertoolsRoot = 'autoswitch-banner';
+      host.dataset.agyKitRoot = 'autoswitch-banner';
       host.dataset.testid = 'agy-autoswitch-banner';
       host.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:9200;width:336px;max-width:calc(100vw - 36px);padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--foreground);box-shadow:0 10px 28px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:9px;font-size:12px';
 
@@ -1534,7 +1534,7 @@
       codexQuota = next;
       emit();
     };
-    globalThis.__agyPowertoolsSetCodexQuota = setCodexQuota;
+    globalThis.__agyKitSetCodexQuota = setCodexQuota;
     const refreshCodexQuota = (force = false) => {
       if (!codexQuotaEnabled()) return;
       void request('codexQuota.read', { force }, 20000).then(reply => setCodexQuota(reply?.codexQuota ?? null)).catch(() => {});
@@ -1969,7 +1969,7 @@
       }
       return first;
     };
-    const DRAFT_STORAGE_KEY = 'agy-powertools-pending-drafts';
+    const DRAFT_STORAGE_KEY = 'agy-kit-pending-drafts';
     const DRAFT_TTL_MS = 15 * 60 * 1000;
     const draftScopesSavedHere = new Set();
     function currentDraftScopeKey() {
@@ -2319,7 +2319,7 @@
     const openNativeSettings=()=>{document.querySelector('[data-testid="settings-button"]')?.click();};
     const openManagementTab=tabName=>{requestedTab=tabName;emit();void adapter.router?.()?.navigate?.({to:'/powertools'});};
     const consumeRequestedTab=()=>{const next=requestedTab;requestedTab='';return next;};
-    const EXT_AUX_WIDTH_KEY = 'agy_powertools_ext_aux_width';
+    const EXT_AUX_WIDTH_KEY = 'agy_kit_ext_aux_width';
     const clampExtAuxWidth = (rawPx, containerW) => {
       const cw = Number.isFinite(containerW) && containerW > 0 ? containerW : (globalThis.innerWidth || document?.documentElement?.clientWidth || 1280);
       const maxW = Math.max(360, Math.round(cw * 0.72));
@@ -2404,7 +2404,7 @@
       if (!tabStrip?.children) return 0;
       let count = 0;
       for (const child of tabStrip.children) {
-        if (!child || child.dataset?.agyPowertoolsRoot) continue;
+        if (!child || child.dataset?.agyKitRoot) continue;
         const r = child.getBoundingClientRect?.();
         if (!r || r.width > 0 || child.textContent?.trim()) count += 1;
       }
@@ -2433,10 +2433,10 @@
     const AUX_TAB_ACTIVE_CLASS_RE = /(?:^|\s)(?:bg-background|bg-card|bg-surface|bg-elevated|text-foreground|border-b-2|border-b-primary|active)(?=\s|$)/;
     const isAuxPowertoolsNode = el => Boolean(
       !el
-      || el.dataset?.agyPowertoolsRoot
-      || el.getAttribute?.('data-agy-powertools-root')
+      || el.dataset?.agyKitRoot
+      || el.getAttribute?.('data-agy-kit-root')
       || el.getAttribute?.('data-testid') === 'agy-ext-aux-tab'
-      || el.closest?.('[data-agy-powertools-root], [data-testid="agy-ext-aux-tab"]')
+      || el.closest?.('[data-agy-kit-root], [data-testid="agy-ext-aux-tab"]')
     );
     const isAuxCloseOrActionEl = el => {
       if (!el) return true;
@@ -2586,7 +2586,7 @@
           const onBarClick = event => {
             if (suppressAuxTabDeactivate || !auxSubagentSelected) return;
             const target = event?.target;
-            if (target?.closest?.('[data-testid="agy-ext-aux-tab"], [data-agy-powertools-root="ext-aux-tab"]')) return;
+            if (target?.closest?.('[data-testid="agy-ext-aux-tab"], [data-agy-kit-root="ext-aux-tab"]')) return;
             // User clicked a native tab or the native '+' new-tab button -> show native tab, keep our tab pill!
             cancelAuxBrowserCheck();
             auxBrowserActivationMode = '';
@@ -2629,7 +2629,7 @@
       const splitW = splitRect && Number.isFinite(splitRect.width) && splitRect.width > 0
         ? splitRect.width
         : (Number(auxSplit?.clientWidth) || globalThis.innerWidth || document?.documentElement?.clientWidth || 1280);
-      const nativeChildren = [...(auxSplit?.children || [])].filter(el => el && !el.dataset?.agyPowertoolsRoot);
+      const nativeChildren = [...(auxSplit?.children || [])].filter(el => el && !el.dataset?.agyKitRoot);
       const nativeAux = nativeChildren[2] || null;
       let nativeAuxWidth = 0;
       if (nativeAux) {
@@ -3267,7 +3267,7 @@
       const en = options.language === 'en';
       const urlText = proxyStatus.configuredDisplayUrl || proxyStatus.activeDisplayUrl || '';
       const host = document.createElement('div');
-      host.dataset.agyPowertoolsRoot = 'proxy-prompt-banner';
+      host.dataset.agyKitRoot = 'proxy-prompt-banner';
       host.dataset.testid = 'agy-proxy-prompt-banner';
       host.setAttribute('role', 'status');
       host.setAttribute('style', 'position:fixed;right:18px;bottom:18px;z-index:9150;max-width:380px;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--foreground);box-shadow:0 10px 28px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:10px;font-size:12px');
@@ -3660,7 +3660,7 @@
       updateBannerKey = key;
 
       const host = document.createElement('div');
-      host.dataset.agyPowertoolsRoot = 'update-prompt-banner';
+      host.dataset.agyKitRoot = 'update-prompt-banner';
       host.dataset.testid = 'agy-update-prompt-banner';
       host.setAttribute('role', 'status');
       host.setAttribute('style', 'position:fixed;right:18px;bottom:18px;z-index:9140;width:368px;max-width:calc(100vw - 36px);padding:13px 14px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--foreground);box-shadow:0 10px 28px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:9px;font-size:12px');
@@ -3960,7 +3960,7 @@
           : `data:application/json;charset=utf-8,${encodeURIComponent(json)}`;
         const link = document.createElement('a');
         link.href = url;
-        link.download = 'agy-powertools-settings.json';
+        link.download = 'agy-kit-settings.json';
         if (link.style) link.style.display = 'none';
         if (document.body?.appendChild) document.body.appendChild(link);
         else document.body?.append?.(link);
@@ -4260,7 +4260,7 @@
             const entry = { ...info, conversationId: currentId() || '' };
             autoAllowLog.push(entry);
             if (autoAllowLog.length > 50) autoAllowLog.splice(0, autoAllowLog.length - 50);
-            try { console.info?.('[agy-powertools][autoAllow]', entry.event, entry.reason || entry.optionKind || '', entry.promptSummary || ''); } catch {}
+            try { console.info?.('[agy-kit][autoAllow]', entry.event, entry.reason || entry.optionKind || '', entry.promptSummary || ''); } catch {}
             void request('autoAllow.log', { entry }).catch(() => {});
           },
           signal: signalController.signal
@@ -4855,7 +4855,7 @@
           if (!n) return;
           if (n.nodeType === 3) { parts.push(String(n.nodeValue ?? n.textContent ?? '')); return; }
           if (n.nodeType !== 1 && !n.tagName) return;
-          if (n.dataset?.agyPowertoolsRoot || n.getAttribute?.('data-agy-powertools-root')) return;
+          if (n.dataset?.agyKitRoot || n.getAttribute?.('data-agy-kit-root')) return;
           if (skipExpand && n.getAttribute?.('data-testid') === 'subagent-expand') return;
           const cls = typeof n.className === 'string' ? n.className : '';
           if (/\bagy-hover-actions\b|\bgoogle-symbols\b|material-symbols/.test(cls)) return;
@@ -4893,7 +4893,7 @@
       const childParts = [];
       for (const child of kids) {
         if (!child) continue;
-        if (child.dataset?.agyPowertoolsRoot || child.getAttribute?.('data-agy-powertools-root')) continue;
+        if (child.dataset?.agyKitRoot || child.getAttribute?.('data-agy-kit-root')) continue;
         if (child.getAttribute?.('data-testid') === 'subagent-expand') continue;
         const cls = typeof child.className === 'string' ? child.className : '';
         if (/\bagy-hover-actions\b|\bgoogle-symbols\b|material-symbols/.test(cls)) continue;
@@ -4915,7 +4915,7 @@
       if (!targets.length && node.children) {
         const titleChild = [...node.children].find(child => {
           if (!child) return false;
-          if (child.dataset?.agyPowertoolsRoot || child.getAttribute?.('data-agy-powertools-root')) return false;
+          if (child.dataset?.agyKitRoot || child.getAttribute?.('data-agy-kit-root')) return false;
           if (child.getAttribute?.('data-testid') === 'subagent-expand') return false;
           const cls = typeof child.className === 'string' ? child.className : '';
           if (/\bagy-hover-actions\b|\bgoogle-symbols\b|material-symbols/.test(cls)) return false;
@@ -6509,7 +6509,7 @@
         }
         if (!persistentAccentEl || persistentAccentEl.isConnected === false) {
           const probe = document.createElement('span');
-          probe.setAttribute?.('data-agy-powertools-root', 'accent-probe');
+          probe.setAttribute?.('data-agy-kit-root', 'accent-probe');
           probe.setAttribute?.('aria-hidden', 'true');
           probe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;color:var(--primary,#4285F4);pointer-events:none;visibility:hidden';
           (document.head || document.body)?.append?.(probe);
@@ -6944,7 +6944,7 @@
       if (!entry || !entry.mount.isConnected) {
         if (entry) { entry.root.unmount(); entry.mount.remove(); }
         const mount = document.createElement(kind === 'ext-aux-pane' ? 'div' : 'span');
-        mount.dataset.agyPowertoolsRoot = kind;
+        mount.dataset.agyKitRoot = kind;
         if (kind === 'ext-aux-pane') mount.setAttribute?.('data-testid', 'agy-ext-aux-pane');
         mount.className = kind === 'outline' ? 'contents' : kind === 'ext-aux-pane' ? 'pt-ext-aux-root' : kind === 'ext-aux-tab' ? 'pt-ext-aux-tab-root' : kind === 'quota-halo' ? 'agy-quota-halo-root' : kind === 'completion' ? 'block' : kind === 'subagent-badge' ? 'inline-flex items-center shrink-0 ml-auto' : kind === 'subagent-expand' ? 'inline-flex items-center shrink-0' : ['progress','overview-quota','overview-external-workers','native-search'].includes(kind) ? 'block w-full shrink-0' : ['management','account-switcher','sidebar-running-group'].includes(kind) ? 'block w-full' : 'inline-flex items-center shrink-0';
         parent.insertBefore(mount, before || null);
@@ -6998,7 +6998,7 @@
           }
         } else {
           const findBody = node => {
-            if (node.matches?.(handle) || node.dataset?.agyPowertoolsRoot || node === trigger) return null;
+            if (node.matches?.(handle) || node.dataset?.agyKitRoot || node === trigger) return null;
             if (isNativeScroll(node)) return node;
             for (const child of node.children || []) {
               const body = findBody(child);
@@ -7058,7 +7058,7 @@
       return null;
     }
 
-    const ACTION_EXCLUDED = '[data-testid="user-input-step"],[data-markdown-root],[data-agy-powertools-root],.surface-composer-card';
+    const ACTION_EXCLUDED = '[data-testid="user-input-step"],[data-markdown-root],[data-agy-kit-root],.surface-composer-card';
     const ACTION_BOUNDARY = '[data-markdown-root],[data-testid="agent-response"],[data-testid="user-input-step"],[data-testid="worked-for-collapsible"]';
     function findResponseActionRow(response, scope, adapterRef = adapter) {
       const allowed = el => {
@@ -7092,7 +7092,7 @@
         return best;
       };
       const unwrapRow = btn => {
-        const count = el => [...(el?.querySelectorAll?.('button,[role="button"]') || [])].filter(b => !b.closest?.('[data-agy-powertools-root]')).length;
+        const count = el => [...(el?.querySelectorAll?.('button,[role="button"]') || [])].filter(b => !b.closest?.('[data-agy-kit-root]')).length;
         for (let cur = btn.parentElement || null, i = 0; i < 3 && cur?.parentElement && count(cur) === 1; i++) {
           const outer = cur.parentElement;
           if (outer === document.body || outer === document.documentElement || outer.matches?.(ACTION_BOUNDARY) || outer.querySelector?.(ACTION_BOUNDARY)) break;
@@ -7580,7 +7580,7 @@
       };
       const findWorkedCollapsible = (response, scope) => {
         const belongs = el => {
-          if (!el || el.closest?.('[data-agy-powertools-root],[data-markdown-root],[data-testid="user-input-step"],[data-testid="planner-response-text"]')) return false;
+          if (!el || el.closest?.('[data-agy-kit-root],[data-markdown-root],[data-testid="user-input-step"],[data-testid="planner-response-text"]')) return false;
           const owner = el.closest?.('[data-testid="agent-response"]');
           return !owner || owner === response;
         };
@@ -7903,7 +7903,7 @@
         subOpen && subPos && h('div', {
           role: 'menu',
           'data-testid': 'agy-file-open-with-submenu',
-          'data-agy-powertools-root': 'file-menu-sub',
+          'data-agy-kit-root': 'file-menu-sub',
           onMouseEnter: keepSubmenu,
           onPointerEnter: keepSubmenu,
           onPointerDown: keepSubmenu,
@@ -7932,7 +7932,7 @@
       closeConversationContextMenu();
       closeFileContextMenu();
       const host = document.createElement('div');
-      host.dataset.agyPowertoolsRoot = 'file-menu';
+      host.dataset.agyKitRoot = 'file-menu';
       document.body.appendChild(host);
       const root = ReactDOM.createRoot(host);
       const menuController = new AbortController();
@@ -8149,7 +8149,7 @@
       closeConversationContextMenu();
       closeFileContextMenu();
       const host = document.createElement('div');
-      host.dataset.agyPowertoolsRoot = 'file-menu';
+      host.dataset.agyKitRoot = 'file-menu';
       document.body.appendChild(host);
       const root = ReactDOM.createRoot(host);
       const menuController = new AbortController();
@@ -8290,7 +8290,7 @@
     function openConversationRenameDialog({ conversationId, initialTitle, onRenameHandler, source }) {
       closeConversationRenameDialog();
       const host = document.createElement('div');
-      host.dataset.agyPowertoolsRoot = 'conv-rename-modal';
+      host.dataset.agyKitRoot = 'conv-rename-modal';
       document.body.appendChild(host);
       const root = ReactDOM.createRoot(host);
       let closed = false;
@@ -8392,7 +8392,7 @@
     function openConversationDeleteDialog({ conversationId, title, onDeleteHandler, source }) {
       closeConversationDeleteDialog();
       const host = document.createElement('div');
-      host.dataset.agyPowertoolsRoot = 'conv-delete-modal';
+      host.dataset.agyKitRoot = 'conv-delete-modal';
       document.body.appendChild(host);
       const root = ReactDOM.createRoot(host);
       let closed = false;
@@ -8709,7 +8709,7 @@
       closeConversationContextMenu();
       sidebarMonitor?.hideHoverCard?.(false);
       const host = document.createElement('div');
-      host.dataset.agyPowertoolsRoot = 'conv-menu';
+      host.dataset.agyKitRoot = 'conv-menu';
       document.body.appendChild(host);
       const root = ReactDOM.createRoot(host);
       const menuController = new AbortController();
@@ -9251,7 +9251,7 @@
       document.addEventListener('compositionstart', () => { imeComposing = true; }, passiveOpts);
       document.addEventListener('compositionend', () => { imeComposing = false; flushDeferredMount(); }, passiveOpts);
     }
-    const OBSERVER_IGNORE_SELECTOR = '[data-agy-modal-root],[data-agy-powertools-root],[data-agy-beta-root],[data-agy-editor-slot],[contenteditable],[data-markdown-root],[data-testid="planner-response-text"],[data-testid="agy-edit-banner"],[data-testid="agy-context-popup"],[data-testid="agy-stats-popup"],[data-testid="agy-composer-quota-popover"],[data-testid="agy-subagent-popover"],[data-testid="agy-external-permission-popover"],[data-testid="agy-ext-subagent-switcher-popover"],[data-testid="agy-ext-subagent-ctx-popover"],[data-testid="agy-ext-subagent-speed-popover"],[data-testid="agy-file-context-menu"],[data-testid="agy-media-context-menu"],[data-testid="agy-conv-context-menu"],[data-testid="agy-conv-context-submenu"],[data-testid="agy-conv-rename-dialog"],[data-testid="agy-conv-delete-dialog"],[data-testid="agy-account-popover"],[data-testid="agy-account-switch-dialog"],[data-testid="agy-add-account-dialog"],[data-testid="agy-multi-account-risk-dialog"],[data-testid="agy-autoswitch-banner"],[data-testid="agy-proxy-prompt-banner"],[data-testid="agy-update-prompt-banner"],[data-testid="agy-sidebar-drop-overlay"],.react-tooltip,.pt-tip-pop';
+    const OBSERVER_IGNORE_SELECTOR = '[data-agy-modal-root],[data-agy-kit-root],[data-agy-beta-root],[data-agy-editor-slot],[contenteditable],[data-markdown-root],[data-testid="planner-response-text"],[data-testid="agy-edit-banner"],[data-testid="agy-context-popup"],[data-testid="agy-stats-popup"],[data-testid="agy-composer-quota-popover"],[data-testid="agy-subagent-popover"],[data-testid="agy-external-permission-popover"],[data-testid="agy-ext-subagent-switcher-popover"],[data-testid="agy-ext-subagent-ctx-popover"],[data-testid="agy-ext-subagent-speed-popover"],[data-testid="agy-file-context-menu"],[data-testid="agy-media-context-menu"],[data-testid="agy-conv-context-menu"],[data-testid="agy-conv-context-submenu"],[data-testid="agy-conv-rename-dialog"],[data-testid="agy-conv-delete-dialog"],[data-testid="agy-account-popover"],[data-testid="agy-account-switch-dialog"],[data-testid="agy-add-account-dialog"],[data-testid="agy-multi-account-risk-dialog"],[data-testid="agy-autoswitch-banner"],[data-testid="agy-proxy-prompt-banner"],[data-testid="agy-update-prompt-banner"],[data-testid="agy-sidebar-drop-overlay"],.react-tooltip,.pt-tip-pop';
     const observer = new MutationObserver(records => {
       if (records.every(record => {
         if (record.target.closest?.(OBSERVER_IGNORE_SELECTOR)) return true;
@@ -9276,7 +9276,7 @@
     updateCheckPeriodicTimer = setInterval(() => {
       if (!disposed && options.enabled && options.autoCheckUpdates) void checkForUpdateNotice({ force: false }).catch(() => {});
     }, 6 * 3600_000);
-    globalThis.__agyPowertools = {
+    globalThis.__agyKit = {
       version,
       bundleHash,
       get status() {
@@ -9314,7 +9314,7 @@
         for (const entry of roots.values()) { entry.root.unmount(); entry.mount.remove(); } roots.clear();
         disposeBetaAi(); delete globalThis.__agyBetaAi; sidebarMonitor?.dispose?.(); clearSubagentRowDecorations(); restoreLabels(); localizer?.dispose(); panels?.dispose(); adapter.dispose?.(); densityStyle.remove(); globalThis.__agyLinuxViewportState?.restore?.(); delete globalThis.__agyLinuxViewportState; clearViewportProps(document.documentElement); persistentAccentEl?.remove?.(); persistentAccentEl = null; customCssStyle?.remove?.(); customCssStyle = null; if (typeof document.getElementById === 'function') document.getElementById(CUSTOM_CSS_STYLE_ID)?.remove?.(); globalThis.__agyCustomCssAppliedActive = false; document.documentElement.removeAttribute('data-agy-sb-style'); document.documentElement.style?.removeProperty?.('--agy-sb-beam-speed'); document.documentElement.removeAttribute('data-agy-custom-weight'); document.documentElement.style?.removeProperty?.('--agy-custom-weight'); document.documentElement.removeAttribute('data-agy-custom-font'); document.documentElement.style?.removeProperty?.('--agy-custom-font'); document.documentElement.removeAttribute('data-agy-compact'); document.documentElement.removeAttribute('data-agy-keep-outline'); document.documentElement.removeAttribute('data-agy-pin-overview'); document.documentElement.removeAttribute('data-agy-account-switcher'); document.documentElement.removeAttribute('data-agy-user-bubble'); document.documentElement.removeAttribute('data-agy-bubble-fg'); document.documentElement.style?.removeProperty?.('--agy-bubble-tint'); document.documentElement.style?.removeProperty?.('--agy-bubble-bg'); document.documentElement.style?.removeProperty?.('--agy-bubble-border'); document.documentElement.style?.removeProperty?.('--agy-bubble-fg'); listeners.clear();
         for (const entry of pending.values()) { clearTimeout(entry.timer); entry.reject(new Error('已断开')); } pending.clear();
-        delete globalThis.__agyPowertools; delete globalThis.__agyPowertoolsReceive; delete globalThis.__agyPowertoolsSetCodexQuota; delete globalThis.__agyPowertoolsSetFxRate; delete globalThis.__agyApplyCustomCss;
+        delete globalThis.__agyKit; delete globalThis.__agyKitReceive; delete globalThis.__agyKitSetCodexQuota; delete globalThis.__agyKitSetFxRate; delete globalThis.__agyApplyCustomCss;
       }
     };
     try { applyOptions(); } catch {}

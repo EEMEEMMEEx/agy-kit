@@ -39,12 +39,12 @@ function createFakeVault(initial = {}, hashOf = v => `H_${String(v)}`) {
       return { ok: true, bytes: 128, hash: hashOf(val) };
     },
     remove(target) { slots.delete(target); return { ok: true }; },
-    saveActiveTo(id) { return this.copy('gemini:antigravity', `agy-powertools:account:${id}`); },
-    restoreToActive(id) { return this.copy(`agy-powertools:account:${id}`, 'gemini:antigravity'); },
-    hasSaved(id) { return this.has(`agy-powertools:account:${id}`); },
-    inspectSaved(id) { return this.inspect(`agy-powertools:account:${id}`); },
+    saveActiveTo(id) { return this.copy('gemini:antigravity', `agy-kit:account:${id}`); },
+    restoreToActive(id) { return this.copy(`agy-kit:account:${id}`, 'gemini:antigravity'); },
+    hasSaved(id) { return this.has(`agy-kit:account:${id}`); },
+    inspectSaved(id) { return this.inspect(`agy-kit:account:${id}`); },
     inspectActive() { return this.inspect('gemini:antigravity'); },
-    removeSaved(id) { return this.remove(`agy-powertools:account:${id}`); }
+    removeSaved(id) { return this.remove(`agy-kit:account:${id}`); }
   };
 }
 
@@ -129,7 +129,7 @@ test('createAccountsStore strips legacy preview seeds, syncs real avatars/profil
     assert.equal(first.accounts[0].name, 'Alice Chen');
     assert.equal(first.accounts[0].avatarUrl, avatar);
     assert.equal(first.accounts[0].hasCredential, true);
-    assert.equal(vault.slots.get(`agy-powertools:account:${first.activeId}`), 'token-A');
+    assert.equal(vault.slots.get(`agy-kit:account:${first.activeId}`), 'token-A');
 
     // Reject unsafe avatar URLs
     const unsafe = store.syncActive({ email: 'alpha@example.com', avatarUrl: 'javascript:alert(1)' });
@@ -152,7 +152,7 @@ test('createAccountsStore strips legacy preview seeds, syncs real avatars/profil
     const betaAcct = second.accounts.find(a => a.email === 'beta@example.com');
     const alphaAcct = second.accounts.find(a => a.email === 'alpha@example.com');
     assert.equal(betaAcct.alias, '公司备用');
-    assert.equal(vault.slots.get(`agy-powertools:account:${betaAcct.id}`), 'token-B');
+    assert.equal(vault.slots.get(`agy-kit:account:${betaAcct.id}`), 'token-B');
 
     // Switch back to alpha -> saves active beta slot, restores alpha slot, sets pendingSwitch lock, triggers relaunch
     const sw = store.switchAccount(alphaAcct.id);
@@ -164,7 +164,7 @@ test('createAccountsStore strips legacy preview seeds, syncs real avatars/profil
     // Anti-clobber guard: stale syncActive from the closing old beta UI MUST NOT overwrite beta's vault slot with token-A
     const ignored = store.syncActive({ email: 'beta@example.com', name: 'Beta User' });
     assert.equal(ignored.activeId, alphaAcct.id);
-    assert.equal(vault.slots.get(`agy-powertools:account:${betaAcct.id}`), 'token-B');
+    assert.equal(vault.slots.get(`agy-kit:account:${betaAcct.id}`), 'token-B');
 
     // Once relaunched Antigravity boots as alpha, syncActive clears pendingSwitch cleanly
     const confirmed = store.syncActive({ email: 'alpha@example.com', name: 'Alice Chen' });
@@ -205,7 +205,7 @@ test('createAccountsStore strips legacy preview seeds, syncs real avatars/profil
     assert.throws(() => store.switchAccount(alphaAcct.id, { auto: true }), /冷却/);
 
     // Duplicate credential hash detection rejects switching into a clobbered slot and marks hasCredential false
-    vault.slots.set(`agy-powertools:account:${alphaAcct.id}`, 'token-B');
+    vault.slots.set(`agy-kit:account:${alphaAcct.id}`, 'token-B');
     store.syncActive({ email: 'beta@example.com', name: 'Beta User' });
     assert.throws(() => store.switchAccount(alphaAcct.id), /重新登录/);
     assert.equal(store.list().accounts.find(a => a.id === alphaAcct.id).hasCredential, false);
@@ -1249,12 +1249,12 @@ test('createAccountsStore blocks cross-account credential clobbering on email mi
       return { ok: true, bytes: raw.length, hash: hashOf(raw), ...(actualEmail ? { email: actualEmail } : {}) };
     },
     remove: t => { slots.delete(t); return { ok: true }; },
-    saveActiveTo(id, opts) { return this.copy('gemini:antigravity', `agy-powertools:account:${id}`, opts); },
-    restoreToActive(id, opts) { return this.copy(`agy-powertools:account:${id}`, 'gemini:antigravity', opts); },
-    hasSaved(id) { return this.has(`agy-powertools:account:${id}`); },
-    inspectSaved(id) { return this.inspect(`agy-powertools:account:${id}`); },
+    saveActiveTo(id, opts) { return this.copy('gemini:antigravity', `agy-kit:account:${id}`, opts); },
+    restoreToActive(id, opts) { return this.copy(`agy-kit:account:${id}`, 'gemini:antigravity', opts); },
+    hasSaved(id) { return this.has(`agy-kit:account:${id}`); },
+    inspectSaved(id) { return this.inspect(`agy-kit:account:${id}`); },
     inspectActive() { return this.inspect('gemini:antigravity'); },
-    removeSaved(id) { return this.remove(`agy-powertools:account:${id}`); }
+    removeSaved(id) { return this.remove(`agy-kit:account:${id}`); }
   };
 
   try {
@@ -1309,7 +1309,7 @@ test('createAccountsStore blocks cross-account credential clobbering on email mi
     });
     assert.deepEqual(drifted.credentialMismatch, { uiEmail: 'beta@example.com', credentialEmail: 'alpha@example.com' });
     // Beta's vault slot and saved 95% quota MUST remain intact!
-    assert.equal(emailOf(slots.get(`agy-powertools:account:${betaId}`)), 'beta@example.com');
+    assert.equal(emailOf(slots.get(`agy-kit:account:${betaId}`)), 'beta@example.com');
     assert.equal(drifted.accounts.find(a => a.id === betaId).groups[0].buckets[0].remainingFraction, 0.95);
 
     // When UI later catches up and flips to alpha, beta's vault slot stays valid (not wiped by duplicate hash!)
@@ -1318,7 +1318,7 @@ test('createAccountsStore blocks cross-account credential clobbering on email mi
     assert.equal(reverted.accounts.find(a => a.id === alphaId).hasCredential, true);
 
     // 4. Even if beta's slot was previously corrupted with an alpha token of a DIFFERENT hash, refreshCredentials & switchAccount catch it via id_token_email
-    slots.set(`agy-powertools:account:${betaId}`, makeToken('alpha@example.com', 3));
+    slots.set(`agy-kit:account:${betaId}`, makeToken('alpha@example.com', 3));
     const check = store.refreshCredentials({ accountId: betaId });
     assert.equal(check.valid, 0);
     assert.equal(check.invalid, 1);
@@ -1369,7 +1369,7 @@ test('createAccountsStore blocks cross-account credential clobbering on email mi
     assert.equal(slowComplete.account.email, 'gamma@example.com');
     assert.equal(slowComplete.account.alias, 'Slow UI');
     assert.equal(emailOf(slots.get('gemini:antigravity')), 'gamma@example.com');
-    assert.equal(emailOf(slots.get(`agy-powertools:account:${slowComplete.activeId}`)), 'gamma@example.com');
+    assert.equal(emailOf(slots.get(`agy-kit:account:${slowComplete.activeId}`)), 'gamma@example.com');
     // Relaunching into gamma clears pendingSwitch and hydrates name cleanly
     const gammaSynced = store.syncActive({ email: 'gamma@example.com', name: 'Gamma' });
     assert.equal(gammaSynced.activeId, slowComplete.activeId);
@@ -2534,12 +2534,12 @@ test('createAccountsStore blocks chimera refreshHash collisions, self-heals swit
       return { ok: true, bytes: raw.length, hash: accountHash(backend, raw), ...(email ? { email } : {}), ...(refreshHash ? { refreshHash } : {}) };
     },
     remove: t => { slots.delete(t); return { ok: true }; },
-    saveActiveTo(id, opts) { return this.copy('gemini:antigravity', `agy-powertools:account:${id}`, opts); },
-    restoreToActive(id, opts) { restoreCalls++; return this.copy(`agy-powertools:account:${id}`, 'gemini:antigravity', opts); },
-    hasSaved(id) { return this.has(`agy-powertools:account:${id}`); },
-    inspectSaved(id) { return this.inspect(`agy-powertools:account:${id}`); },
+    saveActiveTo(id, opts) { return this.copy('gemini:antigravity', `agy-kit:account:${id}`, opts); },
+    restoreToActive(id, opts) { restoreCalls++; return this.copy(`agy-kit:account:${id}`, 'gemini:antigravity', opts); },
+    hasSaved(id) { return this.has(`agy-kit:account:${id}`); },
+    inspectSaved(id) { return this.inspect(`agy-kit:account:${id}`); },
     inspectActive() { return this.inspect('gemini:antigravity'); },
-    removeSaved(id) { return this.remove(`agy-powertools:account:${id}`); }
+    removeSaved(id) { return this.remove(`agy-kit:account:${id}`); }
   });
 
   try {
@@ -2601,7 +2601,7 @@ test('createAccountsStore blocks chimera refreshHash collisions, self-heals swit
 
     // Post-restart into WRONG account (DIFFERENT lsAddress!) self-heals immediately:
     // clears pendingSwitch, invalidates beta slot with invalidCredHash/invalidRefreshHash, aligns activeId to alpha without overwriting alpha's vault slot
-    const alphaBefore = slots.get(`agy-powertools:account:${alphaId}`);
+    const alphaBefore = slots.get(`agy-kit:account:${alphaId}`);
     slots.set('gemini:antigravity', makeToken('alpha@example.com', 'at-a-restarted', 'rt-alpha'));
     env.ANTIGRAVITY_LS_ADDRESS = '127.0.0.1:41002';
     const mismatched = store.syncActive({ email: 'alpha@example.com', name: 'Alpha' });
@@ -2610,7 +2610,7 @@ test('createAccountsStore blocks chimera refreshHash collisions, self-heals swit
     assert.equal(mismatched.accounts.find(a => a.id === betaId).hasCredential, false);
     assert.equal('invalidCredHash' in mismatched.accounts.find(a => a.id === betaId), false);
     assert.equal('invalidRefreshHash' in mismatched.accounts.find(a => a.id === betaId), false);
-    assert.equal(slots.get(`agy-powertools:account:${alphaId}`), alphaBefore);
+    assert.equal(slots.get(`agy-kit:account:${alphaId}`), alphaBefore);
 
     // refreshCredentials MUST NOT falsely flip the quarantined/poisoned beta slot back to hasCredential: true
     const afterRefresh = store.refreshCredentials();
@@ -2646,7 +2646,7 @@ test('createAccountsStore blocks chimera refreshHash collisions, self-heals swit
     assert.equal(store.canRecordQuota('alpha@example.com', { multiAccountEnabled: false }), true);
 
     // Different access_token (different credHash) but SAME refresh_token (same refreshHash) on alpha slot is caught by refreshCredentials & switchAccount
-    slots.set(`agy-powertools:account:${alphaId}`, makeToken('alpha@example.com', 'at-different', 'rt-beta-fresh'));
+    slots.set(`agy-kit:account:${alphaId}`, makeToken('alpha@example.com', 'at-different', 'rt-beta-fresh'));
     const dupRf = store.refreshCredentials({ accountId: alphaId });
     assert.equal(dupRf.valid, 0);
     assert.equal(dupRf.invalid, 1);
@@ -2654,13 +2654,13 @@ test('createAccountsStore blocks chimera refreshHash collisions, self-heals swit
     assert.throws(() => store.switchAccount(alphaId), /重复|重新登录/);
 
     // Mismatch during prepareAdd does NOT auto-backup into ownerAcct's slot (prevents chimera contamination)
-    slots.set(`agy-powertools:account:${alphaId}`, makeToken('alpha@example.com', 'at-a-clean', 'rt-alpha'));
-    const alphaSlotBeforeMismatch = slots.get(`agy-powertools:account:${alphaId}`);
+    slots.set(`agy-kit:account:${alphaId}`, makeToken('alpha@example.com', 'at-a-clean', 'rt-alpha'));
+    const alphaSlotBeforeMismatch = slots.get(`agy-kit:account:${alphaId}`);
     slots.set('gemini:antigravity', makeToken('alpha@example.com', 'at-chimera-overwrite', 'rt-alpha-sus'));
     const prepMismatchNoClobber = store.prepareAdd();
     assert.equal(prepMismatchNoClobber.ok, true);
     assert.equal(prepMismatchNoClobber.backedUpId, '');
-    assert.equal(slots.get(`agy-powertools:account:${alphaId}`), alphaSlotBeforeMismatch);
+    assert.equal(slots.get(`agy-kit:account:${alphaId}`), alphaSlotBeforeMismatch);
 
     // 2. Native Windows switchAccount defers restoreToActive to relaunch-worker, threads switchId & profileDir,
     //    guards concurrent switches, NEVER falls back to live restoreInPlace() when blocked/manual, and does NOT mutate activeId prematurely
@@ -3423,9 +3423,9 @@ test('Advanced tab, inline (Beta) tags, uniform Select dropdowns, Custom Provide
   // Switch Page tab to pricing
   let pageTree = persistUi.renderPage();
   persistUi.find(pageTree, 'agy-tab-pricing').props.onClick();
-  assert.equal(lsMap.get('agy_powertools_quick_tab'), 'settings');
-  assert.equal(lsMap.get('agy_powertools_page_tab'), 'pricing');
-  assert.equal(lsMap.get('agy_powertools_settings_cat'), 'beta');
+  assert.equal(lsMap.get('agy_kit_quick_tab'), 'settings');
+  assert.equal(lsMap.get('agy_kit_page_tab'), 'pricing');
+  assert.equal(lsMap.get('agy_kit_settings_cat'), 'beta');
 
   // Unmount and remount QuickPopover, Settings, and Page in same harness
   persistUi.unmountComponent('quick-popover');
@@ -5471,7 +5471,7 @@ test('PR #166 autoAllow, PR #172 sidebarRunningGroupKeepUnread, PR #175 betaSide
       windowsDirectLauncher: () => ({
         supported: true,
         exists: winExists,
-        cliCommand: 'node "%USERPROFILE%\\.gemini\\config\\plugins\\agy-powertools\\scripts\\launch-windows.mjs"'
+        cliCommand: 'node "%USERPROFILE%\\.gemini\\config\\plugins\\agy-kit\\scripts\\launch-windows.mjs"'
       }),
       createWindowsDirectLauncher: async () => { createCalls++; winExists = true; return { ok: true, exists: true }; },
       removeWindowsDirectLauncher: async () => { removeCalls++; winExists = false; return { ok: true, exists: false }; },
@@ -7175,7 +7175,7 @@ test('Quotas, AccountSwitcher, QuickPopover, and POSIX switchAccount stay aligne
     assert.equal(recover.relaunching, true);
     assert.equal(relaunches, 1);
     assert.equal(vault.slots.get('gemini:antigravity'), 'token-A');
-    assert.equal(vault.slots.get(`agy-powertools:account:${alphaId}`), 'token-A');
+    assert.equal(vault.slots.get(`agy-kit:account:${alphaId}`), 'token-A');
 
     // UI stuck on beta while activeId and keychain both say alpha must STILL bypass unchanged:true
     store.syncActive({ email: 'alpha@example.com', name: 'Alpha' });
@@ -7311,7 +7311,7 @@ test('PR #300: macOS deferred switch confirms only on receipt + keychain + deskt
   assert.equal(mismatch.switchMismatch.reason, 'desktop-credential-mismatch');
   assert.equal(mismatch.activeId, alphaId);
   assert.equal(mismatch.accounts.find(a => a.id === betaId).hasCredential, true);
-  assert.equal(vault2.slots.get(`agy-powertools:account:${betaId}`), 'token-B');
+  assert.equal(vault2.slots.get(`agy-kit:account:${betaId}`), 'token-B');
 
   store2.switchAccount(betaId);
   writeFileSync(join(dir2, 'relaunch-ack.json'), JSON.stringify({ failedSwitchId: launch.credentialSwitch.switchId, ok: false, reason: 'writers-still-running' }));
@@ -7383,7 +7383,7 @@ test('async credential prefetch discards stale active slot and pending-switch st
   try {
     const active = 'gemini:antigravity';
     const vault = createFakeVault({ [active]: 'token-A' });
-    vault.targetFor = id => `agy-powertools:account:${id}`;
+    vault.targetFor = id => `agy-kit:account:${id}`;
     const store = createAccountsStore(dir, { vault, platform: 'linux' });
     const alpha = store.syncActive({ email: 'alpha@example.com' }).activeId;
     vault.slots.set(active, 'token-B');
@@ -7423,7 +7423,7 @@ test('async account sync reuses a matching slot and passes identity and hash gua
   try {
     const active = 'gemini:antigravity';
     const vault = createFakeVault({ [active]: 'token-A' });
-    vault.targetFor = id => `agy-powertools:account:${id}`;
+    vault.targetFor = id => `agy-kit:account:${id}`;
     const store = createAccountsStore(dir, { vault });
     const accountId = store.syncActive({ email: 'alpha@example.com' }).activeId;
     vault.inspectManyAsync = async targets => new Map(targets.map(target => [target, vault.inspect(target)]));

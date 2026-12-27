@@ -43,7 +43,7 @@ Component-specific install:
 
 ## Upgrading from Legacy Installations
 
-If you previously installed `agy-powertools`, `antigravity-add-model`, or both, run the non-destructive migration engine before or after installing:
+If you previously installed `agy-kit`, `agy-kit`, or both, run the non-destructive migration engine before or after installing:
 
 ```bash
 # Preview migration steps without writing to disk
@@ -55,8 +55,8 @@ npx agy-kit migrate
 
 What migration preserves:
 
-- Copies `agy-powertools` data into `~/.gemini/antigravity/plugin_data/agy-kit`, backs up `config.json`, and disables the legacy plugin entry so duplicate sidecars never run simultaneously.
-- Preserves `antigravity-add-model` `app.asar` backups (`ANTIGRAVITY_ADDON_STATE_DIR`) and gateway SQLite history (`AG_GATEWAY_DATA_DIR`) in-place so `agy-kit patch restore` and `agy-kit gateway` continue working immediately.
+- Copies `agy-kit` data into `~/.gemini/antigravity/plugin_data/agy-kit`, backs up `config.json`, and disables the legacy plugin entry so duplicate sidecars never run simultaneously.
+- Preserves `agy-kit` `app.asar` backups (`AGY_KIT_STATE_DIR`) and gateway SQLite history (`AGY_KIT_GATEWAY_DATA_DIR`) in-place so `agy-kit patch restore` and `agy-kit gateway` continue working immediately.
 
 ## Updating agy-kit
 

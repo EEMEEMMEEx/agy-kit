@@ -2,11 +2,11 @@
 // Bundled into the native renderer via lib/native-host.mjs (keep pure `export function` declarations only).
 
 const AUTO_ALLOW_POWERTOOLS_SELECTOR = [
-  '[data-agy-powertools-root]',
+  '[data-agy-kit-root]',
   '[data-agy-management-page]',
   '[data-agy-beta-root]',
   '[data-agy-editor-slot]',
-  '[data-testid="agy-powertools-page"]',
+  '[data-testid="agy-kit-page"]',
   '[data-testid="agy-subagent-workspace"]',
   '[data-testid="agy-external-permission-popover"]',
   '[data-testid="agy-account-switch-dialog"]',
@@ -174,7 +174,7 @@ function autoAllowIsPowertoolsElement(el) {
   if (!el) return false;
   if (el.closest?.(AUTO_ALLOW_POWERTOOLS_SELECTOR)) return true;
   for (let cur = el; cur; cur = cur.parentElement) {
-    if (cur.hasAttribute?.('data-agy-powertools-root') || cur.hasAttribute?.('data-agy-management-page') || cur.hasAttribute?.('data-agy-beta-root')) return true;
+    if (cur.hasAttribute?.('data-agy-kit-root') || cur.hasAttribute?.('data-agy-management-page') || cur.hasAttribute?.('data-agy-beta-root')) return true;
     const testId = String(cur.getAttribute?.('data-testid') || '');
     if (testId.startsWith('agy-')) return true;
     if (autoAllowHasPtClass(cur)) return true;

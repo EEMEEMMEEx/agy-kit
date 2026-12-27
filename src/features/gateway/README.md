@@ -1,6 +1,6 @@
 # Antigravity Model Gateway
 
-Optional provider router and web dashboard for `antigravity-add-model`. Requires
+Optional provider router and web dashboard for `agy-kit`. Requires
 Node.js **22.13 or newer** for built-in SQLite. From the repository directory:
 
 ```sh
@@ -138,7 +138,7 @@ node gateway/dist/cli.js stop
 ```
 
 The default profile is `~/.gemini/antigravity/gateway`. Set
-`AG_GATEWAY_DATA_DIR` before launching to use another profile. Configuration,
+`AGY_KIT_GATEWAY_DATA_DIR` before launching to use another profile. Configuration,
 SQLite history, model maps, prices, and logs stay in that profile. The default
 `config` listing masks secrets; `config get KEY` deliberately prints that value.
 Settings saved through the dashboard reload immediately. After CLI edits, use

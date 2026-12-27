@@ -24,7 +24,7 @@
 
 <p align="center">
   Everything you need to extend, monitor, patch, and route Antigravity — unified under one CLI, one design system, and one release pipeline.<br/>
-  Replaces the legacy <strong>agy-powertools</strong> and <strong>antigravity-add-model</strong> projects with <a href="#upgrading-from-legacy-installs">non-destructive migration</a>.
+  Replaces the legacy <strong>agy-kit</strong> and <strong>agy-kit</strong> projects with <a href="#upgrading-from-legacy-installs">non-destructive migration</a>.
 </p>
 
 ---
@@ -153,7 +153,7 @@ curl -fsSL https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.sh 
 </details>
 
 <details id="upgrading-from-legacy-installs">
-  <summary><strong>Upgrading from Legacy Installs (<code>agy-powertools</code> / <code>antigravity-add-model</code>)</strong></summary>
+  <summary><strong>Upgrading from Legacy Installs (<code>agy-kit</code> / <code>agy-kit</code>)</strong></summary>
   <br/>
 
   ```bash
@@ -164,8 +164,8 @@ curl -fsSL https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.sh 
   npx agy-kit migrate
   ```
 
-  - `agy-powertools` data is copied into `~/.gemini/antigravity/plugin_data/agy-kit`, `config.json` is backed up, and the legacy plugin entry is disabled so two sidecars never run simultaneously.
-  - `antigravity-add-model` patch backups (`ANTIGRAVITY_ADDON_STATE_DIR`) and gateway SQLite data (`AG_GATEWAY_DATA_DIR`) are preserved in-place so `agy-kit patch restore` and `agy-kit gateway` work immediately.
+  - `agy-kit` data is copied into `~/.gemini/antigravity/plugin_data/agy-kit`, `config.json` is backed up, and the legacy plugin entry is disabled so two sidecars never run simultaneously.
+  - `agy-kit` patch backups (`AGY_KIT_STATE_DIR`) and gateway SQLite data (`AGY_KIT_GATEWAY_DATA_DIR`) are preserved in-place so `agy-kit patch restore` and `agy-kit gateway` work immediately.
 </details>
 
 ## CLI Reference

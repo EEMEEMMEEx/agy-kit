@@ -1,6 +1,6 @@
 # Welcome to the agy-kit Wiki
 
-**agy-kit** is the unified Antigravity toolkit providing a native plugin UI, sidecar, CDP telemetry, session branching, an Electron `app.asar` patcher, a local proxy, and an optional model gateway under one CLI, one design system, and one release pipeline. It replaces the legacy **agy-powertools** and **antigravity-add-model** projects.
+**agy-kit** is the unified Antigravity toolkit providing a native plugin UI, sidecar, CDP telemetry, session branching, an Electron `app.asar` patcher, a local proxy, and an optional model gateway under one CLI, one design system, and one release pipeline. It replaces the legacy **agy-kit** and **agy-kit** projects.
 
 ## Key Capabilities
 
@@ -16,7 +16,7 @@
 
 ## Documentation Pages
 
-- [[Installation]] — Fresh setup, uninstallation, and migrating from legacy `agy-powertools` / `antigravity-add-model`
+- [[Installation]] — Fresh setup, uninstallation, and migrating from legacy `agy-kit` / `agy-kit`
 - [[CLI Usage & Commands|CLI-Usage-and-Commands]] — Complete reference for all `agy-kit` commands and flags
 - [[Architecture]] — Monorepo workspaces, unified data layer, storage paths, and lock coordination
 - [[Troubleshooting]] — Diagnostics, recovery, port conflicts, and SHA-256 Git repository notes

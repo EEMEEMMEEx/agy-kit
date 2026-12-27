@@ -95,13 +95,13 @@ describe('proxy listener used by the language server', () => {
   it('uses the installer marker to require the fixed port', () => {
     const directory = fixture();
     expect(getRequiredProxyPort(directory)).toBeUndefined();
-    writeFileSync(join(directory, 'antigravity-proxy.json'), JSON.stringify({ requiredPort: 50999 }));
+    writeFileSync(join(directory, 'agy-kit-proxy.json'), JSON.stringify({ requiredPort: 50999 }));
     expect(getRequiredProxyPort(directory)).toBe(50999);
   });
 
   it.each(['{', '{"requiredPort":80}', '{}'])('rejects invalid marker %s rather than choosing another port', (value) => {
     const directory = fixture();
-    writeFileSync(join(directory, 'antigravity-proxy.json'), value);
+    writeFileSync(join(directory, 'agy-kit-proxy.json'), value);
     expect(() => getRequiredProxyPort(directory)).toThrow();
   });
 });

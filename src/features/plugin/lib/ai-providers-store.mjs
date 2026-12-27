@@ -119,7 +119,7 @@ function sanitizeStoredProvider(raw) {
 }
 
 export function createAiProvidersStore(
-  dataDir = join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'agy-powertools')
+  dataDir = join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'agy-kit')
 ) {
   const filePath = join(dataDir, 'ai-providers.json');
 

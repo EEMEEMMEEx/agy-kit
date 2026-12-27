@@ -170,7 +170,7 @@ function Update-PluginOverview {
   if (-not $RepoRoot) { return }
   $refreshScript = Join-Path $RepoRoot 'scripts\refresh-plugin-overview.mjs'
   if (-not (Test-Path -LiteralPath $refreshScript -PathType Leaf)) { return }
-  $pluginManifest = Join-Path $HomeDir '.gemini\config\plugins\agy-powertools\plugin.json'
+  $pluginManifest = Join-Path $HomeDir '.gemini\config\plugins\agy-kit\plugin.json'
   if (-not (Test-Path -LiteralPath $pluginManifest -PathType Leaf)) { return }
   $refreshArgs = @($refreshScript)
   if ($HomeDir) { $refreshArgs += @('--home', $HomeDir) }

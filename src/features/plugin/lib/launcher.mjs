@@ -205,13 +205,13 @@ function windowsShortcutCandidates({ home, env, sandbox, runPowerShell }) {
 }
 
 export const WINDOWS_DIRECT_LAUNCHER_NAME = 'Antigravity (Agy Kit).lnk';
-export const WINDOWS_DIRECT_LAUNCHER_MARKER = 'agy-powertools-direct-launcher';
+export const WINDOWS_DIRECT_LAUNCHER_MARKER = 'agy-kit-direct-launcher';
 const WINDOWS_DIRECT_LAUNCHER_DESCRIPTION = `Antigravity (Agy Kit) Direct Launcher [${WINDOWS_DIRECT_LAUNCHER_MARKER}]`;
 
 export const MAC_DIRECT_LAUNCHER_NAME = 'Antigravity (Agy Kit).app';
 export const MAC_DIRECT_LAUNCHER_BUNDLE_ID = 'com.eemeemmeex.agy-kit.launcher';
 const MAC_DIRECT_LAUNCHER_DISPLAY_NAME = 'Antigravity (Agy Kit)';
-const MAC_DIRECT_LAUNCHER_MARKER = '.agy-powertools-launcher';
+const MAC_DIRECT_LAUNCHER_MARKER = '.agy-kit-launcher';
 const MAC_LSREGISTER_PATH = '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister';
 const MAC_MDIMPORT_PATH = '/usr/bin/mdimport';
 const MAC_OPEN_PATH = '/usr/bin/open';
@@ -255,7 +255,7 @@ function isOwnedMacDirectLauncher(appPath) {
     if (existsSync(plistPath)) {
       const plist = readFileSync(plistPath, 'utf8');
       // Accept the previous bundle id as well so upgrades still remove legacy wrappers.
-      if (/<key>\s*CFBundleIdentifier\s*<\/key>\s*<string>\s*(?:com\.eemeemmeex\.agy-kit\.launcher|com\.whitebr1ck\.agy-powertools\.launcher)\s*<\/string>/.test(plist)) {
+      if (/<key>\s*CFBundleIdentifier\s*<\/key>\s*<string>\s*(?:com\.eemeemmeex\.agy-kit\.launcher|com\.whitebr1ck\.agy-kit\.launcher)\s*<\/string>/.test(plist)) {
         return true;
       }
     }
@@ -325,7 +325,7 @@ function isUsableMacNodeBinary(candidate) {
 }
 
 function defaultPluginDirForHome(home, sandbox, scriptName = 'launch-macos.mjs') {
-  const installed = join(home, '.gemini', 'config', 'plugins', 'agy-powertools');
+  const installed = join(home, '.gemini', 'config', 'plugins', 'agy-kit');
   if (sandbox || existsSync(join(installed, 'scripts', scriptName))) {
     return installed;
   }
@@ -422,9 +422,9 @@ export function macDirectLauncherPath({ home = homedir() } = {}) {
 }
 
 export function macDirectLauncherCliCommand({ pluginDir, home = homedir() } = {}) {
-  const stdPluginDir = join(home, '.gemini', 'config', 'plugins', 'agy-powertools');
+  const stdPluginDir = join(home, '.gemini', 'config', 'plugins', 'agy-kit');
   if (!pluginDir || resolve(pluginDir) === resolve(stdPluginDir)) {
-    return 'node "$HOME/.gemini/config/plugins/agy-powertools/scripts/launch-macos.mjs"';
+    return 'node "$HOME/.gemini/config/plugins/agy-kit/scripts/launch-macos.mjs"';
   }
   const scriptPath = join(pluginDir, 'scripts', 'launch-macos.mjs').replace(/(["\\$`])/g, '\\$1');
   return `node "${scriptPath}"`;
@@ -509,7 +509,7 @@ export function inspectMacDirectLauncher({
       iconUpToDate: false
     };
   }
-  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools');
+  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-kit');
   const stateFile = join(resolvedDataDir, 'launcher-state.json');
   const state = readJson(stateFile, {});
   const exists = isOwnedMacDirectLauncher(appPath);
@@ -602,7 +602,7 @@ export function createMacDirectLauncher({
   runMacSystemTool(MAC_LSREGISTER_PATH, ['-f', appPath], { runCommand, sandbox });
   runMacSystemTool(MAC_MDIMPORT_PATH, [appPath], { runCommand, sandbox });
 
-  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools');
+  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-kit');
   const stateFile = join(resolvedDataDir, 'launcher-state.json');
   const prevState = readJson(stateFile, { shortcuts: [], desktopEntries: [], macApps: [] });
   const nextMacApps = [...new Set([...(Array.isArray(prevState.macApps) ? prevState.macApps : []), appPath])];
@@ -658,7 +658,7 @@ export function removeMacDirectLauncher({
     removed = true;
   }
 
-  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools');
+  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-kit');
   const stateFile = join(resolvedDataDir, 'launcher-state.json');
   if (existsSync(stateFile) || removed) {
     const prevState = readJson(stateFile, { shortcuts: [], desktopEntries: [], macApps: [] });
@@ -888,7 +888,7 @@ function resolveActiveWindowsDirectLauncherPath({
   sandbox = resolve(home) !== resolve(homedir())
 } = {}) {
   if (desktopDir) return join(desktopDir, WINDOWS_DIRECT_LAUNCHER_NAME);
-  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools');
+  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-kit');
   const state = readJson(join(resolvedDataDir, 'launcher-state.json'), {});
   const recorded = typeof state?.windowsDirectLauncherPath === 'string' ? state.windowsDirectLauncherPath.trim() : '';
   if (
@@ -927,7 +927,7 @@ export function windowsDirectLauncherPath({
 }
 
 export function windowsDirectLauncherCliCommand({ pluginDir, home = homedir(), nodePath = '' } = {}) {
-  const stdPluginDir = join(home, '.gemini', 'config', 'plugins', 'agy-powertools');
+  const stdPluginDir = join(home, '.gemini', 'config', 'plugins', 'agy-kit');
   if (/\.cmd$/i.test(nodePath)) {
     const scriptPath = join(pluginDir || stdPluginDir, 'scripts', 'launch-windows.mjs');
     const quotePowerShell = value => `'${value.replaceAll("'", "''")}'`;
@@ -939,7 +939,7 @@ export function windowsDirectLauncherCliCommand({ pluginDir, home = homedir(), n
       ? normalizedPluginDir.toLowerCase() === resolve(stdPluginDir).toLowerCase()
       : normalizedPluginDir === resolve(stdPluginDir));
   if (isStandard) {
-    return 'node "%USERPROFILE%\\.gemini\\config\\plugins\\agy-powertools\\scripts\\launch-windows.mjs"';
+    return 'node "%USERPROFILE%\\.gemini\\config\\plugins\\agy-kit\\scripts\\launch-windows.mjs"';
   }
   const scriptPath = join(pluginDir, 'scripts', 'launch-windows.mjs').replaceAll('"', '\\"');
   return `node "${scriptPath}"`;
@@ -972,7 +972,7 @@ export function inspectWindowsDirectLauncher({
       iconUpToDate: false
     };
   }
-  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools');
+  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-kit');
   const stateFile = join(resolvedDataDir, 'launcher-state.json');
   const state = readJson(stateFile, {});
   const shortcutPath = resolveActiveWindowsDirectLauncherPath({ home, env, dataDir: resolvedDataDir, desktopDir, sandbox });
@@ -1079,7 +1079,7 @@ export function createWindowsDirectLauncher({
     '  $existing = $wsCheck.CreateShortcut($lnkPath)',
     '  $existingArgs = [string]$existing.Arguments',
     '  $existingDesc = [string]$existing.Description',
-    '  if (($existingArgs -notmatch "launch-windows\\.mjs") -and ($existingDesc -notmatch "agy-powertools-direct-launcher")) {',
+    '  if (($existingArgs -notmatch "launch-windows\\.mjs") -and ($existingDesc -notmatch "agy-kit-direct-launcher")) {',
     '    throw "UNRECOGNIZED_SHORTCUT"',
     '  }',
     '}',
@@ -1109,7 +1109,7 @@ export function createWindowsDirectLauncher({
     throw new Error('Invalid Windows launcher destination path.');
   }
 
-  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools');
+  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-kit');
   const stateFile = join(resolvedDataDir, 'launcher-state.json');
   const prevState = readJson(stateFile, { shortcuts: [], desktopEntries: [], macApps: [] });
   const prevWinLaunchers = Array.isArray(prevState.windowsDirectLaunchers) ? prevState.windowsDirectLaunchers : [];
@@ -1154,7 +1154,7 @@ export function removeWindowsDirectLauncher({
   if (platform !== 'win32') {
     throw new Error('Windows direct launcher is only supported on Windows.');
   }
-  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools');
+  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-kit');
   const stateFile = join(resolvedDataDir, 'launcher-state.json');
   const prevState = readJson(stateFile, { shortcuts: [], desktopEntries: [], macApps: [] });
   const shortcutPath = resolveActiveWindowsDirectLauncherPath({ home, env, dataDir: resolvedDataDir, desktopDir, sandbox });
@@ -1679,7 +1679,7 @@ function cleanGuiEnv(env) {
       upper.startsWith('AGY_RELAUNCH_') ||
       upper.startsWith('AGY_SWITCH_') ||
       upper.startsWith('AGY_ONBOARDING_') ||
-      upper === 'AGY_POWERTOOLS_VERSION'
+      upper === 'AGY_KIT_VERSION'
     ) {
       delete copy[key];
     }
@@ -1783,7 +1783,7 @@ function hasPendingDeferredSwitch(dataDir, now = Date.now()) {
 }
 
 export function isPatchLockActive({ home = homedir(), env = process.env, staleMs = 15 * 60 * 1000 } = {}) {
-  const appData = (env?.ANTIGRAVITY_APP_DATA_DIR && String(env.ANTIGRAVITY_APP_DATA_DIR).trim())
+  const appData = (env?.AGY_KIT_APP_DATA_DIR && String(env.AGY_KIT_APP_DATA_DIR).trim())
     || join(home, '.gemini', 'antigravity');
   const lockPath = join(appData, 'agy-kit-patch.lock');
   try {
@@ -1892,12 +1892,12 @@ export function scheduleRelaunchWithDebugPort({
         scriptDir = winTemp.wslPath;
         mkdirSync(scriptDir, { recursive: true });
         const winDir = winTemp.winPath.replace(/[\\/]+$/, '');
-        jobWritePath = join(scriptDir, 'agy-powertools-relaunch-job.json');
-        ackWritePath = join(scriptDir, 'agy-powertools-relaunch-ack.json');
-        logWritePath = join(scriptDir, 'agy-powertools-relaunch.log');
-        winJobPath = `${winDir}\\agy-powertools-relaunch-job.json`;
-        winAckPath = `${winDir}\\agy-powertools-relaunch-ack.json`;
-        winLogPath = `${winDir}\\agy-powertools-relaunch.log`;
+        jobWritePath = join(scriptDir, 'agy-kit-relaunch-job.json');
+        ackWritePath = join(scriptDir, 'agy-kit-relaunch-ack.json');
+        logWritePath = join(scriptDir, 'agy-kit-relaunch.log');
+        winJobPath = `${winDir}\\agy-kit-relaunch-job.json`;
+        winAckPath = `${winDir}\\agy-kit-relaunch-ack.json`;
+        winLogPath = `${winDir}\\agy-kit-relaunch.log`;
       } else {
         scriptDir = dataDir || tmpdir();
         mkdirSync(scriptDir, { recursive: true });
@@ -1928,7 +1928,7 @@ export function scheduleRelaunchWithDebugPort({
       join(scriptDir, 'relaunch-antigravity.lnk'),
       join(scriptDir, 'relaunch-make-lnk.ps1'),
       join(scriptDir, 'relaunch-antigravity.ack'),
-      join(scriptDir, 'agy-powertools-relaunch.ps1')
+      join(scriptDir, 'agy-kit-relaunch.ps1')
     ]) {
       try { if (existsSync(stale)) unlinkSync(stale); } catch {}
     }
@@ -1955,7 +1955,7 @@ export function scheduleRelaunchWithDebugPort({
           all_proxy: launchProxy.url,
           NO_PROXY: launchProxy.bypass,
           no_proxy: launchProxy.bypass,
-          AGY_POWERTOOLS_PROXY_SPEC: launchProxy.specKey,
+          AGY_KIT_PROXY_SPEC: launchProxy.specKey,
           ...(launchProxy.forceHttp1 ? { GODEBUG: 'http2client=0' } : {})
         }
       : null;
@@ -1994,9 +1994,9 @@ export function scheduleRelaunchWithDebugPort({
       let winWorkerPath = '';
       const copySource = existsSync(standaloneWorkerPath) ? standaloneWorkerPath : workerPath;
       if (!isWinMountWorker && winTemp?.wslPath && winTemp?.winPath && existsSync(copySource)) {
-        const copiedWorker = join(winTemp.wslPath, 'agy-powertools-relaunch-worker.mjs');
+        const copiedWorker = join(winTemp.wslPath, 'agy-kit-relaunch-worker.mjs');
         copyFileSync(copySource, copiedWorker);
-        winWorkerPath = `${winTemp.winPath.replace(/[\\/]+$/, '')}\\agy-powertools-relaunch-worker.mjs`;
+        winWorkerPath = `${winTemp.winPath.replace(/[\\/]+$/, '')}\\agy-kit-relaunch-worker.mjs`;
       } else {
         winWorkerPath = toWindowsPath(workerPath, { env }) || workerPath;
       }
@@ -2029,7 +2029,7 @@ export function scheduleRelaunchWithDebugPort({
     }
 
     const workerEnv = { ...cleanGuiEnv(env), ELECTRON_RUN_AS_NODE: '1' };
-    const standardDataDir = join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools');
+    const standardDataDir = join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-kit');
     let isStandardDataDir = false;
     try { isStandardDataDir = Boolean(dataDir) && samePath(scriptDir, realpathSync.native(standardDataDir)); } catch {}
     const safeCmdPath = path => typeof path === 'string' && !/[%"\x00-\x1f\x7f]/.test(path);
@@ -2115,14 +2115,14 @@ export function scheduleRelaunchWithDebugPort({
       ? [
           'p_url="$AGY_PROXY_URL"; p_bypass="$AGY_PROXY_BYPASS"; p_spec="$AGY_PROXY_SPEC"; p_chrome="$AGY_PROXY_CHROME_SERVER"; p_cbypass="$AGY_PROXY_CHROME_BYPASS"; p_h1="$AGY_PROXY_FORCE_HTTP1"',
           'unset AGY_PROXY_URL AGY_PROXY_BYPASS AGY_PROXY_SPEC AGY_PROXY_CHROME_SERVER AGY_PROXY_CHROME_BYPASS AGY_PROXY_FORCE_HTTP1',
-          'export HTTP_PROXY="$p_url" HTTPS_PROXY="$p_url" ALL_PROXY="$p_url" http_proxy="$p_url" https_proxy="$p_url" all_proxy="$p_url" NO_PROXY="$p_bypass" no_proxy="$p_bypass" AGY_POWERTOOLS_PROXY_SPEC="$p_spec"',
+          'export HTTP_PROXY="$p_url" HTTPS_PROXY="$p_url" ALL_PROXY="$p_url" http_proxy="$p_url" https_proxy="$p_url" all_proxy="$p_url" NO_PROXY="$p_bypass" no_proxy="$p_bypass" AGY_KIT_PROXY_SPEC="$p_spec"',
           'if [ "$p_h1" = "1" ]; then export GODEBUG="http2client=0"; elif [ "$GODEBUG" = "http2client=0" ]; then unset GODEBUG; fi',
-          'set -- --env "HTTP_PROXY=$p_url" --env "HTTPS_PROXY=$p_url" --env "ALL_PROXY=$p_url" --env "http_proxy=$p_url" --env "https_proxy=$p_url" --env "all_proxy=$p_url" --env "NO_PROXY=$p_bypass" --env "no_proxy=$p_bypass" --env "AGY_POWERTOOLS_PROXY_SPEC=$p_spec"',
+          'set -- --env "HTTP_PROXY=$p_url" --env "HTTPS_PROXY=$p_url" --env "ALL_PROXY=$p_url" --env "http_proxy=$p_url" --env "https_proxy=$p_url" --env "all_proxy=$p_url" --env "NO_PROXY=$p_bypass" --env "no_proxy=$p_bypass" --env "AGY_KIT_PROXY_SPEC=$p_spec"',
           'if [ "$p_h1" = "1" ]; then set -- "$@" --env "GODEBUG=http2client=0"; fi',
           '/usr/bin/open -a "$target" "$@" --args --remote-debugging-port=0 "--proxy-server=$p_chrome" "--proxy-bypass-list=$p_cbypass" >/dev/null 2>&1 || /usr/bin/open -a "$target" --args --remote-debugging-port=0 "--proxy-server=$p_chrome" "--proxy-bypass-list=$p_cbypass" >/dev/null 2>&1'
         ]
       : [
-          'if [ -n "$AGY_POWERTOOLS_PROXY_SPEC" ]; then unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy NO_PROXY no_proxy AGY_POWERTOOLS_PROXY_SPEC; if [ "$GODEBUG" = "http2client=0" ]; then unset GODEBUG; fi; fi',
+          'if [ -n "$AGY_KIT_PROXY_SPEC" ]; then unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy NO_PROXY no_proxy AGY_KIT_PROXY_SPEC; if [ "$GODEBUG" = "http2client=0" ]; then unset GODEBUG; fi; fi',
           'unset AGY_PROXY_URL AGY_PROXY_BYPASS AGY_PROXY_SPEC AGY_PROXY_CHROME_SERVER AGY_PROXY_CHROME_BYPASS AGY_PROXY_FORCE_HTTP1',
           '/usr/bin/open -a "$target" --args --remote-debugging-port=0 >/dev/null 2>&1'
         ];
@@ -2167,12 +2167,12 @@ export function scheduleRelaunchWithDebugPort({
     ? [
         'p_url="$AGY_PROXY_URL"; p_bypass="$AGY_PROXY_BYPASS"; p_spec="$AGY_PROXY_SPEC"; p_chrome="$AGY_PROXY_CHROME_SERVER"; p_cbypass="$AGY_PROXY_CHROME_BYPASS"; p_h1="$AGY_PROXY_FORCE_HTTP1"',
         'unset AGY_PROXY_URL AGY_PROXY_BYPASS AGY_PROXY_SPEC AGY_PROXY_CHROME_SERVER AGY_PROXY_CHROME_BYPASS AGY_PROXY_FORCE_HTTP1',
-        'export HTTP_PROXY="$p_url" HTTPS_PROXY="$p_url" ALL_PROXY="$p_url" http_proxy="$p_url" https_proxy="$p_url" all_proxy="$p_url" NO_PROXY="$p_bypass" no_proxy="$p_bypass" AGY_POWERTOOLS_PROXY_SPEC="$p_spec"',
+        'export HTTP_PROXY="$p_url" HTTPS_PROXY="$p_url" ALL_PROXY="$p_url" http_proxy="$p_url" https_proxy="$p_url" all_proxy="$p_url" NO_PROXY="$p_bypass" no_proxy="$p_bypass" AGY_KIT_PROXY_SPEC="$p_spec"',
         'if [ "$p_h1" = "1" ]; then export GODEBUG="http2client=0"; elif [ "$GODEBUG" = "http2client=0" ]; then unset GODEBUG; fi',
         'nohup "$target" --remote-debugging-port=0 "--proxy-server=$p_chrome" "--proxy-bypass-list=$p_cbypass" >/dev/null 2>&1 &'
       ]
     : [
-        'if [ -n "$AGY_POWERTOOLS_PROXY_SPEC" ]; then unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy NO_PROXY no_proxy AGY_POWERTOOLS_PROXY_SPEC; if [ "$GODEBUG" = "http2client=0" ]; then unset GODEBUG; fi; fi',
+        'if [ -n "$AGY_KIT_PROXY_SPEC" ]; then unset HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy NO_PROXY no_proxy AGY_KIT_PROXY_SPEC; if [ "$GODEBUG" = "http2client=0" ]; then unset GODEBUG; fi; fi',
         'unset AGY_PROXY_URL AGY_PROXY_BYPASS AGY_PROXY_SPEC AGY_PROXY_CHROME_SERVER AGY_PROXY_CHROME_BYPASS AGY_PROXY_FORCE_HTTP1',
         'nohup "$target" --remote-debugging-port=0 >/dev/null 2>&1 &'
       ];
@@ -2199,7 +2199,7 @@ export function shouldPromptPostUpdate({
   env = process.env,
   now = Date.now()
 } = {}) {
-  if (!env.ANTIGRAVITY_LS_ADDRESS || env.ELECTRON_OZONE_PLATFORM_HINT === 'headless' || env.AGY_POWERTOOLS_NO_PROMPT === '1') {
+  if (!env.ANTIGRAVITY_LS_ADDRESS || env.ELECTRON_OZONE_PLATFORM_HINT === 'headless' || env.AGY_KIT_NO_PROMPT === '1') {
     return { prompt: false, reason: 'non-interactive' };
   }
   if (installDir) {
@@ -2482,7 +2482,7 @@ export function shouldAutoRelaunchProxy({
   if (!needsApply) return { relaunch: false, reason: runtimeProxyReason || 'already-applied' };
   if ((platform === 'win32' || platform === 'darwin') && hasPendingDeferredSwitch(dataDir, now)) return { relaunch: false, reason: 'account-switch-pending' };
   if (isRemoteSshEnvironment({ platform, env })) return { relaunch: false, reason: 'ssh-remote' };
-  if (!env.ANTIGRAVITY_LS_ADDRESS || env.ELECTRON_OZONE_PLATFORM_HINT === 'headless' || env.AGY_POWERTOOLS_NO_PROMPT === '1') {
+  if (!env.ANTIGRAVITY_LS_ADDRESS || env.ELECTRON_OZONE_PLATFORM_HINT === 'headless' || env.AGY_KIT_NO_PROMPT === '1') {
     return { relaunch: false, reason: 'non-interactive' };
   }
   if (dataDir) {
@@ -2584,7 +2584,7 @@ export function shouldAutoRelaunchMac({
   if (platform !== 'darwin') return { relaunch: false, reason: 'not-darwin' };
   if (!enabled || !macAutoRelaunch) return { relaunch: false, reason: 'disabled' };
   if (hasPendingDeferredSwitch(dataDir, now)) return { relaunch: false, reason: 'account-switch-pending' };
-  if (!env.ANTIGRAVITY_LS_ADDRESS || env.ELECTRON_OZONE_PLATFORM_HINT === 'headless' || env.AGY_POWERTOOLS_NO_PROMPT === '1') {
+  if (!env.ANTIGRAVITY_LS_ADDRESS || env.ELECTRON_OZONE_PLATFORM_HINT === 'headless' || env.AGY_KIT_NO_PROMPT === '1') {
     return { relaunch: false, reason: 'non-interactive' };
   }
   if (dataDir) {

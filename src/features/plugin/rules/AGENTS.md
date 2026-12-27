@@ -1,4 +1,4 @@
-# agy-powertools Rules
+# agy-kit Rules
 
 When the user asks for session statistics, context window breakdown, or session branching:
 1. Keep all telemetry formatting clean and never use the middle dot character as a separator.

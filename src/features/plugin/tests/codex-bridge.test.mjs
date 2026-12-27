@@ -930,7 +930,7 @@ test('buildCodexResumeCommand and buildCodexChildEnv behave safely', async () =>
 test('Codex child proxy env prefers explicit values, then Agy Kit settings, then the cached system proxy', async () => {
   const tmp = makeTempDir();
   try {
-    const settingsDir = join(tmp.dir, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools');
+    const settingsDir = join(tmp.dir, '.gemini', 'antigravity', 'plugin_data', 'agy-kit');
     mkdirSync(settingsDir, { recursive: true });
     const proxyUrl = 'http://user:password@127.0.0.1:7890';
     const saveProxy = proxyEnabled => writeFileSync(join(settingsDir, 'settings.json'), JSON.stringify({

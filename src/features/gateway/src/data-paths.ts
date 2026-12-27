@@ -3,7 +3,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 export const PACKAGE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const USER_DATA_DIR = path.resolve(process.env.AG_GATEWAY_DATA_DIR || path.join(os.homedir(), '.gemini', 'antigravity', 'gateway'));
+export const USER_DATA_DIR = path.resolve(process.env.AGY_KIT_GATEWAY_DATA_DIR || path.join(os.homedir(), '.gemini', 'antigravity', 'gateway'));
 export const USER_DB_DIR = path.join(USER_DATA_DIR, 'data');
 export const USER_DB_PATH = path.join(USER_DB_DIR, 'gateway.db');
 export const USER_CERTS_DIR = path.join(USER_DATA_DIR, 'certs');

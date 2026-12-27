@@ -31,7 +31,7 @@ function acknowledgeUpdate(planPath, pid = process.pid) {
 function variant(version){const copy=structuredClone(original);copy.version=version;for(const file of copy.files){
   let text=Buffer.from(file.data,'base64').toString('utf8');
   if(['package.json','plugin.json','package-lock.json'].includes(file.path)){const value=JSON.parse(text);value.version=version;if(value.packages?.[''])value.packages[''].version=version;text=JSON.stringify(value);}
-  if(file.path==='sidecars/inspector/sidecar.json'){const value=JSON.parse(text);value.env.AGY_POWERTOOLS_VERSION=version;text=JSON.stringify(value);}
+  if(file.path==='sidecars/inspector/sidecar.json'){const value=JSON.parse(text);value.env.AGY_KIT_VERSION=version;text=JSON.stringify(value);}
   if(['lib/native-client.js','lib/native-ui.js'].includes(file.path))text=text.replaceAll(original.version,version);
   const bytes=Buffer.from(text);file.data=bytes.toString('base64');file.sha256=sha256(bytes);
 }return validatePackage(copy);}
@@ -42,8 +42,8 @@ test('install replaces obsolete files, preserves settings and other plugins, and
   const s=sandbox();try{
     await installPlugin({bundle:older,home:s.home,stop});mkdirSync(s.paths.data,{recursive:true});const settings='{"language":"zh-CN","contextLimit":1000000}';writeFileSync(join(s.paths.data,'settings.json'),settings);writeFileSync(join(s.paths.installed,'obsolete.txt'),'old');
     const result=await installPlugin({bundle:original,home:s.home,stop});assert.equal(result.version,original.version);assert.ok(existsSync(join(result.backup,'obsolete.txt')));assert.equal(existsSync(join(s.paths.installed,'obsolete.txt')),false);assert.equal(readFileSync(join(s.paths.data,'settings.json'),'utf8'),settings);
-    const config=JSON.parse(readFileSync(s.paths.config));assert.deepEqual(config.plugins.other,{enabled:true});assert.equal(config.userSettings.language,'zh-CN');assert.equal(config.plugins['agy-powertools'].enabled,true);
-    assert.ok(!readdirSync(join(s.paths.root,'config','plugins')).some(name=>name.startsWith('.agy-powertools-stage')));
+    const config=JSON.parse(readFileSync(s.paths.config));assert.deepEqual(config.plugins.other,{enabled:true});assert.equal(config.userSettings.language,'zh-CN');assert.equal(config.plugins['agy-kit'].enabled,true);
+    assert.ok(!readdirSync(join(s.paths.root,'config','plugins')).some(name=>name.startsWith('.agy-kit-stage')));
   }finally{s.clean();}
 });
 
@@ -51,17 +51,17 @@ test('startup failure restores old plugin and original registration without chan
   const s=sandbox();try{
     await installPlugin({bundle:older,home:s.home,stop});mkdirSync(join(s.paths.brain,'chat'),{recursive:true});writeFileSync(join(s.paths.brain,'chat','history.db'),'original chat');
     const before=readFileSync(join(s.paths.installed,'plugin.json'));await assert.rejects(()=>installPlugin({bundle:newer,home:s.home,stop,verify:async()=>{throw Error('startup failed');}}),error=>error.rolledBack===true);
-    assert.deepEqual(readFileSync(join(s.paths.installed,'plugin.json')),before);assert.equal(JSON.parse(readFileSync(s.paths.config)).plugins['agy-powertools'].enabled,true);assert.equal(readFileSync(join(s.paths.brain,'chat','history.db'),'utf8'),'original chat');
+    assert.deepEqual(readFileSync(join(s.paths.installed,'plugin.json')),before);assert.equal(JSON.parse(readFileSync(s.paths.config)).plugins['agy-kit'].enabled,true);assert.equal(readFileSync(join(s.paths.brain,'chat','history.db'),'utf8'),'original chat');
   }finally{s.clean();}
 });
 
 test('purge removes owned files, runtime data and registration while preserving native chats and unrelated logs',async()=>{
   const s=sandbox();try{
     await installPlugin({bundle:original,home:s.home,stop});mkdirSync(s.paths.sidecars,{recursive:true});writeFileSync(join(s.paths.sidecars,'sidecar.log'),'plugin');
-    const logs=join(s.paths.brain,'chat','.system_generated','logs');mkdirSync(logs,{recursive:true});writeFileSync(join(logs,'transcript.jsonl'),'native transcript');writeFileSync(join(logs,'powertools-telemetry.jsonl'),JSON.stringify({pluginId:'agy-powertools'}));writeFileSync(join(logs,'telemetry.jsonl'),JSON.stringify({belongs:'another plugin'}));
-    atomicJson(s.paths.config,{plugins:{other:{enabled:true},'agy-powertools':{enabled:true}},sidecars:{'agy-powertools/inspector':{},'other/tool':{keep:true}},userSettings:{keep:true}});
+    const logs=join(s.paths.brain,'chat','.system_generated','logs');mkdirSync(logs,{recursive:true});writeFileSync(join(logs,'transcript.jsonl'),'native transcript');writeFileSync(join(logs,'powertools-telemetry.jsonl'),JSON.stringify({pluginId:'agy-kit'}));writeFileSync(join(logs,'telemetry.jsonl'),JSON.stringify({belongs:'another plugin'}));
+    atomicJson(s.paths.config,{plugins:{other:{enabled:true},'agy-kit':{enabled:true}},sidecars:{'agy-kit/inspector':{},'other/tool':{keep:true}},userSettings:{keep:true}});
     const result=await uninstallPlugin({home:s.home,stop});assert.equal(result.retained.length,1);assert.equal(existsSync(s.paths.installed),false);assert.equal(existsSync(s.paths.data),false);assert.equal(existsSync(s.paths.sidecars),false);assert.equal(existsSync(join(logs,'powertools-telemetry.jsonl')),false);assert.equal(readFileSync(join(logs,'transcript.jsonl'),'utf8'),'native transcript');assert.equal(existsSync(join(logs,'telemetry.jsonl')),true);
-    const config=JSON.parse(readFileSync(s.paths.config));assert.equal(config.plugins['agy-powertools'],undefined);assert.deepEqual(config.plugins.other,{enabled:true});assert.equal(config.sidecars['agy-powertools/inspector'],undefined);assert.deepEqual(config.sidecars['other/tool'],{keep:true});assert.deepEqual(config.userSettings,{keep:true});
+    const config=JSON.parse(readFileSync(s.paths.config));assert.equal(config.plugins['agy-kit'],undefined);assert.deepEqual(config.plugins.other,{enabled:true});assert.equal(config.sidecars['agy-kit/inspector'],undefined);assert.deepEqual(config.sidecars['other/tool'],{keep:true});assert.deepEqual(config.userSettings,{keep:true});
     await uninstallPlugin({home:s.home,stop});assert.equal(existsSync(s.paths.data),false);
   }finally{s.clean();}
 });
@@ -72,7 +72,7 @@ test('keep-settings uninstall retains preferences and removes the installed plug
 
 test('legacy installer backups are purged only when registered and identified as this plugin',async()=>{
   const s=sandbox();try{
-    const source=join(s.root,'source');writePackage(original,source);const owned=join(source,'.backups','installed-2026-11-15T00-00-00-000Z'),foreign=join(source,'.backups','installed-2026-11-14T00-00-00-000Z');mkdirSync(owned,{recursive:true});mkdirSync(foreign,{recursive:true});atomicJson(join(owned,'plugin.json'),{name:'agy-powertools'});atomicJson(join(foreign,'plugin.json'),{name:'other'});
+    const source=join(s.root,'source');writePackage(original,source);const owned=join(source,'.backups','installed-2026-11-15T00-00-00-000Z'),foreign=join(source,'.backups','installed-2026-11-14T00-00-00-000Z');mkdirSync(owned,{recursive:true});mkdirSync(foreign,{recursive:true});atomicJson(join(owned,'plugin.json'),{name:'agy-kit'});atomicJson(join(foreign,'plugin.json'),{name:'other'});
     await installPlugin({source,home:s.home,stop});await uninstallPlugin({home:s.home,stop});assert.equal(existsSync(owned),false);assert.equal(existsSync(foreign),true);assert.equal(existsSync(join(source,'package.json')),true);
   }finally{s.clean();}
 });
@@ -236,7 +236,7 @@ test('a separate update helper survives replacing its installed origin and confi
     const bytes=encodePackage(newer),fetchModule=join(s.root,'fake-github.mjs');
     writeFileSync(fetchModule,`const original=globalThis.fetch;globalThis.fetch=async(url,options)=>String(url).startsWith('https://github.com/test/project/releases/download/')?new Response(Buffer.from('${bytes.toString('base64')}','base64')):original(url,options);`);
     let starting=false;
-    timer=setInterval(async()=>{try{if(!newClose&&!starting&&JSON.parse(readFileSync(join(s.paths.installed,'plugin.json'))).version===newer.version&&JSON.parse(readFileSync(s.paths.config)).plugins['agy-powertools'].enabled){starting=true;newClose=await serveRuntime({directory,version:newer.version,stop:async()=>{},health:async()=>({healthy:true}),exit:()=>{}});}}catch{}},25);
+    timer=setInterval(async()=>{try{if(!newClose&&!starting&&JSON.parse(readFileSync(join(s.paths.installed,'plugin.json'))).version===newer.version&&JSON.parse(readFileSync(s.paths.config)).plugins['agy-kit'].enabled){starting=true;newClose=await serveRuntime({directory,version:newer.version,stop:async()=>{},health:async()=>({healthy:true}),exit:()=>{}});}}catch{}},25);
     const name=releaseName(newer.version);
     await startUpdate({home:s.home,currentVersion:older.version,expectedVersion:newer.version,project:{githubUrl:'https://github.com/test/project'},fetcher:async()=>new Response(JSON.stringify({tag_name:'v'+newer.version,assets:[{name,state:'uploaded',digest:'sha256:'+sha256(bytes)}]})),launch:async(script,plan)=>{
       const env={...process.env,NO_PROXY:'github.com'};for(const key of ['HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','http_proxy','https_proxy','all_proxy'])delete env[key];
@@ -459,7 +459,7 @@ test('Issue #96: Windows relocated .gemini junction supports install, update han
     // 1. Fresh install + startUpdate + runUpdateJob through .gemini junction succeed
     const installed = await installPlugin({ bundle: older, home: s.home, stop });
     assert.equal(installed.version, older.version);
-    assert.equal(JSON.parse(readFileSync(join(targetGemini, 'config', 'plugins', 'agy-powertools', 'plugin.json'), 'utf8')).version, older.version);
+    assert.equal(JSON.parse(readFileSync(join(targetGemini, 'config', 'plugins', 'agy-kit', 'plugin.json'), 'utf8')).version, older.version);
 
     const bytes = encodePackage(newer), name = releaseName(newer.version);
     let plan;
@@ -486,11 +486,11 @@ test('Issue #96: Windows relocated .gemini junction supports install, update han
     });
     assert.equal(updateStatus(s.home).status, 'completed');
     assert.equal(existsSync(plan.job), false);
-    assert.equal(JSON.parse(readFileSync(join(targetGemini, 'config', 'plugins', 'agy-powertools', 'plugin.json'), 'utf8')).version, newer.version);
+    assert.equal(JSON.parse(readFileSync(join(targetGemini, 'config', 'plugins', 'agy-kit', 'plugin.json'), 'utf8')).version, newer.version);
 
     // 2. Mid-operation TOCTOU junction swap is caught by assertPinnedPath without touching swapped target
     const swappedTarget = join(s.root, 'swapped-gemini');
-    mkdirSync(join(swappedTarget, 'config', 'plugins', 'agy-powertools'), { recursive: true });
+    mkdirSync(join(swappedTarget, 'config', 'plugins', 'agy-kit'), { recursive: true });
     writeFileSync(join(swappedTarget, 'sentinel.txt'), 'untouched');
     await assert.rejects(() => installPlugin({
       bundle: original,
@@ -524,7 +524,7 @@ test('Issue #96 & PR #103: nested data links, home symlinks, dangling/volume-roo
   try {
     if (process.platform === 'win32') relocateGemini(s1);
     const external = join(s1.root, 'external');
-    const stateFile = join(external, 'plugin_data', 'agy-powertools', 'update-state.json');
+    const stateFile = join(external, 'plugin_data', 'agy-kit', 'update-state.json');
     atomicJson(stateFile, { status: 'completed', version: older.version });
     symlinkSync(external, join(s1.paths.root, 'antigravity'), linkType);
     assert.equal(updateStatus(s1.home, older.version).status, 'idle');
@@ -533,7 +533,7 @@ test('Issue #96 & PR #103: nested data links, home symlinks, dangling/volume-roo
     await assert.rejects(() => startUpdate({ home: s1.home }), /symbolic link/i);
     await assert.rejects(() => installPlugin({ bundle: older, home: s1.home, stop }), /symbolic link/i);
     await assert.rejects(() => uninstallPlugin({ home: s1.home, stop }), /symbolic link/i);
-    assert.deepEqual(readdirSync(join(external, 'plugin_data', 'agy-powertools')), ['update-state.json']);
+    assert.deepEqual(readdirSync(join(external, 'plugin_data', 'agy-kit')), ['update-state.json']);
   } finally {
     s1.clean();
   }
@@ -543,7 +543,7 @@ test('Issue #96 & PR #103: nested data links, home symlinks, dangling/volume-roo
   try {
     const external = join(s2.root, 'external');
     const job = join(s2.paths.data, 'jobs', 'example');
-    mkdirSync(join(external, 'plugin_data', 'agy-powertools', 'jobs', 'example'), { recursive: true });
+    mkdirSync(join(external, 'plugin_data', 'agy-kit', 'jobs', 'example'), { recursive: true });
     symlinkSync(external, join(s2.paths.root, 'antigravity'), linkType);
     await assert.rejects(() => runUpdateJob({ format: 1, home: s2.home, version: newer.version, asset: { name: 'bundle' }, job }), /symbolic link/i);
     assert.equal(existsSync(job), true);
@@ -577,7 +577,7 @@ test('Issue #96 & PR #103: nested data links, home symlinks, dangling/volume-roo
       const installed = await installPlugin({ bundle: older, home: homeLink, stop });
       assert.equal(installed.version, older.version);
       const swappedHome = join(s3b.root, 'swapped-home-dir');
-      mkdirSync(join(swappedHome, '.gemini', 'config', 'plugins', 'agy-powertools'), { recursive: true });
+      mkdirSync(join(swappedHome, '.gemini', 'config', 'plugins', 'agy-kit'), { recursive: true });
       await assert.rejects(() => installPlugin({
         bundle: newer,
         home: homeLink,
@@ -595,7 +595,7 @@ test('Issue #96 & PR #103: nested data links, home symlinks, dangling/volume-roo
   const root = mkdtempSync(join(tmpdir(), 'agy-owned-link-'));
   try {
     const targetGemini = join(root, 'target-gemini');
-    mkdirSync(join(targetGemini, 'config', 'plugins', 'agy-powertools'), { recursive: true });
+    mkdirSync(join(targetGemini, 'config', 'plugins', 'agy-kit'), { recursive: true });
     const home = join(root, 'home');
     mkdirSync(home, { recursive: true });
     const paths = installationPaths(home);
@@ -800,8 +800,8 @@ test('Issue #124: startUpdate attaches VERSION_CHANGED + latestRelease on mismat
           if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: 'frame' } } };
           if (method === 'Page.addScriptToEvaluateOnNewDocument') return { identifier: 'script' };
           if (method === 'Runtime.evaluate' && params?.expression?.includes('navigator.userAgent')) return { result: { value: { isHub: true } } };
-          if (params?.expression?.startsWith('globalThis.__agyPowertoolsReceive?.(')) {
-            vm.runInNewContext(params.expression, { __agyPowertoolsReceive: (_id, data) => { lastReply = JSON.parse(JSON.stringify(data)); } });
+          if (params?.expression?.startsWith('globalThis.__agyKitReceive?.(')) {
+            vm.runInNewContext(params.expression, { __agyKitReceive: (_id, data) => { lastReply = JSON.parse(JSON.stringify(data)); } });
           }
           return { result: { value: false } };
         }
@@ -813,7 +813,7 @@ test('Issue #124: startUpdate attaches VERSION_CHANGED + latestRelease on mismat
     await receiveEvent({
       method: 'Runtime.bindingCalled',
       params: {
-        name: '__agyPowertoolsHost',
+        name: '__agyKitHost',
         executionContextId: 1,
         payload: JSON.stringify({ id: 7, method: 'update.install', version: '9.99.1', clientVersion: '2.35.0' })
       }
@@ -1009,8 +1009,8 @@ test('native-host update.status reads resolvedHome and returns ok:false for fail
           if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: 'frame' } } };
           if (method === 'Page.addScriptToEvaluateOnNewDocument') return { identifier: 'script' };
           if (method === 'Runtime.evaluate' && params?.expression?.includes('navigator.userAgent')) return { result: { value: { isHub: true } } };
-          if (params?.expression?.startsWith('globalThis.__agyPowertoolsReceive?.(')) {
-            vm.runInNewContext(params.expression, { __agyPowertoolsReceive: (_id, data) => { lastReply = JSON.parse(JSON.stringify(data)); } });
+          if (params?.expression?.startsWith('globalThis.__agyKitReceive?.(')) {
+            vm.runInNewContext(params.expression, { __agyKitReceive: (_id, data) => { lastReply = JSON.parse(JSON.stringify(data)); } });
           }
           return { result: { value: false } };
         }
@@ -1022,7 +1022,7 @@ test('native-host update.status reads resolvedHome and returns ok:false for fail
     await receiveEvent({
       method: 'Runtime.bindingCalled',
       params: {
-        name: '__agyPowertoolsHost',
+        name: '__agyKitHost',
         executionContextId: 1,
         payload: JSON.stringify({ id: 9, method: 'update.status' })
       }
@@ -1038,7 +1038,7 @@ test('native-host update.status reads resolvedHome and returns ok:false for fail
     await receiveEvent({
       method: 'Runtime.bindingCalled',
       params: {
-        name: '__agyPowertoolsHost',
+        name: '__agyKitHost',
         executionContextId: 1,
         payload: JSON.stringify({ id: 10, method: 'update.autoCheck', clientVersion: '2.36.0' })
       }
@@ -1054,7 +1054,7 @@ test('native-host update.status reads resolvedHome and returns ok:false for fail
     await receiveEvent({
       method: 'Runtime.bindingCalled',
       params: {
-        name: '__agyPowertoolsHost',
+        name: '__agyKitHost',
         executionContextId: 1,
         payload: JSON.stringify({ id: 11, method: 'update.localizeNotes', version: futureVer, language: 'en' })
       }

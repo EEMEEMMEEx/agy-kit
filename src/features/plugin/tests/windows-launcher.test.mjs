@@ -62,7 +62,7 @@ test('scripts/launch-windows.mjs builds dynamic proxy plans, scrubs env, clears 
         AGY_PROXY_URL: 'http://stale:7890',
         AGY_RELAUNCH_TARGET: 'C:\\stale\\Antigravity.exe',
         AGY_ONBOARDING_EMAIL: 'stale@example.com',
-        AGY_POWERTOOLS_VERSION: '2.18.0',
+        AGY_KIT_VERSION: '2.18.0',
         GITHUB_TOKEN: 'ghp_must_not_leak'
       }
     });
@@ -83,7 +83,7 @@ test('scripts/launch-windows.mjs builds dynamic proxy plans, scrubs env, clears 
     assert.equal(offPlan.env.AGY_PROXY_URL, undefined);
     assert.equal(offPlan.env.AGY_RELAUNCH_TARGET, undefined);
     assert.equal(offPlan.env.AGY_ONBOARDING_EMAIL, undefined);
-    assert.equal(offPlan.env.AGY_POWERTOOLS_VERSION, undefined);
+    assert.equal(offPlan.env.AGY_KIT_VERSION, undefined);
     assert.equal(inspectProxyRuntime(store.get(), offPlan.env).reason, 'disabled');
 
     // 2. Proxy enabled with credentials + forceHttp1 injects Chromium args, proxy env, GODEBUG, and passes runtime check
@@ -137,8 +137,8 @@ test('scripts/launch-windows.mjs builds dynamic proxy plans, scrubs env, clears 
     assert.equal(safeJson.includes('ghp_must_not_leak'), false);
     assert.equal(safeOut.proxy.displayUrl, 'socks5h://***@127.0.0.1:7897');
     assert.equal(safeOut.proxyEnv.HTTPS_PROXY, 'socks5h://***@127.0.0.1:7897');
-    assert.equal(safeOut.proxyEnv.AGY_POWERTOOLS_PROXY_SPEC.includes('super-secret-pw'), false);
-    assert.ok(safeOut.proxyEnv.AGY_POWERTOOLS_PROXY_SPEC.includes('socks5h://***@127.0.0.1:7897'));
+    assert.equal(safeOut.proxyEnv.AGY_KIT_PROXY_SPEC.includes('super-secret-pw'), false);
+    assert.ok(safeOut.proxyEnv.AGY_KIT_PROXY_SPEC.includes('socks5h://***@127.0.0.1:7897'));
 
     // 3. Disabling proxyForceHttp1 removes GODEBUG=http2client=0 while preserving user custom GODEBUG
     const h2Settings = store.set({ proxyUrl: 'http://127.0.0.1:4567', proxyForceHttp1: false });
@@ -159,7 +159,7 @@ test('scripts/launch-windows.mjs builds dynamic proxy plans, scrubs env, clears 
     assert.equal(clearedPlan.env.HTTP_PROXY, undefined);
     assert.equal(clearedPlan.env.ALL_PROXY, undefined);
     assert.equal(clearedPlan.env.NO_PROXY, undefined);
-    assert.equal(clearedPlan.env.AGY_POWERTOOLS_PROXY_SPEC, undefined);
+    assert.equal(clearedPlan.env.AGY_KIT_PROXY_SPEC, undefined);
     assert.equal(clearedPlan.env.GODEBUG, undefined);
     assert.equal(inspectProxyRuntime(disabledSettings, clearedPlan.env).reason, 'disabled');
 
@@ -279,7 +279,7 @@ test('Windows direct launcher helpers inspect, create, reveal, remove, guard unr
   try {
     const home = join(root, 'home');
     const dataDir = join(root, 'data');
-    const pluginDir = join(home, '.gemini', 'config', 'plugins', 'agy-powertools');
+    const pluginDir = join(home, '.gemini', 'config', 'plugins', 'agy-kit');
     mkdirSync(dataDir, { recursive: true });
     mkdirSync(join(pluginDir, 'scripts'), { recursive: true });
 
@@ -294,7 +294,7 @@ test('Windows direct launcher helpers inspect, create, reveal, remove, guard unr
     // Standard and custom CLI commands
     assert.equal(
       windowsDirectLauncherCliCommand({ pluginDir, home }),
-      'node "%USERPROFILE%\\.gemini\\config\\plugins\\agy-powertools\\scripts\\launch-windows.mjs"'
+      'node "%USERPROFILE%\\.gemini\\config\\plugins\\agy-kit\\scripts\\launch-windows.mjs"'
     );
     const customPluginDir = join(root, 'custom-plugin');
     assert.equal(
@@ -662,7 +662,7 @@ test('Windows real .lnk integration: WScript.Shell properties, configureLauncher
   try {
     const home = join(root, 'home');
     const dataDir = join(root, 'data');
-    const pluginDir = join(home, '.gemini', 'config', 'plugins', 'agy-powertools');
+    const pluginDir = join(home, '.gemini', 'config', 'plugins', 'agy-kit');
     const desktop = join(home, 'Desktop');
     const agyDir = join(home, 'AppData', 'Local', 'Programs', 'antigravity');
     mkdirSync(dataDir, { recursive: true });

@@ -5,7 +5,7 @@ use crate::js::{self, is_undefined};
 use serde_json::{Map, Value, json};
 use std::path::Path;
 
-const APP_DATA_ENV: &str = "ANTIGRAVITY_APP_DATA_DIR";
+const APP_DATA_ENV: &str = "AGY_KIT_APP_DATA_DIR";
 
 fn is_js_ws(c: char) -> bool {
     matches!(
@@ -372,21 +372,21 @@ fn legacy_paths_obj(obj: &Map<String, Value>) -> Result<Map<String, Value>, Stri
         "pluginDir".into(),
         Value::String(path_join(
             &platform,
-            &[&gemini, "config", "plugins", "agy-powertools"],
+            &[&gemini, "config", "plugins", "agy-kit"],
         )),
     );
     out.insert(
         "pluginDataDir".into(),
         Value::String(path_join(
             &platform,
-            &[&agy_data, "plugin_data", "agy-powertools"],
+            &[&agy_data, "plugin_data", "agy-kit"],
         )),
     );
     out.insert(
         "sidecarDataDir".into(),
         Value::String(path_join(
             &platform,
-            &[&agy_data, "sidecar_data", "agy-powertools"],
+            &[&agy_data, "sidecar_data", "agy-kit"],
         )),
     );
     Ok(out)
@@ -573,7 +573,7 @@ mod tests {
         let opts = json!({
             "platform": "linux",
             "home": "/home/demo",
-            "env": { "ANTIGRAVITY_APP_DATA_DIR": "/tmp/agydata" }
+            "env": { "AGY_KIT_APP_DATA_DIR": "/tmp/agydata" }
         });
         let obj = options_obj(&opts, "platform").unwrap();
         let paths = kit_paths_obj(&obj).unwrap();

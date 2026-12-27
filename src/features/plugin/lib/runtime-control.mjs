@@ -27,7 +27,7 @@ export async function serveRuntime({directory,version,stop,health,exit=()=>proce
   const server=createServer(async(request,response)=>{
     if(request.headers.authorization!==`Bearer ${token}`){response.writeHead(403).end();return;}
     if(request.method==='GET'&&request.url==='/health'){
-      try{response.setHeader('content-type','application/json');response.end(JSON.stringify({id:'agy-powertools',version,...await health()}));}catch{response.writeHead(503).end();}return;
+      try{response.setHeader('content-type','application/json');response.end(JSON.stringify({id:'agy-kit',version,...await health()}));}catch{response.writeHead(503).end();}return;
     }
     if(request.method==='POST'&&request.url==='/stop'){
       try{await Promise.race([Promise.resolve().then(()=>stop({purge:request.headers['x-agy-purge']==='true'})),pause(3500)]);response.end('{}');}
@@ -39,14 +39,14 @@ export async function serveRuntime({directory,version,stop,health,exit=()=>proce
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
   mkdirSync(directory,{recursive:true});
   pruneStaleRuntimeRecords(directory);
-  writeFileSync(file,JSON.stringify({id:'agy-powertools',version,port:server.address().port,token}),{mode:0o600});
+  writeFileSync(file,JSON.stringify({id:'agy-kit',version,port:server.address().port,token}),{mode:0o600});
   return async()=>{try{unlinkSync(file);}catch{}await new Promise(resolve=>server.close(resolve));};
 }
 
 function readRuntimeRecord(file){
   try{
     const record=JSON.parse(readFileSync(file,'utf8'));
-    if(record.id==='agy-powertools'&&Number.isInteger(record.port)&&record.port>0&&record.port<65536&&/^[a-f\d]{48}$/.test(record.token))return{...record,file};
+    if(record.id==='agy-kit'&&Number.isInteger(record.port)&&record.port>0&&record.port<65536&&/^[a-f\d]{48}$/.test(record.token))return{...record,file};
   }catch{}
   return null;
 }
@@ -84,7 +84,7 @@ export async function stopRuntimes(directory,{purge=false}={}){
     await pause(100);
   }
 }
-const rendererExpression='({origin:location.origin,top:window===window.top,version:globalThis.__agyPowertools?.version,hash:globalThis.__agyPowertools?.bundleHash,adapter:globalThis.__agyNativeAdapter?.version,healthy:globalThis.__agyPowertools?.status?.healthy})';
+const rendererExpression='({origin:location.origin,top:window===window.top,version:globalThis.__agyKit?.version,hash:globalThis.__agyKit?.bundleHash,adapter:globalThis.__agyNativeAdapter?.version,healthy:globalThis.__agyKit?.status?.healthy})';
 
 function readRendererView(socketUrl){
   const socket=new WebSocket(socketUrl);
@@ -167,7 +167,7 @@ export async function verifyRendererReadiness({installed,home,portFile},version,
       }catch{return [];}
     });
     const ready=await verifyRendererTargets(targets,version,expectedHash,signal);
-    return ready?{id:'agy-powertools',version,healthy:true,verification:'renderer'}:null;
+    return ready?{id:'agy-kit',version,healthy:true,verification:'renderer'}:null;
   }catch{return null;}
   finally{clearTimeout(timer);}
 }
@@ -188,7 +188,7 @@ export async function waitForRuntime(directory,version,{timeout=25000,verifyRend
       try{
         const response=await fetch(`http://127.0.0.1:${record.port}/health`,{headers:{authorization:`Bearer ${record.token}`},signal});
         const status=await response.json();
-        if(status.id==='agy-powertools'&&status.version===version){
+        if(status.id==='agy-kit'&&status.version===version){
           if(status.healthy===true)return status;
           if(!status.compatibilityError){
             if(!bootedAt)bootedAt=Date.now();
@@ -206,7 +206,7 @@ export async function waitForRuntime(directory,version,{timeout=25000,verifyRend
           current=isCurrentRuntime(record,pid);
         }
         if(current){
-          if(ready?.id==='agy-powertools'&&ready.version===version&&ready.healthy===true)return ready;
+          if(ready?.id==='agy-kit'&&ready.version===version&&ready.healthy===true)return ready;
         }else if(bootedFile===record.file){
           bootedStatus=null;bootedAt=0;bootedFile=null;
         }

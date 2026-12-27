@@ -52,8 +52,8 @@ function createMockCdpClient({ origin, sshKind = '', sshHost = '', title = 'Anti
         if (expr.includes('adapter.runningConversationIds()')) {
           return { result: { value: !isBusy() } };
         }
-        if (expr.includes('globalThis.__agyPowertoolsReceive')) {
-          const m = expr.match(/globalThis\.__agyPowertoolsReceive\?\.\((\d+),([\s\S]+)\)$/);
+        if (expr.includes('globalThis.__agyKitReceive')) {
+          const m = expr.match(/globalThis\.__agyKitReceive\?\.\((\d+),([\s\S]+)\)$/);
           if (m) replies.push({ id: Number(m[1]), payload: JSON.parse(m[2]) });
           return { result: { value: true } };
         }
@@ -73,7 +73,7 @@ function createMockCdpClient({ origin, sshKind = '', sshHost = '', title = 'Anti
     async rpc(id, body, contextId = 10) {
       await client.emit({
         method: 'Runtime.bindingCalled',
-        params: { name: '__agyPowertoolsHost', executionContextId: contextId, payload: JSON.stringify({ id, ...body }) }
+        params: { name: '__agyKitHost', executionContextId: contextId, payload: JSON.stringify({ id, ...body }) }
       });
       return replies.find(r => r.id === id)?.payload;
     }
@@ -82,13 +82,13 @@ function createMockCdpClient({ origin, sshKind = '', sshHost = '', title = 'Anti
 
 test('local subagent polling caches a full batch by file stamp and sessions.search returns resolved results', async t => {
   const dir = mkdtempSync(join(tmpdir(), 'agy-host-search-stats-'));
-  const previousAppDataDir = process.env.ANTIGRAVITY_APP_DATA_DIR;
-  process.env.ANTIGRAVITY_APP_DATA_DIR = dir;
+  const previousAppDataDir = process.env.AGY_KIT_APP_DATA_DIR;
+  process.env.AGY_KIT_APP_DATA_DIR = dir;
   let stop;
   t.after(() => {
     stop?.();
-    if (previousAppDataDir === undefined) delete process.env.ANTIGRAVITY_APP_DATA_DIR;
-    else process.env.ANTIGRAVITY_APP_DATA_DIR = previousAppDataDir;
+    if (previousAppDataDir === undefined) delete process.env.AGY_KIT_APP_DATA_DIR;
+    else process.env.AGY_KIT_APP_DATA_DIR = previousAppDataDir;
     rmSync(dir, { recursive: true, force: true });
   });
   const conversationIds = Array.from({ length: 64 }, (_, i) => `sub-${i}`);
@@ -548,7 +548,7 @@ test('PR #171 native host isolates SSH accounts & quota samples, routes all acco
     stop = startNativeIntegration({
       portFile,
       dataDir: dir,
-      env: { ANTIGRAVITY_APP_DATA_DIR: join(dir, 'local-app-data') },
+      env: { AGY_KIT_APP_DATA_DIR: join(dir, 'local-app-data') },
       onStatus() {},
       parseSessionData: id => ({ conversationId: id, contextWindow: { usedTokens: 0, maxTokens: 1000, models: [] }, telemetry: {}, turns: [], requests: [], errors: [], progress: { status: 'complete', tasks: [] } }),
       detectProxies: async () => ({ ok: true, candidates: [{ url: 'http://127.0.0.1:7890' }] }),
@@ -782,7 +782,7 @@ test('nativeSource and startNativeIntegration fingerprint bundles with bundleHas
     document: {},
     setTimeout: () => 0,
     console,
-    __agyPowertools: { version: pkgVersion, bundleHash: expectedHash, status: { healthy: true }, dispose() { sameDisposed = true; } }
+    __agyKit: { version: pkgVersion, bundleHash: expectedHash, status: { healthy: true }, dispose() { sameDisposed = true; } }
   });
   sameCtx.window = sameCtx; sameCtx.top = sameCtx; sameCtx.globalThis = sameCtx;
   vm.runInContext(source, sameCtx);
@@ -800,7 +800,7 @@ test('nativeSource and startNativeIntegration fingerprint bundles with bundleHas
     createFileRoute() {},
     setTimeout: () => 0,
     console: { ...console, error() {} },
-    __agyPowertools: { version: pkgVersion, bundleHash: '0000000000000000', status: { healthy: true }, dispose() { staleDisposed = true; } }
+    __agyKit: { version: pkgVersion, bundleHash: '0000000000000000', status: { healthy: true }, dispose() { staleDisposed = true; } }
   });
   staleCtx.window = staleCtx; staleCtx.top = staleCtx; staleCtx.globalThis = staleCtx;
   vm.runInContext(source, staleCtx);
@@ -870,7 +870,7 @@ test('nativeSource and startNativeIntegration fingerprint bundles with bundleHas
                 }
               };
             }
-            if (expr.includes('__agyPowertoolsPending')) {
+            if (expr.includes('__agyKitPending')) {
               assert.ok(expr.includes(JSON.stringify(expectedHash)), 'poll restore check must compare against expectedBundleHash');
               return { result: { value: { restore: reportedHash !== expectedHash, cssReady: true, cssRev: 0, cssActive: false } } };
             }
@@ -1030,7 +1030,7 @@ test('Codex quota RPC is opt-in and observed worker completion publishes a dedic
     settings.set({ overviewCodexQuota: true });
     assert.deepEqual(await mock.rpc(1, { method: 'codexQuota.read', force: true }), { codexQuota: null });
     await mock.rpc(2, { method: 'external.workers.status' });
-    assert.equal(mock.client.evals.filter(expr => expr.startsWith('globalThis.__agyPowertoolsSetCodexQuota?.')).length, 0);
+    assert.equal(mock.client.evals.filter(expr => expr.startsWith('globalThis.__agyKitSetCodexQuota?.')).length, 0);
     settings.set({ overviewQuota: true });
     assert.deepEqual(await mock.rpc(3, { method: 'codexQuota.read' }), { codexQuota: { fiveHour: { remainingFraction: 0.75, resetsAt: null } } });
     appendQuota(now.getTime(), 50);
@@ -1042,11 +1042,11 @@ test('Codex quota RPC is opt-in and observed worker completion publishes a dedic
       sessionId: 'codex-quota-worker', backend: 'codex', finishedAt: Date.now(), status: 'completed'
     } }));
     const deadline = Date.now() + 7000;
-    while (!mock.client.evals.some(expr => expr.startsWith('globalThis.__agyPowertoolsSetCodexQuota?.')) && Date.now() < deadline) {
+    while (!mock.client.evals.some(expr => expr.startsWith('globalThis.__agyKitSetCodexQuota?.')) && Date.now() < deadline) {
       await new Promise(resolve => setTimeout(resolve, 50));
     }
-    assert.deepEqual(mock.client.evals.filter(expr => expr.startsWith('globalThis.__agyPowertoolsSetCodexQuota?.')), [
-      'globalThis.__agyPowertoolsSetCodexQuota?.({"fiveHour":{"remainingFraction":0.5,"resetsAt":null}})'
+    assert.deepEqual(mock.client.evals.filter(expr => expr.startsWith('globalThis.__agyKitSetCodexQuota?.')), [
+      'globalThis.__agyKitSetCodexQuota?.({"fiveHour":{"remainingFraction":0.5,"resetsAt":null}})'
     ]);
   } finally {
     await stop();

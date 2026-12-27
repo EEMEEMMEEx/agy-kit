@@ -24,7 +24,7 @@ function sha256(text) {
 }
 
 export function resolveAddonSettingsPaths({ appDataDir = '', env = process.env, home = homedir() } = {}) {
-  const dir = appDataDir || env.ANTIGRAVITY_APP_DATA_DIR || join(home, '.gemini', 'antigravity');
+  const dir = appDataDir || env.AGY_KIT_APP_DATA_DIR || join(home, '.gemini', 'antigravity');
   return {
     appDataDir: dir,
     settingsFile: join(dir, ADDON_SETTINGS_FILE),

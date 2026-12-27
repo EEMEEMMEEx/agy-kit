@@ -31,12 +31,12 @@ function createFakeVault(initial = {}) {
       return { ok: true, bytes: 128, hash: hashOf(val) };
     },
     remove(target) { slots.delete(target); return { ok: true }; },
-    saveActiveTo(id) { return this.copy('gemini:antigravity', `agy-powertools:account:${id}`); },
-    restoreToActive(id) { return this.copy(`agy-powertools:account:${id}`, 'gemini:antigravity'); },
-    hasSaved(id) { return this.has(`agy-powertools:account:${id}`); },
-    inspectSaved(id) { return this.inspect(`agy-powertools:account:${id}`); },
+    saveActiveTo(id) { return this.copy('gemini:antigravity', `agy-kit:account:${id}`); },
+    restoreToActive(id) { return this.copy(`agy-kit:account:${id}`, 'gemini:antigravity'); },
+    hasSaved(id) { return this.has(`agy-kit:account:${id}`); },
+    inspectSaved(id) { return this.inspect(`agy-kit:account:${id}`); },
     inspectActive() { return this.inspect('gemini:antigravity'); },
-    removeSaved(id) { return this.remove(`agy-powertools:account:${id}`); }
+    removeSaved(id) { return this.remove(`agy-kit:account:${id}`); }
   };
 }
 
@@ -519,13 +519,13 @@ test('native-ui resets switchingInProgress on manualRestartRequired across switc
       setEnabled() {}, setStageUpdates() {}, setEfficientIO() {}, setContextLimit() {}, setSidebarProjectLimit() {},
       dispose() {}
     },
-    __agyPowertoolsHost: raw => {
+    __agyKitHost: raw => {
       const msg = JSON.parse(raw);
       queueMicrotask(() => {
         if (msg.method === 'settings.get') {
-          ctx.__agyPowertoolsReceive(msg.id, { enabled: true, multiAccount: true, autoSwitchAccount: false, proxyEnabled: true, proxyUrl: 'http://127.0.0.1:7897', language: 'zh-CN' });
+          ctx.__agyKitReceive(msg.id, { enabled: true, multiAccount: true, autoSwitchAccount: false, proxyEnabled: true, proxyUrl: 'http://127.0.0.1:7897', language: 'zh-CN' });
         } else if (msg.method === 'proxy.status') {
-          ctx.__agyPowertoolsReceive(msg.id, {
+          ctx.__agyKitReceive(msg.id, {
             configured: true,
             configuredUrl: 'http://127.0.0.1:7897',
             configuredDisplayUrl: 'http://127.0.0.1:7897',
@@ -536,13 +536,13 @@ test('native-ui resets switchingInProgress on manualRestartRequired across switc
             canRelaunch: true
           });
         } else if (msg.method === 'proxy.relaunch') {
-          ctx.__agyPowertoolsReceive(msg.id, proxyRelaunchReply);
+          ctx.__agyKitReceive(msg.id, proxyRelaunchReply);
         } else if (msg.method === 'accounts.syncActive' && pendingSyncReply) {
           syncCalls += 1;
           assert.equal(msg.snapshot.email, capEmail);
-          ctx.__agyPowertoolsReceive(msg.id, pendingSyncReply);
+          ctx.__agyKitReceive(msg.id, pendingSyncReply);
         } else if (msg.method === 'accounts.list' || msg.method === 'accounts.syncActive' || msg.method === 'accounts.refreshLocalQuotas') {
-          ctx.__agyPowertoolsReceive(msg.id, {
+          ctx.__agyKitReceive(msg.id, {
             ok: true,
             activeId: 'acct-a',
             accounts: [
@@ -551,14 +551,14 @@ test('native-ui resets switchingInProgress on manualRestartRequired across switc
             ]
           });
         } else if (msg.method === 'accounts.prepareAdd') {
-          ctx.__agyPowertoolsReceive(msg.id, { ok: true, prevCredHash: 'H_a' });
+          ctx.__agyKitReceive(msg.id, { ok: true, prevCredHash: 'H_a' });
         } else if (msg.method === 'accounts.switch') {
-          if (waitForReply) giveReply = () => ctx.__agyPowertoolsReceive(msg.id, switchReply);
-          else ctx.__agyPowertoolsReceive(msg.id, switchReply);
+          if (waitForReply) giveReply = () => ctx.__agyKitReceive(msg.id, switchReply);
+          else ctx.__agyKitReceive(msg.id, switchReply);
         } else if (msg.method === 'accounts.completeAdd') {
-          ctx.__agyPowertoolsReceive(msg.id, completeAddReply);
+          ctx.__agyKitReceive(msg.id, completeAddReply);
         } else {
-          ctx.__agyPowertoolsReceive(msg.id, {});
+          ctx.__agyKitReceive(msg.id, {});
         }
       });
     },
@@ -652,12 +652,12 @@ test('native-ui resets switchingInProgress on manualRestartRequired across switc
   intervals.find(item => item.ms === 2000).fn();
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(syncCalls, 1);
-  assert.equal(ctx.__agyPowertools.accounts.activeId, 'acct-b');
+  assert.equal(ctx.__agyKit.accounts.activeId, 'acct-b');
   assert.ok(notifications.some(item => item.tag === 'agy-account-switch-confirmed'));
   assert.equal(draftStorage.size, 1, 'the initiating renderer must keep the backup');
 
   // The new renderer has no conversation snapshot yet. The route is the stable draft key.
-  ctx.__agyPowertools.dispose();
+  ctx.__agyKit.dispose();
   editor.textContent = '';
   editorMounted = false;
   const restartTimers = timeouts.length;
@@ -670,7 +670,7 @@ test('native-ui resets switchingInProgress on manualRestartRequired across switc
   draftTimers[1].fn();
   assert.equal(editor.textContent, 'unsent draft');
   assert.equal(draftStorage.size, 0);
-  ctx.__agyPowertools.dispose();
+  ctx.__agyKit.dispose();
 });
 
 test('ProxySettings surfaces error feedback and never wedges on green relaunching text when relaunchWithProxy returns manualRestartRequired', async () => {
@@ -847,9 +847,9 @@ test('native-host proxy.relaunch returns fail-closed manualRestartRequired with 
           if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: 'frame' } } };
           if (method === 'Page.addScriptToEvaluateOnNewDocument') return { identifier: 'script' };
           if (method === 'Runtime.evaluate' && params?.expression?.includes('navigator.userAgent')) return { result: { value: { isHub: true } } };
-          if (params?.expression?.startsWith('globalThis.__agyPowertoolsReceive?.(')) {
+          if (params?.expression?.startsWith('globalThis.__agyKitReceive?.(')) {
             vm.runInNewContext(params.expression, {
-              __agyPowertoolsReceive: (id, data) => { lastReply = JSON.parse(JSON.stringify(data)); }
+              __agyKitReceive: (id, data) => { lastReply = JSON.parse(JSON.stringify(data)); }
             });
           }
           return { result: { value: false } };
@@ -861,7 +861,7 @@ test('native-host proxy.relaunch returns fail-closed manualRestartRequired with 
 
     // First call blocked -> fails closed with manualRestartRequired, manualCommand, and NO error lock
     lastReply = null;
-    await receiveEvent({ method: 'Runtime.bindingCalled', params: { name: '__agyPowertoolsHost', executionContextId: 10, payload: JSON.stringify({ id: 1, method: 'proxy.relaunch', force: true }) } });
+    await receiveEvent({ method: 'Runtime.bindingCalled', params: { name: '__agyKitHost', executionContextId: 10, payload: JSON.stringify({ id: 1, method: 'proxy.relaunch', force: true }) } });
     assert.equal(verifyCalls, 1);
     assert.equal(lastReply.ok, false);
     assert.equal(lastReply.relaunching, false);
@@ -872,7 +872,7 @@ test('native-host proxy.relaunch returns fail-closed manualRestartRequired with 
 
     // Immediate retry must NOT fail with the 10s "正在重启 Antigravity，请稍候" lockout
     lastReply = null;
-    await receiveEvent({ method: 'Runtime.bindingCalled', params: { name: '__agyPowertoolsHost', executionContextId: 10, payload: JSON.stringify({ id: 2, method: 'proxy.relaunch', force: true }) } });
+    await receiveEvent({ method: 'Runtime.bindingCalled', params: { name: '__agyKitHost', executionContextId: 10, payload: JSON.stringify({ id: 2, method: 'proxy.relaunch', force: true }) } });
     assert.equal(verifyCalls, 2);
     assert.equal(lastReply.error, undefined);
     assert.equal(lastReply.manualRestartRequired, true);
@@ -1350,9 +1350,9 @@ test('Issues #141, #145 & PR #143: native-host exposes proxy autoRelaunchState a
               const expr = String(params?.expression || '');
               if (isSwarm) swarmEvals.push(expr);
               else hubEvals.push(expr);
-              if (expr.startsWith('globalThis.__agyPowertoolsReceive?.(')) {
+              if (expr.startsWith('globalThis.__agyKitReceive?.(')) {
                 vm.runInNewContext(expr, {
-                  __agyPowertoolsReceive: (id, data) => { replies.set(id, JSON.parse(JSON.stringify(data))); }
+                  __agyKitReceive: (id, data) => { replies.set(id, JSON.parse(JSON.stringify(data))); }
                 });
               }
               if (expr.includes('ready:Boolean(globalThis.__agyLocalization)')) {
@@ -1371,7 +1371,7 @@ test('Issues #141, #145 & PR #143: native-host exposes proxy autoRelaunchState a
       replies.delete(id);
       await hubReceiveEvent({
         method: 'Runtime.bindingCalled',
-        params: { name: '__agyPowertoolsHost', executionContextId: 1, payload: JSON.stringify({ id, ...payload }) }
+        params: { name: '__agyKitHost', executionContextId: 1, payload: JSON.stringify({ id, ...payload }) }
       });
       return replies.get(id);
     };
@@ -1516,8 +1516,8 @@ test('native-host owns the account switch lock through preflight and relaunch, t
           if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: 'frame' } } };
           if (method === 'Page.addScriptToEvaluateOnNewDocument') return { identifier: 'script' };
           if (method === 'Runtime.evaluate' && params?.expression?.includes('navigator.userAgent')) return { result: { value: { isHub: true } } };
-          if (params?.expression?.startsWith('globalThis.__agyPowertoolsReceive?.(')) {
-            vm.runInNewContext(params.expression, { __agyPowertoolsReceive: (id, data) => replies.set(id, data) });
+          if (params?.expression?.startsWith('globalThis.__agyKitReceive?.(')) {
+            vm.runInNewContext(params.expression, { __agyKitReceive: (id, data) => replies.set(id, data) });
           }
           return { result: { value: false } };
         }
@@ -1526,7 +1526,7 @@ test('native-host owns the account switch lock through preflight and relaunch, t
     await stop.ready;
     await receiveEvent({ method: 'Runtime.executionContextCreated', params: { context: { id: 7, origin, auxData: { isDefault: true, frameId: 'frame' } } } });
     const rpc = async (id, method, payload = {}) => {
-      await receiveEvent({ method: 'Runtime.bindingCalled', params: { name: '__agyPowertoolsHost', executionContextId: 7, payload: JSON.stringify({ id, method, ...payload }) } });
+      await receiveEvent({ method: 'Runtime.bindingCalled', params: { name: '__agyKitHost', executionContextId: 7, payload: JSON.stringify({ id, method, ...payload }) } });
       return replies.get(id);
     };
     const firstAttempt = rpc(1, 'accounts.switch', { accountId: 'acct-b' });

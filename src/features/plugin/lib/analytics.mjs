@@ -139,7 +139,7 @@ function fileStamp(filePath) {
 function loadDbEventsCache(dataDir, convDir) {
   if (loadedDiskDirs.has(dataDir)) return;
   loadedDiskDirs.add(dataDir);
-  const cachePath = join(dataDir, 'plugin_data', 'agy-powertools', 'db-events-cache.json');
+  const cachePath = join(dataDir, 'plugin_data', 'agy-kit', 'db-events-cache.json');
   try {
     const parsed = JSON.parse(readFileSync(cachePath, 'utf8'));
     if (parsed?.version !== DB_CACHE_VERSION || !parsed.files || typeof parsed.files !== 'object') return;
@@ -162,7 +162,7 @@ function loadDbEventsCache(dataDir, convDir) {
 }
 
 function saveDbEventsCache(dataDir, convDir, activeFileNames) {
-  const directory = join(dataDir, 'plugin_data', 'agy-powertools');
+  const directory = join(dataDir, 'plugin_data', 'agy-kit');
   const cachePath = join(directory, 'db-events-cache.json');
   const files = {};
   for (const name of activeFileNames) {
@@ -213,7 +213,7 @@ function normalizeArchivedEvent(record) {
 }
 
 function mergeUsageArchive(dataDir, parsedIds, liveEvents, now) {
-  const directory = join(dataDir, 'plugin_data', 'agy-powertools');
+  const directory = join(dataDir, 'plugin_data', 'agy-kit');
   const path = join(directory, 'usage-history-cache.json');
   let previous = '', archived = [];
   try {
@@ -310,7 +310,7 @@ export function usageDashboard(appDataDir, options = {}) {
     }
     if (dirChanged) diskDirtyDirs.add(dataDir);
     const nowMs = Date.now();
-    const archivePath = join(dataDir, 'plugin_data', 'agy-powertools', 'usage-history-cache.json');
+    const archivePath = join(dataDir, 'plugin_data', 'agy-kit', 'usage-history-cache.json');
     const archiveStamp = fileStamp(archivePath);
     const memArchive = archiveMemCache.get(dataDir);
     let dirArchived;
@@ -321,7 +321,7 @@ export function usageDashboard(appDataDir, options = {}) {
       archiveMemCache.set(dataDir, { at: nowMs, stamp: fileStamp(archivePath), events: dirArchived });
     }
     archivedEvents.push(...dirArchived);
-    const dbCachePath = join(dataDir, 'plugin_data', 'agy-powertools', 'db-events-cache.json');
+    const dbCachePath = join(dataDir, 'plugin_data', 'agy-kit', 'db-events-cache.json');
     if (diskDirtyDirs.has(dataDir) && (files.length > 0 || existsSync(dbCachePath)) && ((dirChanged && force) || dirParsedCount >= 10 || files.length === 0 || nowMs - (diskFlushAt.get(dataDir) || 0) >= DB_CACHE_FLUSH_INTERVAL_MS)) {
       saveDbEventsCache(dataDir, convDir, cacheableFiles);
     }

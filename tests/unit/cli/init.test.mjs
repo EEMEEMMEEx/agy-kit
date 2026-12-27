@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { maskSecret, parseInitArgs, parseYesNo, runInitWizard } from '../../../src/cli/init-wizard.mjs';
 import { runCli } from '../../../src/cli/cli.mjs';
+import { LEGACY_IDS } from '../../../src/core/migration/legacy-vocabulary.mjs';
 
 function makeTempHome() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'agy-kit-init-'));
@@ -48,13 +49,13 @@ test('parseInitArgs, parseYesNo, and maskSecret handle flags and secrets safely'
 test('interactive init wizard migrates legacy data, saves API keys, syncs config, and installs selected modules', async () => {
   const home = makeTempHome();
   try {
-    // Seed a legacy agy-powertools install
+    // Seed a legacy plugin install
     writeFile(
       path.join(home, '.gemini', 'config', 'config.json'),
-      JSON.stringify({ plugins: { 'agy-powertools': { enabled: true } } }),
+      JSON.stringify({ plugins: { [LEGACY_IDS.pluginId]: { enabled: true } } }),
     );
     writeFile(
-      path.join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools', 'settings.json'),
+      path.join(home, '.gemini', 'antigravity', 'plugin_data', LEGACY_IDS.pluginId, 'settings.json'),
       '{"theme":"dark"}',
     );
 
@@ -113,8 +114,8 @@ test('interactive init wizard migrates legacy data, saves API keys, syncs config
 
 test('agy-kit init --yes --dry-run --json works through CLI router without mutating disk or leaking secrets', async () => {
   const home = makeTempHome();
-  const prevAppDataDir = process.env.ANTIGRAVITY_APP_DATA_DIR;
-  delete process.env.ANTIGRAVITY_APP_DATA_DIR;
+  const prevAppDataDir = process.env.AGY_KIT_APP_DATA_DIR;
+  delete process.env.AGY_KIT_APP_DATA_DIR;
   try {
     const out = [];
     const code = await runCli(
@@ -151,8 +152,8 @@ test('agy-kit init --yes --dry-run --json works through CLI router without mutat
     assert.equal(parsed.install.skipped, true);
     assert.equal(fs.existsSync(path.join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-kit', 'kit-config.json')), false);
   } finally {
-    if (prevAppDataDir === undefined) delete process.env.ANTIGRAVITY_APP_DATA_DIR;
-    else process.env.ANTIGRAVITY_APP_DATA_DIR = prevAppDataDir;
+    if (prevAppDataDir === undefined) delete process.env.AGY_KIT_APP_DATA_DIR;
+    else process.env.AGY_KIT_APP_DATA_DIR = prevAppDataDir;
     fs.rmSync(home, { recursive: true, force: true });
   }
 });

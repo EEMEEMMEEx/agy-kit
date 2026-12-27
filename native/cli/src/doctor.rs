@@ -117,7 +117,7 @@ pub fn run_doctor(paths: &KitPaths, json_out: bool, check_services: bool) -> (i3
     let active_plugin_id = if kit_installed {
         Some("agy-kit")
     } else if legacy_installed {
-        Some("agy-powertools")
+        Some("agy-kit")
     } else {
         None
     };
@@ -129,7 +129,7 @@ pub fn run_doctor(paths: &KitPaths, json_out: bool, check_services: bool) -> (i3
         "missing"
     };
     let plugin_note = if plugin_status == "legacy-installed" {
-        Some("Active via legacy plugin ID agy-powertools (fully supported; run `agy-kit migrate` only if you want to switch IDs).")
+        Some("Active via legacy plugin ID agy-kit (fully supported; run `agy-kit migrate` only if you want to switch IDs).")
     } else {
         None
     };
@@ -186,7 +186,7 @@ pub fn run_doctor(paths: &KitPaths, json_out: bool, check_services: bool) -> (i3
         match plugin_status {
             "installed" => println!("[OK] Plugin: agy-kit installed ({})", paths.plugin_dir.display()),
             "legacy-installed" => {
-                println!("[OK] Plugin: active via legacy ID agy-powertools ({})", paths.legacy_powertools_dir.display());
+                println!("[OK] Plugin: active via legacy ID agy-kit ({})", paths.legacy_powertools_dir.display());
                 if let Some(note) = plugin_note {
                     println!("[INFO] {note}");
                 }

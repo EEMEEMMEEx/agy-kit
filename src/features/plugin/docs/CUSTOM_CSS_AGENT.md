@@ -4,10 +4,10 @@ Agy Kit supports persistent, hot-reloaded user CSS stored outside the plugin ins
 
 ## File Location & Lifecycle
 
-- **Windows**: `%USERPROFILE%\.gemini\antigravity\plugin_data\agy-powertools\custom.css`
-- **macOS / Linux**: `~/.gemini/antigravity/plugin_data/agy-powertools/custom.css`
+- **Windows**: `%USERPROFILE%\.gemini\antigravity\plugin_data\agy-kit\custom.css`
+- **macOS / Linux**: `~/.gemini/antigravity/plugin_data/agy-kit/custom.css`
 - **Limit**: 256 KB UTF-8 text.
-- **Hot-reload**: Saving `custom.css` on disk (or saving in **Agy Kit -> Settings -> General -> Custom CSS**) automatically injects `<style id="agy-powertools-custom-css">` into all open Antigravity Hub and Swarm windows within ~4 seconds, with no app restart required.
+- **Hot-reload**: Saving `custom.css` on disk (or saving in **Agy Kit -> Settings -> General -> Custom CSS**) automatically injects `<style id="agy-kit-custom-css">` into all open Antigravity Hub and Swarm windows within ~4 seconds, with no app restart required.
 - **Safety Kill-Switch**: Toggling **Custom CSS** off (or disabling Agy Kit) immediately removes the injected `<style>` tag without deleting your `custom.css` file.
 - **Recovery**: If a rule accidentally hides Agy Kit Settings (`[data-agy-management-page]`), clear or delete `custom.css` in the Agy Kit data folder, or disable Agy Kit via the Sidecar to recover immediately.
 

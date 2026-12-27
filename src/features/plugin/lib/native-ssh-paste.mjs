@@ -32,7 +32,7 @@ export function installSshCommandPaste(document, { enabled, text, signal }) {
     if (!status) {
       status = document.createElement('p');
       status.dataset.agySshPasteStatus = '';
-      status.dataset.agyPowertoolsRoot = 'ssh-paste-status';
+      status.dataset.agyKitRoot = 'ssh-paste-status';
       status.setAttribute('role', 'status');
       status.className = 'text-sm text-muted-foreground';
       dialog.append(status);

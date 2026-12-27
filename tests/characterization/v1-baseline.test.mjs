@@ -30,7 +30,7 @@ test('characterization: root version is authoritative across unified single-pack
   assert.equal(getKitVersion({ fresh: true }), rootPkg.version);
   assert.equal(KIT_VERSION, rootPkg.version);
   assert.equal(pluginPkg.version, rootPkg.version);
-  assert.equal(pluginPkg.name, 'agy-powertools');
+  assert.equal(pluginPkg.name, 'agy-kit');
   assert.equal(patcherPkg.private, true);
   assert.equal(patcherPkg.version, undefined);
 });
@@ -43,7 +43,7 @@ test('characterization: v1 path resolvers match existing contract across platfor
   assert.equal(legacy.pluginDir, 'C:\\Users\\demo\\.gemini\\config\\plugins\\agy-powertools');
   assert.equal(
     patcherStateHome({ platform: 'darwin', home: '/Users/demo', env }),
-    '/Users/demo/Library/Application Support/antigravity-add-model',
+    '/Users/demo/Library/Application Support/agy-kit',
   );
   assert.equal(
     gatewayDataDir({ platform: 'linux', home: '/home/demo', env }),
@@ -51,13 +51,13 @@ test('characterization: v1 path resolvers match existing contract across platfor
   );
 
   const customState = path.join(os.tmpdir(), 'agy-kit-char-state');
-  const prev = process.env.ANTIGRAVITY_ADDON_STATE_DIR;
-  process.env.ANTIGRAVITY_ADDON_STATE_DIR = customState;
+  const prev = process.env.AGY_KIT_STATE_DIR;
+  process.env.AGY_KIT_STATE_DIR = customState;
   try {
     assert.equal(deployStateHome(), path.resolve(customState));
   } finally {
-    if (prev === undefined) delete process.env.ANTIGRAVITY_ADDON_STATE_DIR;
-    else process.env.ANTIGRAVITY_ADDON_STATE_DIR = prev;
+    if (prev === undefined) delete process.env.AGY_KIT_STATE_DIR;
+    else process.env.AGY_KIT_STATE_DIR = prev;
   }
 });
 

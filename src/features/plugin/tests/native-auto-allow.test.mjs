@@ -557,7 +557,7 @@ test('autoAllow strictly refuses ask_question polls, delete/uninstall/close/sign
 
   // 5. Agy Kit UI roots, attributes, agy-* testids, and .pt-* classes -> REFUSED.
   const powertoolsMarkers = [
-    el => el.setAttribute('data-agy-powertools-root', 'panel'),
+    el => el.setAttribute('data-agy-kit-root', 'panel'),
     el => el.setAttribute('data-agy-management-page', ''),
     el => el.setAttribute('data-agy-beta-root', '1'),
     el => el.setAttribute('data-testid', 'agy-external-permission-popover'),

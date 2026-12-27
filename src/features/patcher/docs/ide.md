@@ -264,7 +264,7 @@ npm run ide:restore -- --resources "/path/to/Antigravity IDE/resources"
 ```
 
 Settings backups and a hash-checked manifest live beside the settings file in
-`settings.json.antigravity-model-patch`. Restore returns exact original bytes
+`settings.json.agy-kit-patch`. Restore returns exact original bytes
 when unchanged, or restores only the managed property while preserving unrelated
 later edits. It refuses a conflicting manual endpoint change or damaged backup.
 Keep these backups until the adapter is removed. Comments and trailing commas

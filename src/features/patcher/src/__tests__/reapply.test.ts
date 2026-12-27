@@ -227,7 +227,7 @@ describe('idempotent reapply', () => {
     const f = await fixture();
     const before = fingerprint(f.resources);
     for (const inside of [path.join(f.resources, 'user-data'), path.join(path.dirname(f.resources), 'user-data')]) {
-      const env = { ...process.env, ANTIGRAVITY_APP_DATA_DIR: inside };
+      const env = { ...process.env, AGY_KIT_APP_DATA_DIR: inside };
       await expect(reapply({ ...f, env }, noProcesses())).rejects.toThrow(/REAPPLY_REFUSED.*inside the installation directory/);
     }
     expect(fingerprint(f.resources)).toEqual(before);
@@ -292,9 +292,9 @@ describe('post-update sidebar verification', () => {
     // Fails when Agy Kit plugin/sidecar manifest is missing.
     expect(runStaticCheck({ resources: f.resources, stateHome: f.stateHome, home: fakeHome })).toBe(1);
     // Passes when both the patched preload guard and Agy Kit plugin/sidecar manifest are present.
-    put(path.join(fakeHome, '.gemini', 'config', 'plugins', 'agy-powertools', 'plugin.json'), '{"name":"agy-powertools"}\n');
+    put(path.join(fakeHome, '.gemini', 'config', 'plugins', 'agy-kit', 'plugin.json'), '{"name":"agy-kit"}\n');
     put(
-      path.join(fakeHome, '.gemini', 'config', 'plugins', 'agy-powertools', 'sidecars', 'inspector', 'sidecar.json'),
+      path.join(fakeHome, '.gemini', 'config', 'plugins', 'agy-kit', 'sidecars', 'inspector', 'sidecar.json'),
       '{"display_name":"Agy Kit"}\n',
     );
     expect(runStaticCheck({ resources: f.resources, stateHome: f.stateHome, home: fakeHome })).toBe(0);

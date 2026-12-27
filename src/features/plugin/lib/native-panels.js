@@ -573,7 +573,7 @@
       .pt-fetched-list{max-height:164px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
       .pt-provider-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:4px}
       .pt-provider-modal-foot-right{display:inline-flex;align-items:center;gap:8px;margin-left:auto}
-      [data-agy-powertools-root="overview-external-workers"]:empty{display:none}
+      [data-agy-kit-root="overview-external-workers"]:empty{display:none}
       .pt-ext-ov-list{padding:2px 4px 4px;display:flex;flex-direction:column;gap:1px}
       .pt-ext-ov-row{display:flex;align-items:center;gap:7px;width:100%;height:32px;min-height:32px;padding:0 8px;border:0;border-radius:7px;background:transparent;color:var(--foreground);font:inherit;text-align:left;cursor:pointer;transition:background-color 120ms ease;min-width:0;box-sizing:border-box}
       .pt-ext-ov-row:hover{background:color-mix(in srgb,var(--foreground) 5%,transparent)}
@@ -1466,10 +1466,10 @@
       savedUiKeys.set(key,clean);
       try{globalThis.localStorage?.setItem?.(key,clean);}catch{}
     };
-    const readOvOpen=(id,fallback=true)=>{try{const v=globalThis.localStorage?.getItem?.(`agy-powertools:ov-open:${id}`);return v==null?fallback:v!=='0';}catch{return fallback;}};
-    const writeOvOpen=(id,open)=>{try{globalThis.localStorage?.setItem?.(`agy-powertools:ov-open:${id}`,open?'1':'0');}catch{}};
-    const QUICK_BADGE_MUTE_KEY='agy-powertools:qp-badge-muted';
-    const QUICK_BADGE_ACK_KEY='agy-powertools:qp-badge-ack';
+    const readOvOpen=(id,fallback=true)=>{try{const v=globalThis.localStorage?.getItem?.(`agy-kit:ov-open:${id}`);return v==null?fallback:v!=='0';}catch{return fallback;}};
+    const writeOvOpen=(id,open)=>{try{globalThis.localStorage?.setItem?.(`agy-kit:ov-open:${id}`,open?'1':'0');}catch{}};
+    const QUICK_BADGE_MUTE_KEY='agy-kit:qp-badge-muted';
+    const QUICK_BADGE_ACK_KEY='agy-kit:qp-badge-ack';
     const readQuickBadgeStore=(k,fallback='')=>{try{const v=globalThis.localStorage?.getItem?.(k);return v==null?fallback:v;}catch{return fallback;}};
     const writeQuickBadgeStore=(k,v)=>{try{if(v)globalThis.localStorage?.setItem?.(k,v);else globalThis.localStorage?.removeItem?.(k);}catch{}};
     let quickBadgeRev=0,quickBadgeMuted=readQuickBadgeStore(QUICK_BADGE_MUTE_KEY)==='1',quickBadgeAck=readQuickBadgeStore(QUICK_BADGE_ACK_KEY,'');
@@ -3375,7 +3375,7 @@
       const defaultPerm=env.options?.()?.externalPermission||sessionPerm||'read-only';
       const activePermMeta=permOptions.find(o=>o.value===sessionPerm)||permOptions[0];
       const permLabel=text('工作区权限','Workspace permission');
-      const renderPermPopoverBody=()=>h('div',{'data-agy-powertools-root':'subws-permission-popover'},
+      const renderPermPopoverBody=()=>h('div',{'data-agy-kit-root':'subws-permission-popover'},
         h('div',{className:'pt-perm-head'},permLabel),
         h('div',{className:'pt-perm-list',role:'listbox','aria-label':permLabel},
           ...permOptions.map(opt=>{
@@ -6008,8 +6008,8 @@
       const buildPromptText=()=>{
         const parts=[
           'Configure Agy Kit multi-device usage sync on this machine.',
-          'First read ~/.gemini/config/plugins/agy-powertools/docs/SYNC_AGENT.md (or docs/SYNC_AGENT.md in the repo).',
-          'Then run ~/.gemini/config/plugins/agy-powertools/scripts/sync.mjs init --enable'
+          'First read ~/.gemini/config/plugins/agy-kit/docs/SYNC_AGENT.md (or docs/SYNC_AGENT.md in the repo).',
+          'Then run ~/.gemini/config/plugins/agy-kit/scripts/sync.mjs init --enable'
         ];
         const cleanDir=syncDirDraft.trim();
         if(cleanDir)parts.push(`--dir "${cleanDir}"`);
@@ -6172,7 +6172,7 @@
             h(IC,{asChild:true},h('button',{type:'button',disabled:saving,className:'agy-field pt-field',style:{maxWidth:184},'aria-label':text('本地字体','Local font'),'data-testid':'agy-font-picker-trigger'},
               h('span',{translate:value?'no':undefined},value?label(value):text('默认','Default')),
               icon('expand_more'))),
-            h(JC,{className:'pt-font-popup pt-popover-card',role:'dialog','aria-label':text('选择本地字体','Choose local font'),'data-testid':'agy-font-picker'},h('div',{'data-agy-powertools-root':'font-picker'},
+            h(JC,{className:'pt-font-popup pt-popover-card',role:'dialog','aria-label':text('选择本地字体','Choose local font'),'data-testid':'agy-font-picker'},h('div',{'data-agy-kit-root':'font-picker'},
               h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:8}},
                 h('span',{className:'pt-muted',role:'status'},loadingFonts?text('正在读取字体…','Reading fonts…'):fonts?text(`${filteredFonts.length} / ${fonts.length} 个字体族`,`${filteredFonts.length} / ${fonts.length} font families`):text('已安装字体','Installed fonts')),
                 h('div',{style:{display:'inline-flex',alignItems:'center',gap:4}},
@@ -6270,12 +6270,12 @@
         }finally{setSaving(false);}
       };
       const buildAiCssPrompt=()=>{
-        const targetPath=cssPath||'~/.gemini/antigravity/plugin_data/agy-powertools/custom.css';
+        const targetPath=cssPath||'~/.gemini/antigravity/plugin_data/agy-kit/custom.css';
         if(lang!=='zh-CN'&&lang!=='zh-TW'){
           return [
             'Help me customize my Antigravity UI by editing the Agy Kit custom CSS file.',
             `Target file (preserved across plugin updates, hot-reloads automatically within ~4s without restart, max 256 KB): ${targetPath}`,
-            'Reference guide (stable DOM selectors & recipes): ~/.gemini/config/plugins/agy-powertools/docs/CUSTOM_CSS_AGENT.md',
+            'Reference guide (stable DOM selectors & recipes): ~/.gemini/config/plugins/agy-kit/docs/CUSTOM_CSS_AGENT.md',
             'Common stable selectors:',
             '- Sidebar archive hover button: .agy-row-actions [data-testid="conversation-archive-button"]',
             '- Model selector menu: [data-testid="model-selector-panel"]',
@@ -6289,7 +6289,7 @@
         const zhPrompt=[
           '请帮我通过编辑 Agy Kit 的自定义样式文件来调整 Antigravity 界面。',
           `目标文件（更新插件不会被覆盖，保存后约 4 秒内自动热生效、无需重启，上限 256 KB）：${targetPath}`,
-          '选择器速查与参考文档：~/.gemini/config/plugins/agy-powertools/docs/CUSTOM_CSS_AGENT.md',
+          '选择器速查与参考文档：~/.gemini/config/plugins/agy-kit/docs/CUSTOM_CSS_AGENT.md',
           '常用稳定 DOM 选择器参考：',
           '- 侧栏会话行悬停归档按钮：.agy-row-actions [data-testid="conversation-archive-button"]',
           '- 模型选择菜单：[data-testid="model-selector-panel"]',
@@ -6367,7 +6367,7 @@
       useData();
       const status=env.macDirectLauncher?.()||null;
       const exists=Boolean(status?.exists);
-      const cliCommand=status?.cliCommand||'node "$HOME/.gemini/config/plugins/agy-powertools/scripts/launch-macos.mjs"';
+      const cliCommand=status?.cliCommand||'node "$HOME/.gemini/config/plugins/agy-kit/scripts/launch-macos.mjs"';
       const [busy,setBusy]=R.useState('');
       const [feedback,setFeedback]=R.useState(null);
       const [copied,setCopied]=R.useState(false);
@@ -6458,7 +6458,7 @@
       useData();
       const status=env.windowsDirectLauncher?.()||null;
       const exists=Boolean(status?.exists);
-      const cliCommand=status?.cliCommand||'node "%USERPROFILE%\\.gemini\\config\\plugins\\agy-powertools\\scripts\\launch-windows.mjs"';
+      const cliCommand=status?.cliCommand||'node "%USERPROFILE%\\.gemini\\config\\plugins\\agy-kit\\scripts\\launch-windows.mjs"';
       const [busy,setBusy]=R.useState('');
       const [feedback,setFeedback]=R.useState(null);
       const [copied,setCopied]=R.useState(false);
@@ -6745,7 +6745,7 @@
       const modalNode=h('div',{className:'pt-acct-modal-backdrop',onMouseDown:e=>{if(e.target===e.currentTarget&&!saving)onClose?.();}},
         h('div',{
           role:'dialog','aria-modal':'true','aria-label':modalTitle,
-          'data-testid':'agy-ai-provider-modal','data-agy-powertools-root':'ai-provider-modal',
+          'data-testid':'agy-ai-provider-modal','data-agy-kit-root':'ai-provider-modal',
           className:'pt-acct-modal-card pt-provider-modal'
         },
           h('div',{className:'pt-row'},
@@ -7049,7 +7049,7 @@
           ?triggerBtn
           :h(HC,{open:isOpen,onOpenChange:next=>{setOpenPicker(next?slot:'');if(next)setAssignSearch('');},placement:'bottom-end',disableMobileSheet:true},
               h(IC,{asChild:true},triggerBtn),
-              h(JC,{className:'pt-font-popup pt-popover-card',role:'dialog','aria-label':label,'data-testid':`agy-model-assign-picker-${slot}`},h('div',{'data-agy-powertools-root':'model-assign-picker'},
+              h(JC,{className:'pt-font-popup pt-popover-card',role:'dialog','aria-label':label,'data-testid':`agy-model-assign-picker-${slot}`},h('div',{'data-agy-kit-root':'model-assign-picker'},
                 h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:8}},
                   h('span',{className:'pt-muted'},label),
                   !allowFollowDefault&&currentRef&&h(Uy,{variant:'ghost',size:'sm',type:'button','data-testid':`agy-model-assign-clear-${slot}`,onClick:()=>pick('')},text('清空','Clear'))),
@@ -7445,7 +7445,7 @@
 
       const targetPickerEl=h(HC,{open:targetPickerOpen,onOpenChange:next=>{setTargetPickerOpen(Boolean(next));if(next)setTargetSearch('');},placement:'bottom-end',disableMobileSheet:true},
         h(IC,{asChild:true},targetTriggerBtn),
-        h(JC,{className:'pt-font-popup pt-popover-card',role:'dialog','aria-label':execModelLabel,'data-testid':'agy-external-target-picker'},h('div',{'data-agy-powertools-root':'external-target-picker'},
+        h(JC,{className:'pt-font-popup pt-popover-card',role:'dialog','aria-label':execModelLabel,'data-testid':'agy-external-target-picker'},h('div',{'data-agy-kit-root':'external-target-picker'},
           h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8,marginBottom:8}},
             h('span',{className:'pt-muted'},execModelLabel),
             h('span',{className:'pt-ext-picker-head-actions'},
@@ -7528,7 +7528,7 @@
         icon('expand_more'));
       const permPickerEl=h(HC,{open:permPopoverOpen,onOpenChange:next=>setPermPopoverOpen(Boolean(next)),placement:'bottom-end',disableMobileSheet:true},
         h(IC,{asChild:true},permTriggerBtn),
-        h(JC,{className:'pt-perm-popover pt-popover-card',role:'dialog','aria-label':permLabel,'data-testid':'agy-external-permission-popover'},h('div',{'data-agy-powertools-root':'external-permission-popover'},
+        h(JC,{className:'pt-perm-popover pt-popover-card',role:'dialog','aria-label':permLabel,'data-testid':'agy-external-permission-popover'},h('div',{'data-agy-kit-root':'external-permission-popover'},
           h('div',{className:'pt-perm-head'},permLabel),
           h('div',{className:'pt-perm-list',role:'listbox','aria-label':permLabel},
             ...permOptions.map(opt=>{
@@ -7621,9 +7621,9 @@
       const [configBusy,setConfigBusy]=R.useState(false),[configStatus,setConfigStatus]=R.useState(null);
       const [clearCacheBusy,setClearCacheBusy]=R.useState(false),[clearCacheFeedback,setClearCacheFeedback]=R.useState(null);
       const [providersRev,setProvidersRev]=R.useState(0);
-      const [activeCat,setActiveCatState]=R.useState(readSavedUiKey('agy_powertools_settings_cat',SETTINGS_CATS,'general')),[searchQuery,setSearchQuery]=R.useState('');
+      const [activeCat,setActiveCatState]=R.useState(readSavedUiKey('agy_kit_settings_cat',SETTINGS_CATS,'general')),[searchQuery,setSearchQuery]=R.useState('');
       const categoryIndicator=useTabIndicator(options.enabled?activeCat:'');
-      const selectCat=nextCat=>{setActiveCatState(nextCat);writeSavedUiKey('agy_powertools_settings_cat',nextCat);};
+      const selectCat=nextCat=>{setActiveCatState(nextCat);writeSavedUiKey('agy_kit_settings_cat',nextCat);};
       const searchRef=R.useRef?.(null);
       const settingsPane=R.useRef?.(null);
       const settingsId=R.useId?.()||'agy-settings';
@@ -8753,8 +8753,8 @@
       let initReqSubagents=false;
       const [tab,setTab]=R.useState(()=>{
         const req=env.consumeRequestedTab?.()||'';
-        if(req==='subagents'){initReqSubagents=true;return readSavedUiKey('agy_powertools_page_tab',QUICK_TABS,'overview');}
-        return QUICK_TABS.includes(req)?req:readSavedUiKey('agy_powertools_page_tab',QUICK_TABS,'overview');
+        if(req==='subagents'){initReqSubagents=true;return readSavedUiKey('agy_kit_page_tab',QUICK_TABS,'overview');}
+        return QUICK_TABS.includes(req)?req:readSavedUiKey('agy_kit_page_tab',QUICK_TABS,'overview');
       }),[busy,setBusy]=R.useState(false),[error,setError]=R.useState('');
       const [initialSubId]=R.useState(()=>env.consumeRequestedExternalSubagent?.()||'');
       const [subagentViewId,setSubagentViewId]=R.useState(initialSubId);
@@ -8769,7 +8769,7 @@
         const resolved=QUICK_TABS.includes(next)?next:'overview';
         setViewMode('main');
         setTab(resolved);
-        writeSavedUiKey('agy_powertools_page_tab',resolved);
+        writeSavedUiKey('agy_kit_page_tab',resolved);
         if(contentRef?.current)contentRef.current.scrollTop=0;
         pageRef.current?.toggleAttribute?.('data-scrolled',false);
         headerWrapRef.current?.toggleAttribute?.('data-scrolled',false);
@@ -8875,7 +8875,7 @@
       useQuickBadgePrefs();
       const opts=env.options?.()||{};
       const [open,setOpen]=R.useState(false);
-      const [tab,setTabState]=R.useState(readSavedUiKey('agy_powertools_quick_tab',QUICK_TABS,'overview'));
+      const [tab,setTabState]=R.useState(readSavedUiKey('agy_kit_quick_tab',QUICK_TABS,'overview'));
       const [overviewState,setOverviewState]=R.useState(()=>createOverviewViewState(opts.overviewRange||'weeklyQuota'));
       const [drillFilter,setDrillFilter]=R.useState(null);
       const quickBody=R.useRef?.(null);
@@ -8888,7 +8888,7 @@
         setDrillFilter(null);
         if(quickBody?.current)quickBody.current.scrollTop=0;
         setTabState(next);
-        writeSavedUiKey('agy_powertools_quick_tab',next);
+        writeSavedUiKey('agy_kit_quick_tab',next);
       },tabDirection(QUICK_TABS,tab,next));
       const handleQuickDrillDown=next=>{
         const targetTab=next?.tab==='errors'?'errors':'requests';
@@ -8896,7 +8896,7 @@
         switchTabContent(quickBody?.current,()=>{
           if(quickBody?.current)quickBody.current.scrollTop=0;
           setTabState(targetTab);
-          writeSavedUiKey('agy_powertools_quick_tab',targetTab);
+          writeSavedUiKey('agy_kit_quick_tab',targetTab);
         },tabDirection(QUICK_TABS,tab,targetTab));
       };
       const [refreshing,setRefreshing]=R.useState(false);

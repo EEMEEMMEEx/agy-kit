@@ -121,7 +121,7 @@ You need the **standalone Antigravity desktop app**, Git, and **Node.js 22.13 or
 
 ```sh
 git clone https://github.com/vahapogut/antigravity-add-model.git
-cd antigravity-add-model
+cd agy-kit
 npm ci --ignore-scripts
 npm run build
 ```

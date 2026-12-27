@@ -591,7 +591,7 @@ test('extractThinkingMarkdown preserves headings, paragraphs, bold, italic, inli
       h('li', {}, 'Step two'),
       h('li', {}, 'Step three')
     ),
-    h('div', { 'data-agy-powertools-root': 'ignored' }, 'Should not appear')
+    h('div', { 'data-agy-kit-root': 'ignored' }, 'Should not appear')
   );
 
   const md = api.extractThinkingMarkdown(root);
@@ -820,7 +820,7 @@ test('Thinking-only translation respects strict scope, display:contents Intersec
   assert.equal(thinkingMd.getAttribute('data-agy-translate-hidden'), 'true');
   const translateRoot = displayContentsWrap.querySelector('[data-agy-translate-root="thinking"]');
   assert.ok(translateRoot);
-  assert.equal(translateRoot.getAttribute('data-agy-powertools-root'), 'beta-translate');
+  assert.equal(translateRoot.getAttribute('data-agy-kit-root'), 'beta-translate');
   assert.ok(translateRoot.querySelector('.agy-beta-translate-body').textContent.includes('正在检查解析器'));
 
   // Resolve final translation
@@ -1087,7 +1087,7 @@ test('Composer ghost text triggers only on running -> idle when empty, hides nat
   assert.equal(editorContainer.getAttribute('data-agy-ghost-active'), 'true');
   const ghost = editorContainer.querySelector('[data-testid="agy-composer-ghost-text"]');
   assert.ok(ghost);
-  assert.equal(ghost.getAttribute('data-agy-powertools-root'), 'beta-ghost');
+  assert.equal(ghost.getAttribute('data-agy-kit-root'), 'beta-ghost');
   assert.equal(ghost.querySelector('.agy-beta-ghost-label')?.textContent, '顺便补充一下单元测试');
   assert.equal(ghost.querySelector('kbd.agy-ghost-tab')?.textContent, 'Tab');
   assert.equal(ghost.style.fontSize, '14px');

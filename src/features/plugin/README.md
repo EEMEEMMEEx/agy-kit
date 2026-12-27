@@ -6,7 +6,7 @@
 
 ---
 
-All-in-one Antigravity toolkit (plugin id `agy-powertools`) unifying the native plugin UI, sidecar services, patcher, local proxy, and optional model gateway under one CLI. Replaces legacy `agy-powertools` and `antigravity-add-model`.
+All-in-one Antigravity toolkit (plugin id `agy-kit`) unifying the native plugin UI, sidecar services, patcher, local proxy, and optional model gateway under one CLI. Replaces legacy `agy-kit` and `agy-kit`.
 
 ## Features
 
@@ -55,21 +55,21 @@ Or use the one-line installer from [GitHub Releases](https://github.com/EEMEEMME
 | `agy-kit doctor --repair` | Run unified diagnostics and safe repair |
 | `agy-kit backup` | Export or import configuration (`export`, `import`) |
 | `agy-kit update` | Preflight or apply an upgrade (`check`, `prepare`, `apply`) |
-| `agy-kit migrate` | Migrate legacy `agy-powertools` or `antigravity-add-model` installs |
+| `agy-kit migrate` | Migrate legacy `agy-kit` or `agy-kit` installs |
 
 ## Paths
 
 | Path | Purpose |
 | :--- | :--- |
-| `~/.gemini/config/plugins/agy-powertools/` | Installed plugin files, including this overview |
-| `~/.gemini/antigravity/plugin_data/agy-powertools/` | Saved settings, account metadata, quota samples, and caches |
-| `~/.gemini/antigravity/sidecar_data/agy-powertools/` | Sidecar runtime data |
+| `~/.gemini/config/plugins/agy-kit/` | Installed plugin files, including this overview |
+| `~/.gemini/antigravity/plugin_data/agy-kit/` | Saved settings, account metadata, quota samples, and caches |
+| `~/.gemini/antigravity/sidecar_data/agy-kit/` | Sidecar runtime data |
 
 ---
 
 ## ภาษาไทย
 
-ชุดเครื่องมือรวมสำหรับ Antigravity (plugin id `agy-powertools`) รวม UI ปลั๊กอิน, sidecar ศูนย์ควบคุม, พร็อกซีในเครื่อง, ตัวแพตช์ `app.asar` และโมเดลเกตเวย์แบบเลือกเปิดใช้ไว้ใน CLI เดียว
+ชุดเครื่องมือรวมสำหรับ Antigravity (plugin id `agy-kit`) รวม UI ปลั๊กอิน, sidecar ศูนย์ควบคุม, พร็อกซีในเครื่อง, ตัวแพตช์ `app.asar` และโมเดลเกตเวย์แบบเลือกเปิดใช้ไว้ใน CLI เดียว
 
 | หมวด | ความสามารถหลัก |
 | :--- | :--- |

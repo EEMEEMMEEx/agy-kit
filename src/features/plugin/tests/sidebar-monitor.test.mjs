@@ -112,8 +112,8 @@ function createMiniDom() {
             if (s === 'a[href="/customizations"]') return this.tagName === 'A' && href === '/customizations';
             return this.tagName === 'A' && (s === 'a[href]' ? Boolean(href) : href.startsWith('/c/'));
           }
-          if (s === '[data-agy-powertools-root]') return Boolean(this.dataset.agyPowertoolsRoot || this.hasAttribute('data-agy-powertools-root'));
-          if (s === '[data-agy-powertools-root="sidebar-beam"]') return this.dataset.agyPowertoolsRoot === 'sidebar-beam' || this.getAttribute('data-agy-powertools-root') === 'sidebar-beam';
+          if (s === '[data-agy-kit-root]') return Boolean(this.dataset.agyKitRoot || this.hasAttribute('data-agy-kit-root'));
+          if (s === '[data-agy-kit-root="sidebar-beam"]') return this.dataset.agyKitRoot === 'sidebar-beam' || this.getAttribute('data-agy-kit-root') === 'sidebar-beam';
           if (s === '[data-agy-sb-native-spinner]' || s === '[data-agy-sb-native-spinner="true"]') return this.dataset.agySbNativeSpinner === 'true' || this.getAttribute('data-agy-sb-native-spinner') === 'true';
           if (s === '[data-agy-sb-subtask-active]' || s === '[data-agy-sb-subtask-active="true"]') return this.dataset.agySbSubtaskActive === 'true' || this.getAttribute('data-agy-sb-subtask-active') === 'true';
           if (s === 'circle' || s === 'rect' || s === 'ellipse') return this.tagName === s.toUpperCase();
@@ -754,9 +754,9 @@ test('sidebar monitor decorates running rows with flowing beam, hides only 4-dot
   assert.equal(documentElement.style.getPropertyValue('--agy-sb-beam-speed'), '1');
   assert.equal(rowRun.row.dataset.agySbRunning, 'true');
   assert.equal(rowRun.row.dataset.agySbState, 'running');
-  assert.equal(rowRun.row.querySelectorAll('[data-agy-powertools-root="sidebar-beam"]').length, 1);
+  assert.equal(rowRun.row.querySelectorAll('[data-agy-kit-root="sidebar-beam"]').length, 1);
   assert.equal(rowRun.row.querySelectorAll('[data-agy-sb-native-spinner="true"]').length, 1);
-  const beamLayer = rowRun.row.querySelector('[data-agy-powertools-root="sidebar-beam"]');
+  const beamLayer = rowRun.row.querySelector('[data-agy-kit-root="sidebar-beam"]');
   assert.deepEqual(beamLayer.children.map(el => el.className), ['agy-sb-beam-glow', 'agy-sb-beam-border']);
   assert.equal(beamLayer.children[0].children[0].className, 'agy-sb-fade');
   assert.equal(beamLayer.children[0].children[0].children[0].className, 'agy-sb-slide');
@@ -775,7 +775,7 @@ test('sidebar monitor decorates running rows with flowing beam, hides only 4-dot
   assert.equal(rowWait.row.querySelectorAll('[data-agy-sb-native-spinner="true"]').length, 1);
 
   assert.equal(rowIdle.row.dataset.agySbRunning, undefined);
-  assert.equal(rowIdle.row.querySelectorAll('[data-agy-powertools-root="sidebar-beam"]').length, 0);
+  assert.equal(rowIdle.row.querySelectorAll('[data-agy-kit-root="sidebar-beam"]').length, 0);
 
   // Render RunningGroup and check badges, no pause button, collapse, click navigation, and zero middle dots
   const tree = monitor.RunningGroup();
@@ -805,7 +805,7 @@ test('sidebar monitor decorates running rows with flowing beam, hides only 4-dot
   monitor.sync(true);
   assert.equal(monitor.RunningGroup(), null);
   assert.equal(rowRun.row.dataset.agySbRunning, undefined);
-  assert.equal(rowRun.row.querySelectorAll('[data-agy-powertools-root="sidebar-beam"]').length, 0);
+  assert.equal(rowRun.row.querySelectorAll('[data-agy-kit-root="sidebar-beam"]').length, 0);
 
   preview = true;
   monitor.sync(true);
@@ -828,7 +828,7 @@ test('sidebar monitor decorates running rows with flowing beam, hides only 4-dot
 test('nativeSource bundles native-sidebar-monitor.js before native-ui.js and native-ui mounts RunningGroup after management nav', () => {
   const bundle = nativeSource('https://127.0.0.1:1234', []);
   const monitorIdx = bundle.indexOf('globalThis.__agySidebarMonitor = createSidebarMonitor');
-  const uiIdx = bundle.indexOf('globalThis.__agyPowertools = {');
+  const uiIdx = bundle.indexOf('globalThis.__agyKit = {');
   assert.ok(monitorIdx > 0, 'native-sidebar-monitor.js should be bundled in nativeSource');
   assert.ok(uiIdx > monitorIdx, 'native-sidebar-monitor.js should load before native-ui.js');
 
@@ -847,7 +847,7 @@ test('nativeSource bundles native-sidebar-monitor.js before native-ui.js and nat
     React: { createElement: (type, props, ...children) => ({ type, props: props || {}, children }), useSyncExternalStore: (_, g) => g(), useState: v => [typeof v === 'function' ? v() : v, () => {}] },
     ReactDOM: {
       createRoot(mount) {
-        mountedKinds.push(mount.dataset.agyPowertoolsRoot);
+        mountedKinds.push(mount.dataset.agyKitRoot);
         return { render() {}, unmount() {} };
       }
     },
@@ -863,7 +863,7 @@ test('nativeSource bundles native-sidebar-monitor.js before native-ui.js and nat
   assert.ok(mountedKinds.includes('management'));
   assert.ok(mountedKinds.includes('sidebar-running-group'));
   assert.equal(documentElement.getAttribute('data-agy-sb-style'), 'pulse-outside');
-  context.__agyPowertools.dispose();
+  context.__agyKit.dispose();
   assert.equal(documentElement.getAttribute('data-agy-sb-style'), null);
 });
 
@@ -1342,7 +1342,7 @@ test('sidebar monitor supports drag-resizing, keyboard resizing, Home/double-cli
   assert.equal(nodes.find(n => n.props?.['data-testid'] === 'agy-sidebar-running-list').props.style.maxHeight, '352px');
   assert.equal(nodes.find(n => n.props?.['data-testid'] === 'agy-sidebar-running-resize').props['data-resizing'], 'true');
   win.emit('pointerup', {});
-  assert.equal(storage.get('agy-powertools:sidebar-running-group-height'), '352');
+  assert.equal(storage.get('agy-kit:sidebar-running-group-height'), '352');
   assert.equal(winListeners.get('pointermove')?.size || 0, 0);
 
   // New monitor instance restores persisted height
@@ -1357,7 +1357,7 @@ test('sidebar monitor supports drag-resizing, keyboard resizing, Home/double-cli
   handleNode.props.onKeyDown({ key: 'ArrowUp', preventDefault() {} });
   nodes = collectNodes(mon2.RunningGroup());
   assert.equal(nodes.find(n => n.props?.['data-testid'] === 'agy-sidebar-running-list').props.style.maxHeight, '328px');
-  assert.equal(storage.get('agy-powertools:sidebar-running-group-height'), '328');
+  assert.equal(storage.get('agy-kit:sidebar-running-group-height'), '328');
 
   handleNode = nodes.find(n => n.props?.['data-testid'] === 'agy-sidebar-running-resize');
   handleNode.props.onKeyDown({ key: 'ArrowDown', preventDefault() {} });
@@ -1368,17 +1368,17 @@ test('sidebar monitor supports drag-resizing, keyboard resizing, Home/double-cli
   handleNode.props.onKeyDown({ key: 'Home', preventDefault() {} });
   nodes = collectNodes(mon2.RunningGroup());
   assert.equal(nodes.find(n => n.props?.['data-testid'] === 'agy-sidebar-running-list').props.style.maxHeight, '212px');
-  assert.equal(storage.has('agy-powertools:sidebar-running-group-height'), false);
+  assert.equal(storage.has('agy-kit:sidebar-running-group-height'), false);
 
   // Grow again and double-click resets to 212px
   handleNode = nodes.find(n => n.props?.['data-testid'] === 'agy-sidebar-running-resize');
   handleNode.props.onKeyDown({ key: 'ArrowDown', preventDefault() {} });
-  assert.equal(storage.get('agy-powertools:sidebar-running-group-height'), '236');
+  assert.equal(storage.get('agy-kit:sidebar-running-group-height'), '236');
   handleNode = collectNodes(mon2.RunningGroup()).find(n => n.props?.['data-testid'] === 'agy-sidebar-running-resize');
   handleNode.props.onDoubleClick({ preventDefault() {} });
   nodes = collectNodes(mon2.RunningGroup());
   assert.equal(nodes.find(n => n.props?.['data-testid'] === 'agy-sidebar-running-list').props.style.maxHeight, '212px');
-  assert.equal(storage.has('agy-powertools:sidebar-running-group-height'), false);
+  assert.equal(storage.has('agy-kit:sidebar-running-group-height'), false);
 
   // Window blur mid-drag must restore body cursor/userSelect, release pointer capture, and detach listeners
   const blurBefore = winListeners.get('blur')?.size || 0;
@@ -1408,10 +1408,10 @@ test('sidebar monitor supports drag-resizing, keyboard resizing, Home/double-cli
   assert.equal(document.body.style.userSelect, '');
   assert.equal(winListeners.get('pointermove')?.size || 0, 0);
   assert.equal(winListeners.get('blur')?.size || 0, blurBefore);
-  assert.equal(storage.get('agy-powertools:sidebar-running-group-height'), '272');
+  assert.equal(storage.get('agy-kit:sidebar-running-group-height'), '272');
 
   // Escape mid-drag reverts to prevMaxHeight (even when rendered list height is smaller) without persisting
-  const heightBeforeEsc = storage.get('agy-powertools:sidebar-running-group-height');
+  const heightBeforeEsc = storage.get('agy-kit:sidebar-running-group-height');
   let escStorageWrites = 0;
   const origSetItem = context.localStorage.setItem;
   const origRemoveItem = context.localStorage.removeItem;
@@ -1435,7 +1435,7 @@ test('sidebar monitor supports drag-resizing, keyboard resizing, Home/double-cli
   assert.equal(nodes.find(n => n.props?.['data-testid'] === 'agy-sidebar-running-list').props.style.maxHeight, '272px');
   assert.equal(document.body.style.cursor, '');
   assert.equal(document.body.style.userSelect, '');
-  assert.equal(storage.get('agy-powertools:sidebar-running-group-height'), heightBeforeEsc);
+  assert.equal(storage.get('agy-kit:sidebar-running-group-height'), heightBeforeEsc);
   assert.equal(escStorageWrites, 0);
   assert.equal(winListeners.get('keydown')?.size || 0, keydownBefore);
   assert.equal(winListeners.get('pointermove')?.size || 0, 0);
@@ -2455,9 +2455,9 @@ test('PR #302 (hardened): monitor group right-click wires full real lHc contract
       setConversationUnread: async () => ({ ok: true }),
       dispose() {}
     },
-    __agyPowertoolsHost: raw => {
+    __agyKitHost: raw => {
       const req = JSON.parse(raw);
-      queueMicrotask(() => uiCtx.__agyPowertoolsReceive?.(req.id, { ok: true }));
+      queueMicrotask(() => uiCtx.__agyKitReceive?.(req.id, { ok: true }));
     }
   });
   vm.runInContext(uiSrc, uiCtx);
@@ -2510,7 +2510,7 @@ test('PR #302 (hardened): monitor group right-click wires full real lHc contract
   stopBtn.props.onClick({});
   assert.deepEqual(actionCalls[0], ['stop', 'conv-run-1']);
 
-  uiCtx.__agyPowertools.dispose();
+  uiCtx.__agyKit.dispose();
 });
 
 

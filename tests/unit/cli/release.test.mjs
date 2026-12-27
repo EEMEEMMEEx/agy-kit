@@ -64,7 +64,7 @@ test('plugin About version and update endpoint resolve from the agy-kit reposito
   assert.equal(pluginJson.displayName, 'Agy Kit');
   assert.equal(project.name, 'Agy Kit');
   assert.equal(project.githubUrl, 'https://github.com/EEMEEMMEEx/agy-kit');
-  assert.equal(sidecar.env.AGY_POWERTOOLS_VERSION, version);
+  assert.equal(sidecar.env.AGY_KIT_VERSION, version);
   assert.match(read('src/shared/src/generated-version.mjs'), new RegExp(`export const KIT_VERSION = ['"]${version}['"];`));
   assert.match(read('src/features/plugin/lib/native-host.mjs'), /globalThis\.__agyKitVersion=/);
   assert.match(read('src/features/plugin/lib/native-ui.js'), /globalThis\.__agyKitVersion/);

@@ -45,7 +45,7 @@ async function acquireCredentialSwitchLocks(paths) {
         const server = createServer(socket => socket.destroy());
         await new Promise((accept, reject) => {
           server.once('error', reject);
-          server.listen(`\0agy-powertools-credential-${process.getuid()}-${key}`, accept);
+          server.listen(`\0agy-kit-credential-${process.getuid()}-${key}`, accept);
         });
         servers.push(server);
       }
@@ -1182,7 +1182,7 @@ function readTimelineJsonFile(filePath) {
 
 export function readRemoteAccountTimeline(appDataDir) {
   if (typeof appDataDir !== 'string' || !appDataDir.trim()) return [];
-  const pluginDir = join(appDataDir, 'plugin_data', 'agy-powertools');
+  const pluginDir = join(appDataDir, 'plugin_data', 'agy-kit');
   const nativeTimeline = readTimelineJsonFile(join(pluginDir, 'account-timeline.json'));
   const sshTimeline = readTimelineJsonFile(join(pluginDir, 'ssh-account-timeline.json'));
   return mergeAccountTimelines(nativeTimeline, sshTimeline);
@@ -1239,7 +1239,7 @@ export function recordRemoteAccountObservation(appDataDir, rawAccount, { now = D
         : []
     };
   }
-  const pluginDir = join(appDataDir, 'plugin_data', 'agy-powertools');
+  const pluginDir = join(appDataDir, 'plugin_data', 'agy-kit');
   const sshTimelinePath = join(pluginDir, 'ssh-account-timeline.json');
   const nativeTimeline = readTimelineJsonFile(join(pluginDir, 'account-timeline.json'));
   const existingSshTimeline = readTimelineJsonFile(sshTimelinePath);

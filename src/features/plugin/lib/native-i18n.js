@@ -828,8 +828,8 @@
   }
   const terminalExcluded='[data-testid*="terminal"]:not([data-testid="overview-panel-row-terminal"]):not([data-testid="aux-pane-terminals-section"]):not([data-testid="toggle-bottom-terminal-panel"]):not([data-testid="bottom-terminal-panel-new"]):not([data-testid="bottom-terminal-panel-close"]):not([data-testid="terminal-add-button"]):not([data-testid="new-tab-card-new-terminal"]):not([data-testid="shortcut-row-terminal.sendSelectionToAgent"]):not([data-testid="shortcut-row-terminalSelectAll"])';
   const responseBody = '[data-testid="planner-response-text"],[data-markdown-root]';
-  const excluded=`[data-agy-powertools-root],[data-agy-management-page],${responseBody},[data-testid="user-input-step"],[contenteditable],pre,code,kbd,samp,script,style,textarea,input,[data-project-label],.monaco-editor,.monaco-diff-editor,.view-lines,.cm-editor,.cm-content,.xterm,.code-block,.font-mono,.shiki,.hljs,[data-testid*="diff"],[data-testid*="code-viewer"],[data-testid*="file-viewer"],[data-testid*="file-content"],[data-testid*="editor-content"],${terminalExcluded},.post-body,.post-md,#ov-frame,.raw,.raw-pre,.swarm-title`;
-  const attrExcluded=`[data-agy-powertools-root],[data-agy-management-page],${responseBody},[data-testid="user-input-step"],pre,code,kbd,samp,script,style,[data-project-label],.monaco-editor,.monaco-diff-editor,.view-lines,.cm-editor,.cm-content,.xterm,.code-block,.font-mono,.shiki,.hljs,[data-testid*="diff"],[data-testid*="code-viewer"],[data-testid*="file-viewer"],[data-testid*="file-content"],[data-testid*="editor-content"],${terminalExcluded},.post-body,.post-md,#ov-frame,.raw,.raw-pre,.swarm-title`;
+  const excluded=`[data-agy-kit-root],[data-agy-management-page],${responseBody},[data-testid="user-input-step"],[contenteditable],pre,code,kbd,samp,script,style,textarea,input,[data-project-label],.monaco-editor,.monaco-diff-editor,.view-lines,.cm-editor,.cm-content,.xterm,.code-block,.font-mono,.shiki,.hljs,[data-testid*="diff"],[data-testid*="code-viewer"],[data-testid*="file-viewer"],[data-testid*="file-content"],[data-testid*="editor-content"],${terminalExcluded},.post-body,.post-md,#ov-frame,.raw,.raw-pre,.swarm-title`;
+  const attrExcluded=`[data-agy-kit-root],[data-agy-management-page],${responseBody},[data-testid="user-input-step"],pre,code,kbd,samp,script,style,[data-project-label],.monaco-editor,.monaco-diff-editor,.view-lines,.cm-editor,.cm-content,.xterm,.code-block,.font-mono,.shiki,.hljs,[data-testid*="diff"],[data-testid*="code-viewer"],[data-testid*="file-viewer"],[data-testid*="file-content"],[data-testid*="editor-content"],${terminalExcluded},.post-body,.post-md,#ov-frame,.raw,.raw-pre,.swarm-title`;
   const responseMenuLabels = new Set([
     'Copy Project Name', 'Project Settings', 'Reveal in Finder', 'Show in File Explorer', 'Show in File Manager', 'Delete Project',
     'Open In', 'Copy Link', 'Built-in Browser', 'Built-in Browser (Default)', 'External Browser', 'External Browser (Default)',
@@ -869,7 +869,7 @@
   const localizedAttributes = ['placeholder', 'title', 'aria-label'];
   function localizer(){
     const originals=new Map(),attrs=new Map();let language=globalThis.__agyInitialSettings?.language||'zh-CN',disposed=false;
-    try{const saved=localStorage.getItem('agy-powertools-language');const supported=Object.keys(globalThis.__agyLanguages||{'zh-CN':1,'zh-TW':1,en:1});if(!globalThis.__agyInitialSettings?.language&&supported.includes(saved))language=saved;}catch{}
+    try{const saved=localStorage.getItem('agy-kit-language');const supported=Object.keys(globalThis.__agyLanguages||{'zh-CN':1,'zh-TW':1,en:1});if(!globalThis.__agyInitialSettings?.language&&supported.includes(saved))language=saved;}catch{}
     if(globalThis.__agyInitialSettings?.enabled===false)language='en';
     let initialized=false,lastPruneAt=0;
     function pruneDisconnected(force=false){
@@ -1016,7 +1016,7 @@
       return String(target.textContent||'');
     }
     function rescan(){if(disposed)return;previousCustom=undefined;initialized=true;scan(document.body||document);}
-    function apply(next,persist=true,force=false){const changed=language!==next;language=next;if(changed&&persist){try{localStorage.setItem('agy-powertools-language',language);}catch{}}if(changed||force||!initialized){rescan();}}
+    function apply(next,persist=true,force=false){const changed=language!==next;language=next;if(changed&&persist){try{localStorage.setItem('agy-kit-language',language);}catch{}}if(changed||force||!initialized){rescan();}}
     function dispose(){disposed=true;observer.disconnect();for(const [node,v]of originals)if(node.isConnected&&node.nodeValue===v.last)node.nodeValue=v.original;for(const [el,rec]of attrs)for(const name of localizedAttributes){const attr='data-agy-original-'+name;const saved=rec?.[name];if(el.hasAttribute(attr)){if(!saved||el.getAttribute(name)===saved.last)el.setAttribute(name,saved?.original??el.getAttribute(attr));el.removeAttribute(attr);}}originals.clear();attrs.clear();}
     initialized=true;scan(document.body||document);return{apply,rescan,dispose,originalText,get language(){return language;}};
   }

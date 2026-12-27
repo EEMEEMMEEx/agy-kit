@@ -2,6 +2,17 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.0.0] - 2026-12-27
+
+### Breaking Changes
+- **Single product, single architecture (`agy-kit v2.0.0`)**:
+  - Consolidated `packages/*` and `rust/*` into a single-package layout under `src/` and `native/` with one root `package.json` aligned on `typescript ^6.0.3` and one root test manifest (`tests/run.mjs`).
+  - Renamed non-exempt product identifiers, plugin/hook/sidecar keys, runtime markers (`/* agy-kit: vendor-runtime-v2 */`), state/env vars (`AGY_KIT_STATE_DIR`, `AGY_KIT_GATEWAY_DATA_DIR`, `AGY_KIT_APP_DATA_DIR`, `AGY_KIT_VERSION`), and UI/storage prefixes to `agy-kit` (preserving upstream attribution URLs, licenses, and `src/core/migration/legacy-vocabulary.mjs`).
+  - Unified canonical entrypoints (`bin/agy-kit.mjs`, two-mode dry-run in `install.ps1`/`install.sh`), deleted duplicate patcher/plugin wrapper scripts, and added `tools/verify-legacy-names.mjs`.
+
+### Added
+- Coexisting v2 core contracts (`src/core/*`), two-phase journaled migration with read-only WAL-safe SQLite snapshotting and crash-safe `rollback-v1` (`src/core/migration/*`), unified 6-component installer/uninstaller (`src/installer/*`), and declarative state-schema-3 patch engine (`src/features/patch/*`).
+
 ## [1.41.13] - 2026-12-27
 
 ### Changed

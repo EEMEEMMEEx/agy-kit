@@ -5,15 +5,15 @@ import { fileURLToPath } from 'node:url';
 import { sanitizePluginReadme, sha256, sourceVersion } from '../src/features/plugin/lib/package.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const source = join(repoRoot, 'packages', 'plugin');
+const source = join(repoRoot, 'src', 'features', 'plugin');
 const args = process.argv.slice(2);
 const homeIndex = args.indexOf('--home');
 const home = homeIndex >= 0 && args[homeIndex + 1] ? resolve(args[homeIndex + 1]) : homedir();
-const installed = join(home, '.gemini', 'config', 'plugins', 'agy-powertools');
+const installed = join(home, '.gemini', 'config', 'plugins', 'agy-kit');
 const installedJson = join(installed, 'plugin.json');
 if (!existsSync(installedJson)) process.exit(0);
 const pluginJson = JSON.parse(readFileSync(installedJson, 'utf8'));
-if (pluginJson?.name !== 'agy-powertools') process.exit(0);
+if (pluginJson?.name !== 'agy-kit') process.exit(0);
 const version = sourceVersion(source);
 if (pluginJson.version !== version) process.exit(0);
 

@@ -21,7 +21,7 @@
       <string>--clone-target</string>
       <string>/Users/USER/Applications/Antigravity (add-model).app</string>
       <string>--log</string>
-      <string>/Users/USER/Library/Application Support/antigravity-add-model/reapply.log</string>
+      <string>/Users/USER/Library/Application Support/agy-kit/reapply.log</string>
       <string>--resources</string>
       <string>/Applications/Antigravity.app/Contents/Resources</string>
     </array>
@@ -34,8 +34,8 @@
       <string>/Applications/Antigravity.app/Contents/Resources/app.asar</string>
     </array>
     <key>StandardOutPath</key>
-    <string>/Users/USER/Library/Application Support/antigravity-add-model/reapply.log</string>
+    <string>/Users/USER/Library/Application Support/agy-kit/reapply.log</string>
     <key>StandardErrorPath</key>
-    <string>/Users/USER/Library/Application Support/antigravity-add-model/reapply.log</string>
+    <string>/Users/USER/Library/Application Support/agy-kit/reapply.log</string>
   </dict>
 </plist>

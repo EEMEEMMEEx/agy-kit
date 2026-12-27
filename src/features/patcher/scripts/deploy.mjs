@@ -15,12 +15,13 @@ import { readLedger, recordVerdict, summarizeSelfTest } from './compatibility-le
 import { planLanguageServerBinary } from './language-server-binary-patch.mjs';
 import { acquireFileLock, renameWithRetry } from './lib/fs-resilience.mjs';
 import { assertNodeVersion, expandArgv, resolveAbsoluteEnvPath } from './lib/cli-utils.mjs';
+import { LEGACY_MARKERS } from '../../../core/migration/legacy-vocabulary.mjs';
 
 const PROJECT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Where 2.0.x and earlier kept restore data: inside the installation. Still read, and moved out.
-const LEGACY_STATE_DIR = '.antigravity-model-patch';
-const STATE_HOME_ENV = 'ANTIGRAVITY_ADDON_STATE_DIR';
-const RUNTIME_MARKER = '/* antigravity-model-patch: vendor-runtime-v1 */';
+const LEGACY_STATE_DIR = LEGACY_MARKERS.inAppStateDir;
+const STATE_HOME_ENV = 'AGY_KIT_STATE_DIR';
+const RUNTIME_MARKER = '/* agy-kit: vendor-runtime-v2 */';
 export const SIDEBAR_REQUIRED_FLAGS = ['enable-plugins', 'enable-sidebar-redesign', 'enable-sidecars'];
 const ISSUE = 'https://github.com/vahapogut/antigravity-add-model/issues/2';
 const HASH = /^[a-f0-9]{64}$/;
@@ -194,9 +195,9 @@ export function stateHome(options = {}) {
   }
   const home = os.homedir();
   if (process.platform === 'win32')
-    return path.join(resolveAbsoluteEnvPath(process.env.LOCALAPPDATA, path.join(home, 'AppData', 'Local')), 'antigravity-add-model');
-  if (process.platform === 'darwin') return path.join(home, 'Library', 'Application Support', 'antigravity-add-model');
-  return path.join(resolveAbsoluteEnvPath(process.env.XDG_STATE_HOME, path.join(home, '.local', 'state')), 'antigravity-add-model');
+    return path.join(resolveAbsoluteEnvPath(process.env.LOCALAPPDATA, path.join(home, 'AppData', 'Local')), 'agy-kit');
+  if (process.platform === 'darwin') return path.join(home, 'Library', 'Application Support', 'agy-kit');
+  return path.join(resolveAbsoluteEnvPath(process.env.XDG_STATE_HOME, path.join(home, '.local', 'state')), 'agy-kit');
 }
 /**
  * Restore data (state and the original backup) of one installation. It lives outside the
@@ -542,7 +543,7 @@ function isPathInside(root, target) {
 function modelDataDirectory(options = {}) {
   const env = options.env || process.env;
   const home = options.home || os.homedir();
-  const configured = typeof env.ANTIGRAVITY_APP_DATA_DIR === 'string' ? env.ANTIGRAVITY_APP_DATA_DIR.trim() : '';
+  const configured = typeof env.AGY_KIT_APP_DATA_DIR === 'string' ? env.AGY_KIT_APP_DATA_DIR.trim() : '';
   if (configured && path.isAbsolute(configured)) return path.resolve(configured);
   return path.join(home, '.gemini', 'antigravity');
 }
@@ -795,9 +796,9 @@ export function selfTest(options = {}) {
       : moduleProblems.join('; '),
   );
 
-  if (archiveEntries(files.archive).some(({ name }) => name === 'antigravity-proxy.json')) {
+  if (archiveEntries(files.archive).some(({ name }) => name === 'agy-kit-proxy.json')) {
     try {
-      const proxyMarker = extractFile(files.archive, 'antigravity-proxy.json').toString('utf8');
+      const proxyMarker = extractFile(files.archive, 'agy-kit-proxy.json').toString('utf8');
       const parsed = JSON.parse(proxyMarker);
       add(
         'binary-endpoint-marker',
@@ -807,7 +808,7 @@ export function selfTest(options = {}) {
           : `Unexpected proxy marker: ${proxyMarker.trim()}`,
       );
     } catch (error) {
-      add('binary-endpoint-marker', false, `Invalid antigravity-proxy.json: ${error.message}`);
+      add('binary-endpoint-marker', false, `Invalid agy-kit-proxy.json: ${error.message}`);
     }
   }
 
@@ -855,7 +856,7 @@ export async function deploy(options = {}, operations = {}) {
     options.patchLockFile ||
     (!options.stateHome
       ? path.join(
-          resolveAbsoluteEnvPath(process.env.ANTIGRAVITY_APP_DATA_DIR, path.join(os.homedir(), '.gemini', 'antigravity')),
+          resolveAbsoluteEnvPath(process.env.AGY_KIT_APP_DATA_DIR, path.join(os.homedir(), '.gemini', 'antigravity')),
           'agy-kit-patch.lock',
         )
       : null);
@@ -918,7 +919,7 @@ export async function deploy(options = {}, operations = {}) {
         assertNoLinks(source, target);
         fs.writeFileSync(target, contents);
       }
-      const marker = path.join(source, 'antigravity-proxy.json');
+      const marker = path.join(source, 'agy-kit-proxy.json');
       if (info.plan.mode === 'fixed') fs.writeFileSync(marker, JSON.stringify({ requiredPort: 50999 }) + '\n');
       if (info.plan.mode === 'dynamic' && exists(marker)) removeOwned(source, marker);
       // Rebuild referenced unpacked entries cleanly; then preserve unlisted vendor
@@ -1138,7 +1139,7 @@ export function parseArgs(argv) {
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   try {
-    assertNodeVersion({ minMajor: 22, minMinor: 12, label: 'antigravity-add-model installer' });
+    assertNodeVersion({ minMajor: 22, minMinor: 12, label: 'agy-kit installer' });
     const options = parseArgs(process.argv.slice(2));
     if (options.help)
       console.log(

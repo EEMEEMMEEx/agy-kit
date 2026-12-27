@@ -4,7 +4,7 @@ For Antigravity, Codex, and other local coding agents. Configures Agy Kit multi-
 
 ## Prerequisites
 
-1. Verify Agy Kit is installed at `~/.gemini/config/plugins/agy-powertools/` (or in the current repository).
+1. Verify Agy Kit is installed at `~/.gemini/config/plugins/agy-kit/` (or in the current repository).
 2. Locate a Node.js >= 22.13 runtime:
    - Use local `node` if >= 22.13, or
    - Windows fallback: `%APPDATA%\Antigravity\bin\agy-node.cmd`
@@ -16,7 +16,7 @@ For Antigravity, Codex, and other local coding agents. Configures Agy Kit multi-
 1. Initialize and enable sync via `scripts/sync.mjs`:
    - Shared folder + optional SSH hosts (for headless servers or NAS running `agy` CLI):
      ```sh
-     node ~/.gemini/config/plugins/agy-powertools/scripts/sync.mjs init --enable --dir "<SHARED_SYNC_FOLDER>" --ssh "<SSH_HOST>" --json
+     node ~/.gemini/config/plugins/agy-kit/scripts/sync.mjs init --enable --dir "<SHARED_SYNC_FOLDER>" --ssh "<SSH_HOST>" --json
      ```
    - Omit `--dir` if only SSH collection is needed on this workstation, or omit `--ssh` if this workstation only shares via `syncDir`.
    - Add `--privacy on` to omit error text and hash `conversationId` values in exported snapshots.
@@ -31,10 +31,10 @@ For Antigravity, Codex, and other local coding agents. Configures Agy Kit multi-
 
 - **Shared folder permissions**: if an SMB share is temporarily read-only on a workstation, Agy Kit still reads remote `device-*.json` files and reports `Sync folder is read-only (peer reading still active)`. Switch the share to Read/Write so every workstation can also publish its own snapshot.
 - **Custom CLI data path**: if `agy` CLI lives outside `$HOME/.gemini` (e.g., `/DATA/AppData/antigravity/.gemini` on a NAS), set `HOME=/DATA/AppData/antigravity` or `ANTIGRAVITY_CLI_DATA_DIR=/DATA/AppData/antigravity/.gemini/antigravity-cli`.
-- **Hosts without Node.js >= 22.13**: any cron script can write an atomic `device-<id>.json` into the shared folder using format `agy-powertools-usage-sync` v1 (last 90 days, max 20,000 requests, sorted by `timestampMs` desc):
+- **Hosts without Node.js >= 22.13**: any cron script can write an atomic `device-<id>.json` into the shared folder using format `agy-kit-usage-sync` v1 (last 90 days, max 20,000 requests, sorted by `timestampMs` desc):
   ```json
   {
-    "format": "agy-powertools-usage-sync",
+    "format": "agy-kit-usage-sync",
     "schemaVersion": 1,
     "kind": "device",
     "deviceId": "my-nas",
@@ -69,7 +69,7 @@ For Antigravity, Codex, and other local coding agents. Configures Agy Kit multi-
 ## Copyable Prompts
 
 ### English
-> Configure Agy Kit multi-device usage sync on this machine. First read `~/.gemini/config/plugins/agy-powertools/docs/SYNC_AGENT.md`, then run `scripts/sync.mjs init --enable` with `--dir "<SHARED_FOLDER>"` (and `--ssh "<NAS_HOST>"` if reachable from this PC) using local Node.js or Antigravity `agy-node`. Keep all other plugins, accounts, and chats intact, verify with `sync.mjs status --json`, and show me the detected devices.
+> Configure Agy Kit multi-device usage sync on this machine. First read `~/.gemini/config/plugins/agy-kit/docs/SYNC_AGENT.md`, then run `scripts/sync.mjs init --enable` with `--dir "<SHARED_FOLDER>"` (and `--ssh "<NAS_HOST>"` if reachable from this PC) using local Node.js or Antigravity `agy-node`. Keep all other plugins, accounts, and chats intact, verify with `sync.mjs status --json`, and show me the detected devices.
 
 ### Français
-> Configure la synchronisation multi-appareils d'Agy Kit sur cette machine. Lis d'abord `~/.gemini/config/plugins/agy-powertools/docs/SYNC_AGENT.md`, puis exécute `scripts/sync.mjs init --enable` avec `--dir "<DOSSIER_PARTAGE>"` (et `--ssh "<HOTE_NAS>"` s'il est joignable depuis ce PC) avec Node.js local ou `agy-node` d'Antigravity. Conserve tous les autres plugins, comptes et historiques intacts, vérifie avec `sync.mjs status --json`, et affiche-moi les appareils détectés.
+> Configure la synchronisation multi-appareils d'Agy Kit sur cette machine. Lis d'abord `~/.gemini/config/plugins/agy-kit/docs/SYNC_AGENT.md`, puis exécute `scripts/sync.mjs init --enable` avec `--dir "<DOSSIER_PARTAGE>"` (et `--ssh "<HOTE_NAS>"` s'il est joignable depuis ce PC) avec Node.js local ou `agy-node` d'Antigravity. Conserve tous les autres plugins, comptes et historiques intacts, vérifie avec `sync.mjs status --json`, et affiche-moi les appareils détectés.

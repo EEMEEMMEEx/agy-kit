@@ -70,7 +70,7 @@ afterEach(async () => {
 
 function fixture(fixed = true) {
   const directory = fs.mkdtempSync(path.join(tmpdir(), 'agy-proxy-lifecycle-'));
-  if (fixed) fs.writeFileSync(path.join(directory, 'antigravity-proxy.json'), '{"requiredPort":50999}');
+  if (fixed) fs.writeFileSync(path.join(directory, 'agy-kit-proxy.json'), '{"requiredPort":50999}');
   const servers: FakeServer[] = [];
   const createServer = vi.fn((_listener: http.RequestListener) => {
     const server = new FakeServer();

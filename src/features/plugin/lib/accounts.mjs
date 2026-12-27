@@ -95,7 +95,7 @@ function sanitizePendingSwitch(value) {
 }
 
 export function createAccountsStore(
-  directory = join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'agy-powertools'),
+  directory = join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'agy-kit'),
   {
     now = () => Date.now(),
     vault: providedVault,

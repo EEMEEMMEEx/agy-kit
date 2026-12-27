@@ -77,8 +77,8 @@ test('ensureDeviceIdentity persists stable UUID and resolves name precedence', (
   const dir = mkdtempSync(join(tmpdir(), 'agy-sync-id-'));
   try {
     const first = ensureDeviceIdentity(dir, { env: {}, hostnameFn: () => 'HOST-A' });
-    const second = ensureDeviceIdentity(dir, { env: { AGY_POWERTOOLS_DEVICE_NAME: 'ENV-NAME' }, hostnameFn: () => 'HOST-B' });
-    const third = ensureDeviceIdentity(dir, { deviceName: 'Custom-PC', env: { AGY_POWERTOOLS_DEVICE_NAME: 'ENV-NAME' }, hostnameFn: () => 'HOST-B' });
+    const second = ensureDeviceIdentity(dir, { env: { AGY_KIT_DEVICE_NAME: 'ENV-NAME' }, hostnameFn: () => 'HOST-B' });
+    const third = ensureDeviceIdentity(dir, { deviceName: 'Custom-PC', env: { AGY_KIT_DEVICE_NAME: 'ENV-NAME' }, hostnameFn: () => 'HOST-B' });
 
     assert.equal(first.deviceId, second.deviceId);
     assert.equal(second.deviceId, third.deviceId);
@@ -95,7 +95,7 @@ test('multi-machine sync merges 3 machines sharing one accountEmail, deduplicate
   try {
     const sharedSyncDir = join(root, 'shared-nas-sync');
     const pc1AppDir = join(root, 'pc1', '.gemini', 'antigravity');
-    const pc1DataDir = join(pc1AppDir, 'plugin_data', 'agy-powertools');
+    const pc1DataDir = join(pc1AppDir, 'plugin_data', 'agy-kit');
     const pc2DataDir = join(root, 'pc2', 'plugin_data');
     mkdirSync(sharedSyncDir, { recursive: true });
     mkdirSync(pc1DataDir, { recursive: true });
@@ -443,7 +443,7 @@ test('scripts/sync.mjs CLI supports init, set-dir, add-ssh, remove-ssh, sync, st
     assert.equal(exportRes.payload.localRequestCount, 1);
 
     // Multi-account mode enabled in settings must prevent CLI sync from stamping fallback email on unattributed requests
-    const dataDir = join(appDataDir, 'plugin_data', 'agy-powertools');
+    const dataDir = join(appDataDir, 'plugin_data', 'agy-kit');
     createSettingsStore(dataDir).set({ multiAccount: true });
     const multiRes = await runSyncCli(['sync', '--home', fakeHome, '--json'], { env: {} });
     assert.equal(multiRes.payload.ok, true);

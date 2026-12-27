@@ -333,7 +333,7 @@ export function inspectIde(options = {}) {
   fail('IDE_NOT_FOUND', 'No supported IDE found. Pass --resources PATH and, for a custom profile, --settings FILE.');
 }
 function paths(info) {
-  const directory = `${info.settings}.antigravity-model-patch`;
+  const directory = `${info.settings}.agy-kit-patch`;
   return { directory, state: path.join(directory, 'state.json'), backup: path.join(directory, 'original.jsonc'), lock: path.join(directory, 'lock') };
 }
 function atomic(filename, contents) {
@@ -512,7 +512,7 @@ export function parseIdeArgs(rawArgs) {
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   try {
-    assertNodeVersion({ minMajor: 22, minMinor: 12, label: 'antigravity-add-model IDE adapter' });
+    assertNodeVersion({ minMajor: 22, minMinor: 12, label: 'agy-kit IDE adapter' });
     const options = parseIdeArgs(process.argv.slice(2));
     const result = options.action === 'launch' ? await launchIde(options) : configureIde(options);
     console.log(JSON.stringify(result, null, 2));

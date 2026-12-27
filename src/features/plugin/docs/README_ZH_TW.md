@@ -215,8 +215,8 @@ sh ./install.sh
 | `ANTIGRAVITY_USER_DATA_DIR` | 使用獨立用戶端設定目錄時指定自訂使用者資料目錄 |
 | `ANTIGRAVITY_CLI_DATA_DIR` | 自訂 `agy` CLI 資料目錄路徑（預設自動合併 `~/.gemini/antigravity-cli`） |
 | `ANTIGRAVITY_CDP_PORT_FILE` | 明確指定 `DevToolsActivePort` 絕對路徑（相容 `AGY_BROWSER_ACTIVE_PORT_FILE`） |
-| `~/.gemini/config/plugins/agy-powertools/` | 外掛程式與執行腳本安裝目錄 |
-| `~/.gemini/antigravity/plugin_data/agy-powertools/` | 個人設定、帳號記錄、配額採樣與參考單價快取目錄 |
+| `~/.gemini/config/plugins/agy-kit/` | 外掛程式與執行腳本安裝目錄 |
+| `~/.gemini/antigravity/plugin_data/agy-kit/` | 個人設定、帳號記錄、配額採樣與參考單價快取目錄 |
 
 </details>
 
@@ -411,7 +411,7 @@ sh ./install.sh
 - `sidebar` 收窄懸停回覆預覽時的 DOM 觀察範圍，避免監聽全頁節點與重複觸發版面計算
 
 ### v2.18.0
-- **子智能體 (Agy Kit)（Beta，預設關閉）**：透過官方 MCP（`agy-powertools_external`）與漸進式 Skill，將本機程式碼庫的讀寫、測試與審查任務委派給本機 OpenAI Codex（自動偵測獨立 `codex` CLI 與 Windows Store / macOS `Codex Desktop` 內建二進位檔，依原始大小寫動態取得模型目錄與單一模型推理強度）或四協定自訂供應商模型；零 `PreInvocation` Hook，不增加一般對話的額外 Token 消耗。
+- **子智能體 (Agy Kit)（Beta，預設關閉）**：透過官方 MCP（`agy-kit_external`）與漸進式 Skill，將本機程式碼庫的讀寫、測試與審查任務委派給本機 OpenAI Codex（自動偵測獨立 `codex` CLI 與 Windows Store / macOS `Codex Desktop` 內建二進位檔，依原始大小寫動態取得模型目錄與單一模型推理強度）或四協定自訂供應商模型；零 `PreInvocation` Hook，不增加一般對話的額外 Token 消耗。
 - **原生停靠側欄、分頁與全螢幕工作區**：右側概覽新增 `32px` 單列 `子智能體 (Agy Kit)` 清單（含上下文圓環與精確模型名稱）；點擊即可於原生輔助分欄停靠檢視並融入原生分頁列，或展開為獨立全螢幕工作區，複用原生 Markdown、折疊區塊與使用者氣泡呈現思考過程、工具呼叫、`+X -Y` 檔案變更、上下文與速度浮動視窗、底部多輪續聊，以及可複製的 Codex 終端機接管指令。
 - **工作區工具引擎與四協定原生網路搜尋**：直連 API 供應商子智能體支援行號讀取、glob/grep 全域搜尋、LCS 精確行差異統計、單輪唯讀工具並行執行、逐步驟原子持久化會話狀態，以及 OpenAI / OpenAI Responses / Anthropic / Gemini 四協定原生網路搜尋（不支援時自動降級並快取）。
 
@@ -443,7 +443,7 @@ sh ./install.sh
 - **修正 macOS 一次直啟無回應與冷啟動自動重啟踢掉登入態的問題（closes #126，closes #128，整合 PR #129，感謝 `@statertly-pixel`）**：
   - 過濾指向 Electron Helper（`Antigravity Helper`）的 `RECORDED_NODE` / `nodePath`，並在升級時自動修復先前產生的損壞 `.app` 啟動器（#126 / PR #129）；
   - macOS 冷啟動自動重啟新增啟動寬限期（`missingPortPolls >= 2`），改為先優雅結束主程序並等待整個 `.app/Contents/` 程序樹（含 `Contents/Frameworks/` Helper 與 `language_server`）完全結束後再單實例拉起（自 `/usr/bin/open` 移除 `-n` 並清理 `cleanGuiEnv` 殘留環境變數）。
-- **磁碟持久化增量 DB 事件快取與大型歷史紀錄看板效能大幅最佳化（整合並加固 PR #122，感謝 `@lnb-git`）**：在 `plugin_data/agy-powertools/db-events-cache.json` 持久化以 `.db/-wal` 指紋索引的增量事件快取，避免 `dashboard` 與 `quota.observe` 每次非必要地強制全量重掃 SQLite；加固快取檔名正規表示式校驗、反序列化事件欄位結構校驗與標準化，以及顯式 `force: true` 立即落盤。
+- **磁碟持久化增量 DB 事件快取與大型歷史紀錄看板效能大幅最佳化（整合並加固 PR #122，感謝 `@lnb-git`）**：在 `plugin_data/agy-kit/db-events-cache.json` 持久化以 `.db/-wal` 指紋索引的增量事件快取，避免 `dashboard` 與 `quota.observe` 每次非必要地強制全量重掃 SQLite；加固快取檔名正規表示式校驗、反序列化事件欄位結構校驗與標準化，以及顯式 `force: true` 立即落盤。
 - **新增巴西葡萄牙語（`pt-BR`）在地化支援，擴展至 11 種介面語言（整合並補齊 PR #123，感謝 `@weesrnp`）**：將 `pt-BR` 補齊至 `v2.17.1` 全部 724 條 `uiEntries` 100% 鍵位對齊、在 [lib/translator.mjs](../lib/translator.mjs) 接入葡語翻譯與跳翻偵測、重建含 `ptBR` 的日曆元件 [lib/calendar-vendor.js](../lib/calendar-vendor.js)、新增 [docs/README_PT_BR.md](README_PT_BR.md) 並於全部 11 份 README 頂部語言切換列加入 `Português (BR)`。
 
 ### v2.17.0
@@ -462,7 +462,7 @@ sh ./install.sh
 
 ### v2.16.14
 - **緊急修正 Windows 切號報 `process-list-unavailable` 略過憑證恢復的回歸問題（closes #120）**：重構 [relaunch-worker.mjs](../scripts/relaunch-worker.mjs) 的 `listWindowsCredentialWriters()`，不再呼叫容易在桌面多程序環境下逾時的無映像 `tasklist /FI USERNAME` 掃描；改為先執行快速全量 `tasklist /FO CSV /NH` 並放行非目標 `PID 0`（`System Idle Process`），僅在存在殘留憑證寫入程序時按具體 `IMAGENAME + USERNAME` 窄查詢並相容中文/英文無符合提示。
-- **修正 WSL2 模式下代理重啟失敗與 `not-applied` 狀態失配循環（closes #113）**：WSL2 重啟一律將 `relaunch-worker.mjs` 複製至 Windows `%TEMP%` 並切換對應工作目錄（避免 9P UNC 路徑卡頓超過 6 秒 ACK 逾時）；補齊重啟參數 `--wsl-distro=<distro>` 透傳與白名單校驗；在 [relaunch-worker.mjs](../scripts/relaunch-worker.mjs) 針對 WSL2 任務透過 `WSLENV` `/u` 單向透傳代理環境變數、`AGY_POWERTOOLS_PROXY_SPEC` 與 `GODEBUG`，關閉代理時自動清理。
+- **修正 WSL2 模式下代理重啟失敗與 `not-applied` 狀態失配循環（closes #113）**：WSL2 重啟一律將 `relaunch-worker.mjs` 複製至 Windows `%TEMP%` 並切換對應工作目錄（避免 9P UNC 路徑卡頓超過 6 秒 ACK 逾時）；補齊重啟參數 `--wsl-distro=<distro>` 透傳與白名單校驗；在 [relaunch-worker.mjs](../scripts/relaunch-worker.mjs) 針對 WSL2 任務透過 `WSLENV` `/u` 單向透傳代理環境變數、`AGY_KIT_PROXY_SPEC` 與 `GODEBUG`，關閉代理時自動清理。
 - **SSH 遠端優先探測支援 `node:sqlite` 的 Node 22.5+ 執行環境（整合 PR #117，感謝 `@dubhe`）**：在 [ssh-remote.mjs](../lib/ssh-remote.mjs) 中按版本管理器（`nvm`、`fnm`、`mise`、`asdf`、`volta`）與 `~/.antigravity-hub-server/bin/agy-node` 探測支援 `node:sqlite` 的最高版本 Node，並加固版本號區段錨定比對與 `set -e` 相容性。
 
 ### v2.16.13

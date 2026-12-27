@@ -7,9 +7,9 @@ if (__rustAnything_node_rs) { devToolsPortFile = __rustAnything_node_rs.devTools
 import os from 'node:os';
 import path, { posix, win32 } from 'node:path';
 
-export const STATE_HOME_ENV = 'ANTIGRAVITY_ADDON_STATE_DIR';
-export const GATEWAY_DATA_ENV = 'AG_GATEWAY_DATA_DIR';
-export const APP_DATA_ENV = 'ANTIGRAVITY_APP_DATA_DIR';
+export const STATE_HOME_ENV = 'AGY_KIT_STATE_DIR';
+export const GATEWAY_DATA_ENV = 'AGY_KIT_GATEWAY_DATA_DIR';
+export const APP_DATA_ENV = 'AGY_KIT_APP_DATA_DIR';
 
 function pathModuleFor(platform) {
   return platform === 'win32' ? win32 : posix;
@@ -96,13 +96,13 @@ export function patcherStateHome({
       pathMod.join(home, 'AppData', 'Local'),
       platform,
     );
-    return pathMod.join(localAppData, 'antigravity-add-model');
+    return pathMod.join(localAppData, 'agy-kit');
   }
   if (platform === 'darwin') {
-    return pathMod.join(home, 'Library', 'Application Support', 'antigravity-add-model');
+    return pathMod.join(home, 'Library', 'Application Support', 'agy-kit');
   }
   const xdgState = resolveAbsoluteEnvPath(env.XDG_STATE_HOME, pathMod.join(home, '.local', 'state'), platform);
-  return pathMod.join(xdgState, 'antigravity-add-model');
+  return pathMod.join(xdgState, 'agy-kit');
 }
 
 export function gatewayDataDir({

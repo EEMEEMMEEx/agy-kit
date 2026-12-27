@@ -4,7 +4,7 @@ title Agy Kit - Restarting Antigravity
 echo Restarting Antigravity...
 set "WORKER=%~dp0relaunch-worker.mjs"
 set "JOB=%~1"
-if "%JOB%"=="" set "JOB=%USERPROFILE%\.gemini\antigravity\plugin_data\agy-powertools\relaunch-job.json"
+if "%JOB%"=="" set "JOB=%USERPROFILE%\.gemini\antigravity\plugin_data\agy-kit\relaunch-job.json"
 if not exist "%JOB%" exit /b 2
 set "AGY_RELAUNCH_FROM_CMD=1"
 where node.exe >nul 2>&1

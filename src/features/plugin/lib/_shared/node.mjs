@@ -1,5 +1,5 @@
 // src/shared/src/generated-version.mjs
-var KIT_VERSION = "1.41.13";
+var KIT_VERSION = "2.0.0";
 var KIT_TAG = `v${KIT_VERSION}`;
 function formatUserAgent(component = "agy-kit") {
   const name = String(component || "").trim() || "agy-kit";
@@ -65,9 +65,9 @@ if (__rustAnything_node_rs) {
   kitPaths = __rustAnything_node_rs.kitPaths;
   legacyPowertoolsPaths = __rustAnything_node_rs.legacyPowertoolsPaths;
 }
-var STATE_HOME_ENV = "ANTIGRAVITY_ADDON_STATE_DIR";
-var GATEWAY_DATA_ENV = "AG_GATEWAY_DATA_DIR";
-var APP_DATA_ENV = "ANTIGRAVITY_APP_DATA_DIR";
+var STATE_HOME_ENV = "AGY_KIT_STATE_DIR";
+var GATEWAY_DATA_ENV = "AGY_KIT_GATEWAY_DATA_DIR";
+var APP_DATA_ENV = "AGY_KIT_APP_DATA_DIR";
 function pathModuleFor(platform) {
   return platform === "win32" ? win32 : posix;
 }
@@ -145,13 +145,13 @@ function patcherStateHome({
       pathMod.join(home, "AppData", "Local"),
       platform
     );
-    return pathMod.join(localAppData, "antigravity-add-model");
+    return pathMod.join(localAppData, "agy-kit");
   }
   if (platform === "darwin") {
-    return pathMod.join(home, "Library", "Application Support", "antigravity-add-model");
+    return pathMod.join(home, "Library", "Application Support", "agy-kit");
   }
   const xdgState = resolveAbsoluteEnvPath(env.XDG_STATE_HOME, pathMod.join(home, ".local", "state"), platform);
-  return pathMod.join(xdgState, "antigravity-add-model");
+  return pathMod.join(xdgState, "agy-kit");
 }
 function gatewayDataDir({
   platform = process.platform,

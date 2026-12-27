@@ -76,7 +76,7 @@ test('ai-provider: OpenCode Go requests attach isolated x-opencode-session routi
   });
   assert.equal(seenHeaders.length, 1);
   assert.match(seenHeaders[0]['x-opencode-session'], /^ses_[a-f0-9]{32}$/);
-  assert.equal(seenHeaders[0]['User-Agent'], 'agy-powertools');
+  assert.equal(seenHeaders[0]['User-Agent'], 'agy-kit');
 });
 
 test('remote-control: rc~ conversation IDs pass validator across core modules (#776)', () => {

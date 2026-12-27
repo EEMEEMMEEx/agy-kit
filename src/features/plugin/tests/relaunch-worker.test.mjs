@@ -59,7 +59,7 @@ test('validateRelaunchJob enforces strict allowlists to prevent LOLBin abuse', (
         HTTP_PROXY: 'socks5h://user:p%40ss@127.0.0.1:7897',
         HTTPS_PROXY: 'socks5h://user:p%40ss@127.0.0.1:7897',
         NO_PROXY: 'localhost,127.0.0.1,::1,192.168.0.0/16',
-        AGY_POWERTOOLS_PROXY_SPEC: 'socks5h://user:p%40ss@127.0.0.1:7897|localhost,127.0.0.1,::1|h1',
+        AGY_KIT_PROXY_SPEC: 'socks5h://user:p%40ss@127.0.0.1:7897|localhost,127.0.0.1,::1|h1',
         GODEBUG: 'http2client=0'
       },
       onboardingSync: {
@@ -167,7 +167,7 @@ test('parseTasklistPids excludes self/parent PIDs, buildCleanTargetEnv scrubs ru
   const withProxy = buildCleanTargetEnv(dirtyBase, {
     proxyEnabled: true,
     forceHttp1: false,
-    proxyEnv: { HTTP_PROXY: 'http://127.0.0.1:7897', AGY_POWERTOOLS_PROXY_SPEC: 'spec' }
+    proxyEnv: { HTTP_PROXY: 'http://127.0.0.1:7897', AGY_KIT_PROXY_SPEC: 'spec' }
   });
   assert.equal(withProxy.ELECTRON_RUN_AS_NODE, undefined);
   assert.equal(withProxy.AGY_RELAUNCH_FROM_CMD, undefined);
@@ -177,13 +177,13 @@ test('parseTasklistPids excludes self/parent PIDs, buildCleanTargetEnv scrubs ru
   assert.equal(withProxy.HTTP_PROXY, 'http://127.0.0.1:7897');
   assert.equal(withProxy.GODEBUG, undefined);
 
-  // Disabled proxy clears plugin-managed proxy vars when AGY_POWERTOOLS_PROXY_SPEC is present
-  const cleared = buildCleanTargetEnv({ ...dirtyBase, AGY_POWERTOOLS_PROXY_SPEC: 'spec' }, { proxyEnabled: false });
+  // Disabled proxy clears plugin-managed proxy vars when AGY_KIT_PROXY_SPEC is present
+  const cleared = buildCleanTargetEnv({ ...dirtyBase, AGY_KIT_PROXY_SPEC: 'spec' }, { proxyEnabled: false });
   assert.equal(cleared.HTTP_PROXY, undefined);
-  assert.equal(cleared.AGY_POWERTOOLS_PROXY_SPEC, undefined);
+  assert.equal(cleared.AGY_KIT_PROXY_SPEC, undefined);
   assert.equal(cleared.GODEBUG, undefined);
 
-  // Disabled proxy preserves user's own system proxy when AGY_POWERTOOLS_PROXY_SPEC is absent
+  // Disabled proxy preserves user's own system proxy when AGY_KIT_PROXY_SPEC is absent
   const preserved = buildCleanTargetEnv(dirtyBase, { proxyEnabled: false });
   assert.equal(preserved.HTTP_PROXY, 'http://corp:8080');
 
@@ -395,7 +395,7 @@ test('live Windows relaunch-worker spawns detached target with zero ConPTY leak,
         all_proxy: 'http://user:p%40ss@127.0.0.1:7897',
         NO_PROXY: 'localhost,127.0.0.1,::1,192.168.0.0/16',
         no_proxy: 'localhost,127.0.0.1,::1,192.168.0.0/16',
-        AGY_POWERTOOLS_PROXY_SPEC: 'http://user:p%40ss@127.0.0.1:7897|localhost,127.0.0.1,::1,192.168.0.0/16|h1',
+        AGY_KIT_PROXY_SPEC: 'http://user:p%40ss@127.0.0.1:7897|localhost,127.0.0.1,::1,192.168.0.0/16|h1',
         GODEBUG: 'http2client=0'
       },
       onboardingSync: {
@@ -1379,7 +1379,7 @@ test('Issue #113: validateRelaunchJob accepts safe --wsl-distro and boolean wslM
         all_proxy: 'http://127.0.0.1:7897',
         NO_PROXY: 'localhost,127.0.0.1,::1',
         no_proxy: 'localhost,127.0.0.1,::1',
-        AGY_POWERTOOLS_PROXY_SPEC: 'http://127.0.0.1:7897|localhost,127.0.0.1,::1|h1',
+        AGY_KIT_PROXY_SPEC: 'http://127.0.0.1:7897|localhost,127.0.0.1,::1|h1',
         GODEBUG: 'http2client=0'
       },
       ackPath
@@ -1418,7 +1418,7 @@ test('Issue #113: validateRelaunchJob accepts safe --wsl-distro and boolean wslM
     assert.equal(wslProxyEnv.WSLENV, undefined);
     assert.equal(
       wslProxyEnv.WslEnv,
-      'USER_VAR/p:HTTP_PROXY/p:HTTPS_PROXY/u:ALL_PROXY/u:http_proxy/u:https_proxy/u:all_proxy/u:NO_PROXY/u:no_proxy/u:AGY_POWERTOOLS_PROXY_SPEC/u:GODEBUG/u'
+      'USER_VAR/p:HTTP_PROXY/p:HTTPS_PROXY/u:ALL_PROXY/u:http_proxy/u:https_proxy/u:all_proxy/u:NO_PROXY/u:no_proxy/u:AGY_KIT_PROXY_SPEC/u:GODEBUG/u'
     );
 
     // proxyEnabled with forceHttp1=false clears managed GODEBUG and removes GODEBUG from WSLENV
@@ -1428,7 +1428,7 @@ test('Issue #113: validateRelaunchJob accepts safe --wsl-distro and boolean wslM
       proxyEnv: {
         HTTP_PROXY: 'http://127.0.0.1:7897',
         http_proxy: 'http://127.0.0.1:7897',
-        AGY_POWERTOOLS_PROXY_SPEC: 'http://127.0.0.1:7897|localhost|auto'
+        AGY_KIT_PROXY_SPEC: 'http://127.0.0.1:7897|localhost|auto'
       }
     };
     const wslNoH1 = buildCleanTargetEnv(
@@ -1436,7 +1436,7 @@ test('Issue #113: validateRelaunchJob accepts safe --wsl-distro and boolean wslM
       noH1Job
     );
     assert.equal(wslNoH1.GODEBUG, undefined);
-    assert.equal(wslNoH1.WSLENV, 'USER_VAR/u:HTTP_PROXY/u:http_proxy/u:AGY_POWERTOOLS_PROXY_SPEC/u');
+    assert.equal(wslNoH1.WSLENV, 'USER_VAR/u:HTTP_PROXY/u:http_proxy/u:AGY_KIT_PROXY_SPEC/u');
 
     // proxyEnabled with forceHttp1=false preserves user's own GODEBUG & WSLENV entry
     const wslUserGodebug = buildCleanTargetEnv(
@@ -1444,21 +1444,21 @@ test('Issue #113: validateRelaunchJob accepts safe --wsl-distro and boolean wslM
       noH1Job
     );
     assert.equal(wslUserGodebug.GODEBUG, 'gctrace=1');
-    assert.equal(wslUserGodebug.WSLENV, 'USER_VAR/u:GODEBUG/u:HTTP_PROXY/u:http_proxy/u:AGY_POWERTOOLS_PROXY_SPEC/u');
+    assert.equal(wslUserGodebug.WSLENV, 'USER_VAR/u:GODEBUG/u:HTTP_PROXY/u:http_proxy/u:AGY_KIT_PROXY_SPEC/u');
 
     // proxyEnabled=false with prior plugin proxy spec strips managed proxy keys + GODEBUG from WSLENV while preserving user entries
     const wslDisabledKeepUser = buildCleanTargetEnv(
       {
         HTTP_PROXY: 'http://127.0.0.1:7897',
         http_proxy: 'http://127.0.0.1:7897',
-        AGY_POWERTOOLS_PROXY_SPEC: 'spec',
+        AGY_KIT_PROXY_SPEC: 'spec',
         GODEBUG: 'http2client=0',
-        WSLENV: 'USER_VAR/u:HTTP_PROXY/u:http_proxy/u:AGY_POWERTOOLS_PROXY_SPEC/u:GODEBUG/u'
+        WSLENV: 'USER_VAR/u:HTTP_PROXY/u:http_proxy/u:AGY_KIT_PROXY_SPEC/u:GODEBUG/u'
       },
       { wslMode: true, proxyEnabled: false, forceHttp1: false, proxyEnv: null }
     );
     assert.equal(wslDisabledKeepUser.HTTP_PROXY, undefined);
-    assert.equal(wslDisabledKeepUser.AGY_POWERTOOLS_PROXY_SPEC, undefined);
+    assert.equal(wslDisabledKeepUser.AGY_KIT_PROXY_SPEC, undefined);
     assert.equal(wslDisabledKeepUser.GODEBUG, undefined);
     assert.equal(wslDisabledKeepUser.WSLENV, 'USER_VAR/u');
 
@@ -1466,19 +1466,19 @@ test('Issue #113: validateRelaunchJob accepts safe --wsl-distro and boolean wslM
     const wslDisabledEmpty = buildCleanTargetEnv(
       {
         HTTP_PROXY: 'http://127.0.0.1:7897',
-        AGY_POWERTOOLS_PROXY_SPEC: 'spec',
+        AGY_KIT_PROXY_SPEC: 'spec',
         GODEBUG: 'http2client=0',
-        WSLENV: 'HTTP_PROXY/u:AGY_POWERTOOLS_PROXY_SPEC/u:GODEBUG/u'
+        WSLENV: 'HTTP_PROXY/u:AGY_KIT_PROXY_SPEC/u:GODEBUG/u'
       },
       { wslMode: true, proxyEnabled: false, forceHttp1: false, proxyEnv: null }
     );
     assert.equal('WSLENV' in wslDisabledEmpty, false);
 
-    // proxyEnabled=false WITHOUT plugin proxy spec removes only AGY_POWERTOOLS_PROXY_SPEC from WSLENV and preserves user proxy
+    // proxyEnabled=false WITHOUT plugin proxy spec removes only AGY_KIT_PROXY_SPEC from WSLENV and preserves user proxy
     const wslDisabledUserProxy = buildCleanTargetEnv(
       {
         HTTP_PROXY: 'http://corp:8080',
-        WSLENV: 'HTTP_PROXY/u:AGY_POWERTOOLS_PROXY_SPEC/u'
+        WSLENV: 'HTTP_PROXY/u:AGY_KIT_PROXY_SPEC/u'
       },
       { wslMode: true, proxyEnabled: false, forceHttp1: false, proxyEnv: null }
     );
@@ -1492,10 +1492,10 @@ test('Issue #113: validateRelaunchJob accepts safe --wsl-distro and boolean wslM
     );
     assert.equal(nonWslOn.WSLENV, 'KEEP_ONLY/u');
     const nonWslOff = buildCleanTargetEnv(
-      { AGY_POWERTOOLS_PROXY_SPEC: 'spec', WSLENV: 'HTTP_PROXY/u:AGY_POWERTOOLS_PROXY_SPEC/u' },
+      { AGY_KIT_PROXY_SPEC: 'spec', WSLENV: 'HTTP_PROXY/u:AGY_KIT_PROXY_SPEC/u' },
       { proxyEnabled: false }
     );
-    assert.equal(nonWslOff.WSLENV, 'HTTP_PROXY/u:AGY_POWERTOOLS_PROXY_SPEC/u');
+    assert.equal(nonWslOff.WSLENV, 'HTTP_PROXY/u:AGY_KIT_PROXY_SPEC/u');
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

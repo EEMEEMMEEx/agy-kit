@@ -175,13 +175,13 @@ test('WSL2 hybrid credential vault pairs file active state with isolated Windows
       }
     });
 
-    assert.equal(vaultTargetFor('acct-1', { wslDistro: 'Ubuntu-24.04' }), 'agy-powertools:wsl:Ubuntu-24.04:account:acct-1');
+    assert.equal(vaultTargetFor('acct-1', { wslDistro: 'Ubuntu-24.04' }), 'agy-kit:wsl:Ubuntu-24.04:account:acct-1');
     assert.deepEqual(vault.probe(), { supported: true, backend: 'wsl-wincred', reason: '' });
 
     // Save active WSL files into Windows Credential Manager over stdin with WSLENV set
     const saved = vault.saveActiveTo('acct-alpha');
     assert.equal(saved.ok, true);
-    assert.equal(winStore.has('agy-powertools:wsl:Ubuntu-24.04:account:acct-alpha'), true);
+    assert.equal(winStore.has('agy-kit:wsl:Ubuntu-24.04:account:acct-alpha'), true);
     const writeCall = spawnCalls.find(c => c.env.AGY_CRED_OP === 'write');
     assert.equal(writeCall.cmd, 'powershell.exe');
     assert.ok(writeCall.env.WSLENV.includes('AGY_CRED_OP'));
@@ -333,11 +333,11 @@ test('launcher delegates Windows shortcuts and relaunch properly in WSL2 without
     assert.equal(relaunched.launchMethod, 'wsl-node-worker');
     assert.equal(spawned.cmd, '/mnt/c/Program Files/nodejs/node.exe');
     assert.equal(/powershell/i.test(spawned.cmd), false);
-    assert.equal(spawned.args[0], 'C:\\Users\\dev\\AppData\\Local\\Temp\\agy-powertools-relaunch-worker.mjs');
-    assert.equal(spawned.args[1], 'C:\\Users\\dev\\AppData\\Local\\Temp\\agy-powertools-relaunch-job.json');
+    assert.equal(spawned.args[0], 'C:\\Users\\dev\\AppData\\Local\\Temp\\agy-kit-relaunch-worker.mjs');
+    assert.equal(spawned.args[1], 'C:\\Users\\dev\\AppData\\Local\\Temp\\agy-kit-relaunch-job.json');
     assert.equal(spawned.opts.cwd, winTempDir);
-    assert.equal(existsSync(join(winTempDir, 'agy-powertools-relaunch-worker.mjs')), true);
-    const wslJob = JSON.parse(readFileSync(join(winTempDir, 'agy-powertools-relaunch-job.json'), 'utf8'));
+    assert.equal(existsSync(join(winTempDir, 'agy-kit-relaunch-worker.mjs')), true);
+    const wslJob = JSON.parse(readFileSync(join(winTempDir, 'agy-kit-relaunch-job.json'), 'utf8'));
     assert.equal(wslJob.target, fakeExe);
     assert.equal(wslJob.nonce, relaunched.nonce);
     assert.equal(wslJob.wslMode, true);
@@ -379,11 +379,11 @@ test('Issue #113: WSL2 proxy relaunch avoids 9P UNC worker stall, passes --wsl-d
     assert.equal(res.scheduled, true);
     assert.equal(res.proxyActive, true);
     assert.equal(toWinCalls, 0, 'must copy worker to %TEMP% instead of invoking toWindowsPath on ext4 workerPath');
-    assert.equal(spawned.args[0], 'C:\\Users\\dev\\AppData\\Local\\Temp\\agy-powertools-relaunch-worker.mjs');
+    assert.equal(spawned.args[0], 'C:\\Users\\dev\\AppData\\Local\\Temp\\agy-kit-relaunch-worker.mjs');
     assert.equal(spawned.opts.cwd, winTempDir);
-    assert.equal(existsSync(join(winTempDir, 'agy-powertools-relaunch-worker.mjs')), true);
+    assert.equal(existsSync(join(winTempDir, 'agy-kit-relaunch-worker.mjs')), true);
 
-    const job = JSON.parse(readFileSync(join(winTempDir, 'agy-powertools-relaunch-job.json'), 'utf8'));
+    const job = JSON.parse(readFileSync(join(winTempDir, 'agy-kit-relaunch-job.json'), 'utf8'));
     assert.equal(job.wslMode, true);
     assert.deepEqual(job.args, [
       '--remote-debugging-port=0',
@@ -397,7 +397,7 @@ test('Issue #113: WSL2 proxy relaunch avoids 9P UNC worker stall, passes --wsl-d
     const targetEnv = buildCleanTargetEnv({ WSLENV: 'USER_KEEP/p' }, job);
     assert.equal(
       targetEnv.WSLENV,
-      'USER_KEEP/p:HTTP_PROXY/u:HTTPS_PROXY/u:ALL_PROXY/u:http_proxy/u:https_proxy/u:all_proxy/u:NO_PROXY/u:no_proxy/u:AGY_POWERTOOLS_PROXY_SPEC/u:GODEBUG/u'
+      'USER_KEEP/p:HTTP_PROXY/u:HTTPS_PROXY/u:ALL_PROXY/u:http_proxy/u:https_proxy/u:all_proxy/u:NO_PROXY/u:no_proxy/u:AGY_KIT_PROXY_SPEC/u:GODEBUG/u'
     );
 
     // 2. Unsafe WSL_DISTRO_NAME is omitted cleanly from job.args
@@ -416,7 +416,7 @@ test('Issue #113: WSL2 proxy relaunch avoids 9P UNC worker stall, passes --wsl-d
         return { unref() {} };
       }
     });
-    const unsafeJob = JSON.parse(readFileSync(join(winTempDir, 'agy-powertools-relaunch-job.json'), 'utf8'));
+    const unsafeJob = JSON.parse(readFileSync(join(winTempDir, 'agy-kit-relaunch-job.json'), 'utf8'));
     assert.equal(unsafeJob.wslMode, true);
     assert.deepEqual(unsafeJob.args, ['--remote-debugging-port=0']);
     assert.equal(unsafeSpawned.opts.cwd, winTempDir);
@@ -427,7 +427,7 @@ test('Issue #113: WSL2 proxy relaunch avoids 9P UNC worker stall, passes --wsl-d
     scheduleRelaunchWithDebugPort({
       dataDir: dir,
       home: dir,
-      pluginDir: '/mnt/c/dev/agy-powertools',
+      pluginDir: '/mnt/c/dev/agy-kit',
       platform: 'linux',
       env: { WSL_DISTRO_NAME: 'Debian' },
       wsl: true,
@@ -436,7 +436,7 @@ test('Issue #113: WSL2 proxy relaunch avoids 9P UNC worker stall, passes --wsl-d
       resolveWslNode: () => ({ command: 'node.exe', extraEnv: {} }),
       toWindowsPath: () => {
         mntToWinCalled++;
-        return 'C:\\dev\\agy-powertools\\scripts\\relaunch-worker.mjs';
+        return 'C:\\dev\\agy-kit\\scripts\\relaunch-worker.mjs';
       },
       spawnProcess(cmd, args, opts) {
         mntSpawned = { cmd, args, opts };
@@ -444,7 +444,7 @@ test('Issue #113: WSL2 proxy relaunch avoids 9P UNC worker stall, passes --wsl-d
       }
     });
     assert.equal(mntToWinCalled, 1);
-    assert.equal(mntSpawned.args[0], 'C:\\dev\\agy-powertools\\scripts\\relaunch-worker.mjs');
+    assert.equal(mntSpawned.args[0], 'C:\\dev\\agy-kit\\scripts\\relaunch-worker.mjs');
     assert.equal(mntSpawned.opts.cwd, winTempDir);
 
     // 4. Missing winTemp falls back to toWindowsPath and omits cwd

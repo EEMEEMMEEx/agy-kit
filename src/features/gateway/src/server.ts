@@ -165,7 +165,7 @@ export async function startGateway(): Promise<GatewayInstance> {
     try {
       if (!secureOrigin(req, host)) { json(res, 403, { error: 'Origin or host rejected' }); return; }
       const url = new URL(req.url || '/', 'http://localhost');
-      if (req.method === 'GET' && url.pathname === '/health') { json(res, 200, { status: 'ok', service: 'antigravity-model-gateway', uptime: process.uptime() }); return; }
+      if (req.method === 'GET' && url.pathname === '/health') { json(res, 200, { status: 'ok', service: 'agy-kit-gateway', uptime: process.uptime() }); return; }
       if (!authorized(req)) { json(res, 401, { error: 'Gateway bearer token required' }); return; }
       if (req.method === 'GET' && (url.pathname === '/models' || url.pathname === '/v1beta/models')) {
         json(res, 200, listGatewayModels(`http://${req.headers.host}`)); return;

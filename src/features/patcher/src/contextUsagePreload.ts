@@ -213,7 +213,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const pluginOwnsContextRing = () => {
     const root = document.documentElement;
     if (root?.getAttribute('data-agy-kit-context-owner') === 'plugin') return true;
-    const pt = (globalThis as { __agyPowertools?: { settings?: { enabled?: boolean; contextRing?: boolean } } }).__agyPowertools;
+    const pt = (globalThis as { __agyKit?: { settings?: { enabled?: boolean; contextRing?: boolean } } }).__agyKit;
     if (pt?.settings?.enabled && pt?.settings?.contextRing) return true;
     return Boolean(document.querySelector('[data-testid="agy-context-ring-trigger"]'));
   };

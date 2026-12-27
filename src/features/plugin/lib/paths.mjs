@@ -21,4 +21,4 @@ export function devToolsPortFile(options={}) {
     (options.platform==='win32'||!options.platform&&process.platform==='win32'?win32:posix).join(antigravityUserDataDir(options),'DevToolsActivePort');
 }
 
-export const pluginDataDir=()=>join(homedir(),'.gemini','antigravity','plugin_data','agy-powertools');
+export const pluginDataDir=()=>join(homedir(),'.gemini','antigravity','plugin_data','agy-kit');

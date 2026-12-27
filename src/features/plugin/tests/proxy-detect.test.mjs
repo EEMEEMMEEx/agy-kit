@@ -176,7 +176,7 @@ test('updates prefer enabled settings then environment and retry direct when the
   const env = { HTTPS_PROXY: await rejectingProxy('env') };
   const staleProxy = await listenTcp(socket => socket.once('data', () => calls.push('stalled')));
   t.after(staleProxy.close);
-  const data = join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools');
+  const data = join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-kit');
   mkdirSync(data, { recursive: true });
   const save = proxyEnabled => writeFileSync(join(data, 'settings.json'), JSON.stringify({ proxyEnabled, proxyUrl: savedProxy }));
   const fetcher = createUpdateFetcher({

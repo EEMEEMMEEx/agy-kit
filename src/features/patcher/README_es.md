@@ -68,7 +68,7 @@ Necesitas Git, **Node.js 22.13 o posterior** y la aplicación de Antigravity que
 
 ```sh
 git clone https://github.com/vahapogut/antigravity-add-model.git
-cd antigravity-add-model
+cd agy-kit
 npm ci --ignore-scripts
 npm run build
 ```

@@ -959,14 +959,14 @@ test('disabled integration serves the selected pack and scoped overrides through
         if(method==='Page.getFrameTree')return {frameTree:{frame:{id:'frame'}}};
         if(method==='Page.addScriptToEvaluateOnNewDocument')return {identifier:'script'};
         if (method === 'Runtime.evaluate' && params?.expression?.includes('navigator.userAgent')) return { result: { value: { isHub: true } } };
-        if(params?.expression?.startsWith('globalThis.__agyPowertoolsReceive?.('))vm.runInNewContext(params.expression,{__agyPowertoolsReceive:(id,data)=>{reply=JSON.parse(JSON.stringify(data));}});
+        if(params?.expression?.startsWith('globalThis.__agyKitReceive?.('))vm.runInNewContext(params.expression,{__agyKitReceive:(id,data)=>{reply=JSON.parse(JSON.stringify(data));}});
         return {result:{value:false}};
       }
     })});
     await stop.ready;
     await receiveEvent({method:'Runtime.executionContextCreated',params:{context:{id:42,origin,auxData:{isDefault:true,frameId:'frame'}}}});
     for(const [language,expected] of [['fr','Exemple'],['ja','例']]){
-      await receiveEvent({method:'Runtime.bindingCalled',params:{name:'__agyPowertoolsHost',executionContextId:42,payload:JSON.stringify({id:1,method:'i18n.pack',language})}});
+      await receiveEvent({method:'Runtime.bindingCalled',params:{name:'__agyKitHost',executionContextId:42,payload:JSON.stringify({id:1,method:'i18n.pack',language})}});
       assert.equal(reply.pack.lang,language);
       assert.deepEqual(reply.custom,[['Example',expected]]);
     }

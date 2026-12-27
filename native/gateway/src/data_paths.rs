@@ -43,7 +43,7 @@ impl DataPaths {
     }
 
     pub fn from_env() -> Self {
-        let root = match env::var("AG_GATEWAY_DATA_DIR") {
+        let root = match env::var("AGY_KIT_GATEWAY_DATA_DIR") {
             Ok(v) if !v.is_empty() => PathBuf::from(v),
             _ => dirs::home_dir()
                 .unwrap_or_else(|| PathBuf::from("."))

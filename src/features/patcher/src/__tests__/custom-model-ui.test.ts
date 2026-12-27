@@ -1324,7 +1324,7 @@ describe('custom model settings in the preserved vendor preload', () => {
       },
     });
     f.document.documentElement.classList.add('light');
-    f.dom.window.localStorage.setItem('agy-powertools-language', 'th');
+    f.dom.window.localStorage.setItem('agy-kit-language', 'th');
     // Re-trigger mount by replacing the heading container
     f.document.body.innerHTML =
       '<div role="dialog" aria-label="Settings"><div class="overflow-y-auto"><div id="models-content"><h2>Models</h2></div></div></div>';

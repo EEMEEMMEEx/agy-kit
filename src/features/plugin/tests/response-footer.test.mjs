@@ -218,10 +218,10 @@ async function mountConversation({ bodyChildren, turns, fiberFor, language = 'zh
       turnMeta: true,
       language
     },
-    __agyPowertoolsHost(raw) {
+    __agyKitHost(raw) {
       const req = JSON.parse(raw);
       queueMicrotask(() => {
-        const receive = context.__agyPowertoolsReceive;
+        const receive = context.__agyKitReceive;
         if (typeof receive !== 'function') return;
         if (req.method === 'settings.get') {
           receive(req.id, {
@@ -259,7 +259,7 @@ async function mountConversation({ bodyChildren, turns, fiberFor, language = 'zh
     for (const obs of observers) obs.cb([{ type: 'childList', addedNodes: [createEl('div')], removedNodes: [], target: body }]);
     while (timeouts.length) timeouts.shift().fn();
   };
-  return { context, body, mounted, intervals, triggerMutationMount, dispose: () => context.__agyPowertools?.dispose() };
+  return { context, body, mounted, intervals, triggerMutationMount, dispose: () => context.__agyKit?.dispose() };
 }
 
 function makeTurn(turnNumber = 1, stepIndexStart = 1, stepIndexEnd = 5) {
@@ -305,8 +305,8 @@ test('classic aria-label="Bad response" direct child inside [data-turn-content] 
     fiberFor: el => el === response ? responseFiber(1) : null
   });
 
-  const branchRoots = actionRow.querySelectorAll('[data-agy-powertools-root="response-actions"]');
-  const metaRoots = toolbarOuter.querySelectorAll('[data-agy-powertools-root="turn-meta"]');
+  const branchRoots = actionRow.querySelectorAll('[data-agy-kit-root="response-actions"]');
+  const metaRoots = toolbarOuter.querySelectorAll('[data-agy-kit-root="turn-meta"]');
   assert.equal(branchRoots.length, 1);
   assert.equal(metaRoots.length, 1);
   assert.equal(metaRoots[0].parentElement, toolbarOuter);
@@ -346,8 +346,8 @@ test('Antigravity 2.35.2 outer-wrapper layout mounts footer outside [data-turn-c
     }
   });
 
-  assert.equal(actionRow.querySelectorAll('[data-agy-powertools-root="response-actions"]').length, 1);
-  assert.equal(outerFlex.querySelectorAll('[data-agy-powertools-root="turn-meta"]').length, 1);
+  assert.equal(actionRow.querySelectorAll('[data-agy-kit-root="response-actions"]').length, 1);
+  assert.equal(outerFlex.querySelectorAll('[data-agy-kit-root="turn-meta"]').length, 1);
   const readsAfterInitial = responseFiberReads;
   assert.ok(readsAfterInitial >= 1);
 
@@ -356,8 +356,8 @@ test('Antigravity 2.35.2 outer-wrapper layout mounts footer outside [data-turn-c
   env.triggerMutationMount();
   assert.equal(responseFiberReads, readsAfterInitial);
 
-  env.context.__agyPowertools.dispose();
-  assert.equal(actionRow.querySelectorAll('[data-agy-powertools-root="response-actions"]').length, 0);
+  env.context.__agyKit.dispose();
+  assert.equal(actionRow.querySelectorAll('[data-agy-kit-root="response-actions"]').length, 0);
 });
 
 test('missing aria-label matches icon ligature, data-tooltip-id tooltip text, and React fiber name/tooltip props', async () => {
@@ -378,8 +378,8 @@ test('missing aria-label matches icon ligature, data-tooltip-id tooltip text, an
       turns: [makeTurn(1, 1, 5)],
       fiberFor: el => el === response ? responseFiber(1) : null
     });
-    assert.equal(actionRow.querySelectorAll('[data-agy-powertools-root="response-actions"]').length, 1);
-    assert.equal(actionRow.querySelectorAll('[data-agy-powertools-root="turn-meta"]').length, 1);
+    assert.equal(actionRow.querySelectorAll('[data-agy-kit-root="response-actions"]').length, 1);
+    assert.equal(actionRow.querySelectorAll('[data-agy-kit-root="turn-meta"]').length, 1);
     env.dispose();
   }
 
@@ -399,8 +399,8 @@ test('missing aria-label matches icon ligature, data-tooltip-id tooltip text, an
       turns: [makeTurn(1, 1, 5)],
       fiberFor: el => el === response ? responseFiber(1) : null
     });
-    assert.equal(actionRow.querySelectorAll('[data-agy-powertools-root="response-actions"]').length, 1);
-    assert.equal(actionRow.querySelectorAll('[data-agy-powertools-root="turn-meta"]').length, 1);
+    assert.equal(actionRow.querySelectorAll('[data-agy-kit-root="response-actions"]').length, 1);
+    assert.equal(actionRow.querySelectorAll('[data-agy-kit-root="turn-meta"]').length, 1);
     env.dispose();
   }
 
@@ -428,8 +428,8 @@ test('missing aria-label matches icon ligature, data-tooltip-id tooltip text, an
         return null;
       }
     });
-    assert.equal(actionRow.querySelectorAll('[data-agy-powertools-root="response-actions"]').length, 1, mode);
-    assert.equal(actionRow.querySelectorAll('[data-agy-powertools-root="turn-meta"]').length, 1, mode);
+    assert.equal(actionRow.querySelectorAll('[data-agy-kit-root="response-actions"]').length, 1, mode);
+    assert.equal(actionRow.querySelectorAll('[data-agy-kit-root="turn-meta"]').length, 1, mode);
     env.dispose();
   }
 });
@@ -458,9 +458,9 @@ test('single-button tooltip wrapper (<span><button>) unwraps cleanly to the mult
   });
 
   // Mounted onto actionRow (NOT trapped inside wrap3) and meta mounted onto outerFlex
-  assert.equal(wrap3.querySelectorAll('[data-agy-powertools-root="response-actions"]').length, 0);
-  assert.equal(actionRow.children.filter(c => c.getAttribute('data-agy-powertools-root') === 'response-actions').length, 1);
-  assert.equal(outerFlex.children.filter(c => c.getAttribute('data-agy-powertools-root') === 'turn-meta').length, 1);
+  assert.equal(wrap3.querySelectorAll('[data-agy-kit-root="response-actions"]').length, 0);
+  assert.equal(actionRow.children.filter(c => c.getAttribute('data-agy-kit-root') === 'response-actions').length, 1);
+  assert.equal(outerFlex.children.filter(c => c.getAttribute('data-agy-kit-root') === 'turn-meta').length, 1);
   env.dispose();
 });
 
@@ -506,13 +506,13 @@ test('guards prevent leaking into sibling turns, [data-markdown-root] code-block
   });
 
   // Turn 1 must NOT mount on userActions, codeHeader, or leak into turn2's actionRow2
-  assert.equal(userActions.querySelectorAll('[data-agy-powertools-root="response-actions"]').length, 0);
-  assert.equal(codeHeader.querySelectorAll('[data-agy-powertools-root="response-actions"]').length, 0);
-  assert.equal(turn1.querySelectorAll('[data-agy-powertools-root="turn-meta"]').length, 0);
+  assert.equal(userActions.querySelectorAll('[data-agy-kit-root="response-actions"]').length, 0);
+  assert.equal(codeHeader.querySelectorAll('[data-agy-kit-root="response-actions"]').length, 0);
+  assert.equal(turn1.querySelectorAll('[data-agy-kit-root="turn-meta"]').length, 0);
 
   // Turn 2 mounts exactly once for turn 2 alone
-  assert.equal(actionRow2.querySelectorAll('[data-agy-powertools-root="response-actions"]').length, 1);
-  assert.equal(actionRow2.querySelectorAll('[data-agy-powertools-root="turn-meta"]').length, 1);
+  assert.equal(actionRow2.querySelectorAll('[data-agy-kit-root="response-actions"]').length, 1);
+  assert.equal(actionRow2.querySelectorAll('[data-agy-kit-root="turn-meta"]').length, 1);
   env.dispose();
 
   // Single-turn conversation must NOT cross into conversation-view / composer card buttons
@@ -531,8 +531,8 @@ test('guards prevent leaking into sibling turns, [data-markdown-root] code-block
     turns: [makeTurn(1, 1, 5)],
     fiberFor: el => el === soloResp ? responseFiber(1) : null
   });
-  assert.equal(composerBtns.querySelectorAll('[data-agy-powertools-root="response-actions"]').length, 0);
-  assert.equal(composerBtns.querySelectorAll('[data-agy-powertools-root="turn-meta"]').length, 0);
+  assert.equal(composerBtns.querySelectorAll('[data-agy-kit-root="response-actions"]').length, 0);
+  assert.equal(composerBtns.querySelectorAll('[data-agy-kit-root="turn-meta"]').length, 0);
   soloEnv.dispose();
 });
 

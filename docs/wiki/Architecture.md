@@ -37,13 +37,13 @@ Paths are resolved centrally in `packages/shared/src/paths.mjs`:
 
 | Purpose | Environment Override | Default Location |
 | :--- | :--- | :--- |
-| App Data Root | `ANTIGRAVITY_APP_DATA_DIR` | `~/.gemini/antigravity` |
+| App Data Root | `AGY_KIT_APP_DATA_DIR` | `~/.gemini/antigravity` |
 | Plugin Install | — | `~/.gemini/config/plugins/agy-kit` |
 | Plugin Data & `kit-config.json` | — | `<AppData>/plugin_data/agy-kit` |
 | Sidecar Data | — | `<AppData>/sidecar_data/agy-kit` |
 | Patch Lock File | — | `<AppData>/agy-kit-patch.lock` |
-| Patcher Backups & State | `ANTIGRAVITY_ADDON_STATE_DIR` | Windows: `%LOCALAPPDATA%\antigravity-add-model`<br>macOS: `~/Library/Application Support/antigravity-add-model`<br>Linux: `~/.local/state/antigravity-add-model` |
-| Gateway Data (SQLite) | `AG_GATEWAY_DATA_DIR` | `<AppData>/gateway` |
+| Patcher Backups & State | `AGY_KIT_STATE_DIR` | Windows: `%LOCALAPPDATA%\agy-kit`<br>macOS: `~/Library/Application Support/agy-kit`<br>Linux: `~/.local/state/agy-kit` |
+| Gateway Data (SQLite) | `AGY_KIT_GATEWAY_DATA_DIR` | `<AppData>/gateway` |
 
 ## Release & Version Pipeline
 

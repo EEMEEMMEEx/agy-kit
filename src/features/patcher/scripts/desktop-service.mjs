@@ -309,7 +309,7 @@ export async function serviceCommand(options, hooks = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   try {
-    assertNodeVersion({ minMajor: 22, minMinor: 12, label: 'antigravity-add-model proxy service' });
+    assertNodeVersion({ minMajor: 22, minMinor: 12, label: 'agy-kit proxy service' });
     console.log(JSON.stringify(await serviceCommand(parseServiceOptions(process.argv.slice(2))), null, 2));
   } catch (error) {
     console.error(error.message);

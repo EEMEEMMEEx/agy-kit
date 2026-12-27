@@ -10,14 +10,14 @@ import { appendWslEnv, isWslEnvironment, wslDistroName } from './wsl.mjs';
 export const ACTIVE_TARGET = 'gemini:antigravity';
 export const ACTIVE_USERNAME = 'antigravity';
 export const ACTIVE_SERVICE = 'gemini';
-export const VAULT_SERVICE = 'agy-powertools-account';
-export const SSH_VAULT_SERVICE = 'agy-powertools-ssh-account';
-export const SECRET_SERVICE = 'agy-powertools-secret';
+export const VAULT_SERVICE = 'agy-kit-account';
+export const SSH_VAULT_SERVICE = 'agy-kit-ssh-account';
+export const SECRET_SERVICE = 'agy-kit-secret';
 
 const ACCOUNT_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
 const SSH_HOST_SCOPE_RE = /^[a-zA-Z0-9_][a-zA-Z0-9._-]{0,47}$/;
 const SSH_HOST_UNSAFE_RE = /[\x00-\x20\x7f`'"\\;$|&<>]/;
-const SSH_ENVELOPE_TARGET_RE = /^agy-powertools:(?:wsl:[^:]+:)?ssh:/;
+const SSH_ENVELOPE_TARGET_RE = /^agy-kit:(?:wsl:[^:]+:)?ssh:/;
 const MAX_PROTECTED_SSH_ENVELOPE_BYTES = 256 * 1024;
 const SECRET_HASH_RE = /^[a-f0-9]{16,64}$/;
 const SECRET_CONTROL_RE = /[\x00-\x1f\x7f]/;
@@ -126,7 +126,7 @@ export function vaultTargetFor(accountId, { wslDistro = '' } = {}) {
   const id = String(accountId || '').trim();
   if (!ACCOUNT_ID_RE.test(id)) throw new Error('账号标识无效');
   const distro = String(wslDistro || '').trim().replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 48);
-  return distro ? `agy-powertools:wsl:${distro}:account:${id}` : `agy-powertools:account:${id}`;
+  return distro ? `agy-kit:wsl:${distro}:account:${id}` : `agy-kit:account:${id}`;
 }
 
 export function sshHostScope(host) {
@@ -150,7 +150,7 @@ export function sshVaultTargetFor(host, accountId, { wslDistro = '' } = {}) {
   if (!ACCOUNT_ID_RE.test(id)) throw new Error('账号标识无效');
   const scope = sshHostScope(host);
   const distro = String(wslDistro || '').trim().replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 48);
-  return distro ? `agy-powertools:wsl:${distro}:ssh:${scope}:account:${id}` : `agy-powertools:ssh:${scope}:account:${id}`;
+  return distro ? `agy-kit:wsl:${distro}:ssh:${scope}:account:${id}` : `agy-kit:ssh:${scope}:account:${id}`;
 }
 
 export function secretTargetFor(scopeKey, { wslDistro = '' } = {}) {
@@ -163,13 +163,13 @@ export function secretTargetFor(scopeKey, { wslDistro = '' } = {}) {
 
 function splitPosixTarget(target) {
   if (target === ACTIVE_TARGET) return { service: ACTIVE_SERVICE, account: ACTIVE_USERNAME };
-  const prefix = 'agy-powertools:account:';
+  const prefix = 'agy-kit:account:';
   if (target.startsWith(prefix)) {
     const account = target.slice(prefix.length);
     if (!ACCOUNT_ID_RE.test(account)) throw new Error('账号标识无效');
     return { service: VAULT_SERVICE, account };
   }
-  const sshPrefix = 'agy-powertools:ssh:';
+  const sshPrefix = 'agy-kit:ssh:';
   if (target.startsWith(sshPrefix)) {
     const rest = target.slice(sshPrefix.length);
     const sep = rest.indexOf(':account:');
@@ -547,7 +547,7 @@ if ($op -eq 'has' -or $op -eq 'inspect') {
     $next.Flags = 0
     $next.Type = 1
     $next.TargetName = $dst
-    $next.Comment = if ($dst.StartsWith('agy-powertools-secret:')) { 'Agy Kit secret' } elseif ($dst.Contains(':ssh:')) { 'Agy Kit SSH account backup' } else { 'Agy Kit WSL account backup' }
+    $next.Comment = if ($dst.StartsWith('agy-kit-secret:')) { 'Agy Kit secret' } elseif ($dst.Contains(':ssh:')) { 'Agy Kit SSH account backup' } else { 'Agy Kit WSL account backup' }
     $next.CredentialBlobSize = [uint32]$size
     $next.CredentialBlob = $blobCopy
     $next.Persist = 2
@@ -786,7 +786,7 @@ export function createCredentialVault({
   home = homedir(),
   wsl,
   wslDistro,
-  sshEnvelopeDir = join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools', 'ssh-vault'),
+  sshEnvelopeDir = join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-kit', 'ssh-vault'),
   runSpawn = spawnSync,
   runSpawnAsync = null,
   logError = message => console.error(message)
@@ -1501,7 +1501,7 @@ export function createCredentialVault({
     return { ok: true, exists: Boolean(value), value, available: true, reason: '' };
   }
 
-  function writeSecret(scopeKey, value, { userName = 'agy-powertools' } = {}) {
+  function writeSecret(scopeKey, value, { userName = 'agy-kit' } = {}) {
     if (!supported) {
       return { ok: false, available: false, reason: 'vault-unavailable', error: '当前系统不支持凭据库操作' };
     }

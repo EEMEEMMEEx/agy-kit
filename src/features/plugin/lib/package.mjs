@@ -3,7 +3,7 @@ import { join, resolve, relative, dirname, isAbsolute } from 'node:path';
 import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
 
-export const PACKAGE_ID='agy-powertools';
+export const PACKAGE_ID='agy-kit';
 export const PACKAGE_ITEMS=['ui','assets','rules','skills','sidecars','lib','scripts','docs','package.json','plugin.json','hooks.json','mcp_config.json','project.json','README.md','README_EN.md','LICENSE'];
 const optionalComponents = [
   ['mcp_config.json', 'externalSubagents'],
@@ -84,7 +84,7 @@ export function validatePackage(bundle,expectedVersion,{crossVersion=false}={}){
   for(const name of (crossVersion?coreRequired:required))if(!names.has(name.toLowerCase()))throw Error('Installation package is missing required file: '+name);
   const json=name=>{const entry=bundle.files.find(file=>file.path===name);if(!entry)throw Error('Installation package is missing required file: '+name);return JSON.parse(Buffer.from(entry.data,'base64').toString('utf8'));};
   for(const name of ['package.json','plugin.json']){const value=json(name);if(value.name!==PACKAGE_ID||value.version!==bundle.version)throw Error('Installation package version mismatch');}
-  if(json('sidecars/inspector/sidecar.json').env?.AGY_POWERTOOLS_VERSION!==bundle.version)throw Error('Sidecar process version mismatch');
+  if(json('sidecars/inspector/sidecar.json').env?.AGY_KIT_VERSION!==bundle.version)throw Error('Sidecar process version mismatch');
   return bundle;
 }
 

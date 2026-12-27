@@ -782,7 +782,7 @@ export function createThinkingTranslator({
 } = {}) {
   const resolvedDir = dataDir === null
     ? ''
-    : (dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools'));
+    : (dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-kit'));
   const cachePath = resolvedDir ? join(resolvedDir, 'thinking-translate-cache.json') : '';
   const memoryCache = new Map();
   let preferredTransport = { name: '', expiresAt: 0 };

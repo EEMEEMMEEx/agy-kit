@@ -18,7 +18,7 @@ const hash = nativeBundleHash();
 const token = 'a'.repeat(48);
 const healthUrl = 'http://127.0.0.1:45679/health';
 const origin = 'https://127.0.0.1:45680';
-const healthy = { id: 'agy-powertools', version, healthy: true };
+const healthy = { id: 'agy-kit', version, healthy: true };
 const rendererReady = { ...healthy, verification: 'renderer' };
 const healthTimeout = () => { throw new DOMException('Test health timeout', 'TimeoutError'); };
 
@@ -26,7 +26,7 @@ function runtimeFixture(t, pid = process.pid) {
   const directory = mkdtempSync(join(tmpdir(), 'agy-runtime-test-'));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
   const file = join(directory, `${pid}-aced.json`);
-  const record = { id: 'agy-powertools', version, port: 45679, token };
+  const record = { id: 'agy-kit', version, port: 45679, token };
   writeFileSync(file, JSON.stringify(record));
   return { directory, file, record };
 }
@@ -73,7 +73,7 @@ async function rendererFixture(t, directory) {
       renderer.evaluations.push(evaluation);
       if (renderer.mode === 'evaluating') return;
       const value = runInNewContext(evaluation.params.expression, {
-        window, location: renderer.location, __agyPowertools: plugin, __agyNativeAdapter: adapter
+        window, location: renderer.location, __agyKit: plugin, __agyNativeAdapter: adapter
       });
       const reply = Buffer.from(JSON.stringify({ id: evaluation.id, result: { result: { value } } }));
       const header = Buffer.from([0x81, 126, reply.length >> 8, reply.length & 255]);

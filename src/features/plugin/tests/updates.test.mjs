@@ -666,7 +666,7 @@ test('an update rolls back when the renderer is healthy but the candidate sideca
     assert.equal(probe.mock.callCount(), 1);
     await Promise.resolve();
     sidecarAlive = false;
-    return { id: 'agy-powertools', version: candidate.version, healthy: true, verification: 'renderer' };
+    return { id: 'agy-kit', version: candidate.version, healthy: true, verification: 'renderer' };
   });
   const plan = {
     format: 1, home, job, version: candidate.version,
@@ -680,14 +680,14 @@ test('an update rolls back when the renderer is healthy but the candidate sideca
     verify: async ({ paths: activePaths, version }) => {
       assert.equal(JSON.parse(readFileSync(join(activePaths.installed, 'plugin.json'), 'utf8')).version, candidate.version);
       mkdirSync(runtime, { recursive: true });
-      writeFileSync(join(runtime, `${pid}-aced.json`), JSON.stringify({ id: 'agy-powertools', version, port: 45679, token: 'a'.repeat(48) }));
+      writeFileSync(join(runtime, `${pid}-aced.json`), JSON.stringify({ id: 'agy-kit', version, port: 45679, token: 'a'.repeat(48) }));
       return waitForRuntime(runtime, version, { timeout: 150, verifyRenderer });
     }
   }), error => error.rolledBack === true && /新版本未能正常启动/.test(error.message));
   assert.equal(verifyRenderer.mock.callCount(), 1);
   assert.equal(updateStatus(home).status, 'rolled-back');
   assert.equal(JSON.parse(readFileSync(join(paths.installed, 'plugin.json'), 'utf8')).version, previous.version);
-  assert.equal(JSON.parse(readFileSync(paths.config, 'utf8')).plugins['agy-powertools'].enabled, true);
+  assert.equal(JSON.parse(readFileSync(paths.config, 'utf8')).plugins['agy-kit'].enabled, true);
   assert.equal(existsSync(job), false);
 });
 
@@ -885,7 +885,7 @@ test('worker waits for a matching grant and checks that it owns the lock before 
 test('failed Windows handoff leaves the registration enabled and releases the update lock', { skip: process.platform !== 'win32' }, async t => {
   const { home, paths } = workerFixture(t);
   rmSync(join(paths.data, 'update.lock'));
-  const registration = { plugins: { 'agy-powertools': { enabled: true } } };
+  const registration = { plugins: { 'agy-kit': { enabled: true } } };
   atomicJson(paths.config, registration);
   const version = '2.17.1';
   const releaseBase = `https://github.com/owner/repo/releases/download/v${version}/`;
@@ -918,9 +918,9 @@ test('failed Windows handoff leaves the registration enabled and releases the up
 
 test('status restores the prior registration and installation after the installer dies while disabled', t => {
   const { home, paths } = workerFixture(t);
-  const registration = { plugins: { 'agy-powertools': { enabled: true, extra: 'kept' }, other: { enabled: false } } };
+  const registration = { plugins: { 'agy-kit': { enabled: true, extra: 'kept' }, other: { enabled: false } } };
   atomicJson(paths.config, registration);
-  atomicJson(join(paths.installed, 'plugin.json'), { name: 'agy-powertools', version: '2.16.3' });
+  atomicJson(join(paths.installed, 'plugin.json'), { name: 'agy-kit', version: '2.16.3' });
   atomicJson(join(paths.data, 'update-state.json'), { status: 'installing', version: '2.17.1', at: Date.now() });
   const lifecycleUrl = new URL('../lib/lifecycle.mjs', import.meta.url).href;
   const source = fileURLToPath(new URL('../', import.meta.url));
@@ -930,7 +930,7 @@ test('status restores the prior registration and installation after the installe
       recoverOnInterrupt: true, stop: () => process.exit(71) });
   `], { encoding: 'utf8', windowsHide: true });
   assert.equal(interrupted.status, 71, interrupted.stderr);
-  assert.equal(JSON.parse(readFileSync(paths.config, 'utf8')).plugins['agy-powertools'].enabled, false);
+  assert.equal(JSON.parse(readFileSync(paths.config, 'utf8')).plugins['agy-kit'].enabled, false);
   const markerPath = join(paths.data, 'install-recovery.json');
   const { id } = JSON.parse(readFileSync(markerPath, 'utf8'));
   assert.match(id, /^[0-9a-f-]{36}$/);

@@ -1,22 +1,22 @@
 ---
 name: external-subagent
-description: Delegate local-codebase coding, refactoring, debugging, testing, or second-opinion review directly to the user's configured Direct-API model or Native OpenAI Codex engine via the zero-hook agy-powertools_external MCP server.
+description: Delegate local-codebase coding, refactoring, debugging, testing, or second-opinion review directly to the user's configured Direct-API model or Native OpenAI Codex engine via the zero-hook agy-kit_external MCP server.
 ---
 
 # External Subagent Delegation (Zero-Hook MCP)
 
-Use this skill to delegate local-codebase subtasks or second-opinion reviews directly to the user's configured Direct-API custom provider model or Native OpenAI Codex engine (`子智能体 (Agy Kit)`) through `call_mcp_tool` on server `agy-powertools_external`. No PreInvocation hooks or wrapper subagents are required.
+Use this skill to delegate local-codebase subtasks or second-opinion reviews directly to the user's configured Direct-API custom provider model or Native OpenAI Codex engine (`子智能体 (Agy Kit)`) through `call_mcp_tool` on server `agy-kit_external`. No PreInvocation hooks or wrapper subagents are required.
 
 ## 1. When to Delegate vs Keep on Parent Agent
 
-- **Delegate to `agy-powertools_external`**:
+- **Delegate to `agy-kit_external`**:
   - Local codebase exploration, reading, searching, coding, refactoring, debugging, test execution, and independent code reviews.
   - Parallel independent slices across separate files or modules.
 - **Keep on the parent agent**:
   - Browser automation, `search_web`, and third-party MCP servers or external SaaS integrations.
   - Direct-API external subagents use local workspace tools (`list_dir`, `glob_files`, `search_files`, `read_file`, `edit_file`, `write_file`, `run_command`), while Native Codex workers run inside Codex's own sandbox (`read-only`, `workspace-write`, or explicitly requested `danger-full-access`).
 
-## 2. Available MCP Tools (`agy-powertools_external`)
+## 2. Available MCP Tools (`agy-kit_external`)
 
 Call these 3 tools directly with `call_mcp_tool`:
 

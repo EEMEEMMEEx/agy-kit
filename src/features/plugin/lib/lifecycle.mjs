@@ -10,7 +10,7 @@ import { runtimeRecords,stopRuntimes } from './runtime-control.mjs';
 import { configureLaunchers,restoreLaunchers } from './launcher.mjs';
 
 function pathsAt(home,root){
-  return {home,root,config:join(root,'config','config.json'),installed:join(root,'config','plugins','agy-powertools'),data:join(root,'antigravity','plugin_data','agy-powertools'),sidecars:join(root,'antigravity','sidecar_data','agy-powertools'),brain:join(root,'antigravity','brain')};
+  return {home,root,config:join(root,'config','config.json'),installed:join(root,'config','plugins','agy-kit'),data:join(root,'antigravity','plugin_data','agy-kit'),sidecars:join(root,'antigravity','sidecar_data','agy-kit'),brain:join(root,'antigravity','brain')};
 }
 export function installationPaths(home=homedir()){
   home=resolve(home);
@@ -322,12 +322,12 @@ function patchStagedSidecar(stage, receipt, command) {
   const entry = receipt.files.find(file => file.path === 'sidecars/inspector/sidecar.json');
   if (entry) entry.sha256 = sha256(bytes);
 }
-function previousPlugin(paths){const config=readConfig(assertOwnedPath(paths.root,paths.config));return config.plugins?.['agy-powertools'];}
-function setPlugin(paths,value){changeConfig(paths,config=>{config.plugins||={};if(value===undefined)delete config.plugins['agy-powertools'];else config.plugins['agy-powertools']=value;});}
+function previousPlugin(paths){const config=readConfig(assertOwnedPath(paths.root,paths.config));return config.plugins?.['agy-kit'];}
+function setPlugin(paths,value){changeConfig(paths,config=>{config.plugins||={};if(value===undefined)delete config.plugins['agy-kit'];else config.plugins['agy-kit']=value;});}
 function legacyBackups(source){
   const directory=join(source,'.backups');if(!existsSync(directory))return[];
   return readdirSync(directory).filter(name=>/^installed-\d{4}-[\dTZ.-]+$/.test(name)).flatMap(name=>{
-    const path=join(directory,name);try{assertOwnedPath(source,path);const file=join(path,'plugin.json'),bytes=readFileSync(file);return JSON.parse(bytes).name==='agy-powertools'?[{name,pluginHash:sha256(bytes)}]:[];}catch{return[];}
+    const path=join(directory,name);try{assertOwnedPath(source,path);const file=join(path,'plugin.json'),bytes=readFileSync(file);return JSON.parse(bytes).name==='agy-kit'?[{name,pluginHash:sha256(bytes)}]:[];}catch{return[];}
   });
 }
 
@@ -460,7 +460,7 @@ export async function installPlugin({source,bundle,crossVersion=false,home=homed
     };
     let moved=false,promoted=false,inPlace=false,disabled=false,receipt;
     try{
-      if(existsSync(paths.installed)&&JSON.parse(readFileSync(join(paths.installed,'plugin.json'),'utf8')).name!=='agy-powertools')throw Error('Installation location contains another project');
+      if(existsSync(paths.installed)&&JSON.parse(readFileSync(join(paths.installed,'plugin.json'),'utf8')).name!=='agy-kit')throw Error('Installation location contains another project');
       receipt=writePackage(payload,stage,{crossVersion});
       if (source) {
         const repoRoot = resolve(source, '..', '..');
@@ -548,7 +548,7 @@ export async function installPlugin({source,bundle,crossVersion=false,home=homed
 
 function ownTelemetry(path){
   try{return readFileSync(path,'utf8').split('\n').filter(Boolean).every(line=>{
-    const value=JSON.parse(line);return value.pluginId==='agy-powertools'||['PreInvocation','PostInvocation'].includes(value.event)&&Number.isFinite(value.ts)&&typeof value.iso==='string'&&'invocationNum'in value&&'initialNumSteps'in value&&Object.keys(value).every(key=>['event','ts','iso','conversationId','invocationNum','initialNumSteps','modelName'].includes(key));
+    const value=JSON.parse(line);return value.pluginId==='agy-kit'||['PreInvocation','PostInvocation'].includes(value.event)&&Number.isFinite(value.ts)&&typeof value.iso==='string'&&'invocationNum'in value&&'initialNumSteps'in value&&Object.keys(value).every(key=>['event','ts','iso','conversationId','invocationNum','initialNumSteps','modelName'].includes(key));
   });}catch{return false;}
 }
 function cleanBrain(paths){
@@ -568,13 +568,13 @@ export async function uninstallPlugin({home=homedir(),purge=true,stop=stopRuntim
   const runtime=assertOwnedPath(paths.root,join(paths.data,'runtime'));
   assertOwnedPath(paths.root,join(paths.data,'launcher-state.json'));
   const result=await withLock(paths,async()=>{
-    if(existsSync(paths.installed)&&JSON.parse(readFileSync(join(paths.installed,'plugin.json'),'utf8')).name!=='agy-powertools')throw Error('Installation location contains another project');
+    if(existsSync(paths.installed)&&JSON.parse(readFileSync(join(paths.installed,'plugin.json'),'utf8')).name!=='agy-kit')throw Error('Installation location contains another project');
     const receipt=existsSync(join(paths.installed,'.agy-install.json'))?JSON.parse(readFileSync(join(paths.installed,'.agy-install.json'),'utf8')):{};
     setPlugin(paths,{...previousPlugin(paths),enabled:false});await stop(runtime,{purge});
     removeTree(paths.root,assertPinnedPath(paths,paths.installed));
-    changeConfig(paths,config=>{delete config.plugins?.['agy-powertools'];for(const key of Object.keys(config.sidecars||{}))if(key==='agy-powertools'||key.startsWith('agy-powertools/'))delete config.sidecars[key];});
+    changeConfig(paths,config=>{delete config.plugins?.['agy-kit'];for(const key of Object.keys(config.sidecars||{}))if(key==='agy-kit'||key.startsWith('agy-kit/'))delete config.sidecars[key];});
     const hooks=join(paths.root,'config','hooks.json');assertPinnedPath(paths,hooks);
-    if(existsSync(hooks)){const config=readConfig(hooks);for(const key of Object.keys(config))if(key==='agy-powertools-telemetry'||key.startsWith('agy-powertools/'))delete config[key];atomicJson(hooks,config);}
+    if(existsSync(hooks)){const config=readConfig(hooks);for(const key of Object.keys(config))if(key==='agy-kit-telemetry'||key.startsWith('agy-kit/'))delete config[key];atomicJson(hooks,config);}
     const retained=purge?cleanBrain(paths):[];
     if(purge){
       removeTree(paths.root,assertPinnedPath(paths,paths.sidecars));

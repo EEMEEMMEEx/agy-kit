@@ -25,7 +25,7 @@ export const AUTO_ALLOW_SCOPES = Object.freeze(['once', 'session']);
 export const AUTO_SWITCH_QUOTA_GROUPS = Object.freeze(['any', 'active', 'gemini', 'claude']);
 export const UPDATE_CHANNELS = Object.freeze(['stable', 'beta']);
 export const EXTERNAL_PERMISSIONS = Object.freeze(['read-only', 'workspace-write', 'workspace-exec', 'full-access']);
-export const SETTINGS_EXPORT_FORMAT = 'agy-powertools-settings';
+export const SETTINGS_EXPORT_FORMAT = 'agy-kit-settings';
 export const SETTINGS_EXPORT_SCHEMA_VERSION = 1;
 export const SETTINGS_IMPORT_MAX_BYTES = 128 * 1024;
 export const NON_PORTABLE_SETTING_KEYS = new Set(['enabled', 'multiAccount', 'autoSwitchAccount', 'autoSwitchQuotaGroup', 'autoAllow', 'syncEnabled', 'syncDir', 'syncDeviceName', 'syncSshHosts', 'betaThinkingTranslate', 'betaActivityTranslate', 'betaSidebarTitleTranslate', 'betaComposerPredict', 'betaAiModel', 'betaAiTranslateModel', 'betaAiPredictModel', 'externalSubagents', 'externalWorkerTarget', 'externalPermission', 'externalCodexEffort', 'externalCodexServiceTier']);
@@ -243,7 +243,7 @@ export function sanitizeImportedSettings(rawPayload) {
   };
 }
 
-export function createSettingsStore(directory = join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'agy-powertools')) {
+export function createSettingsStore(directory = join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'agy-kit')) {
   const path = join(directory, 'settings.json');
   return {
     get() {

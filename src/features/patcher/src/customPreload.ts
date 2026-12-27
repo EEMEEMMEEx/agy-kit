@@ -492,7 +492,7 @@ window.addEventListener('DOMContentLoaded', () => {
   };
   function detectUiLang(): 'th' | 'en' {
     try {
-      const saved = window.localStorage?.getItem('agy-powertools-language') || '';
+      const saved = window.localStorage?.getItem('agy-kit-language') || '';
       if (/^th(?:-|$)/i.test(saved)) return 'th';
     } catch {
       /* opaque origins may deny localStorage */

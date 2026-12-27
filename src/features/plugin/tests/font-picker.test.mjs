@@ -132,7 +132,7 @@ test('单排原生控件：仅显示已安装字重且无“已安装”后缀�
   ui.open(ui.render());
   await tick();
   tree = ui.render();
-  assert.equal(ui.all(ui.byId(tree, 'agy-font-picker')[0], node => node.props['data-agy-powertools-root'] === 'font-picker').length, 1);
+  assert.equal(ui.all(ui.byId(tree, 'agy-font-picker')[0], node => node.props['data-agy-kit-root'] === 'font-picker').length, 1);
   assert.deepEqual(ui.byId(tree, 'agy-font-picker-option').map(node => node.children[0].children[0]), ['System', 'Terminal']);
   assert.ok(ui.byId(tree, 'agy-font-picker-option').every(node => node.children[0].type === 'span' && node.children[0].props.translate === 'no'));
 });

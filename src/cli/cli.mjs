@@ -15,7 +15,7 @@ export const COMMANDS = Object.freeze({
   config: 'Manage unified providers & pricing (providers|pricing|sync)',
   backup: 'Export or import agy-kit configs across machines (export|import)',
   update: 'Check, prepare, or apply agy-kit updates (check|prepare|apply)',
-  migrate: 'Migrate existing agy-powertools or antigravity-add-model installs (--dry-run)',
+  migrate: 'Migrate existing agy-kit or agy-kit installs (--dry-run)',
 });
 
 export function formatHelp() {

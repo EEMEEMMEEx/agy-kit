@@ -1,7 +1,7 @@
 (() => {
   const STYLE_ATTR = 'data-agy-beta-ai-style';
   const TRANSLATE_ROOT_ATTR = 'data-agy-translate-root';
-  const POWERTOOLS_ROOT_ATTR = 'data-agy-powertools-root';
+  const POWERTOOLS_ROOT_ATTR = 'data-agy-kit-root';
   const HIDDEN_SRC_ATTR = 'data-agy-translate-hidden';
   const BILINGUAL_SRC_ATTR = 'data-agy-translate-bilingual-src';
   const INLINE_HOST_ATTR = 'data-agy-inline-translate';
@@ -59,7 +59,7 @@
     '[role="search"]',
     '[role="dialog"]',
     '[data-agy-editor-slot]',
-    '[data-agy-powertools-root]'
+    '[data-agy-kit-root]'
   ].join(', ');
 
   const FENCE_OPEN_RE = /^([ \t]*)(`{3,}|~{3,})([^\n]*)$/;

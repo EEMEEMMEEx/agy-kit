@@ -695,10 +695,10 @@ test('native-ui wires installComposerOversizedDrop respecting options.enabled, S
       attachFilesToComposer: async (files, sourceEl) => { attachedBatches.push({ files, sourceEl }); return { ok: true, count: files.length }; }
     },
     __agyPanels: env => { changeSettings = env.change; return { Page: () => null, Sidebar: () => null, dispose() {} }; },
-    __agyPowertoolsHost: raw => {
+    __agyKitHost: raw => {
       const { id, method, settings: patch } = JSON.parse(raw);
       if (method === 'settings.set') Object.assign(settings, patch);
-      queueMicrotask(() => ctx.__agyPowertoolsReceive?.(id, { ...settings }));
+      queueMicrotask(() => ctx.__agyKitReceive?.(id, { ...settings }));
     },
     installComposerOversizedDrop: (_doc, opts) => { capturedOpts = opts; installs++; }
   });
@@ -734,6 +734,6 @@ test('native-ui wires installComposerOversizedDrop respecting options.enabled, S
   assert.equal(capturedOpts.enabled(), true);
 
   assert.equal(capturedOpts.signal.aborted, false);
-  ctx.__agyPowertools.dispose();
+  ctx.__agyKit.dispose();
   assert.equal(capturedOpts.signal.aborted, true);
 });

@@ -2,7 +2,7 @@
 import { Script } from 'node:vm';
 import ts from 'typescript';
 
-const MARKER = '/* antigravity-model-patch: vendor-runtime-v1 */';
+const MARKER = '/* agy-kit: vendor-runtime-v2 */';
 const LOCAL_URL = '__antigravityModelPatchUrl';
 
 function unsupported(file, reason) {

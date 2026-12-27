@@ -25,7 +25,7 @@ Global Options:
 | `doctor` | `[--repair]` | Run unified health diagnostics across plugin, patch, and gateway |
 | `config` | `providers \| pricing \| sync` | Inspect or atomically sync unified providers & pricing to Plugin + Gateway |
 | `update` | `check \| prepare \| apply [--dry-run] [--json] [--skip-patch] [--skip-plugin]` | Check or execute end-to-end safe updates |
-| `migrate` | `[--dry-run] [--json]` | Non-destructively migrate legacy `agy-powertools` / `antigravity-add-model` setups |
+| `migrate` | `[--dry-run] [--json]` | Non-destructively migrate legacy `agy-kit` / `agy-kit` setups |
 
 ## Common Workflows
 

@@ -131,8 +131,8 @@ export async function runInitWizard(
     let shouldMigrate = !opts.skipMigrate && hasLegacy;
     if (hasLegacy && !opts.skipMigrate) {
       const found = [];
-      if (detected.powertools.detected) found.push('agy-powertools');
-      if (detected.addModel.detected) found.push('antigravity-add-model');
+      if (detected.powertools.detected) found.push('agy-kit');
+      if (detected.addModel.detected) found.push('agy-kit');
       log(`[INFO] Legacy installation detected: ${found.join(', ')}`);
       if (!opts.yes && promptFn) {
         const ans = await promptFn('Migrate legacy installation automatically? [Y/n]: ');

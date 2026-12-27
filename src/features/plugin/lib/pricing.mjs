@@ -269,11 +269,11 @@ function normalizeGatewayOrigin(rawUrl) {
   }
 }
 export function resolveGatewayConfig({ home, env = process.env, gatewayDataDir = '', gatewayUrl = '', gatewayAuth = null } = {}) {
-  const appData = typeof env?.ANTIGRAVITY_APP_DATA_DIR === 'string' && env.ANTIGRAVITY_APP_DATA_DIR.trim()
-    ? env.ANTIGRAVITY_APP_DATA_DIR.trim()
+  const appData = typeof env?.AGY_KIT_APP_DATA_DIR === 'string' && env.AGY_KIT_APP_DATA_DIR.trim()
+    ? env.AGY_KIT_APP_DATA_DIR.trim()
     : (home ? join(home, '.gemini', 'antigravity') : '');
   const gwDir = gatewayDataDir
-    || (typeof env?.AG_GATEWAY_DATA_DIR === 'string' && env.AG_GATEWAY_DATA_DIR.trim())
+    || (typeof env?.AGY_KIT_GATEWAY_DATA_DIR === 'string' && env.AGY_KIT_GATEWAY_DATA_DIR.trim())
     || (appData ? join(appData, 'gateway') : '');
   let fileEnv = {};
   if (gwDir) {

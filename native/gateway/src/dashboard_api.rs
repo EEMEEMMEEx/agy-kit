@@ -35,7 +35,7 @@ use crate::security::{authorized, secure_origin};
 use crate::settings::{read_settings, write_settings};
 use crate::token_estimator::estimate_tokens;
 
-const SERVICE_NAME: &str = "antigravity-model-gateway";
+const SERVICE_NAME: &str = "agy-kit-gateway";
 const MAX_REQUEST_BYTES: usize = 16 * 1024 * 1024;
 const MAX_DASHBOARD_BYTES: usize = 1024 * 1024;
 

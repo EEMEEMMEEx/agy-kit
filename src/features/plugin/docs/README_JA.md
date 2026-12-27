@@ -215,8 +215,8 @@ sh ./install.sh
 | `ANTIGRAVITY_USER_DATA_DIR` | 分離プロファイル用のカスタム Antigravity ユーザーデータディレクトリ |
 | `ANTIGRAVITY_CLI_DATA_DIR` | カスタム `agy` CLI データディレクトリ（既定: `~/.gemini/antigravity-cli`） |
 | `ANTIGRAVITY_CDP_PORT_FILE` | `DevToolsActivePort` の明示パス（`AGY_BROWSER_ACTIVE_PORT_FILE` も参照） |
-| `~/.gemini/config/plugins/agy-powertools/` | インストール済みプラグイン本体およびランタイムスクリプト |
-| `~/.gemini/antigravity/plugin_data/agy-powertools/` | 保存済み設定、アカウントメタデータ、クォータサンプル、料金キャッシュ |
+| `~/.gemini/config/plugins/agy-kit/` | インストール済みプラグイン本体およびランタイムスクリプト |
+| `~/.gemini/antigravity/plugin_data/agy-kit/` | 保存済み設定、アカウントメタデータ、クォータサンプル、料金キャッシュ |
 
 </details>
 
@@ -411,7 +411,7 @@ sh ./install.sh
 - `sidebar` ホバー返信プレビューの DOM 監視範囲を限定し、`document.body` 全体の監視や不要なレイアウト再計算を回避
 
 ### v2.18.0
-- **サブエージェント (Agy Kit)（Beta、既定オフ）**: 公式 MCP（`agy-powertools_external`）と段階的 Skill を介し、ローカルリポジトリの読み書き、テスト、レビュー作業をローカルの OpenAI Codex（独立 `codex` CLI および Windows Store / macOS の `Codex Desktop` 内蔵バイナリを自動検出し、大文字小文字を保持した動的モデル取得とモデル別の推論強度に対応）または 4 プロトコル対応カスタムプロバイダーへ委譲します。`PreInvocation` フックを使わないため、通常会話の追加トークン負荷はありません。
+- **サブエージェント (Agy Kit)（Beta、既定オフ）**: 公式 MCP（`agy-kit_external`）と段階的 Skill を介し、ローカルリポジトリの読み書き、テスト、レビュー作業をローカルの OpenAI Codex（独立 `codex` CLI および Windows Store / macOS の `Codex Desktop` 内蔵バイナリを自動検出し、大文字小文字を保持した動的モデル取得とモデル別の推論強度に対応）または 4 プロトコル対応カスタムプロバイダーへ委譲します。`PreInvocation` フックを使わないため、通常会話の追加トークン負荷はありません。
 - **ネイティブドッキングサイドペイン、タブ、フルスクリーンワークスペース**: 概要パネルにコンテキストリングと正確なモデル名バッジを備えた 1 行 `32px` の `サブエージェント (Agy Kit)` セクションを追加しました。クリックするとネイティブ補助ペインのタブバーに統合されたドッキング表示または独立したフルスクリーンワークスペースを開き、ネイティブの Markdown、折りたたみブロック、ユーザー吹き出しを再利用して思考プロセス、ツール呼び出し、`+X -Y` ファイル差分、コンテキスト/速度ポップオーバー、複数ターンの継続チャット、コピー可能な Codex ターミナル再開コマンドを表示します。
 - **Direct-API ワークスペースツールエンジンと 4 プロトコルネイティブ Web 検索**: Direct-API サブエージェントで行番号付きファイル読み取り、glob/grep 検索、LCS ベースの正確な行差分集計、1 ターン内の読み取り専用ツール並列実行、ステップ単位のアトミックなセッション永続化に対応し、OpenAI、OpenAI Responses、Anthropic、Gemini の 4 プロトコルでネイティブ Web 検索（非対応時の自動フォールバックキャッシュ付き）を利用できます。
 
@@ -443,7 +443,7 @@ sh ./install.sh
 - **macOS 直接起動が無応答になる不具合とコールドスタート時の自動再起動でログイン状態が外れる不具合を修正（closes #126、closes #128、PR #129 を統合、`@statertly-pixel` 氏に感謝）**:
   - `RECORDED_NODE` / `nodePath` から Electron Helper バイナリ（`Antigravity Helper`）を除外し、アップグレード時に生成済みの破損 `.app` ラッパーを自動修復するようにしました（#126 / PR #129）。
   - macOS コールドスタート時の自動再起動に起動安定猶予（`missingPortPolls >= 2`）を追加し、先にメインプロセスを正常終了して `.app/Contents/` プロセスツリー全体（`Contents/Frameworks/` の Helper と `language_server` を含む）の完全終了を待ってから単一インスタンスで起動するように変更し、`/usr/bin/open` から `-n` を除去するとともに `cleanGuiEnv` で残留環境変数を消去します。
-- **ディスク永続化型の増分 DB イベントキャッシュと大規模履歴でのダッシュボードおよびクォータ RPC 高速化（PR #122 を統合および強化、`@lnb-git` 氏に感謝）**: `.db/-wal` フィンガープリントで索引化した増分イベントを `plugin_data/agy-powertools/db-events-cache.json` に永続化し、`dashboard` や `quota.observe` で不要な SQLite 全件強制再スキャンを回避します。キャッシュファイル名の正規表現検証、復元イベントのスキーマ検証と正規化、および明示的 `force: true` 時の即時ディスク書き込みで堅牢化しました。
+- **ディスク永続化型の増分 DB イベントキャッシュと大規模履歴でのダッシュボードおよびクォータ RPC 高速化（PR #122 を統合および強化、`@lnb-git` 氏に感謝）**: `.db/-wal` フィンガープリントで索引化した増分イベントを `plugin_data/agy-kit/db-events-cache.json` に永続化し、`dashboard` や `quota.observe` で不要な SQLite 全件強制再スキャンを回避します。キャッシュファイル名の正規表現検証、復元イベントのスキーマ検証と正規化、および明示的 `force: true` 時の即時ディスク書き込みで堅牢化しました。
 - **ブラジルポルトガル語（`pt-BR`）ローカライズを追加し、対応言語を 11 言語へ拡大（PR #123 を統合および補完、`@weesrnp` 氏に感謝）**: `v2.17.1` の全 724 件の `uiEntries` で `pt-BR` の 100% パリティを達成し、[lib/translator.mjs](../lib/translator.mjs) にポルトガル語翻訳とスキップ判定を統合、`ptBR` 対応の [lib/calendar-vendor.js](../lib/calendar-vendor.js) を再ビルドし、[docs/README_PT_BR.md](README_PT_BR.md) の追加と全 11 件の README 上部言語バーへの `Português (BR)` 追加を完了しました。
 
 ### v2.17.0
@@ -462,7 +462,7 @@ sh ./install.sh
 
 ### v2.16.14
 - **Windows のアカウント切り替え時に `process-list-unavailable` が発生して認証情報の復元がスキップされるリグレッションを緊急修正（closes #120）**: [relaunch-worker.mjs](../scripts/relaunch-worker.mjs) の `listWindowsCredentialWriters()` を刷新し、タイムアウトしやすい無制限な `tasklist /FI USERNAME` 走査を廃止しました。まず高速な全件 `tasklist /FO CSV /NH` を実行して非対象の `PID 0`（`System Idle Process`）をスキップし、残留する認証書き込みプロセスが存在する場合のみ該当する `IMAGENAME + USERNAME` 単位で絞り込み検索を行い、日本語や英語など各ロケールの該当なし応答にも対応しました。
-- **WSL2 モードでのプロキシ再起動失敗および `not-applied` 状態不整合ループを修正（closes #113）**: WSL2 再起動時は常に `relaunch-worker.mjs` を Windows の `%TEMP%` へコピーして対応する `cwd` で実行するようにし、9P UNC パスの停滞による 6 秒 ACK タイムアウト超過を解消しました。さらに `--wsl-distro=<distro>` の引き継ぎとホワイトリスト検証を追加し、[relaunch-worker.mjs](../scripts/relaunch-worker.mjs) で WSL2 ジョブ向けに `WSLENV` `/u` の単方向エントリ経由でプロキシ環境変数、`AGY_POWERTOOLS_PROXY_SPEC`、`GODEBUG` を伝播し、プロキシ無効化時に自動クリーンアップします。
+- **WSL2 モードでのプロキシ再起動失敗および `not-applied` 状態不整合ループを修正（closes #113）**: WSL2 再起動時は常に `relaunch-worker.mjs` を Windows の `%TEMP%` へコピーして対応する `cwd` で実行するようにし、9P UNC パスの停滞による 6 秒 ACK タイムアウト超過を解消しました。さらに `--wsl-distro=<distro>` の引き継ぎとホワイトリスト検証を追加し、[relaunch-worker.mjs](../scripts/relaunch-worker.mjs) で WSL2 ジョブ向けに `WSLENV` `/u` の単方向エントリ経由でプロキシ環境変数、`AGY_KIT_PROXY_SPEC`、`GODEBUG` を伝播し、プロキシ無効化時に自動クリーンアップします。
 - **SSH リモートホストで `node:sqlite` 対応の Node 22.5+ ランタイムを優先検出（PR #117 を統合、`@dubhe` 氏に感謝）**: [ssh-remote.mjs](../lib/ssh-remote.mjs) を更新し、`nvm`、`fnm`、`mise`、`asdf`、`volta` および `~/.antigravity-hub-server/bin/agy-node` から `node:sqlite` 対応の最上位 Node ランタイムを探索するようにし、バージョン番号セグメントのアンカー一致フィルタリングと `set -e` 互換性を強化しました。
 
 ### v2.16.13
@@ -545,7 +545,7 @@ sh ./install.sh
 - **macOS コールドスタート自動再起動のクールダウンと競合を修正 (#64)**: デバッグポートまたはプロキシ準備完了時にクールダウンを解除し、並行起動パスが最大1回のみ再起動を予約するよう調整しました。
 - **インライン編集ショートカットと下書き復元を修正 (#70)**: ホストの `sendWithModEnter` 設定に従い、他ウィンドウが会話を開始した場合の下書きと添付ファイル復元に対応しました。
 - **会話切り替え時のフォールバックアウトラインちらつきを防止 (#74)**: `.pt-outline` 描画前に 220 ms の猶予を設けました。
-- **カスタム翻訳上書き、2.35 スラッシュコマンド翻訳、OS ロケール既定言語を追加 (#68, #69)**: `plugin_data/agy-powertools/custom-i18n.json` からの追加上書き、OS ロケールからの初期言語設定、`settings.reset` 経由の設定リセットを追加しました。
+- **カスタム翻訳上書き、2.35 スラッシュコマンド翻訳、OS ロケール既定言語を追加 (#68, #69)**: `plugin_data/agy-kit/custom-i18n.json` からの追加上書き、OS ロケールからの初期言語設定、`settings.reset` 経由の設定リセットを追加しました。
 - **コミュニティ PR**: SSH リモート早期起動リカバリ (PR #67)、Antigravity CLI テレメトリ統合と Argon クォータプール分離 (PR #71)、管理ページヘッダーとフィルターバーのスティッキー表示 (PR #72)。
 
 </details>

@@ -14,7 +14,7 @@ import {
 } from './proxy/shared';
 
 /** A consistent identifier for this application across Cloud Code account and generation requests. */
-export const GOOGLE_CLOUD_CODE_USER_AGENT = 'antigravity-add-model';
+export const GOOGLE_CLOUD_CODE_USER_AGENT = 'agy-kit';
 
 export interface GoogleAccount {
   id: string;

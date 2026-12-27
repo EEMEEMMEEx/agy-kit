@@ -36,9 +36,9 @@ function readPluginVersion() {
 }
 
 function resolveDataDir() {
-  const fromEnv = (process.env.PLUGIN_DATA || process.env.AGY_POWERTOOLS_DATA_DIR || '').trim();
+  const fromEnv = (process.env.PLUGIN_DATA || process.env.AGY_KIT_DATA_DIR || '').trim();
   if (fromEnv) return fromEnv;
-  return join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'agy-powertools');
+  return join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'agy-kit');
 }
 
 function normalizeWaitMs(raw, asyncRequested) {
@@ -62,7 +62,7 @@ function fallbackAllocateSessionId(target = '') {
 }
 
 export const SERVER_INFO = {
-  name: 'agy-powertools_external',
+  name: 'agy-kit_external',
   version: readPluginVersion()
 };
 

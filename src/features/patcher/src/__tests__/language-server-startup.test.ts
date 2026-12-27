@@ -121,7 +121,7 @@ describe('language-server proxy startup dependency', () => {
 
   it.each([
     ['EADDRINUSE', 'Port 50999 is occupied. The patched language server requires this exact port'],
-    ['EINVAL', 'Invalid antigravity-proxy.json: the binary patch requires port 50999'],
+    ['EINVAL', 'Invalid agy-kit-proxy.json: the binary patch requires port 50999'],
     ['EACCES', 'Proxy listener permission denied'],
   ])('does not spawn or silently select a remote fallback after proxy rejection: %s', async (code, message) => {
     const fixture = createFixture();

@@ -181,10 +181,10 @@ pub fn run_init_wizard(args: &[String]) -> i32 {
     if has_legacy && !opts.skip_migrate {
         let mut found = Vec::new();
         if pt_detected {
-            found.push("agy-powertools");
+            found.push("agy-kit");
         }
         if am_detected {
-            found.push("antigravity-add-model");
+            found.push("agy-kit");
         }
         log(&format!("[INFO] Legacy installation detected: {}", found.join(", ")));
         if interactive {

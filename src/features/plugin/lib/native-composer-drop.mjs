@@ -4,7 +4,7 @@ const COMPOSER_OVERSIZED_THRESHOLD_BYTES = 20 * 1024 * 1024;
 const COMPOSER_SIDEBAR_SELECTOR = 'aside, [role="navigation"][aria-label="Sidebar"], [role="navigation"][data-agy-original-aria-label="Sidebar"], [data-testid="sidebar-navigation-items"], [data-testid="agy-management-trigger"], .bg-sidebar';
 const COMPOSER_DIRECT_SELECTOR = '[data-testid="agent-input-box"], [aria-label="Message input"], [data-agy-original-aria-label="Message input"], [data-testid="agy-inline-edit-host"]';
 const COMPOSER_VIEW_SELECTOR = '[data-testid="conversation-view"]';
-const COMPOSER_EXCLUDED_SELECTOR = '.xterm, .monaco-editor, .monaco-diff-editor, [role="tree"], [role="treeitem"], [data-testid="overview-panel-host"], [data-testid="agy-powertools-page"], [data-agy-powertools-root]';
+const COMPOSER_EXCLUDED_SELECTOR = '.xterm, .monaco-editor, .monaco-diff-editor, [role="tree"], [role="treeitem"], [data-testid="overview-panel-host"], [data-testid="agy-kit-page"], [data-agy-kit-root]';
 const COMPOSER_DIALOG_SELECTOR = '[role="dialog"], [aria-modal="true"]';
 
 export function composerOversizedThresholdBytes() {

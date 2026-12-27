@@ -30,13 +30,13 @@ export function validateServiceAction(action) {
 }
 
 function resolveAppDataDir({ env = process.env, home = os.homedir() } = {}) {
-  const fromEnv = typeof env.ANTIGRAVITY_APP_DATA_DIR === 'string' ? env.ANTIGRAVITY_APP_DATA_DIR.trim() : '';
+  const fromEnv = typeof env.AGY_KIT_APP_DATA_DIR === 'string' ? env.AGY_KIT_APP_DATA_DIR.trim() : '';
   if (fromEnv && path.isAbsolute(fromEnv)) return path.normalize(fromEnv);
   return path.join(home, '.gemini', 'antigravity');
 }
 
 function resolveGatewayDataDir({ env = process.env, home = os.homedir() } = {}) {
-  const fromEnv = typeof env.AG_GATEWAY_DATA_DIR === 'string' ? env.AG_GATEWAY_DATA_DIR.trim() : '';
+  const fromEnv = typeof env.AGY_KIT_GATEWAY_DATA_DIR === 'string' ? env.AGY_KIT_GATEWAY_DATA_DIR.trim() : '';
   if (fromEnv && path.isAbsolute(fromEnv)) return path.normalize(fromEnv);
   return path.join(resolveAppDataDir({ env, home }), 'gateway');
 }

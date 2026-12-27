@@ -10,7 +10,7 @@ import { antigravityUserDataDir } from './paths.mjs';
 import { createSshAccountStore, sshConnectionKey } from './ssh-account.mjs';
 import { discoverKnownSshHosts, validateSshDestination } from './ssh-remote.mjs';
 
-export const SYNC_FORMAT = 'agy-powertools-usage-sync';
+export const SYNC_FORMAT = 'agy-kit-usage-sync';
 export const SYNC_SCHEMA_VERSION = 1;
 export const SYNC_RETENTION_MS = 90 * 86400000;
 export const SYNC_MAX_FUTURE_SKEW_MS = 86_400_000;
@@ -163,7 +163,7 @@ export function ensureDeviceIdentity(dataDir, { deviceName = '', env = process.e
 
   let hostDefault = 'local-device';
   try { hostDefault = sanitizeDeviceName(hostnameFn(), 'local-device'); } catch {}
-  const envName = typeof env?.AGY_POWERTOOLS_DEVICE_NAME === 'string' ? env.AGY_POWERTOOLS_DEVICE_NAME : '';
+  const envName = typeof env?.AGY_KIT_DEVICE_NAME === 'string' ? env.AGY_KIT_DEVICE_NAME : '';
   const defaultDeviceName = sanitizeDeviceName(envName || hostDefault, 'local-device');
   const resolvedName = sanitizeDeviceName(deviceName || defaultDeviceName, defaultDeviceName);
 
@@ -178,7 +178,7 @@ export function ensureDeviceIdentity(dataDir, { deviceName = '', env = process.e
 export function resolveSyncDir(rawSyncDir, { home = homedir(), env = process.env } = {}) {
   const candidate = typeof rawSyncDir === 'string' && rawSyncDir.trim()
     ? rawSyncDir.trim()
-    : (typeof env?.AGY_POWERTOOLS_SYNC_DIR === 'string' ? env.AGY_POWERTOOLS_SYNC_DIR.trim() : '');
+    : (typeof env?.AGY_KIT_SYNC_DIR === 'string' ? env.AGY_KIT_SYNC_DIR.trim() : '');
   if (!candidate || CONTROL_CHARS_RE.test(candidate)) return '';
   if (WIN_DEV_NS_RE.test(candidate)) return '';
   if (candidate.split(/[\\/]+/).includes('..')) return '';
@@ -666,8 +666,8 @@ export function buildAgentSyncPrompt({ syncDir = '', sshHosts = [], privacyMode 
   const cleanHosts = Array.isArray(sshHosts) ? sshHosts.filter(Boolean) : parseSyncSshHosts(String(sshHosts || ''));
   const parts = [
     'Configure Agy Kit multi-device usage sync on this machine.',
-    'First read ~/.gemini/config/plugins/agy-powertools/docs/SYNC_AGENT.md (or docs/SYNC_AGENT.md in the repo).',
-    'Then run ~/.gemini/config/plugins/agy-powertools/scripts/sync.mjs init --enable'
+    'First read ~/.gemini/config/plugins/agy-kit/docs/SYNC_AGENT.md (or docs/SYNC_AGENT.md in the repo).',
+    'Then run ~/.gemini/config/plugins/agy-kit/scripts/sync.mjs init --enable'
   ];
   if (cleanDir) parts.push(`--dir "${cleanDir}"`);
   if (cleanHosts.length) parts.push(`--ssh "${cleanHosts.join(', ')}"`);

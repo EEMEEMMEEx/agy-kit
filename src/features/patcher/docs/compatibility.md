@@ -175,15 +175,15 @@ copy of the original files) outside the installation, in a per-user directory:
 
 | System | Directory |
 |---|---|
-| Windows | `%LOCALAPPDATA%\antigravity-add-model\deployments\<id>` |
-| macOS | `~/Library/Application Support/antigravity-add-model/deployments/<id>` |
-| Linux | `${XDG_STATE_HOME:-~/.local/state}/antigravity-add-model/deployments/<id>` |
+| Windows | `%LOCALAPPDATA%\agy-kit\deployments\<id>` |
+| macOS | `~/Library/Application Support/agy-kit/deployments/<id>` |
+| Linux | `${XDG_STATE_HOME:-~/.local/state}/agy-kit/deployments/<id>` |
 
 `<id>` is derived from the resources path, so each installation has its own
-directory. `ANTIGRAVITY_ADDON_STATE_DIR` replaces the per-user directory.
+directory. `AGY_KIT_STATE_DIR` replaces the per-user directory.
 
 Versions up to 2.0.x kept this data inside the installation, in
-`resources/.antigravity-model-patch`. A full copy of the app in there made the
+`resources/.agy-kit-patch`. A full copy of the app in there made the
 Windows updater fail with "Could not close Antigravity" on paths longer than
 260 characters, and restoring did not remove it (issue #66). The installer
 still reads that directory. The next deployment moves it out, and a restore
@@ -321,10 +321,10 @@ inspection leaves files alone. On locked-down Windows hosts where PowerShell
 policy block explicitly—close Antigravity and any official installer manually
 before running the update.
 
-Installer restore state defaults to `%LOCALAPPDATA%\antigravity-add-model`
-(Windows), `~/Library/Application Support/antigravity-add-model` (macOS), or
-`$XDG_STATE_HOME/antigravity-add-model` (Linux; relative `XDG_STATE_HOME` values
-are ignored per XDG spec). Override with `ANTIGRAVITY_ADDON_STATE_DIR`. Stale
+Installer restore state defaults to `%LOCALAPPDATA%\agy-kit`
+(Windows), `~/Library/Application Support/agy-kit` (macOS), or
+`$XDG_STATE_HOME/agy-kit` (Linux; relative `XDG_STATE_HOME` values
+are ignored per XDG spec). Override with `AGY_KIT_STATE_DIR`. Stale
 lock files left behind by a crashed run (dead PID or an empty/corrupt lock older
 than 30 seconds) are recovered automatically; active locks and fresh locks
 continue to block concurrent runs.

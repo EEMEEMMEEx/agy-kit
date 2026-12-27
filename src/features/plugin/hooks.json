@@ -1,5 +1,5 @@
 {
-  "agy-powertools-telemetry": {
+  "agy-kit-telemetry": {
     "enabled": true,
     "PreInvocation": [
       {

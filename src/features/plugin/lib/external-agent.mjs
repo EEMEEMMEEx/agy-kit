@@ -180,7 +180,7 @@ function awaitWithAbort(start, signal) {
 }
 
 function defaultDataDir(home = homedir()) {
-  return join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools');
+  return join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-kit');
 }
 
 function isValidSessionId(id) {
@@ -1930,7 +1930,7 @@ function workspacePathsMatch(a, b) {
 function resolveEffectiveAppDataDir({ dataDir = defaultDataDir(), home = homedir(), env = process.env, appDataDir = '' } = {}) {
   const explicit = typeof appDataDir === 'string' ? appDataDir.trim() : '';
   if (explicit) return resolve(explicit);
-  const fromEnv = typeof env?.ANTIGRAVITY_APP_DATA_DIR === 'string' ? env.ANTIGRAVITY_APP_DATA_DIR.trim() : '';
+  const fromEnv = typeof env?.AGY_KIT_APP_DATA_DIR === 'string' ? env.AGY_KIT_APP_DATA_DIR.trim() : '';
   if (fromEnv) return resolve(fromEnv);
   if (typeof dataDir === 'string' && dataDir.trim()) {
     const absData = resolve(dataDir);
@@ -2056,7 +2056,7 @@ function resolveImplicitWorkspacePath(cwd, home) {
   if (!isAbsolute(cwd)) return '';
   try {
     const workspace = resolveSafeWorkspacePath(cwd);
-    const installedPlugin = join(home, '.gemini', 'config', 'plugins', 'agy-powertools');
+    const installedPlugin = join(home, '.gemini', 'config', 'plugins', 'agy-kit');
     if (isPathInsideRoot(PLUGIN_ROOT, workspace) || isPathInsideRoot(installedPlugin, workspace)) return '';
     return workspace;
   } catch {

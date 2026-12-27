@@ -9,7 +9,7 @@ import { pricedSession, startNativeIntegration } from '../lib/native-host.mjs';
 
 const origin = 'https://127.0.0.1:54999';
 const fileMethods = ['open', 'openWithList', 'openWith', 'reveal', 'copy', 'path', 'attach'];
-const pasteBinding = '__agyPowertoolsPasteHost';
+const pasteBinding = '__agyKitPasteHost';
 const pasteMethod = 'file.savePastedText';
 
 async function startHost(t, { evaluateProbe, platform = process.platform, env = {}, settings = {}, options = {} }) {
@@ -36,7 +36,7 @@ async function startHost(t, { evaluateProbe, platform = process.platform, env = 
     } });
     return replies.get(id);
   };
-  const rpc = (method, uri = pathToFileURL(localFile).href, params = {}) => sendBinding('__agyPowertoolsHost', method, { uri, ...params });
+  const rpc = (method, uri = pathToFileURL(localFile).href, params = {}) => sendBinding('__agyKitHost', method, { uri, ...params });
   const host = startNativeIntegration({
     dataDir, portFile, platform, env, wsl: false,
     settings: { get: () => ({ enabled: true, fileContextMenu: true, ...settings }) },
@@ -55,9 +55,9 @@ async function startHost(t, { evaluateProbe, platform = process.platform, env = 
         if (method === 'Runtime.evaluate' && params.expression.includes('const isHub=')) {
           return evaluateProbe(params, rpc);
         }
-        if (method === 'Runtime.evaluate' && params.expression.startsWith('globalThis.__agyPowertoolsReceive?.(')) {
+        if (method === 'Runtime.evaluate' && params.expression.startsWith('globalThis.__agyKitReceive?.(')) {
           runInNewContext(params.expression, {
-            __agyPowertoolsReceive: (id, value) => replies.set(id, JSON.parse(JSON.stringify(value)))
+            __agyKitReceive: (id, value) => replies.set(id, JSON.parse(JSON.stringify(value)))
           });
         }
         return { result: { value: false } };
@@ -81,11 +81,11 @@ async function startHost(t, { evaluateProbe, platform = process.platform, env = 
 
 test('local state revises cached pricing at UTC midnight and sends settings changes without reparsing', async t => {
   const appDataDir = mkdtempSync(join(tmpdir(), 'agy-host-state-'));
-  const previous = process.env.ANTIGRAVITY_APP_DATA_DIR;
-  process.env.ANTIGRAVITY_APP_DATA_DIR = appDataDir;
+  const previous = process.env.AGY_KIT_APP_DATA_DIR;
+  process.env.AGY_KIT_APP_DATA_DIR = appDataDir;
   t.after(() => {
-    if (previous === undefined) delete process.env.ANTIGRAVITY_APP_DATA_DIR;
-    else process.env.ANTIGRAVITY_APP_DATA_DIR = previous;
+    if (previous === undefined) delete process.env.AGY_KIT_APP_DATA_DIR;
+    else process.env.AGY_KIT_APP_DATA_DIR = previous;
     rmSync(appDataDir, { recursive: true, force: true });
   });
   const conversationId = 'conv-state';
@@ -164,7 +164,7 @@ test('CDP retries the hub probe before installing its binding and preserves loca
   assert.deepEqual(state.calls.slice(0, 6).map(call => call.method), [
     'Page.getFrameTree', 'Runtime.enable', 'Runtime.evaluate', 'Runtime.evaluate', 'Runtime.evaluate', 'Runtime.addBinding'
   ]);
-  assert.equal(state.calls[5].params.name, '__agyPowertoolsHost');
+  assert.equal(state.calls[5].params.name, '__agyKitHost');
   assert.equal(state.calls[6].method, 'Runtime.addBinding');
   assert.equal(state.calls[6].params.name, pasteBinding);
   assert.equal(state.isClosed(), false);
@@ -230,7 +230,7 @@ test('The long-paste binding saves lossless files inside PowerTools data with th
   });
   const bytes = Buffer.from('INFO 日志\r\n'.repeat(200_000));
   const base64 = bytes.toString('base64');
-  assert.equal(await sendBinding('__agyPowertoolsHost', pasteMethod, { base64: 'dGVzdA==' }), undefined);
+  assert.equal(await sendBinding('__agyKitHost', pasteMethod, { base64: 'dGVzdA==' }), undefined);
   assert.equal(await sendBinding(pasteBinding, 'file.path', { uri: pathToFileURL(localFile).href }), undefined);
   for (const invalid of ['', 'invalid!', 'YQ', 'YQ=\n', 'YR==', 'YWJ=']) {
     assert.match((await sendBinding(pasteBinding, pasteMethod, { base64: invalid })).error, /无效/);

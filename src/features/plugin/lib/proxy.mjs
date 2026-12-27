@@ -253,8 +253,8 @@ function hasHttp2ClientDisabled(godebug = '') {
 
 export function inspectProxyRuntime(settings = {}, env = process.env) {
   const spec = proxySpecFromSettings(settings);
-  const managedSpec = typeof env?.AGY_POWERTOOLS_PROXY_SPEC === 'string'
-    ? env.AGY_POWERTOOLS_PROXY_SPEC.trim()
+  const managedSpec = typeof env?.AGY_KIT_PROXY_SPEC === 'string'
+    ? env.AGY_KIT_PROXY_SPEC.trim()
     : '';
   const rawRunningUrl = env?.HTTPS_PROXY || env?.https_proxy || env?.HTTP_PROXY || env?.http_proxy || env?.ALL_PROXY || env?.all_proxy || '';
   const activeUrl = normalizeProxyUrl(rawRunningUrl) || '';
@@ -631,7 +631,7 @@ export function resolveEffectiveProxyConfig({ home = homedir(), env = process.en
   };
   let savedBypass;
   try {
-    const settingsPath = join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools', 'settings.json');
+    const settingsPath = join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-kit', 'settings.json');
     if (existsSync(settingsPath)) {
       const saved = JSON.parse(readFileSync(settingsPath, 'utf8'));
       savedBypass = saved?.proxyBypass;
@@ -1014,7 +1014,7 @@ async function requestThroughProxy(targetUrl, proxyUrl, {
         outHeaders['Proxy-Authorization'] = `Basic ${Buffer.from(creds, 'utf8').toString('base64')}`;
       }
     }
-    if (!hasHeader('user-agent')) outHeaders['User-Agent'] = 'agy-powertools';
+    if (!hasHeader('user-agent')) outHeaders['User-Agent'] = 'agy-kit';
     if (!hasHeader('connection')) outHeaders.Connection = 'close';
     if (bodyBuf !== null && !hasHeader('content-length') && !hasHeader('transfer-encoding')) {
       outHeaders['Content-Length'] = String(bodyBuf.length);

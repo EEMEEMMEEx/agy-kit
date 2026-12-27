@@ -52,8 +52,8 @@ export function getProvider(id: string): ProviderPreset | undefined {
 // coding agents to identify themselves, rather than impersonating its own CLI.
 export const OPENCODE_USER_AGENT =
   typeof sharedRuntime.formatUserAgent === 'function'
-    ? sharedRuntime.formatUserAgent('antigravity-add-model')
-    : 'antigravity-add-model/0.0.0';
+    ? sharedRuntime.formatUserAgent('agy-kit')
+    : 'agy-kit/0.0.0';
 
 export function isOpencodeProvider(provider?: string): boolean {
   return ['opencode', 'zen', 'opencode-go'].includes(provider || '');

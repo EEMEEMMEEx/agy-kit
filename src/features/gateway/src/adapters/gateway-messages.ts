@@ -1,3 +1,4 @@
+import { formatUserAgent } from '@agy-kit/shared/version';
 /**
  * Anthropic Messages API over an OpenCode gateway base URL (Go /messages,
  * Zen /messages). Same protocol as AnthropicAdapter, but authenticates like
@@ -20,7 +21,7 @@ export class GatewayMessagesAdapter extends AnthropicAdapter {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${this.apiKey}`,
       'x-opencode-session': String(sessionId),
-      'User-Agent': 'antigravity-add-model-gateway/1.0.0',
+      'User-Agent': formatUserAgent('agy-kit-gateway'),
     };
   }
 

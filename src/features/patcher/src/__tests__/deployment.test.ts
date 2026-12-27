@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import * as asar from '@electron/asar';
+import { LEGACY_MARKERS } from '../../../../core/migration/legacy-vocabulary.mjs';
 import {
   deploy,
   fingerprint,
@@ -45,7 +46,7 @@ function readArchive(resources: string, filename: string) {
 
 function expectNoRestoreData(resources: string) {
   expect(fs.existsSync(stateDirectory(resources))).toBe(false);
-  expect(fs.existsSync(path.join(resources, '.antigravity-model-patch'))).toBe(false);
+  expect(fs.existsSync(path.join(resources, LEGACY_MARKERS.inAppStateDir))).toBe(false);
 }
 
 /** Turns the restore data of the last deployment into the layout of 2.0.x and earlier, inside the installation. */
@@ -53,7 +54,7 @@ function moveRestoreDataIntoInstallation(resources: string) {
   const directory = stateDirectory(resources);
   const current = JSON.parse(fs.readFileSync(path.join(directory, 'state.json'), 'utf8'));
   const legacyId = `v-${current.version}-${createHash('sha256').update(JSON.stringify(current.original)).digest('hex')}`;
-  const legacy = path.join(resources, '.antigravity-model-patch');
+  const legacy = path.join(resources, LEGACY_MARKERS.inAppStateDir);
   fs.mkdirSync(path.join(legacy, 'backups'), { recursive: true });
   fs.renameSync(path.join(directory, 'backups', current.backupId), path.join(legacy, 'backups', legacyId));
   fs.writeFileSync(path.join(legacy, 'state.json'), JSON.stringify({ ...current, schema: 1, backupId: legacyId }));
@@ -654,7 +655,7 @@ describe('standalone deployment with real ASAR fixtures', () => {
 
   it('acquires and releases the shared patch lock under the isolated app data directory', async () => {
     const f = await fixture();
-    const appData = process.env.ANTIGRAVITY_APP_DATA_DIR;
+    const appData = process.env.AGY_KIT_APP_DATA_DIR;
     expect(appData).toBeTruthy();
     const lockPath = path.join(appData!, 'agy-kit-patch.lock');
     let observed = false;
@@ -688,11 +689,11 @@ describe('optional fixed-port Windows language-server patch', () => {
     expect(fs.readFileSync(binary).length).toBe(originalBytes.length);
     expect(fs.readFileSync(binary).includes(Buffer.from(endpoint))).toBe(false);
     expect(fs.readFileSync(binary).includes(Buffer.from(patchedEndpoint))).toBe(true);
-    expect(JSON.parse(readArchive(f.resources, 'antigravity-proxy.json'))).toEqual({ requiredPort: 50999 });
+    expect(JSON.parse(readArchive(f.resources, 'agy-kit-proxy.json'))).toEqual({ requiredPort: 50999 });
     const first = state(f.resources);
     await deploy(f);
     expect(state(f.resources).backupId).toBe(first.backupId);
-    expect(JSON.parse(readArchive(f.resources, 'antigravity-proxy.json'))).toEqual({ requiredPort: 50999 });
+    expect(JSON.parse(readArchive(f.resources, 'agy-kit-proxy.json'))).toEqual({ requiredPort: 50999 });
     await deploy({ resources: f.resources, restore: true });
     expect(fingerprint(f.resources)).toEqual(original);
   });
@@ -702,7 +703,7 @@ describe('optional fixed-port Windows language-server patch', () => {
     const before = fs.readFileSync(path.join(f.resources, 'bin/language_server.exe'));
     await deploy(f);
     expect(fs.readFileSync(path.join(f.resources, 'bin/language_server.exe'))).toEqual(before);
-    expect(JSON.parse(readArchive(f.resources, 'antigravity-proxy.json'))).toEqual({ requiredPort: 50999 });
+    expect(JSON.parse(readArchive(f.resources, 'agy-kit-proxy.json'))).toEqual({ requiredPort: 50999 });
   });
 
   it('does not patch a pristine binary unless explicitly requested', async () => {
@@ -710,7 +711,7 @@ describe('optional fixed-port Windows language-server patch', () => {
     const before = fs.readFileSync(path.join(f.resources, 'bin/language_server.exe'));
     await deploy(f);
     expect(fs.readFileSync(path.join(f.resources, 'bin/language_server.exe'))).toEqual(before);
-    expect(asar.listPackage(path.join(f.resources, 'app.asar'))).not.toContain('/antigravity-proxy.json');
+    expect(asar.listPackage(path.join(f.resources, 'app.asar'))).not.toContain('/agy-kit-proxy.json');
   });
 
   it('refuses unknown or absent binaries when the option is requested', async () => {

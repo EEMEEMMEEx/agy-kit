@@ -1,4 +1,5 @@
 import { getEffortForModel } from '../reasoning-effort.js';
+import { formatUserAgent } from '@agy-kit/shared/version';
 /**
  * OpenCode Go adapter
  *
@@ -94,7 +95,7 @@ export class OpencodeGoAdapter extends OpenAICompatAdapter {
     return {
       ...super.buildHeaders(config),
       'x-opencode-session': String(sessionId),
-      'User-Agent': 'antigravity-add-model-gateway/1.0.0',
+      'User-Agent': formatUserAgent('agy-kit-gateway'),
     };
   }
 

@@ -34,8 +34,8 @@ test('reads provider timings and actual context capacity from protobuf',()=>{
 });
 
 test('real database metrics, complete branch boundary, invalid IDs and transcript fallback',()=>{
-  const root=mkdtempSync(join(tmpdir(),'agy-test-'));const previous=process.env.ANTIGRAVITY_APP_DATA_DIR;
-  process.env.ANTIGRAVITY_APP_DATA_DIR=root;
+  const root=mkdtempSync(join(tmpdir(),'agy-test-'));const previous=process.env.AGY_KIT_APP_DATA_DIR;
+  process.env.AGY_KIT_APP_DATA_DIR=root;
   try{
     const logs=join(root,'brain','fixture','.system_generated','logs');mkdirSync(logs,{recursive:true});mkdirSync(join(root,'conversations'));
     const longResponse='assistant-'.repeat(100)+'RESPONSE_END';const longOutput='result-'.repeat(300)+'OUTPUT_END';
@@ -65,7 +65,7 @@ test('real database metrics, complete branch boundary, invalid IDs and transcrip
     const fallbackLogs=join(root,'brain','fallback','.system_generated','logs');mkdirSync(fallbackLogs,{recursive:true});writeFileSync(join(fallbackLogs,'transcript.jsonl'),steps.map(s=>JSON.stringify(s)).join('\n'));
     const fallback=parseSessionData('fallback');assert.equal(fallback.telemetry.tps,null);assert.equal(fallback.telemetry.avgTtftMs,null);assert.equal(fallback.contextWindow.maxTokens,null);
     assert.equal(fallback.turns[1].completedAtIso,null);assert.equal(fallback.turns[1].durationMs,null);
-  }finally{if(previous===undefined)delete process.env.ANTIGRAVITY_APP_DATA_DIR;else process.env.ANTIGRAVITY_APP_DATA_DIR=previous;rmSync(root,{recursive:true,force:true});}
+  }finally{if(previous===undefined)delete process.env.AGY_KIT_APP_DATA_DIR;else process.env.AGY_KIT_APP_DATA_DIR=previous;rmSync(root,{recursive:true,force:true});}
 });
 
 test('hooks stay valid and data-only, including inherited sidecar environment',()=>{
@@ -74,8 +74,8 @@ test('hooks stay valid and data-only, including inherited sidecar environment',(
 });
 
 test('a retried request does not fail a running turn, and genuine termination remains visible',()=>{
-  const root=mkdtempSync(join(tmpdir(),'agy-retry-')),previous=process.env.ANTIGRAVITY_APP_DATA_DIR;
-  process.env.ANTIGRAVITY_APP_DATA_DIR=root;
+  const root=mkdtempSync(join(tmpdir(),'agy-retry-')),previous=process.env.AGY_KIT_APP_DATA_DIR;
+  process.env.AGY_KIT_APP_DATA_DIR=root;
   try{
     const logs=join(root,'brain','retry','.system_generated','logs');mkdirSync(logs,{recursive:true});
     const path=join(logs,'transcript.jsonl'),steps=[{step_index:0,type:'USER_INPUT',content:'Read files',created_at:'2026-11-16T00:00:00Z'},{step_index:1,type:'ERROR_MESSAGE',content:'stream interrupted'}];
@@ -91,7 +91,7 @@ test('a retried request does not fail a running turn, and genuine termination re
     assert.equal(parseSessionData('retry',{...options,execution:{...options.execution,status:1,terminationReason:4}}).progress.status,'complete');
     assert.equal(parseSessionData('retry',{...options,execution:{...options.execution,status:1,terminationReason:2}}).progress.status,'stopped');
     assert.equal(parseSessionData('retry',{...options,execution:{...options.execution,status:2,turnStartStepIndex:99}}).progress.status,'complete');
-  }finally{if(previous===undefined)delete process.env.ANTIGRAVITY_APP_DATA_DIR;else process.env.ANTIGRAVITY_APP_DATA_DIR=previous;rmSync(root,{recursive:true,force:true});}
+  }finally{if(previous===undefined)delete process.env.AGY_KIT_APP_DATA_DIR;else process.env.AGY_KIT_APP_DATA_DIR=previous;rmSync(root,{recursive:true,force:true});}
 });
 
 test('native integration follows conversation titles and excludes external pages and iframes',()=>{
@@ -115,8 +115,8 @@ test('native integration follows conversation titles and excludes external pages
 
 test('parseSessionData aggregates per-turn model, cache hit rate, tokens, and speed', () => {
   const root = mkdtempSync(join(tmpdir(), 'agy-turn-meta-'));
-  const previous = process.env.ANTIGRAVITY_APP_DATA_DIR;
-  process.env.ANTIGRAVITY_APP_DATA_DIR = root;
+  const previous = process.env.AGY_KIT_APP_DATA_DIR;
+  process.env.AGY_KIT_APP_DATA_DIR = root;
   try {
     const logs = join(root, 'brain', 'turnmeta', '.system_generated', 'logs');
     mkdirSync(logs, { recursive: true });
@@ -176,16 +176,16 @@ test('parseSessionData aggregates per-turn model, cache hit rate, tokens, and sp
     assert.equal(t2.requestCount, 2);
     assert.equal(t2.tps, 50);
   } finally {
-    if (previous === undefined) delete process.env.ANTIGRAVITY_APP_DATA_DIR;
-    else process.env.ANTIGRAVITY_APP_DATA_DIR = previous;
+    if (previous === undefined) delete process.env.AGY_KIT_APP_DATA_DIR;
+    else process.env.AGY_KIT_APP_DATA_DIR = previous;
     rmSync(root, { recursive: true, force: true });
   }
 });
 
 test('parseSessionData applies buffered-tail guard and computes robust peakTps per model group in mixed Orchestrator sessions', () => {
   const root = mkdtempSync(join(tmpdir(), 'agy-orch-peak-'));
-  const previous = process.env.ANTIGRAVITY_APP_DATA_DIR;
-  process.env.ANTIGRAVITY_APP_DATA_DIR = root;
+  const previous = process.env.AGY_KIT_APP_DATA_DIR;
+  process.env.AGY_KIT_APP_DATA_DIR = root;
   try {
     const durationMs = ms => {
       const sec = Math.floor(ms / 1000);
@@ -255,16 +255,16 @@ test('parseSessionData applies buffered-tail guard and computes robust peakTps p
     assert.equal(mixedState.requests[6].tps, 92.3);
     assert.equal(mixedState.telemetry.peakTps, 500);
   } finally {
-    if (previous === undefined) delete process.env.ANTIGRAVITY_APP_DATA_DIR;
-    else process.env.ANTIGRAVITY_APP_DATA_DIR = previous;
+    if (previous === undefined) delete process.env.AGY_KIT_APP_DATA_DIR;
+    else process.env.AGY_KIT_APP_DATA_DIR = previous;
     rmSync(root, { recursive: true, force: true });
   }
 });
 
 test('parseSessionData and pricedSession count CHECKPOINT compaction tokens and session cost without dragging decode speed or inflating per-turn cost', () => {
   const root = mkdtempSync(join(tmpdir(), 'agy-session-cp-'));
-  const previous = process.env.ANTIGRAVITY_APP_DATA_DIR;
-  process.env.ANTIGRAVITY_APP_DATA_DIR = root;
+  const previous = process.env.AGY_KIT_APP_DATA_DIR;
+  process.env.AGY_KIT_APP_DATA_DIR = root;
   try {
     const logs = join(root, 'brain', 'cpsess', '.system_generated', 'logs');
     mkdirSync(logs, { recursive: true });
@@ -342,7 +342,7 @@ test('parseSessionData and pricedSession count CHECKPOINT compaction tokens and 
     assert.equal(parsed.telemetry.latestTps, 150);
     assert.equal(parsed.telemetry.peakTps, 150);
 
-    const rates = createPricingStore(join(root, 'plugin_data', 'agy-powertools')).get().rates;
+    const rates = createPricingStore(join(root, 'plugin_data', 'agy-kit')).get().rates;
     const priced = pricedSession(parsed, rates, { pricingMode: 'standard' });
     const expectedTurn1Cost = ((4000 + 2000) * 3 + (400000 + 20000) * 0.15 + (300 + 600) * 15) / 1e6;
     const expectedCpCost = ((300000 + 200000) * 1.5 + (3000 + 4000) * 7.5) / 1e6;
@@ -352,8 +352,8 @@ test('parseSessionData and pricedSession count CHECKPOINT compaction tokens and 
     // Session total cost includes both regular turns and all compaction calls
     assert.ok(Math.abs(priced.costUsd - (expectedTurn1Cost + expectedCpCost)) < 1e-9);
   } finally {
-    if (previous === undefined) delete process.env.ANTIGRAVITY_APP_DATA_DIR;
-    else process.env.ANTIGRAVITY_APP_DATA_DIR = previous;
+    if (previous === undefined) delete process.env.AGY_KIT_APP_DATA_DIR;
+    else process.env.AGY_KIT_APP_DATA_DIR = previous;
     rmSync(root, { recursive: true, force: true });
   }
 });

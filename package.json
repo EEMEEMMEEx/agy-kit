@@ -1,6 +1,6 @@
 {
   "name": "agy-kit",
-  "version": "1.41.13",
+  "version": "2.0.0",
   "private": true,
   "description": "Unified Antigravity toolkit: native plugin UI, sidecar, patcher, local proxy, and model gateway",
   "type": "module",
@@ -16,7 +16,7 @@
     "test:v2": "node tests/run.mjs --suite v2",
     "test:shared": "node tests/run.mjs --suite shared",
     "test:cli": "node tests/run.mjs --suite cli",
-    "test:plugin": "node --test src/features/plugin/tests/*.test.mjs",
+    "test:plugin": "node --input-type=module -e \"import { spawnSync } from 'node:child_process'; import { readdirSync } from 'node:fs'; const files = readdirSync('src/features/plugin/tests').filter((f) => f.endsWith('.test.mjs')).sort().map((f) => 'tests/' + f); process.exit(spawnSync(process.execPath, ['--test', ...files], { cwd: 'src/features/plugin', stdio: 'inherit' }).status ?? 1);\"",
     "test:patcher": "node --input-type=module -e \"import { spawnSync } from 'node:child_process'; import { resolve } from 'node:path'; const bin = resolve('node_modules/vitest/vitest.mjs'); process.exit(spawnSync(process.execPath, [bin, 'run'], { cwd: 'src/features/patcher', stdio: 'inherit' }).status ?? 1);\"",
     "test:gateway": "node --import tsx src/features/gateway/test/run-gateway.ts",
     "test:ui": "node tests/run.mjs --suite ui",

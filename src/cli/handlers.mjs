@@ -164,11 +164,11 @@ export function createDefaultHandlers({ spawnNode = defaultSpawnNode } = {}) {
     const legacy = legacyPowertoolsPaths();
     const kitPluginInstalled = fs.existsSync(path.join(kit.pluginDir, 'plugin.json'));
     const legacyPowertoolsInstalled = fs.existsSync(path.join(legacy.pluginDir, 'plugin.json'));
-    const activePluginId = kitPluginInstalled ? 'agy-kit' : legacyPowertoolsInstalled ? 'agy-powertools' : null;
+    const activePluginId = kitPluginInstalled ? 'agy-kit' : legacyPowertoolsInstalled ? 'agy-kit' : null;
     const pluginStatus = kitPluginInstalled ? 'installed' : legacyPowertoolsInstalled ? 'legacy-installed' : 'missing';
     const pluginNote =
       pluginStatus === 'legacy-installed'
-        ? 'Active via legacy plugin ID agy-powertools (fully supported; run `agy-kit migrate` only if you want to switch IDs).'
+        ? 'Active via legacy plugin ID agy-kit (fully supported; run `agy-kit migrate` only if you want to switch IDs).'
         : null;
     stdout(
       JSON.stringify(
@@ -278,14 +278,14 @@ export function createDefaultHandlers({ spawnNode = defaultSpawnNode } = {}) {
       return 0;
     }
     if (result.nothingToMigrate) {
-      stdout('No legacy agy-powertools or antigravity-add-model installation found. Nothing to migrate.');
+      stdout('No legacy agy-kit or agy-kit installation found. Nothing to migrate.');
       return 0;
     }
     const mode = result.dryRun ? '[DRY-RUN] ' : '';
     stdout(
       `${mode}agy-kit migration summary:\n` +
-        `  - agy-powertools: detected=${result.powertools.detected}, copied=${result.powertools.copied}, skipped=${result.powertools.skipped}, configUpdated=${result.powertools.configUpdated}\n` +
-        `  - antigravity-add-model: detected=${result.addModel.detected}, preservedInPlace=${result.addModel.preservedInPlace}, deployments=${result.addModel.deploymentCount}, gatewayFiles=${result.addModel.gatewayFileCount}`,
+        `  - agy-kit: detected=${result.powertools.detected}, copied=${result.powertools.copied}, skipped=${result.powertools.skipped}, configUpdated=${result.powertools.configUpdated}\n` +
+        `  - agy-kit: detected=${result.addModel.detected}, preservedInPlace=${result.addModel.preservedInPlace}, deployments=${result.addModel.deploymentCount}, gatewayFiles=${result.addModel.gatewayFileCount}`,
     );
     return 0;
   }
@@ -343,7 +343,7 @@ export function createDefaultHandlers({ spawnNode = defaultSpawnNode } = {}) {
     }
     try {
       const effectiveEnv = opts.home
-        ? { ...process.env, ANTIGRAVITY_APP_DATA_DIR: '', AG_GATEWAY_DATA_DIR: '' }
+        ? { ...process.env, AGY_KIT_APP_DATA_DIR: '', AGY_KIT_GATEWAY_DATA_DIR: '' }
         : process.env;
       if (opts.sub === 'export') {
         const result = exportBackup({

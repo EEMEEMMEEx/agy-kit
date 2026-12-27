@@ -215,8 +215,8 @@ sh ./install.sh
 | `ANTIGRAVITY_USER_DATA_DIR` | 격리된 프로필을 위한 사용자 지정 Antigravity 사용자 데이터 디렉터리 |
 | `ANTIGRAVITY_CLI_DATA_DIR` | 사용자 지정 `agy` CLI 데이터 디렉터리 (기본값: `~/.gemini/antigravity-cli`) |
 | `ANTIGRAVITY_CDP_PORT_FILE` | `DevToolsActivePort`의 명시적 경로 (`AGY_BROWSER_ACTIVE_PORT_FILE`도 지원) |
-| `~/.gemini/config/plugins/agy-powertools/` | 설치된 플러그인 파일 및 런타임 스크립트 |
-| `~/.gemini/antigravity/plugin_data/agy-powertools/` | 저장된 설정, 계정 메타데이터, 할당량 샘플 및 요금 캐시 |
+| `~/.gemini/config/plugins/agy-kit/` | 설치된 플러그인 파일 및 런타임 스크립트 |
+| `~/.gemini/antigravity/plugin_data/agy-kit/` | 저장된 설정, 계정 메타데이터, 할당량 샘플 및 요금 캐시 |
 
 </details>
 
@@ -411,7 +411,7 @@ sh ./install.sh
 - `sidebar` 호버 응답 미리보기의 DOM 감시 범위를 좁혀 전체 `document.body` 하위 트리 감시와 불필요한 레이아웃 재계산을 방지
 
 ### v2.18.0
-- **서브에이전트 (Agy Kit) (Beta, 기본 꺼짐)**: 공식 MCP(`agy-powertools_external`)와 점진적 Skill을 통해 로컬 저장소의 읽기/쓰기, 테스트, 리뷰 작업을 로컬 OpenAI Codex(독립 `codex` CLI 및 Windows Store / macOS `Codex Desktop` 내장 바이너리를 자동 감지하고 대소문자 그대로의 동적 모델 목록과 모델별 추론 강도 지원) 또는 4대 프로토콜 사용자 지정 제공자 모델로 위임하며, `PreInvocation` 훅 오버헤드가 전혀 없습니다.
+- **서브에이전트 (Agy Kit) (Beta, 기본 꺼짐)**: 공식 MCP(`agy-kit_external`)와 점진적 Skill을 통해 로컬 저장소의 읽기/쓰기, 테스트, 리뷰 작업을 로컬 OpenAI Codex(독립 `codex` CLI 및 Windows Store / macOS `Codex Desktop` 내장 바이너리를 자동 감지하고 대소문자 그대로의 동적 모델 목록과 모델별 추론 강도 지원) 또는 4대 프로토콜 사용자 지정 제공자 모델로 위임하며, `PreInvocation` 훅 오버헤드가 전혀 없습니다.
 - **네이티브 도킹 사이드 창, 탭 및 전체 화면 작업 공간**: 개요 패널에 컨텍스트 링과 정확한 모델명 배지를 갖춘 `32px` 단일 줄 `서브에이전트 (Agy Kit)` 섹션을 추가했습니다. 클릭하면 기본 보조 창 탭 표시줄에 통합된 도킹 보기로 열거나 독립 전체 화면 작업 공간으로 확장할 수 있으며, 기본 Markdown, 접이식 블록, 사용자 말풍선을 재사용해 사고 과정, 도구 호출, `+X -Y` 파일 변경량, 컨텍스트/속도 팝오버, 후속 멀티턴 대화 및 복사 가능한 Codex 터미널 이어받기 명령을 표시합니다.
 - **Direct-API 작업 공간 도구 엔진 및 4대 프로토콜 네이티브 웹 검색**: Direct-API 서브에이전트에서 줄 번호 포함 파일 읽기, glob/grep 검색, LCS 기반 정확한 줄 diff 집계, 단일 턴 내 읽기 전용 도구 병렬 실행, 단계별 원자적 세션 영속 저장을 지원하며, OpenAI, OpenAI Responses, Anthropic, Gemini 4대 프로토콜의 네이티브 웹 검색(미지원 시 자동 폴백 캐싱)을 제공합니다.
 
@@ -443,7 +443,7 @@ sh ./install.sh
 - **macOS 원스텝 직접 실행 무응답 및 콜드 스타트 자동 재시작 시 로그인 해제 문제 수정 (closes #126, closes #128, PR #129 통합, `@statertly-pixel` 감사)**:
   - `RECORDED_NODE` / `nodePath`에서 Electron Helper 바이너리(`Antigravity Helper`)를 제외하고 업그레이드 시 이전에 생성된 손상 `.app` 실행기 래퍼를 자동 복구합니다 (#126 / PR #129).
   - macOS 콜드 스타트 자동 재시작 전에 안정화 유예 기간(`missingPortPolls >= 2`)을 추가하고, 메인 프로세스를 먼저 정상 종료한 뒤 `.app/Contents/` 전체 프로세스 트리(`Contents/Frameworks/` Helper 및 `language_server` 포함)가 완전히 종료될 때까지 대기한 후 단일 인스턴스로 재실행하며 `/usr/bin/open`에서 `-n`을 제거하고 `cleanGuiEnv`의 잔여 환경 변수를 정리합니다.
-- **디스크 영속 증분 DB 이벤트 캐시 및 대용량 대시보드/할당량 RPC 성능 대폭 최적화 (PR #122 통합 및 보강, `@lnb-git` 감사)**: `.db/-wal` 지문으로 색인된 증분 이벤트 항목을 `plugin_data/agy-powertools/db-events-cache.json`에 영속 저장해 `dashboard`와 `quota.observe`에서 불필요한 전체 SQLite 강제 재스캔을 방지하고, 캐시 파일명 정규식 검증, 역직렬화 이벤트 스키마 검증 및 정규화, 명시적 `force: true` 시 즉시 디스크 기록으로 안정성을 강화했습니다.
+- **디스크 영속 증분 DB 이벤트 캐시 및 대용량 대시보드/할당량 RPC 성능 대폭 최적화 (PR #122 통합 및 보강, `@lnb-git` 감사)**: `.db/-wal` 지문으로 색인된 증분 이벤트 항목을 `plugin_data/agy-kit/db-events-cache.json`에 영속 저장해 `dashboard`와 `quota.observe`에서 불필요한 전체 SQLite 강제 재스캔을 방지하고, 캐시 파일명 정규식 검증, 역직렬화 이벤트 스키마 검증 및 정규화, 명시적 `force: true` 시 즉시 디스크 기록으로 안정성을 강화했습니다.
 - **브라질 포르투갈어(`pt-BR`) 현지화 추가로 11개 인터페이스 언어 지원 (PR #123 통합 및 완성, `@weesrnp` 감사)**: `v2.17.1` 기준 전체 724개 `uiEntries`에 대한 `pt-BR` 100% 키 일치를 달성하고 [lib/translator.mjs](../lib/translator.mjs)에 포르투갈어 번역 및 건너뛰기 감지를 연동했으며, `ptBR` 포함 [lib/calendar-vendor.js](../lib/calendar-vendor.js) 재빌드, [docs/README_PT_BR.md](README_PT_BR.md) 추가 및 전체 11개 README 상단 언어 전환 바의 `Português (BR)` 추가를 완료했습니다.
 
 ### v2.17.0
@@ -462,7 +462,7 @@ sh ./install.sh
 
 ### v2.16.14
 - **Windows 계정 전환 시 `process-list-unavailable` 오류가 발생하며 자격 증명 복원을 건너뛰는 회귀 문제 수정 (closes #120)**: [relaunch-worker.mjs](../scripts/relaunch-worker.mjs)의 `listWindowsCredentialWriters()`를 재작성해 타임아웃이 잦은 무제한 `tasklist /FI USERNAME` 스캔을 제거하고, 먼저 빠른 전체 `tasklist /FO CSV /NH`를 실행해 비대상 `PID 0`(`System Idle Process`)을 건너뛴 뒤 잔류 자격 증명 기록 프로세스가 있을 때만 일치하는 `IMAGENAME + USERNAME` 단위로 좁혀 조회하며 다국어 무일치 응답도 지원하도록 개선했습니다.
-- **WSL2 모드에서 프록시 재시작 실패 및 `not-applied` 상태 불일치 루프 수정 (closes #113)**: WSL2 재시작 시 `relaunch-worker.mjs`를 항상 Windows `%TEMP%`로 복사하고 일치하는 `cwd`로 실행해 9P UNC 경로 지연으로 인한 6초 ACK 타임아웃 초과를 방지했으며, `--wsl-distro=<distro>` 전달 및 허용 목록 검증을 추가하고 [relaunch-worker.mjs](../scripts/relaunch-worker.mjs)에서 WSL2 작업에 대해 단방향 `WSLENV` `/u` 항목으로 프록시 환경 변수, `AGY_POWERTOOLS_PROXY_SPEC`, `GODEBUG`를 전파하며 프록시 비활성화 시 자동으로 정리합니다.
+- **WSL2 모드에서 프록시 재시작 실패 및 `not-applied` 상태 불일치 루프 수정 (closes #113)**: WSL2 재시작 시 `relaunch-worker.mjs`를 항상 Windows `%TEMP%`로 복사하고 일치하는 `cwd`로 실행해 9P UNC 경로 지연으로 인한 6초 ACK 타임아웃 초과를 방지했으며, `--wsl-distro=<distro>` 전달 및 허용 목록 검증을 추가하고 [relaunch-worker.mjs](../scripts/relaunch-worker.mjs)에서 WSL2 작업에 대해 단방향 `WSLENV` `/u` 항목으로 프록시 환경 변수, `AGY_KIT_PROXY_SPEC`, `GODEBUG`를 전파하며 프록시 비활성화 시 자동으로 정리합니다.
 - **SSH 원격 호스트에서 `node:sqlite`를 지원하는 Node 22.5+ 런타임 우선 탐색 (PR #117 통합, `@dubhe` 감사)**: [ssh-remote.mjs](../lib/ssh-remote.mjs)를 업데이트해 `nvm`, `fnm`, `mise`, `asdf`, `volta` 및 `~/.antigravity-hub-server/bin/agy-node`에서 `node:sqlite`를 지원하는 최상위 버전 Node 런타임을 탐색하며, 버전 세그먼트 앵커 필터링과 `set -e` 안전성을 강화했습니다.
 
 ### v2.16.13
@@ -545,7 +545,7 @@ sh ./install.sh
 - **macOS 콜드 스타트 자동 재시작 쿨다운 및 경합 수정 (#64)**: 디버그 포트 또는 프록시가 준비되면 쿨다운 타임스탬프를 초기화하고, 동시 경로가 최대 한 번만 재시작을 예약하도록 조율했습니다.
 - **인라인 편집 단축키 및 초안 복구 수정 (#70)**: 호스트의 `sendWithModEnter` 설정을 존중하고, 다른 창에서 대화가 시작될 경우 편집 전 초안과 첨부 파일을 복원합니다.
 - **대화 전환 시 대체 목차 깜빡임 방지 (#74)**: 기본 `conversation-navigator` 마운트를 기다리는 220ms 유예 시간을 추가했습니다.
-- **사용자 지정 번역 재정의, 2.35 슬래시 명령 번역 및 OS 로케일 기본값 추가 (#68, #69)**: `plugin_data/agy-powertools/custom-i18n.json` 추가 재정의, 2.35 신규 슬래시 명령 10종 번역 및 OS 로케일 기반 초기 언어 설정을 지원합니다.
+- **사용자 지정 번역 재정의, 2.35 슬래시 명령 번역 및 OS 로케일 기본값 추가 (#68, #69)**: `plugin_data/agy-kit/custom-i18n.json` 추가 재정의, 2.35 신규 슬래시 명령 10종 번역 및 OS 로케일 기반 초기 언어 설정을 지원합니다.
 - **커뮤니티 PR**: SSH 원격 초기 부팅 복구(PR #67, `@qimengdunjia`), Antigravity CLI 텔레메트리 통합 및 Argon 할당량 풀 분리(PR #71, `@zhangyu-ch`), 관리 페이지 상단 헤더 및 필터 바 고정(PR #72, `@niuanhua-ydy`).
 
 </details>

@@ -137,7 +137,7 @@ describe('verified IDE endpoint adapter', () => {
     // Recreate the state an earlier release left behind: the old injection plus its hash.
     const legacy = legacyGatewayLauncher(originalLauncher);
     fs.writeFileSync(launcher, legacy);
-    const stateFile = path.join(`${f.settings}.antigravity-model-patch`, 'state.json');
+    const stateFile = path.join(`${f.settings}.agy-kit-patch`, 'state.json');
     const state = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
     state.launcher.patchedHash = createHash('sha256').update(legacy).digest('hex');
     fs.writeFileSync(stateFile, JSON.stringify(state));
@@ -168,7 +168,7 @@ describe('verified IDE endpoint adapter', () => {
       const f = hubEndpointFixture();
       const launcher = path.join(f.app, 'extensions/agy/vscode/extension.js');
       configureIde({ ...f, action: 'apply' });
-      const directory = `${f.settings}.antigravity-model-patch`;
+      const directory = `${f.settings}.agy-kit-patch`;
       const stateFile = path.join(directory, 'state.json');
       const rewrite = (launcherRecord: unknown) =>
         fs.writeFileSync(stateFile, JSON.stringify({ ...JSON.parse(fs.readFileSync(stateFile, 'utf8')), launcher: launcherRecord }));
@@ -280,7 +280,7 @@ describe('verified IDE endpoint adapter', () => {
     fs.writeFileSync(launcher, fs.readFileSync(launcher, 'utf8').replace('AGY_ENABLE_HUB', 'AGY_DISABLED'));
     expect(() => configureIde({ ...f, action: 'apply' })).toThrow('UNSUPPORTED_IDE');
     expect(fs.readFileSync(f.settings, 'utf8')).toBe('{}\n');
-    expect(fs.existsSync(`${f.settings}.antigravity-model-patch`)).toBe(false);
+    expect(fs.existsSync(`${f.settings}.agy-kit-patch`)).toBe(false);
   });
   it.each(['core-setting', 'catalog', 'ls-update', 'ls-launch', 'ide-subclient', 'release', 'publisher'])(
     'refuses an unverified core layout missing %s before modifying settings', (missing) => {
@@ -300,7 +300,7 @@ describe('verified IDE endpoint adapter', () => {
       fs.writeFileSync(filename, fs.readFileSync(filename, 'utf8').replace(needle, 'unrecognized'));
       expect(() => configureIde({ ...f, action: 'apply' })).toThrow('UNSUPPORTED_IDE');
       expect(fs.readFileSync(f.settings, 'utf8')).toBe('{}\n');
-      expect(fs.existsSync(`${f.settings}.antigravity-model-patch`)).toBe(false);
+      expect(fs.existsSync(`${f.settings}.agy-kit-patch`)).toBe(false);
     },
   );
   it('checks without writing or changing vendor runtime', () => {
@@ -308,7 +308,7 @@ describe('verified IDE endpoint adapter', () => {
     const before = fs.readFileSync(path.join(f.app, 'out/main.js'));
     const report = configureIde({ ...f, action: 'check' });
     expect(report.status).toBe('unconfigured');
-    expect(fs.existsSync(`${f.settings}.antigravity-model-patch`)).toBe(false);
+    expect(fs.existsSync(`${f.settings}.agy-kit-patch`)).toBe(false);
     expect(fs.readFileSync(path.join(f.app, 'out/main.js'))).toEqual(before);
   });
   it('applies idempotently and restores original settings byte for byte', () => {
@@ -360,14 +360,14 @@ describe('verified IDE endpoint adapter', () => {
     const f = fixture();
     configureIde({ ...f, action: 'apply' });
     const before = fs.readFileSync(f.settings);
-    fs.writeFileSync(path.join(`${f.settings}.antigravity-model-patch`, 'original.jsonc'), '{"tampered":true}');
+    fs.writeFileSync(path.join(`${f.settings}.agy-kit-patch`, 'original.jsonc'), '{"tampered":true}');
     expect(() => configureIde({ ...f, action: 'restore' })).toThrow('BACKUP_INVALID');
     expect(fs.readFileSync(f.settings)).toEqual(before);
   });
   it('can recover the prepared state after an interrupted settings write', () => {
     const f = fixture();
     configureIde({ ...f, action: 'apply' });
-    const manifest = path.join(`${f.settings}.antigravity-model-patch`, 'state.json');
+    const manifest = path.join(`${f.settings}.agy-kit-patch`, 'state.json');
     const state = JSON.parse(fs.readFileSync(manifest, 'utf8'));
     state.status = 'prepared'; fs.writeFileSync(manifest, JSON.stringify(state));
     fs.writeFileSync(f.settings, '{}\n');
@@ -378,14 +378,14 @@ describe('verified IDE endpoint adapter', () => {
   it('fails before creating any backup on invalid settings, ports or unsupported installations', () => {
     const f = fixture('{broken}');
     expect(() => configureIde({ ...f, action: 'apply' })).toThrow('INVALID_SETTINGS');
-    expect(fs.existsSync(`${f.settings}.antigravity-model-patch`)).toBe(false);
+    expect(fs.existsSync(`${f.settings}.agy-kit-patch`)).toBe(false);
     fs.writeFileSync(f.settings, '{}');
     expect(() => configureIde({ ...f, action: 'apply', port: 0 })).toThrow('INVALID_PORT');
     expect(() => configureIde({ ...f, action: 'apply', proxyUrl: 'http://example.test:50999' })).toThrow('INVALID_PROXY_URL');
     fs.writeFileSync(path.join(f.app, 'extensions/antigravity/package.json'), '{}');
     expect(() => configureIde({ ...f, action: 'apply' })).toThrow('UNSUPPORTED_IDE');
     expect(fs.readFileSync(f.settings, 'utf8')).toBe('{}');
-    expect(fs.existsSync(`${f.settings}.antigravity-model-patch`)).toBe(false);
+    expect(fs.existsSync(`${f.settings}.agy-kit-patch`)).toBe(false);
   });
   it('rejects another application even if it exposes a similarly named setting', () => {
     const f = fixture();
@@ -429,7 +429,7 @@ describe('verified IDE endpoint adapter', () => {
     const f = fixture();
     configureIde({ ...f, action: 'apply' });
     expect(() => configureIde({ ...f, action: 'apply', port: 51111 })).toThrow('SETTINGS_CONFLICT');
-    put(path.join(`${f.settings}.antigravity-model-patch`, 'lock'), '');
+    put(path.join(`${f.settings}.agy-kit-patch`, 'lock'), '');
     expect(() => configureIde({ ...f, action: 'restore' })).toThrow('INSTALL_BUSY');
   });
   it('rejects automatic launch into an unidentified named profile', async () => {

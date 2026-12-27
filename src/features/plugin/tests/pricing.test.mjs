@@ -385,8 +385,8 @@ test('nativeSource injects __agyFxRate and startNativeIntegration refreshes and 
               const expr = String(params.expression || '');
               evaluatedExprs.push(expr);
               if (expr.includes('navigator.userAgent')) return { result: { value: { ua: 'Antigravity/2.35.2', isHub: true, sshKind: '', sshHost: '', title: target.title } } };
-              if (expr.includes('globalThis.__agyPowertoolsReceive')) {
-                const match = expr.match(/globalThis\.__agyPowertoolsReceive\?\.\((\d+),([\s\S]+)\)$/);
+              if (expr.includes('globalThis.__agyKitReceive')) {
+                const match = expr.match(/globalThis\.__agyKitReceive\?\.\((\d+),([\s\S]+)\)$/);
                 if (match) replies.push({ id: Number(match[1]), payload: JSON.parse(match[2]) });
                 return { result: { value: true } };
               }
@@ -406,7 +406,7 @@ test('nativeSource injects __agyFxRate and startNativeIntegration refreshes and 
     const rpc = async (id, body) => {
       await capturedClient.emit({
         method: 'Runtime.bindingCalled',
-        params: { name: '__agyPowertoolsHost', executionContextId: 20, payload: JSON.stringify({ id, ...body }) }
+        params: { name: '__agyKitHost', executionContextId: 20, payload: JSON.stringify({ id, ...body }) }
       });
       return capturedClient.replies.find(r => r.id === id)?.payload;
     };
@@ -416,7 +416,7 @@ test('nativeSource injects __agyFxRate and startNativeIntegration refreshes and 
     assert.equal(setReply.currency, 'JPY');
     await new Promise(r => setTimeout(r, 30));
     assert.equal(fxFetchCount, 1);
-    assert.ok(evaluatedExprs.some(expr => expr.includes('globalThis.__agyPowertoolsSetFxRate?.(7.15,')));
+    assert.ok(evaluatedExprs.some(expr => expr.includes('globalThis.__agyKitSetFxRate?.(7.15,')));
 
     // Subsequent state and dashboard replies carry live fxRate + fxRates and nativeSource embeds cached rates
     const stateReply = await rpc(2, { method: 'state', conversationId: 'conv-fx' });
@@ -872,8 +872,8 @@ test('Phase 2: native-host RPC handles pricing.setOverride and pricing.resetOver
             if (method === 'Runtime.evaluate') {
               const expr = String(params.expression || '');
               if (expr.includes('navigator.userAgent')) return { result: { value: { ua: 'Antigravity/2.35.2', isHub: true, sshKind: '', sshHost: '', title: target.title } } };
-              if (expr.includes('globalThis.__agyPowertoolsReceive')) {
-                const match = expr.match(/globalThis\.__agyPowertoolsReceive\?\.\((\d+),([\s\S]+)\)$/);
+              if (expr.includes('globalThis.__agyKitReceive')) {
+                const match = expr.match(/globalThis\.__agyKitReceive\?\.\((\d+),([\s\S]+)\)$/);
                 if (match) replies.push({ id: Number(match[1]), payload: JSON.parse(match[2]) });
                 return { result: { value: true } };
               }
@@ -892,7 +892,7 @@ test('Phase 2: native-host RPC handles pricing.setOverride and pricing.resetOver
     const rpc = async (id, body) => {
       await capturedClient.emit({
         method: 'Runtime.bindingCalled',
-        params: { name: '__agyPowertoolsHost', executionContextId: 21, payload: JSON.stringify({ id, ...body }) }
+        params: { name: '__agyKitHost', executionContextId: 21, payload: JSON.stringify({ id, ...body }) }
       });
       return capturedClient.replies.find(r => r.id === id)?.payload;
     };

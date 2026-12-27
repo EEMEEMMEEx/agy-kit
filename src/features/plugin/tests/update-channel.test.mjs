@@ -130,7 +130,7 @@ test('legacy cache, throttling, dismissals and late completions are channel scop
 
 test('native host uses the saved channel for startup, manual checks, localization, dismissal and install', async t => {
   const home = mkdtempSync(join(tmpdir(), 'agy-native-channel-'));
-  const dataDir = join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools');
+  const dataDir = join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-kit');
   mkdirSync(dataDir, { recursive: true });
   const file = join(dataDir, 'update-check.json'), portFile = join(home, 'port');
   writeFileSync(portFile, '12367\n');
@@ -165,8 +165,8 @@ test('native host uses the saved channel for startup, manual checks, localizatio
         if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: 'frame' } } };
         if (method === 'Page.addScriptToEvaluateOnNewDocument') return { identifier: 'script' };
         if (method === 'Runtime.evaluate' && params?.expression?.includes('navigator.userAgent')) return { result: { value: { isHub: true } } };
-        if (params?.expression?.startsWith('globalThis.__agyPowertoolsReceive?.(')) {
-          vm.runInNewContext(params.expression, { __agyPowertoolsReceive: (_id, value) => { reply = value; } });
+        if (params?.expression?.startsWith('globalThis.__agyKitReceive?.(')) {
+          vm.runInNewContext(params.expression, { __agyKitReceive: (_id, value) => { reply = value; } });
         }
         return { result: { value: false } };
       }
@@ -178,7 +178,7 @@ test('native host uses the saved channel for startup, manual checks, localizatio
     const request = async (method, fields = {}) => {
       reply = null;
       await receive({ method: 'Runtime.bindingCalled', params: {
-        name: '__agyPowertoolsHost', executionContextId: 1, payload: JSON.stringify({ id: 1, method, ...fields })
+        name: '__agyKitHost', executionContextId: 1, payload: JSON.stringify({ id: 1, method, ...fields })
       } });
       assert.ok(reply && !reply.error, reply?.error);
       return reply;
@@ -232,7 +232,7 @@ test('real createSettingsStore persists updateChannel end-to-end across settings
     else process.env.NO_PROXY = prevNoProxy;
   });
   const home = mkdtempSync(join(tmpdir(), 'agy-native-channel-real-'));
-  const dataDir = join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-powertools');
+  const dataDir = join(home, '.gemini', 'antigravity', 'plugin_data', 'agy-kit');
   mkdirSync(dataDir, { recursive: true });
   const file = join(dataDir, 'update-check.json'), portFile = join(home, 'port');
   writeFileSync(portFile, '12368\n');
@@ -257,8 +257,8 @@ test('real createSettingsStore persists updateChannel end-to-end across settings
         if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: 'frame' } } };
         if (method === 'Page.addScriptToEvaluateOnNewDocument') return { identifier: 'script' };
         if (method === 'Runtime.evaluate' && params?.expression?.includes('navigator.userAgent')) return { result: { value: { isHub: true } } };
-        if (params?.expression?.startsWith('globalThis.__agyPowertoolsReceive?.(')) {
-          vm.runInNewContext(params.expression, { __agyPowertoolsReceive: (_id, value) => { reply = value; } });
+        if (params?.expression?.startsWith('globalThis.__agyKitReceive?.(')) {
+          vm.runInNewContext(params.expression, { __agyKitReceive: (_id, value) => { reply = value; } });
         }
         return { result: { value: false } };
       }
@@ -270,7 +270,7 @@ test('real createSettingsStore persists updateChannel end-to-end across settings
     const request = async (method, fields = {}) => {
       reply = null;
       await receive({ method: 'Runtime.bindingCalled', params: {
-        name: '__agyPowertoolsHost', executionContextId: 1, payload: JSON.stringify({ id: 1, method, ...fields })
+        name: '__agyKitHost', executionContextId: 1, payload: JSON.stringify({ id: 1, method, ...fields })
       } });
       assert.ok(reply && !reply.error, reply?.error);
       return reply;
@@ -283,7 +283,7 @@ test('real createSettingsStore persists updateChannel end-to-end across settings
     assert.equal(JSON.parse(readFileSync(file, 'utf8')).latest, null);
     assert.equal((await request('update.autoCheck')).version, '99.1.0');
     const importRes = await request('settings.import', {
-      payload: { format: 'agy-powertools-settings', schemaVersion: 1, settings: { updateChannel: 'beta' } }
+      payload: { format: 'agy-kit-settings', schemaVersion: 1, settings: { updateChannel: 'beta' } }
     });
     assert.equal(importRes.settings.updateChannel, 'beta');
     assert.equal(JSON.parse(readFileSync(file, 'utf8')).latest, null);

@@ -4,7 +4,7 @@ This page records the update-survival options, why one was chosen, and the
 local-only commands that implement it. It applies to the **standalone Electron
 Antigravity desktop app** on Windows, which this repository patches at
 `%LOCALAPPDATA%\Programs\antigravity\resources` with restore data under
-`%LOCALAPPDATA%\antigravity-add-model\deployments\<id>`.
+`%LOCALAPPDATA%\agy-kit\deployments\<id>`.
 
 The Antigravity updater replaces `resources\app.asar`, `app.asar.unpacked` and
 possibly `bin\language_server.exe` as one install. It does not preserve a
@@ -119,11 +119,11 @@ These paths survive Antigravity updates and are not touched by reapply:
 | Custom models and Google account credentials | `~/.gemini/antigravity/custom_models.json` |
 | Native custom model identities | `~/.gemini/antigravity/custom_model_identities.json` |
 | App/plugin settings | `~/.gemini/config/config.json` |
-| Agy Kit plugin data and provider config | `~/.gemini/antigravity/plugin_data/agy-powertools` (migrated installs may use `agy-kit`) |
-| Patch restore data (backups, state) | `%LOCALAPPDATA%\antigravity-add-model\deployments\<id>` |
+| Agy Kit plugin data and provider config | `~/.gemini/antigravity/plugin_data/agy-kit` (migrated installs may use `agy-kit`) |
+| Patch restore data (backups, state) | `%LOCALAPPDATA%\agy-kit\deployments\<id>` |
 
-`ANTIGRAVITY_ADDON_STATE_DIR` overrides the restore-data root and
-`ANTIGRAVITY_APP_DATA_DIR` overrides the app data root. Back both up with
+`AGY_KIT_STATE_DIR` overrides the restore-data root and
+`AGY_KIT_APP_DATA_DIR` overrides the app data root. Back both up with
 `agy-kit backup export` rather than relying on the app-directory backup.
 
 ## Commands (Windows / PowerShell 7)
@@ -174,7 +174,7 @@ Install the per-user logon trigger (hidden Startup-folder launcher, no admin):
 ```
 
 The launcher writes `agy-kit-patch-reapply.vbs` in the current user's Startup
-folder and appends to `%LOCALAPPDATA%\antigravity-add-model\reapply.log`.
+folder and appends to `%LOCALAPPDATA%\agy-kit\reapply.log`.
 It runs the same local Node entry point with `--auto --quiet --log ...`; it
 performs no network call and contains no telemetry. Re-run
 `--install-autostart` if the repository, Node.js or Antigravity install moves,

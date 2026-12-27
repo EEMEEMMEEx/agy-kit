@@ -307,7 +307,7 @@ export async function updatePreflight(options, hooks = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   try {
-    assertNodeVersion({ minMajor: 22, minMinor: 12, label: 'antigravity-add-model update preflight' });
+    assertNodeVersion({ minMajor: 22, minMinor: 12, label: 'agy-kit update preflight' });
     const options = parseUpdateArgs(process.argv.slice(2));
     const result = await updatePreflight(options);
     console.log(JSON.stringify(result, null, 2));

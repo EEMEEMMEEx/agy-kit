@@ -211,7 +211,7 @@ export function parseIdeMcpArgs(rawArgs) {
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   try {
-    assertNodeVersion({ minMajor: 22, minMinor: 12, label: 'antigravity-add-model IDE MCP installer' });
+    assertNodeVersion({ minMajor: 22, minMinor: 12, label: 'agy-kit IDE MCP installer' });
     console.log(JSON.stringify(configureIdeMcp(parseIdeMcpArgs(process.argv.slice(2))), null, 2));
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }

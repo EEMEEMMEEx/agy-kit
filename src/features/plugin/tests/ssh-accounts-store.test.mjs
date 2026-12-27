@@ -444,7 +444,7 @@ test('native host isolates SSH quota samples and defers auto-switch when another
     stop = startNativeIntegration({
       portFile,
       dataDir: dir,
-      env: { ANTIGRAVITY_APP_DATA_DIR: join(dir, 'local-app-data') },
+      env: { AGY_KIT_APP_DATA_DIR: join(dir, 'local-app-data') },
       onStatus() {},
       parseSessionData: id => ({ conversationId: id, contextWindow: { usedTokens: 0, maxTokens: 1000, models: [] }, telemetry: {}, turns: [], requests: [], errors: [], progress: { status: 'complete', tasks: [] } }),
       accountsStore: {
@@ -511,8 +511,8 @@ test('native host isolates SSH quota samples and defers auto-switch when another
               if (expr.includes('adapter.runningConversationIds()')) {
                 return { result: { value: !(isAlias && aliasBusy) } };
               }
-              if (expr.includes('globalThis.__agyPowertoolsReceive')) {
-                const m = expr.match(/globalThis\.__agyPowertoolsReceive\?\.\((\d+),([\s\S]+)\)$/);
+              if (expr.includes('globalThis.__agyKitReceive')) {
+                const m = expr.match(/globalThis\.__agyKitReceive\?\.\((\d+),([\s\S]+)\)$/);
                 if (m) replies.push({ id: Number(m[1]), payload: JSON.parse(m[2]) });
                 return { result: { value: true } };
               }
@@ -542,7 +542,7 @@ test('native host isolates SSH quota samples and defers auto-switch when another
     const rpc = async (client, id, body) => {
       await client.emit({
         method: 'Runtime.bindingCalled',
-        params: { name: '__agyPowertoolsHost', executionContextId: 10, payload: JSON.stringify({ id, ...body }) }
+        params: { name: '__agyKitHost', executionContextId: 10, payload: JSON.stringify({ id, ...body }) }
       });
       return client.replies.find(r => r.id === id)?.payload;
     };

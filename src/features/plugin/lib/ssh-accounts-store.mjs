@@ -111,7 +111,7 @@ export function sshAccountsFilePath(directory, host) {
 }
 
 export function createSshHostAccountsManager(
-  directory = join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'agy-powertools'),
+  directory = join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'agy-kit'),
   {
     now = () => Date.now(),
     vault = createCredentialVault({ sshEnvelopeDir: join(directory, 'ssh-vault') }),
@@ -203,7 +203,7 @@ export function createSshHostAccountsManager(
 
   function targetFor(host, accountId) {
     if (typeof vault?.sshTargetFor === 'function') return vault.sshTargetFor(host, accountId);
-    return `agy-powertools:ssh:${sshHostScope(host)}:account:${accountId}`;
+    return `agy-kit:ssh:${sshHostScope(host)}:account:${accountId}`;
   }
 
   function readSavedInfo(host, accountId) {

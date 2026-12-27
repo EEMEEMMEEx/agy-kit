@@ -42,7 +42,7 @@ export function parseVerifyArgs(argv) {
 
 function checkAgyKitPlugin(homeDir) {
   const pluginsRoot = path.join(homeDir || os.homedir(), '.gemini', 'config', 'plugins');
-  for (const id of ['agy-powertools', 'agy-kit']) {
+  for (const id of ['agy-kit', 'agy-kit']) {
     const dir = path.join(pluginsRoot, id);
     const manifestPath = path.join(dir, 'plugin.json');
     const sidecarPath = path.join(dir, 'sidecars', 'inspector', 'sidecar.json');

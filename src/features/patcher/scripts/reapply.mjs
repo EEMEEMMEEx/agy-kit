@@ -390,7 +390,7 @@ export function installAutostart(options = {}) {
         serviceUnit: rendered.serviceUnit,
         note: writable
           ? 'Review these units or rerun without --print to write them.'
-          : `${rendered.resources} is not writable by this user (root-owned install). Use the pacman hook (scripts/linux/agy-kit-reapply.hook) or dpkg hook (scripts/linux/99agy-kit-reapply) with ANTIGRAVITY_ADDON_STATE_DIR=/var/lib/agy-kit instead.`,
+          : `${rendered.resources} is not writable by this user (root-owned install). Use the pacman hook (scripts/linux/agy-kit-reapply.hook) or dpkg hook (scripts/linux/99agy-kit-reapply) with AGY_KIT_STATE_DIR=/var/lib/agy-kit instead.`,
       };
     }
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -821,7 +821,7 @@ export function formatResult(result) {
 }
 
 export async function runCli(argv = process.argv.slice(2)) {
-  assertNodeVersion({ minMajor: 22, minMinor: 12, label: 'antigravity-add-model reapply' });
+  assertNodeVersion({ minMajor: 22, minMinor: 12, label: 'agy-kit reapply' });
   const options = parseReapplyArgs(argv);
   if (options.help) {
     console.log(USAGE);

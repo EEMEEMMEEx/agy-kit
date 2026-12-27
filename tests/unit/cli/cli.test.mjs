@@ -110,7 +110,7 @@ test('install --all prints success only after every component succeeds', async (
 test('shared agy-kit-patch.lock suppresses plugin auto-relaunch while active', async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-kit-lock-'));
   try {
-    const env = { ANTIGRAVITY_APP_DATA_DIR: tmp };
+    const env = { AGY_KIT_APP_DATA_DIR: tmp };
     const lockPath = path.join(tmp, 'agy-kit-patch.lock');
     assert.equal(isPatchLockActive({ home: tmp, env }), false);
 

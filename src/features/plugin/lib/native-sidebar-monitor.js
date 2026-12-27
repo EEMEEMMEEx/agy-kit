@@ -806,7 +806,7 @@
     for (let i = candidates.length - 1; i >= 0; i--) {
       const el = candidates[i];
       if (!el || el === row) continue;
-      if (el.closest?.('[data-agy-powertools-root]')) continue;
+      if (el.closest?.('[data-agy-kit-root]')) continue;
       const nearestRowContainer = el.closest?.('.agy-sidebar-row,[data-testid="subagent-node"]');
       if (nearestRowContainer && nearestRowContainer !== row) continue;
       if (isInteractiveEl(el, row)) continue;
@@ -860,7 +860,7 @@
 
   const DEFAULT_LIST_HEIGHT = 212;
   const MIN_LIST_HEIGHT = 88;
-  const LIST_HEIGHT_STORAGE_KEY = 'agy-powertools:sidebar-running-group-height';
+  const LIST_HEIGHT_STORAGE_KEY = 'agy-kit:sidebar-running-group-height';
   const PREVIEW_CACHE_LIMIT = 40;
   const NATIVE_TIP_SELECTOR = '[role="tooltip"],.react-tooltip,[data-radix-popper-content-wrapper],[data-floating-ui-portal],[data-base-ui-portal]';
   const NATIVE_PORTAL_ROOT_SELECTOR = '[data-floating-ui-portal],[data-base-ui-portal],[data-radix-popper-content-wrapper],.react-tooltip';
@@ -1177,7 +1177,7 @@
       hoverCard.setAttribute?.('role', 'tooltip');
       hoverCard.setAttribute?.('aria-hidden', 'true');
       hoverCard.setAttribute?.('data-testid', 'agy-sidebar-hover-card');
-      hoverCard.setAttribute?.('data-agy-powertools-root', 'sidebar-hover-card');
+      hoverCard.setAttribute?.('data-agy-kit-root', 'sidebar-hover-card');
       doc.body.append?.(hoverCard);
       return hoverCard;
     };
@@ -1200,7 +1200,7 @@
     const suppressMatchingNativeTips = (anchor, titleText) => {
       if (!anchor || !doc?.body) return;
       const mark = el => {
-        if (!el || el === hoverCard || el.closest?.('[data-agy-powertools-root]') || el.contains?.(anchor)) return;
+        if (!el || el === hoverCard || el.closest?.('[data-agy-kit-root]') || el.contains?.(anchor)) return;
         if (el.getAttribute?.('data-agy-native-hc-suppressed') === 'true') return;
         el.setAttribute?.('data-agy-native-hc-suppressed', 'true');
         suppressedNativeTips.add(el);
@@ -1230,7 +1230,7 @@
         if (isTooltipPortalEl(child)) candidates.add(child);
       }
       for (const el of candidates) {
-        if (!el || el === hoverCard || el.closest?.('[data-agy-powertools-root]') || el.contains?.(anchor)) continue;
+        if (!el || el === hoverCard || el.closest?.('[data-agy-kit-root]') || el.contains?.(anchor)) continue;
         const txt = String(el.textContent || '').trim();
         if (!txt || txt.length > 600) continue;
         const hasTitle = Boolean(needle && txt.includes(needle));
@@ -1254,7 +1254,7 @@
           targets.push({ node: link, opts: { attributes: true, attributeFilter: ['aria-describedby', 'data-tooltip-id', 'data-state'] } });
         }
         const portalRoot = typeof doc?.querySelector === 'function' ? doc.querySelector(NATIVE_PORTAL_ROOT_SELECTOR) : null;
-        if (portalRoot && portalRoot !== hoverCard && portalRoot !== doc?.body && portalRoot !== doc?.documentElement && !portalRoot.closest?.('[data-agy-powertools-root]') && !portalRoot.contains?.(anchor)) {
+        if (portalRoot && portalRoot !== hoverCard && portalRoot !== doc?.body && portalRoot !== doc?.documentElement && !portalRoot.closest?.('[data-agy-kit-root]') && !portalRoot.contains?.(anchor)) {
           targets.push({ node: portalRoot, opts: { childList: true } });
         }
         if (targets.length) {
@@ -1921,7 +1921,7 @@
       row.removeAttribute?.('data-agy-sb-running');
       if (row.dataset?.agySbState) delete row.dataset.agySbState;
       row.removeAttribute?.('data-agy-sb-state');
-      const layers = row.querySelectorAll?.('[data-agy-powertools-root="sidebar-beam"]') || [];
+      const layers = row.querySelectorAll?.('[data-agy-kit-root="sidebar-beam"]') || [];
       for (const layer of layers) layer.remove?.();
       const hidden = row.querySelectorAll?.('[data-agy-sb-native-spinner]') || [];
       for (const el of hidden) {
@@ -1977,12 +1977,12 @@
       }
       row.setAttribute?.('data-agy-sb-running', 'true');
       row.setAttribute?.('data-agy-sb-state', status || 'running');
-      let layer = row.querySelector?.('[data-agy-powertools-root="sidebar-beam"]') || null;
+      let layer = row.querySelector?.('[data-agy-kit-root="sidebar-beam"]') || null;
       if (!layer && typeof doc?.createElement === 'function') {
         layer = doc.createElement('span');
         layer.className = 'agy-sb-beam-layer';
         mountBeam(layer);
-        layer.dataset.agyPowertoolsRoot = 'sidebar-beam';
+        layer.dataset.agyKitRoot = 'sidebar-beam';
         layer.setAttribute?.('aria-hidden', 'true');
         if (typeof row.insertBefore === 'function') row.insertBefore(layer, row.firstChild || null);
         else row.append?.(layer);
@@ -2127,7 +2127,7 @@
 
       for (const row of rows) {
         if (!beamOn) {
-          if (row.dataset?.agySbRunning || row.querySelector?.('[data-agy-powertools-root="sidebar-beam"]')) {
+          if (row.dataset?.agySbRunning || row.querySelector?.('[data-agy-kit-root="sidebar-beam"]')) {
             clearRowDecoration(row);
           }
           continue;
@@ -2139,7 +2139,7 @@
           || (cid && activeChildMap.has(cid) ? { status: activeChildMap.get(cid) } : null)
           || (row === previewFallbackRow ? { status: 'running' } : null);
         if (info) applyRowDecoration(row, info.status, hideSpinner);
-        else if (row.dataset?.agySbRunning || row.querySelector?.('[data-agy-powertools-root="sidebar-beam"]')) {
+        else if (row.dataset?.agySbRunning || row.querySelector?.('[data-agy-kit-root="sidebar-beam"]')) {
           clearRowDecoration(row);
         }
       }
@@ -2346,7 +2346,7 @@
                 }
               }
             },
-              showItemBeam && h('span', { className: 'agy-sb-beam-layer', 'data-agy-powertools-root': 'sidebar-beam', 'aria-hidden': true },
+              showItemBeam && h('span', { className: 'agy-sb-beam-layer', 'data-agy-kit-root': 'sidebar-beam', 'aria-hidden': true },
                 h('span', { className: 'agy-sb-beam-glow' }, h('span', { className: 'agy-sb-fade' }, h('span', { className: 'agy-sb-slide' }, h('span', { className: 'agy-sb-plume' }, h('span', { className: 'agy-sb-p1' }), h('span', { className: 'agy-sb-p2' }), h('span', { className: 'agy-sb-p3' }))))),
                 h('span', { className: 'agy-sb-beam-border' }, h('span', { className: 'agy-sb-fade' }, h('span', { className: 'agy-sb-slide' }, h('span', { className: 'agy-sb-edge' }, h('span', { className: 'agy-sb-p1' }), h('span', { className: 'agy-sb-p2' }), h('span', { className: 'agy-sb-p3' })))))),
               h('div', { className: 'pt-run-top' },

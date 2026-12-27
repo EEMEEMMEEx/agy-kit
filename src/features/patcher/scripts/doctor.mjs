@@ -335,7 +335,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   };
   let jsonOutput = false;
   try {
-    assertNodeVersion({ minMajor: 22, minMinor: 12, label: 'antigravity-add-model doctor' });
+    assertNodeVersion({ minMajor: 22, minMinor: 12, label: 'agy-kit doctor' });
     const argv = expandArgv(process.argv.slice(2));
     for (let i = 0; i < argv.length; i++) {
       const arg = argv[i];

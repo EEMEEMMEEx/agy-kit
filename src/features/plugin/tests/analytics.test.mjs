@@ -356,7 +356,7 @@ test('quota estimates retain measured progress through missing requests and toke
 test('usage archive expires old rows and retains the newest 20000 records per profile', () => {
   const profile = mkdtempSync(join(tmpdir(), 'agy-archive-limit-'));
   try {
-    const dir = join(profile, 'plugin_data', 'agy-powertools');
+    const dir = join(profile, 'plugin_data', 'agy-kit');
     mkdirSync(dir, { recursive: true });
     const now = Date.now();
     const record = { conversationId: 'deleted', inputTokens: 1, cacheReadTokens: 0, outputTokens: 1, retryErrors: [] };
@@ -377,7 +377,7 @@ test('usage archive expires old rows and retains the newest 20000 records per pr
 test('usage archive normalizes stale buffered-tail rows in place without wiping history', () => {
   const profile = mkdtempSync(join(tmpdir(), 'agy-archive-tail-'));
   try {
-    const dir = join(profile, 'plugin_data', 'agy-powertools');
+    const dir = join(profile, 'plugin_data', 'agy-kit');
     mkdirSync(dir, { recursive: true });
     const now = Date.now();
     const staleBuffered = {
@@ -490,7 +490,7 @@ test('usageDashboard persists db-events-cache incrementally, purges deleted DBs,
 
     const initial = usageDashboard(profile, { includeCli: false, maxAgeMs: 0 });
     assert.equal(initial.totalRequests, 2);
-    const dbCachePath = join(profile, 'plugin_data', 'agy-powertools', 'db-events-cache.json');
+    const dbCachePath = join(profile, 'plugin_data', 'agy-kit', 'db-events-cache.json');
     assert.equal(existsSync(dbCachePath), true);
     const savedInitial = JSON.parse(readFileSync(dbCachePath, 'utf8'));
     assert.equal(savedInitial.version, 4);
@@ -572,7 +572,7 @@ test('usageDashboard hydrates from valid db-events-cache across cold key switche
     const dbPath = writeSyntheticConversationDb(profileA, 'conv-cold', { requestId: 'from-sqlite', inTok: 42, sec });
     const s = statSync(dbPath);
     const stamp = `${s.mtimeMs}:${s.size}|`;
-    const pluginDataDir = join(profileA, 'plugin_data', 'agy-powertools');
+    const pluginDataDir = join(profileA, 'plugin_data', 'agy-kit');
     mkdirSync(pluginDataDir, { recursive: true });
     const dbCachePath = join(pluginDataDir, 'db-events-cache.json');
 
@@ -633,7 +633,7 @@ test('usageDashboard hardens db-events-cache against unsafe keys, malformed even
       const s = statSync(p);
       return `${s.mtimeMs}:${s.size}|`;
     };
-    const pluginDataDir = join(profileA, 'plugin_data', 'agy-powertools');
+    const pluginDataDir = join(profileA, 'plugin_data', 'agy-kit');
     mkdirSync(pluginDataDir, { recursive: true });
     const dbCachePath = join(pluginDataDir, 'db-events-cache.json');
 
@@ -708,7 +708,7 @@ test('usageDashboard hardens db-events-cache against unsafe keys, malformed even
 test('usageDashboard honors maxAgeMs cache TTL and invalidates archiveMemCache when usage-history-cache changes on disk', () => {
   const profile = mkdtempSync(join(tmpdir(), 'agy-archive-ttl-'));
   try {
-    const dir = join(profile, 'plugin_data', 'agy-powertools');
+    const dir = join(profile, 'plugin_data', 'agy-kit');
     mkdirSync(dir, { recursive: true });
     const now = Date.now();
     const archivePath = join(dir, 'usage-history-cache.json');
@@ -742,13 +742,13 @@ test('native-host manual dashboard refresh picks up recent databases and shared 
   const syncDir = join(root, 'shared');
   const portFile = join(root, 'port');
   const origin = 'https://127.0.0.1:5124';
-  const prevEnvDir = process.env.ANTIGRAVITY_APP_DATA_DIR;
+  const prevEnvDir = process.env.AGY_KIT_APP_DATA_DIR;
   const fetchBefore = globalThis.fetch;
   let stop, receiveEvent, lastReply;
   try {
     mkdirSync(appDir, { recursive: true });
     mkdirSync(dataDir, { recursive: true });
-    process.env.ANTIGRAVITY_APP_DATA_DIR = appDir;
+    process.env.AGY_KIT_APP_DATA_DIR = appDir;
     const sec = Math.floor(Date.now() / 1000) - 600;
     const resetTimeMs = (sec + 3600) * 1000;
     const dbPath = writeSyntheticConversationDb(appDir, 'conv-host', { requestId: 'host-req-1', inTok: 100_000, sec });
@@ -773,8 +773,8 @@ test('native-host manual dashboard refresh picks up recent databases and shared 
           if (method === 'Page.getFrameTree') return { frameTree: { frame: { id: 'frame' } } };
           if (method === 'Page.addScriptToEvaluateOnNewDocument') return { identifier: 'script' };
           if (method === 'Runtime.evaluate' && params?.expression?.includes('navigator.userAgent')) return { result: { value: { isHub: true } } };
-          if (params?.expression?.startsWith('globalThis.__agyPowertoolsReceive?.(')) {
-            vm.runInNewContext(params.expression, { __agyPowertoolsReceive: (_id, data) => { lastReply = JSON.parse(JSON.stringify(data)); } });
+          if (params?.expression?.startsWith('globalThis.__agyKitReceive?.(')) {
+            vm.runInNewContext(params.expression, { __agyKitReceive: (_id, data) => { lastReply = JSON.parse(JSON.stringify(data)); } });
           }
           return { result: { value: false } };
         }
@@ -785,7 +785,7 @@ test('native-host manual dashboard refresh picks up recent databases and shared 
     await receiveEvent({ method: 'Runtime.executionContextCreated', params: { context: { id: 9, origin, auxData: { isDefault: true, frameId: 'frame' } } } });
     const rpc = async (method, payload = {}) => {
       lastReply = null;
-      await receiveEvent({ method: 'Runtime.bindingCalled', params: { name: '__agyPowertoolsHost', executionContextId: 9, payload: JSON.stringify({ id: 1, method, ...payload }) } });
+      await receiveEvent({ method: 'Runtime.bindingCalled', params: { name: '__agyKitHost', executionContextId: 9, payload: JSON.stringify({ id: 1, method, ...payload }) } });
       return lastReply;
     };
 
@@ -820,8 +820,8 @@ test('native-host manual dashboard refresh picks up recent databases and shared 
   } finally {
     await stop?.();
     globalThis.fetch = fetchBefore;
-    if (prevEnvDir === undefined) delete process.env.ANTIGRAVITY_APP_DATA_DIR;
-    else process.env.ANTIGRAVITY_APP_DATA_DIR = prevEnvDir;
+    if (prevEnvDir === undefined) delete process.env.AGY_KIT_APP_DATA_DIR;
+    else process.env.AGY_KIT_APP_DATA_DIR = prevEnvDir;
     rmSync(root, { recursive: true, force: true });
   }
 });
@@ -989,7 +989,7 @@ test('CHECKPOINT (step_type=23) compaction classification, enum resolution, fork
     assert.equal(cpAuto.durationMs, 120000);
     assert.equal(cpZero.cacheHitPercent, 99);
 
-    const pricing = createPricingStore(join(profile, 'plugin_data', 'agy-powertools')).get();
+    const pricing = createPricingStore(join(profile, 'plugin_data', 'agy-kit')).get();
     const autoCost = estimateCost(cpAuto, pricing.rates, { pricingMode: 'standard' });
     const zeroCost = estimateCost(cpZero, pricing.rates, { pricingMode: 'standard' });
     const claudeCost = estimateCost(cpClaude, pricing.rates, { pricingMode: 'standard' });
@@ -1015,7 +1015,7 @@ test('CHECKPOINT (step_type=23) compaction classification, enum resolution, fork
     assert.equal(robustPeakTps([cpAuto]), null);
 
     // Quota tracker includes compaction requests and cost in observations
-    const quota = createQuotaTracker(join(profile, 'plugin_data', 'agy-powertools'));
+    const quota = createQuotaTracker(join(profile, 'plugin_data', 'agy-kit'));
     const obs = quota.observe(
       [{ displayName: 'Gemini Models', buckets: [{ bucketId: 'gemini-5h', window: '5h', remainingFraction: 0.9, resetTimeMs: (sec + 3600) * 1000 }] }],
       dash.requests,
@@ -1056,13 +1056,13 @@ test('workspace metadata extraction handles file/vscode-remote URIs, Windows pat
   const { distributionProjects, projectIdentity, summarizeProjects } = await import('../lib/analytics.mjs');
 
   // URI normalization edge cases
-  assert.deepEqual(parseWorkspaceUri('file:///work/projects/agy-powertools'), {
-    name: 'agy-powertools',
-    path: '/work/projects/agy-powertools'
+  assert.deepEqual(parseWorkspaceUri('file:///work/projects/agy-kit'), {
+    name: 'agy-kit',
+    path: '/work/projects/agy-kit'
   });
-  assert.deepEqual(parseWorkspaceUri('file://localhost/work/projects/agy-powertools/'), {
-    name: 'agy-powertools',
-    path: '/work/projects/agy-powertools'
+  assert.deepEqual(parseWorkspaceUri('file://localhost/work/projects/agy-kit/'), {
+    name: 'agy-kit',
+    path: '/work/projects/agy-kit'
   });
   assert.deepEqual(parseWorkspaceUri('file:///C:/work/dev/my%20app/'), {
     name: 'my app',
@@ -1179,7 +1179,7 @@ test('workspace metadata extraction handles file/vscode-remote URIs, Windows pat
       const s = statSync(p);
       return `${s.mtimeMs}:${s.size}|`;
     };
-    const pluginDataDir = join(profile, 'plugin_data', 'agy-powertools');
+    const pluginDataDir = join(profile, 'plugin_data', 'agy-kit');
     mkdirSync(pluginDataDir, { recursive: true });
     const dbCachePath = join(pluginDataDir, 'db-events-cache.json');
     writeFileSync(dbCachePath, JSON.stringify({
@@ -1252,7 +1252,7 @@ test('empty WAL touch and removal preserve SQLite caches and legacy disk stamps'
   const walPath = `${path}-wal`;
   utimesSync(path, sec, sec);
   const stat = statSync(path);
-  const cacheDir = join(profile, 'plugin_data', 'agy-powertools');
+  const cacheDir = join(profile, 'plugin_data', 'agy-kit');
   mkdirSync(cacheDir, { recursive: true });
   writeFileSync(join(cacheDir, 'db-events-cache.json'), JSON.stringify({ version: 4, files: {
     [`${id}.db`]: { stamp: `${stat.mtimeMs}:${stat.size}|${sec * 1000}:0`, events: [{
@@ -1297,7 +1297,7 @@ test('unknown WAL stats bypass cached events and omit that database from disk wr
   const sec = Math.floor(Date.now() / 1000) - 60;
   const path = writeSyntheticConversationDb(profile, id, { requestId: 'fresh', inTok: 120, sec });
   writeSyntheticConversationDb(profile, 'other', { requestId: 'other', inTok: 120, sec });
-  const cacheDir = join(profile, 'plugin_data', 'agy-powertools');
+  const cacheDir = join(profile, 'plugin_data', 'agy-kit');
   const cachePath = join(cacheDir, 'db-events-cache.json');
   mkdirSync(cacheDir, { recursive: true });
   const stat = statSync(path);

@@ -205,8 +205,8 @@ Her ayar **Agy Kit -> Ayarlar** altında canlı olarak uygulanır ve otomatik ka
 | `ANTIGRAVITY_USER_DATA_DIR` | Yalıtılmış profiller için özel Antigravity kullanıcı veri dizini |
 | `ANTIGRAVITY_CLI_DATA_DIR` | Özel `agy` CLI veri dizini (varsayılan `~/.gemini/antigravity-cli`) |
 | `ANTIGRAVITY_CDP_PORT_FILE` | `DevToolsActivePort` için açık dosya yolu (`AGY_BROWSER_ACTIVE_PORT_FILE` da desteklenir) |
-| `~/.gemini/config/plugins/agy-powertools/` | Kurulu eklenti dosyaları ve çalışma zamanı betikleri |
-| `~/.gemini/antigravity/plugin_data/agy-powertools/` | Kayıtlı ayarlar, hesap üst verileri, kota örnekleri ve fiyat önbelleği |
+| `~/.gemini/config/plugins/agy-kit/` | Kurulu eklenti dosyaları ve çalışma zamanı betikleri |
+| `~/.gemini/antigravity/plugin_data/agy-kit/` | Kayıtlı ayarlar, hesap üst verileri, kota örnekleri ve fiyat önbelleği |
 
 </details>
 
@@ -402,7 +402,7 @@ Her ayar **Agy Kit -> Ayarlar** altında canlı olarak uygulanır ve otomatik ka
 - `sidebar` Üzerine gelince yanıt önizlemesi için tüm `document.body` alt ağacı yerine daraltılmış DOM gözlem kapsamı kullanıldı
 
 ### v2.18.0
-- **Alt Ajanlar (Agy Kit) (Beta, varsayılan kapalı)**: Yerel depo okuma/yazma, test ve inceleme görevlerini resmi MCP (`agy-powertools_external`) ve aşamalı Skill üzerinden yerel OpenAI Codex'e (bağımsız `codex` CLI ile Windows Store / macOS `Codex Desktop` gömülü ikililerini otomatik algılar; büyük/küçük harfi koruyan dinamik model keşfi ve model başına akıl yürütme düzeyi sunar) veya 4 protokollü özel sağlayıcılara devreder; sıfır `PreInvocation` kanca yüküyle çalışır.
+- **Alt Ajanlar (Agy Kit) (Beta, varsayılan kapalı)**: Yerel depo okuma/yazma, test ve inceleme görevlerini resmi MCP (`agy-kit_external`) ve aşamalı Skill üzerinden yerel OpenAI Codex'e (bağımsız `codex` CLI ile Windows Store / macOS `Codex Desktop` gömülü ikililerini otomatik algılar; büyük/küçük harfi koruyan dinamik model keşfi ve model başına akıl yürütme düzeyi sunar) veya 4 protokollü özel sağlayıcılara devreder; sıfır `PreInvocation` kanca yüküyle çalışır.
 - **Yerel sabitlenebilir yan panel, sekmeler ve tam ekran çalışma alanı**: Genel Bakış'a bağlam halkaları ve tam model etiketleriyle kompakt `32px` tek satırlık `Alt Ajanlar (Agy Kit)` bölümü ekler; tıklandığında yerel yardımcı panel sekme çubuğuyla bütünleşik sabitlenmiş görünümü açar veya düşünme süreci, araç çağrıları, `+X -Y` dosya farkları, bağlam/hız açılır pencereleri, çok turlu devam mesajları ve kopyalanabilir Codex terminal devam komutları için yerel Markdown, daraltılabilir bloklar ve kullanıcı balonlarını yeniden kullanan tam ekran çalışma alanına genişler.
 - **Gelişmiş Direct-API çalışma alanı araçları ve sağlayıcıya özgü yerel web araması**: Direct-API alt ajanları satır numaralı okuma, glob/grep araması, LCS tabanlı kesin satır farkı sayımı, salt okunur araçların paralel çalıştırılması, adım başına atomik oturum kalıcılığı ve OpenAI, OpenAI Responses, Anthropic ile Gemini genelinde otomatik yedek önbellekli yerel web araması sunar.
 

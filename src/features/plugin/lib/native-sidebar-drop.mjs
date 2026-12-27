@@ -484,7 +484,7 @@ export function installSidebarFolderDrop(document, { enabled, isSupported, pinPr
     if (!overlay) {
       overlay = document.createElement('div');
       overlay.dataset.testid = 'agy-sidebar-drop-overlay';
-      overlay.dataset.agyPowertoolsRoot = 'sidebar-drop-overlay';
+      overlay.dataset.agyKitRoot = 'sidebar-drop-overlay';
       Object.assign(overlay.style, {
         position: 'fixed',
         pointerEvents: 'none',

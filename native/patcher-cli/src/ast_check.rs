@@ -12,7 +12,7 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
-const MARKER: &str = "/* antigravity-model-patch: vendor-runtime-v1 */";
+const MARKER: &str = "/* agy-kit: vendor-runtime-v2 */";
 const LOCAL_URL: &str = "__antigravityModelPatchUrl";
 const API_SERVER_URL_FLAG: &str = "--api_server_url";
 const CLOUD_CODE_ENDPOINT_FLAG: &str = "--cloud_code_endpoint";

@@ -58,7 +58,7 @@ test('paths resolve cleanly across win32, darwin, and linux without collisions',
   assert.notEqual(kit.pluginDataDir, legacy.pluginDataDir);
   assert.equal(
     patcherStateHome({ platform: 'linux', home: '/home/demo', env: {} }),
-    '/home/demo/.local/state/antigravity-add-model',
+    '/home/demo/.local/state/agy-kit',
   );
   assert.equal(
     gatewayDataDir({ platform: 'linux', home: '/home/demo', env: {} }),
