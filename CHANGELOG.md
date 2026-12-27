@@ -2,6 +2,15 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.0.5] - 2026-12-27
+
+### Changed
+- **Apple Design UI & accessibility polish** (`src/shared/src/design-tokens.mjs`, `src/features/gateway/dashboard/`, `src/features/plugin/lib/{sidecar-ui.mjs,native-panels.js}`, `src/features/patcher/src/customPreload.ts`):
+  - Added system-first `fontSans`, type scale (`fontSizeXs`–`fontSizeXl`), and spacing scale (`space1`–`space6`) tokens in `AGY_KIT_TOKENS.shared`.
+  - Removed the external Google Fonts `Inter` `@import` from `dashboard.css`, raised all `<11px` micro-text across the Gateway Dashboard, login page, Sidecar Control Center, plugin panels, and Custom Models preload UI to an `11px` floor, replaced `transition: all` with explicit properties, and aligned the login submit hover state to the cyan accent palette.
+  - Added `@media (prefers-reduced-motion: reduce)` across Gateway Dashboard, login, and Sidecar Control Center, plus `@media (prefers-reduced-transparency: reduce)` and reduced-motion rules for the Custom Models modal overlay.
+  - Wrapped `#kit-routing-form` inside an accessible `<details id="kit-routing-disclosure">` (`Advanced Routing`) for progressive disclosure in the Sidecar Models tab.
+
 ## [2.0.4] - 2026-12-27
 
 ### Fixed

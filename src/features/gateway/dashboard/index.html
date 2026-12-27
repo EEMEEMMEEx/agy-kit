@@ -125,7 +125,7 @@
           </div>
           <div class="s-label" data-i18n="dash.tokens">Tokens</div>
           <div class="s-value" id="statTokens">0</div>
-          <div class="s-sub" id="statTokensSub" data-i18n="dash.tokensSub" style="font-size:10px;color:var(--text3)">prompt + output</div>
+          <div class="s-sub" id="statTokensSub" data-i18n="dash.tokensSub" style="font-size:11px;color:var(--text3)">prompt + output</div>
         </div>
         <div class="stat-card" style="grid-column:span 1">
           <div class="icon-wrap" style="background:rgba(96,165,250,0.1);color:var(--blue)">
@@ -548,7 +548,7 @@
             <span style="font-size:12px;font-weight:600;color:var(--text)" data-i18n="models.fallbackInfoTitle">Model Fallback</span>
           </div>
           <p style="font-size:11px;color:var(--text3);margin:0 0 6px 0" data-i18n="models.fallbackInfoDesc">Each provider can have multiple fallback models. If the primary model fails, the proxy tries fallback models in order before moving to the next provider.</p>
-          <p style="font-size:11px;color:var(--text3);margin:0" data-i18n-html="models.fallbackInfoHint">To configure: edit <code style="background:var(--surface);padding:1px 4px;border-radius:3px;font-size:10px">models.json</code> and use array syntax: <code style="background:var(--surface);padding:1px 4px;border-radius:3px;font-size:10px">"zen": ["primary-model", "fallback-model"]</code></p>
+          <p style="font-size:11px;color:var(--text3);margin:0" data-i18n-html="models.fallbackInfoHint">To configure: edit <code style="background:var(--surface);padding:1px 4px;border-radius:3px;font-size:11px">models.json</code> and use array syntax: <code style="background:var(--surface);padding:1px 4px;border-radius:3px;font-size:11px">"zen": ["primary-model", "fallback-model"]</code></p>
         </div>
         <div style="display:grid;grid-template-columns:1fr 140px 1fr auto;gap:8px;align-items:end">
           <div class="model-card-field" style="margin-bottom:0">
@@ -1022,7 +1022,7 @@ const AGY_KIT_I18N={
       addCustomSub:'Map any model name Antigravity sends to a specific provider + model. Overrides the default model for that specific name.',
       fallbackInfoTitle:'Model Fallback',
       fallbackInfoDesc:'Each provider can have multiple fallback models. If the primary model fails, the proxy tries fallback models in order before moving to the next provider.',
-      fallbackInfoHint:'To configure: edit <code style="background:var(--surface);padding:1px 4px;border-radius:3px;font-size:10px">models.json</code> and use array syntax: <code style="background:var(--surface);padding:1px 4px;border-radius:3px;font-size:10px">"zen": ["primary-model", "fallback-model"]</code>',
+      fallbackInfoHint:'To configure: edit <code style="background:var(--surface);padding:1px 4px;border-radius:3px;font-size:11px">models.json</code> and use array syntax: <code style="background:var(--surface);padding:1px 4px;border-radius:3px;font-size:11px">"zen": ["primary-model", "fallback-model"]</code>',
       modelNameSent:'Model Name (sent by Antigravity)',resolvedModel:'Resolved Model',noCustomMappings:'No custom mappings yet.',
       fallbackConfigTitle:'Model Fallback Configuration',
       fallbackConfigSub:'Configure multiple fallback models per provider. If primary model fails, proxy tries fallbacks in order.',
@@ -1198,7 +1198,7 @@ const AGY_KIT_I18N={
       addCustomSub:'จับคู่ชื่อโมเดลใดก็ได้ที่ Antigravity ส่งมากับผู้ให้บริการและโมเดลเฉพาะเจาะจง แทนที่โมเดลเริ่มต้นสำหรับชื่อนั้น',
       fallbackInfoTitle:'โมเดลสำรอง (Model Fallback)',
       fallbackInfoDesc:'แต่ละผู้ให้บริการสามารถมีโมเดลสำรองได้หลายตัว หากโมเดลหลักล้มเหลว พร็อกซีจะลองโมเดลสำรองตามลำดับก่อนเปลี่ยนผู้ให้บริการ',
-      fallbackInfoHint:'วิธีตั้งค่า: แก้ไข <code style="background:var(--surface);padding:1px 4px;border-radius:3px;font-size:10px">models.json</code> โดยใช้อาร์เรย์: <code style="background:var(--surface);padding:1px 4px;border-radius:3px;font-size:10px">"zen": ["primary-model", "fallback-model"]</code>',
+      fallbackInfoHint:'วิธีตั้งค่า: แก้ไข <code style="background:var(--surface);padding:1px 4px;border-radius:3px;font-size:11px">models.json</code> โดยใช้อาร์เรย์: <code style="background:var(--surface);padding:1px 4px;border-radius:3px;font-size:11px">"zen": ["primary-model", "fallback-model"]</code>',
       modelNameSent:'ชื่อโมเดล (ที่ Antigravity ส่งมา)',resolvedModel:'โมเดลปลายทาง',noCustomMappings:'ยังไม่มีการจับคู่แบบกำหนดเอง',
       fallbackConfigTitle:'ตั้งค่าโมเดลสำรอง (Fallback)',
       fallbackConfigSub:'กำหนดโมเดลสำรองหลายตัวต่อผู้ให้บริการ หากโมเดลหลักล้มเหลว พร็อกซีจะลองตามลำดับ',
@@ -1604,7 +1604,7 @@ function buildReqRows(list, page) {
     const costStr = costVal ? '$' + (costVal < 0.0001 ? '0' : costVal.toFixed(6)) : '—';
     const ts = new Date(r.timestamp).toLocaleTimeString();
     const typeTag = `<span class="tag tag-${r.type}"><span>${r.type}</span></span>`;
-    const dirTag = `<span class="tag tag-${r.direction}" style="margin-left:4px;font-size:10px">${r.direction==='incoming'?'IN':'OUT'}</span>`;
+    const dirTag = `<span class="tag tag-${r.direction}" style="margin-left:4px;font-size:11px">${r.direction==='incoming'?'IN':'OUT'}</span>`;
     const toolStr = r.toolCalls ? (typeof r.toolCalls==='string'?r.toolCalls:JSON.stringify(r.toolCalls)).length+' chars' : '';
     const rid = esc(r.id);
     const open = openDetails.has(r.id) ? '' : ' style="display:none"';
@@ -2020,7 +2020,7 @@ function renderProviderPriority(priority, providers) {
       '<span style="flex:1;color:var(--text1);font-weight:500">'+esc(meta.label)+'</span>' +
       '<span style="color:'+(hasKey(id)?'var(--green)':'var(--text3)')+';font-size:11px">'+keyStatus+'</span>' +
       '<span style="color:var(--text3);font-size:11px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(meta.desc)+'</span>' +
-      '<button type="button" class="btn btn-icon btn-ghost" aria-label="'+esc(agyT('common.remove')+' '+meta.label)+'" onclick="removeProviderPriority('+attrArg(id)+')" style="font-size:10px;color:var(--text3);margin-left:4px">✕</button>' +
+      '<button type="button" class="btn btn-icon btn-ghost" aria-label="'+esc(agyT('common.remove')+' '+meta.label)+'" onclick="removeProviderPriority('+attrArg(id)+')" style="font-size:11px;color:var(--text3);margin-left:4px">✕</button>' +
     '</div>';
   }).join('');
   const addBtn = document.createElement('button');
@@ -2255,7 +2255,7 @@ async function loadCertInfo() {
       <tr><td style="padding:4px 8px;color:var(--text3)">${esc(agyT('cfg.certIssuer'))}</td><td style="padding:4px 8px;font-family:var(--mono)">${esc(c.issuer||'—')}</td></tr>
       <tr><td style="padding:4px 8px;color:var(--text3)">${esc(agyT('cfg.certValidFrom'))}</td><td style="padding:4px 8px">${c.validFrom||'—'}</td></tr>
       <tr><td style="padding:4px 8px;color:var(--text3)">${esc(agyT('cfg.certValidTo'))}</td><td style="padding:4px 8px">${c.validTo||'—'} <span style="color:${expiring?'var(--red)':'var(--green)'};font-weight:600">(${esc(agyT('cfg.certDays', { n: c.daysRemaining }))}${expiring?esc(agyT('cfg.certExpiring')):''})</span></td></tr>
-      <tr><td style="padding:4px 8px;color:var(--text3)">${esc(agyT('cfg.certFingerprint'))}</td><td style="padding:4px 8px;font-family:var(--mono);font-size:10px">${esc(c.fingerprint||'—')}</td></tr>
+      <tr><td style="padding:4px 8px;color:var(--text3)">${esc(agyT('cfg.certFingerprint'))}</td><td style="padding:4px 8px;font-family:var(--mono);font-size:11px">${esc(c.fingerprint||'—')}</td></tr>
     </table>`;
   } catch { el.innerHTML = '<p style="color:var(--text3)">'+esc(agyT('cfg.certLoadFailed'))+'</p>'; }
 }
@@ -2456,9 +2456,9 @@ function renderModelCards() {
     const mainDisabled = hasVariants && variantsDisabled;
     const mainHint = hasVariants
       ? (variantsDisabled
-        ? '<span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px;color:var(--text3)">'+esc(agyT('models.variantsConfiguredHint'))+'</span>'
-        : '<span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px;color:var(--text3)">'+esc(agyT('models.clickEditHint'))+'</span>')
-      : '<span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:10px;color:var(--text3)">'+esc(agyT('models.clickEditHint'))+'</span>';
+        ? '<span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--text3)">'+esc(agyT('models.variantsConfiguredHint'))+'</span>'
+        : '<span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--text3)">'+esc(agyT('models.clickEditHint'))+'</span>')
+      : '<span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--text3)">'+esc(agyT('models.clickEditHint'))+'</span>';
 
     return `<div class="model-card" data-alias="${esc(group.alias)}">
       <div class="model-card-header">
@@ -2907,7 +2907,7 @@ function renderModelFallbackList() {
       const isPrimary = i === 0;
       return `<div style="display:flex;align-items:center;gap:4px">
         <span style="display:inline-block;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;${isPrimary ? 'background:var(--accentDim);color:var(--accentText)' : 'background:var(--surface2);color:var(--text3)'}">${esc(isPrimary ? agyT('models.primary') : agyT('models.fallbackN', { n: i }))}: ${esc(m)}</span>
-        ${!isPrimary ? `<button class="btn btn-sm btn-ghost" aria-label="${esc(agyT('common.remove'))} ${esc(m)}" onclick="removeFallbackModel(${attrArg(alias)},${attrArg(provider)},${i})" style="font-size:10px;padding:2px 4px;color:var(--text3)">✕</button>` : ''}
+        ${!isPrimary ? `<button class="btn btn-sm btn-ghost" aria-label="${esc(agyT('common.remove'))} ${esc(m)}" onclick="removeFallbackModel(${attrArg(alias)},${attrArg(provider)},${i})" style="font-size:11px;padding:2px 4px;color:var(--text3)">✕</button>` : ''}
       </div>`;
     }).join('');
     return `<div style="padding:8px 12px;background:var(--surface2);border-radius:6px;margin-bottom:6px">
@@ -2917,7 +2917,7 @@ function renderModelFallbackList() {
           <span style="color:var(--text3)">→</span>
           <span style="color:var(--accentText)">${esc(provider)}</span>
         </div>
-        <button class="btn btn-sm btn-ghost" onclick="removeFallbackConfig(${attrArg(alias)},${attrArg(provider)})" style="font-size:10px;padding:2px 6px;color:var(--text3)">${esc(agyT('common.removeAll'))}</button>
+        <button class="btn btn-sm btn-ghost" onclick="removeFallbackConfig(${attrArg(alias)},${attrArg(provider)})" style="font-size:11px;padding:2px 6px;color:var(--text3)">${esc(agyT('common.removeAll'))}</button>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${modelList}</div>
     </div>`;
@@ -2950,7 +2950,7 @@ function renderFallbackConfigList() {
       const isPrimary = i === 0;
       return `<div style="display:flex;align-items:center;gap:4px">
         <span style="display:inline-block;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:11px;${isPrimary ? 'background:var(--accentDim);color:var(--accentText)' : 'background:var(--surface2);color:var(--text3)'}">${esc(isPrimary ? agyT('models.primary') : agyT('models.fallbackN', { n: i }))}: ${esc(m)}</span>
-        ${!isPrimary ? `<button class="btn btn-sm btn-ghost" aria-label="${esc(agyT('common.remove'))} ${esc(m)}" onclick="removeFallbackModel(${attrArg(alias)},${attrArg(provider)},${i})" style="font-size:10px;padding:2px 4px;color:var(--text3)">✕</button>` : ''}
+        ${!isPrimary ? `<button class="btn btn-sm btn-ghost" aria-label="${esc(agyT('common.remove'))} ${esc(m)}" onclick="removeFallbackModel(${attrArg(alias)},${attrArg(provider)},${i})" style="font-size:11px;padding:2px 4px;color:var(--text3)">✕</button>` : ''}
       </div>`;
     }).join('');
     return `<div style="padding:8px 12px;background:var(--surface2);border-radius:6px;margin-bottom:6px">
@@ -2960,7 +2960,7 @@ function renderFallbackConfigList() {
           <span style="color:var(--text3)">→</span>
           <span style="color:var(--accentText)">${esc(provider)}</span>
         </div>
-        <button class="btn btn-sm btn-ghost" onclick="removeFallbackConfig(${attrArg(alias)},${attrArg(provider)})" style="font-size:10px;padding:2px 6px;color:var(--text3)">${esc(agyT('common.removeAll'))}</button>
+        <button class="btn btn-sm btn-ghost" onclick="removeFallbackConfig(${attrArg(alias)},${attrArg(provider)})" style="font-size:11px;padding:2px 6px;color:var(--text3)">${esc(agyT('common.removeAll'))}</button>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${modelList}</div>
     </div>`;
@@ -3049,7 +3049,7 @@ function renderContextWindowList() {
         <span style="color:var(--text3)">→</span>
         <span style="font-family:var(--mono);font-size:12px;color:var(--accentText)">${tokens.toLocaleString()} ${esc(agyT('models.tokensUnit'))}</span>
       </div>
-      <button class="btn btn-sm btn-ghost" onclick="removeContextWindow(${attrArg(model)})" style="font-size:10px;padding:2px 6px;color:var(--text3)">✕</button>
+      <button class="btn btn-sm btn-ghost" onclick="removeContextWindow(${attrArg(model)})" style="font-size:11px;padding:2px 6px;color:var(--text3)">✕</button>
     </div>`;
   }).join('');
 }
@@ -3417,7 +3417,7 @@ function renderBrowseModels() {
       '<input type="checkbox" class="browse-cb" '+(checked?'checked':'')+' data-model="'+esc(m)+'" style="accent-color:var(--accent)">' +
       (logo||'') +
       '<span style="flex:1;overflow:hidden;text-overflow:ellipsis">'+esc(m)+'</span>' +
-      (existing.has(m) ? '<span style="font-size:10px;color:var(--green);white-space:nowrap">'+esc(agyT('browse.inConfig'))+'</span>' : '') +
+      (existing.has(m) ? '<span style="font-size:11px;color:var(--green);white-space:nowrap">'+esc(agyT('browse.inConfig'))+'</span>' : '') +
     '</label>';
   }).join('');
   list.querySelectorAll('.browse-cb').forEach(cb => {
@@ -3778,15 +3778,15 @@ function renderPricingEditor(data) {
         ${pmeta.logo?logoHtml(pmeta,16):'<span style="width:8px;height:8px;border-radius:50%;background:'+pmeta.color+';flex-shrink:0"></span>'}
         <span style="font-size:13px;font-weight:600">${pmeta.label}</span>
         <span style="flex:1"></span>
-        <span style="font-size:10px;color:var(--text3);margin-right:4px">${esc(agyT('cost.inputPer1M'))}</span>
-        <span style="font-size:10px;color:var(--text3);margin-right:10px">${esc(agyT('cost.outputPer1M'))}</span>
+        <span style="font-size:11px;color:var(--text3);margin-right:4px">${esc(agyT('cost.inputPer1M'))}</span>
+        <span style="font-size:11px;color:var(--text3);margin-right:10px">${esc(agyT('cost.outputPer1M'))}</span>
         <span style="font-size:11px;color:var(--text3);margin-right:4px">${esc(agyT('cost.defaultLabel'))}</span>
         <input class="pdef-in" data-provider="${pid}" type="number" step="any" min="0" value="${def.input}" style="width:68px;padding:4px 6px;border-radius:4px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:11px;font-family:var(--mono);text-align:right" title="Input price per 1M tokens">
         <input class="pdef-out" data-provider="${pid}" type="number" step="any" min="0" value="${def.output}" style="width:68px;padding:4px 6px;border-radius:4px;border:1px solid var(--border2);background:var(--input-bg);color:var(--text);font-size:11px;font-family:var(--mono);text-align:right" title="Default output price per 1M tokens">
         <button class="btn btn-sm btn-ghost" onclick="addPricingRow(${attrArg(pid)})" style="font-size:11px">${esc(agyT('cost.addModel'))}</button>
       </div>
       <div id="pe-${pid}">
-        <div style="display:grid;grid-template-columns:1fr 80px 80px 28px;gap:6px;margin-bottom:4px;align-items:center;font-size:10px;color:var(--text3);padding:0 4px">
+        <div style="display:grid;grid-template-columns:1fr 80px 80px 28px;gap:6px;margin-bottom:4px;align-items:center;font-size:11px;color:var(--text3);padding:0 4px">
           <span>${esc(agyT('common.model'))}</span><span style="text-align:right">${esc(agyT('cost.inputUsd'))}</span><span style="text-align:right">${esc(agyT('cost.outputUsd'))}</span><span></span>
         </div>
         ${entries.length === 0 ? '<div style="font-size:12px;color:var(--text3);padding:4px 0">'+esc(agyT('cost.noOverrides'))+'</div>' : ''}
@@ -4028,7 +4028,7 @@ function renderFailoverTimeline(events) {
   for (const ev of events) {
     const label = ev.status === 'trying' ? agyT('hist.trying') : ev.status === 'retrying' ? agyT('hist.retryN', { n: ev.attempt }) : ev.status === 'failover' ? agyT('hist.failoverNext') : agyT('hist.replayFailed');
     const color = ev.status === 'failed' ? 'var(--red)' : ev.status === 'failover' ? 'var(--yellow)' : ev.status === 'retrying' ? 'var(--accent)' : 'var(--text2)';
-    html += `<div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0"></span><span style="color:${color}">${label}</span><span style="color:var(--text3)">${esc(ev.provider||'')}</span><span style="color:var(--text3);font-family:var(--mono);font-size:10px">${esc(ev.model||'')}</span></div>`;
+    html += `<div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="width:8px;height:8px;border-radius:50%;background:${color};flex-shrink:0"></span><span style="color:${color}">${label}</span><span style="color:var(--text3)">${esc(ev.provider||'')}</span><span style="color:var(--text3);font-family:var(--mono);font-size:11px">${esc(ev.model||'')}</span></div>`;
   }
   html += '</div></div>';
   return html;
@@ -4068,16 +4068,16 @@ async function loadSessions() {
             <span style="min-width:12px;color:var(--text3);font-size:11px;transition:transform 0.2s" id="sessArrow-${esc(s.file)}">▶</span>
             <div style="flex:1;min-width:0">
               <div style="font-size:12px;font-weight:${reqCount>0?'600':'400'};color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.file)}</div>
-              ${models.length ? '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">' + models.map(m => '<span style="font-size:10px;padding:2px 6px;background:var(--accentDim);color:var(--accentText);border-radius:4px;font-family:var(--mono)">' + esc(m) + '</span>').join('') + (moreModels ? '<span style="font-size:10px;color:var(--text3)">…</span>' : '') + '</div>' : ''}
+              ${models.length ? '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">' + models.map(m => '<span style="font-size:11px;padding:2px 6px;background:var(--accentDim);color:var(--accentText);border-radius:4px;font-family:var(--mono)">' + esc(m) + '</span>').join('') + (moreModels ? '<span style="font-size:11px;color:var(--text3)">…</span>' : '') + '</div>' : ''}
             </div>
             <div style="display:flex;align-items:center;gap:12px;flex-shrink:0">
               <div style="text-align:right;min-width:60px">
                 <div style="font-size:13px;font-weight:600;color:${reqCount>0?'var(--text)':'var(--text3)'}">${reqCount}</div>
-                <div style="font-size:10px;color:var(--text3)">${esc(agyT('sess.requestsLower'))}</div>
+                <div style="font-size:11px;color:var(--text3)">${esc(agyT('sess.requestsLower'))}</div>
               </div>
               <div style="text-align:right;min-width:50px">
                 <div style="font-size:12px;color:var(--text2)">${s.duration||'—'}</div>
-                <div style="font-size:10px;color:var(--text3)">${esc(agyT('sess.durationLower'))}</div>
+                <div style="font-size:11px;color:var(--text3)">${esc(agyT('sess.durationLower'))}</div>
               </div>
             </div>
           </div>
@@ -4104,7 +4104,7 @@ async function toggleSessDetail(file) {
       detail.innerHTML = '<span style="color:var(--text3)">'+esc(agyT('sess.noReqsInDb'))+'</span>';
     } else {
       const fmtDur = ms => ms ? (ms >= 60000 ? Math.floor(ms/60000)+'m '+Math.floor((ms%60000)/1000)+'s' : Math.floor(ms/1000)+'.'+(ms%1000)+'s') : '—';
-      let tbl = '<table style="width:100%;border-collapse:collapse;font-size:10px"><tr style="color:var(--text3)"><th style="text-align:left;padding:4px 6px;border-bottom:1px solid var(--border2)">'+esc(agyT('common.time'))+'</th><th style="text-align:left;padding:4px 6px;border-bottom:1px solid var(--border2)">'+esc(agyT('common.model'))+'</th><th style="text-align:left;padding:4px 6px;border-bottom:1px solid var(--border2)">'+esc(agyT('common.provider'))+'</th><th style="text-align:right;padding:4px 6px;border-bottom:1px solid var(--border2)">'+esc(agyT('common.tokens'))+'</th><th style="text-align:right;padding:4px 6px;border-bottom:1px solid var(--border2)">'+esc(agyT('common.cost'))+'</th><th style="text-align:right;padding:4px 6px;border-bottom:1px solid var(--border2)">'+esc(agyT('common.duration'))+'</th></tr>';
+      let tbl = '<table style="width:100%;border-collapse:collapse;font-size:11px"><tr style="color:var(--text3)"><th style="text-align:left;padding:4px 6px;border-bottom:1px solid var(--border2)">'+esc(agyT('common.time'))+'</th><th style="text-align:left;padding:4px 6px;border-bottom:1px solid var(--border2)">'+esc(agyT('common.model'))+'</th><th style="text-align:left;padding:4px 6px;border-bottom:1px solid var(--border2)">'+esc(agyT('common.provider'))+'</th><th style="text-align:right;padding:4px 6px;border-bottom:1px solid var(--border2)">'+esc(agyT('common.tokens'))+'</th><th style="text-align:right;padding:4px 6px;border-bottom:1px solid var(--border2)">'+esc(agyT('common.cost'))+'</th><th style="text-align:right;padding:4px 6px;border-bottom:1px solid var(--border2)">'+esc(agyT('common.duration'))+'</th></tr>';
       for (const r of reqs) {
         tbl += `<tr><td style="padding:3px 6px;border-bottom:1px solid var(--border2)">${new Date(r.timestamp).toLocaleTimeString()}</td><td style="padding:3px 6px;border-bottom:1px solid var(--border2)">${esc(r.model||'—')}</td><td style="padding:3px 6px;border-bottom:1px solid var(--border2)">${esc(r.provider||'—')}</td><td style="padding:3px 6px;border-bottom:1px solid var(--border2);text-align:right">${((r.prompt_tokens||0)+(r.output_tokens||0)).toLocaleString()}</td><td style="padding:3px 6px;border-bottom:1px solid var(--border2);text-align:right">${r.cost ? '$'+Number(r.cost).toFixed(6) : '—'}</td><td style="padding:3px 6px;border-bottom:1px solid var(--border2);text-align:right">${fmtDur(r.duration_ms)}</td></tr>`;
       }
@@ -4152,7 +4152,7 @@ async function sessCompare() {
     const maxLen = Math.max(aReqs.length, bReqs.length);
     const fmtDur = ms => ms ? (ms >= 60000 ? Math.floor(ms/60000)+'m '+Math.floor((ms%60000)/1000)+'s' : Math.floor(ms/1000)+'.'+(ms%1000)+'s') : '—';
     const fmtDate = ts => ts ? new Date(ts).toLocaleString() : '—';
-    const colH = '<th style="text-align:left;padding:4px 8px;border-bottom:1px solid var(--border2);font-size:10px;text-transform:uppercase;color:var(--text3)">';
+    const colH = '<th style="text-align:left;padding:4px 8px;border-bottom:1px solid var(--border2);font-size:11px;text-transform:uppercase;color:var(--text3)">';
     const colD = '<td style="padding:3px 8px;border-bottom:1px solid var(--border2);font-size:11px">';
     const rows = [];
     for (let i = 0; i < maxLen; i++) {
@@ -4168,13 +4168,13 @@ async function sessCompare() {
       sessClearCompare(); return;
     }
     const headerCols = [agyT('common.time'),agyT('common.model'),agyT('common.tokens'),agyT('common.cost')];
-    const hcells = headerCols.map(c => `<th style="text-align:left;padding:4px 8px;border-bottom:1px solid var(--border2);font-size:10px;text-transform:uppercase;color:var(--text3)">${esc(c)}</th>`).join('');
+    const hcells = headerCols.map(c => `<th style="text-align:left;padding:4px 8px;border-bottom:1px solid var(--border2);font-size:11px;text-transform:uppercase;color:var(--text3)">${esc(c)}</th>`).join('');
     const gutter = '<th style="padding:4px 8px;border-bottom:1px solid var(--border2);width:30px"></th>';
     let html = '<div id="comparePanel" role="dialog" aria-modal="true" aria-label="'+esc(agyT('sess.compareTitle'))+'" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);z-index:1000;display:flex;align-items:center;justify-content:center" onclick="if(event.target===this)closeDashboardDialog(String(event.target.id))"><div style="position:relative;background:var(--surface);border-radius:12px;padding:20px;max-width:95vw;max-height:90vh;overflow:auto">'
       + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><h3 style="font-size:14px">'+esc(agyT('sess.compareTitle'))+'</h3><span style="font-size:11px;color:var(--text2)">'+esc(agyT('sess.compareSub'))+'</span><button type="button" class="btn btn-sm btn-ghost" aria-label="'+esc(agyT('common.close'))+'" onclick="closeDashboardDialog(\'comparePanel\')">✕</button></div>'
       + '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:600px"><thead><tr>'+hcells+gutter+hcells+'</tr></thead><tbody>';
     for (const r of rows) html += r;
-    html += '</tbody></table></div><div style="margin-top:8px;font-size:10px;color:var(--text3);text-align:right">' + esc(agyT('sess.showingReqs', { n: maxLen })) + '</div></div></div>';
+    html += '</tbody></table></div><div style="margin-top:8px;font-size:11px;color:var(--text3);text-align:right">' + esc(agyT('sess.showingReqs', { n: maxLen })) + '</div></div></div>';
     document.body.insertAdjacentHTML('beforeend', html);
     registerDashboardDialog(document.getElementById('comparePanel'), opener);
     // Keep the two selections (and therefore #sessCompareBtn visible) while the panel is
@@ -4204,7 +4204,7 @@ async function searchAll() {
         else if (sec.kind === 'sessions') html += `<div style="font-size:11px;padding:4px 6px;border-radius:4px;margin:2px 0;background:var(--surface2)">${esc(item.id||'')} · ${esc(item.started_at||'')}</div>`;
         else html += `<div style="font-size:11px;padding:4px 6px;border-radius:4px;margin:2px 0;background:var(--surface2)">[${esc(item.level||'')}] ${esc((item.msg||'').slice(0,120))}</div>`;
       }
-      if (sec.items.length > 10) html += `<div style="font-size:10px;color:var(--text3);padding:2px 6px">${esc(agyT('searchPop.more', { n: sec.total - 10 }))}</div>`;
+      if (sec.items.length > 10) html += `<div style="font-size:11px;color:var(--text3);padding:2px 6px">${esc(agyT('searchPop.more', { n: sec.total - 10 }))}</div>`;
       html += '</div>';
     }
     html += '</div>';

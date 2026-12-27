@@ -1,5 +1,4 @@
 /* agy-kit Model Gateway Dashboard — Unified Production Design System */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700&display=swap');
 
 :root {
   --bg: var(--kit-bg);
@@ -220,7 +219,7 @@ body::before {
 }
 
 .sidebar-header .brand span {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text3);
   display: block;
   margin-top: 1px;
@@ -244,7 +243,7 @@ body::before {
   border-radius: 0;
   cursor: pointer;
   color: var(--text3);
-  transition: all var(--transition);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition), transform var(--transition), box-shadow var(--transition);
   position: relative;
   overflow: hidden;
   font-size: 12px;
@@ -297,7 +296,7 @@ body::before {
   margin-left: auto;
   background: var(--accentDim);
   color: var(--accentText);
-  font-size: 9px;
+  font-size: 11px;
   padding: 1px 5px;
   border-radius: 8px;
   font-weight: 500;
@@ -343,8 +342,8 @@ body::before {
 
 .footer-info { flex: 1; min-width: 0; }
 .footer-info .p-status { font-size: 11px; font-weight: 500; }
-.footer-info .p-provider { font-size: 8px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; }
-.footer-info .p-version { font-size: 9px; color: var(--text3); font-family: var(--mono); letter-spacing: 0.04em; margin-top: 2px; }
+.footer-info .p-provider { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; }
+.footer-info .p-version { font-size: 11px; color: var(--text3); font-family: var(--mono); letter-spacing: 0.04em; margin-top: 2px; }
 
 /* Sidebar toggle */
 .sidebar-toggle {
@@ -354,7 +353,7 @@ body::before {
   padding: 7px 14px;
   cursor: pointer;
   color: var(--text3);
-  font-size: 9px;
+  font-size: 11px;
   transition: color var(--transition);
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -408,7 +407,7 @@ body::before {
 
 .topbar-left { display: flex; align-items: center; gap: 10px; }
 .topbar h2 { font-size: 14px; font-weight: 600; letter-spacing: -0.02em; }
-.topbar .subtitle { font-size: 10px; color: var(--text3); display: none; letter-spacing: 0.02em; }
+.topbar .subtitle { font-size: 11px; color: var(--text3); display: none; letter-spacing: 0.02em; }
 .topbar-actions { display: flex; gap: 6px; }
 
 /* ─── Buttons ─── */
@@ -426,7 +425,7 @@ body::before {
   font-family: var(--font);
   font-weight: 450;
   cursor: pointer;
-  transition: all var(--transition);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition), transform var(--transition), box-shadow var(--transition);
   white-space: nowrap;
   letter-spacing: -0.01em;
 }
@@ -445,7 +444,7 @@ body::before {
 .btn-ghost:hover { background: var(--surface); border-color: transparent; }
 .btn-danger { background: var(--redDim); color: var(--red); border-color: transparent; }
 .btn-danger:hover { background: var(--red); color: var(--redSolidOn); }
-.btn-sm { padding: 4px 8px; font-size: 10px; }
+.btn-sm { padding: 4px 8px; font-size: 11px; }
 .btn-icon { padding: 5px; border-radius: var(--radiusSm); }
 .btn-icon svg { width: 13px; height: 13px; }
 
@@ -508,7 +507,7 @@ body::before {
   padding: 14px;
   position: relative;
   overflow: hidden;
-  transition: all var(--transition);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
 .stat-card:hover {
@@ -533,7 +532,7 @@ body::before {
 .stat-card .icon-wrap.red { background: var(--redDim); color: var(--red); }
 
 .stat-card .s-label {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text3);
   margin-bottom: 3px;
   font-weight: 500;
@@ -549,13 +548,13 @@ body::before {
 }
 
 .stat-card .s-sub {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text3);
   margin-top: 3px;
 }
 
 .stat-card .trend {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   margin-left: 6px;
 }
@@ -573,13 +572,13 @@ body::before {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 14px;
-  transition: all var(--transition);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
 .info-card:hover { border-color: var(--border2); }
 
 .info-card .ic-label {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text3);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -587,7 +586,7 @@ body::before {
 }
 
 .info-card .ic-value { font-size: 13px; font-weight: 600; }
-.info-card .ic-sub { font-size: 10px; color: var(--text3); margin-top: 3px; word-break: break-all; }
+.info-card .ic-sub { font-size: 11px; color: var(--text3); margin-top: 3px; word-break: break-all; }
 
 /* ─── Env Table ─── */
 .env-section {
@@ -599,7 +598,7 @@ body::before {
 }
 
 .env-section h3 {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text3);
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -620,7 +619,7 @@ thead { background: var(--surface2); }
 th {
   text-align: left;
   padding: 7px 12px;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text3);
   font-weight: 600;
   text-transform: uppercase;
@@ -652,7 +651,7 @@ tbody tr:hover { background: var(--surface); }
   gap: 3px;
   padding: 2px 6px;
   border-radius: 3px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 500;
 }
 
@@ -715,7 +714,7 @@ tbody tr:hover { background: var(--surface); }
   font-weight: 500;
 }
 
-.form-group .hint { font-size: 10px; color: var(--text3); margin-top: 3px; }
+.form-group .hint { font-size: 11px; color: var(--text3); margin-top: 3px; }
 
 .form-group input,
 .form-group select {
@@ -727,7 +726,7 @@ tbody tr:hover { background: var(--surface); }
   color: var(--text);
   font-size: 12px;
   font-family: var(--font);
-  transition: all var(--transition);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
 .form-group select {
@@ -757,7 +756,7 @@ tbody tr:hover { background: var(--surface); }
   color: var(--text);
   font-size: 11px;
   font-family: var(--mono);
-  transition: all var(--transition);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
 .model-input:focus {
@@ -783,7 +782,7 @@ tbody tr:hover { background: var(--surface); }
   color: var(--text);
   font-size: 11px;
   font-family: var(--mono);
-  transition: all var(--transition);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
 .model-row input:focus {
@@ -802,7 +801,7 @@ tbody tr:hover { background: var(--surface); }
   background: transparent;
   color: var(--text3);
   cursor: pointer;
-  transition: all var(--transition);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
 .model-row .btn-icon:hover { background: var(--redDim); color: var(--red); }
@@ -826,7 +825,7 @@ tbody tr:hover { background: var(--surface); }
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s, transform 0.15s, box-shadow 0.15s;
   font-family: var(--font);
 }
 
@@ -859,12 +858,12 @@ tbody tr:hover { background: var(--surface); }
   border-radius: 4px;
   border: 1px solid var(--border);
   background: var(--surface2);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--text);
   cursor: grab;
   user-select: none;
-  transition: all 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s, transform 0.15s, box-shadow 0.15s;
 }
 
 .priority-provider:hover { border-color: var(--accent); background: var(--accentDim); }
@@ -883,7 +882,7 @@ tbody tr:hover { background: var(--surface); }
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: visible;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .model-card:hover {
@@ -918,7 +917,7 @@ tbody tr:hover { background: var(--surface); }
 }
 
 .model-card-badge {
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -942,7 +941,7 @@ tbody tr:hover { background: var(--surface); }
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -960,7 +959,7 @@ tbody tr:hover { background: var(--surface); }
   color: var(--text);
   font-size: 11px;
   font-family: var(--mono);
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
 .model-card-field select {
@@ -993,7 +992,7 @@ tbody tr:hover { background: var(--surface); }
   border: 1px solid var(--border);
   background: transparent;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s, box-shadow 0.2s;
   min-height: 32px;
 }
 
@@ -1011,7 +1010,7 @@ tbody tr:hover { background: var(--surface); }
 
 .model-name-display .model-name-edit-icon {
   color: var(--text3);
-  font-size: 10px;
+  font-size: 11px;
   opacity: 0;
   transition: opacity 0.15s;
 }
@@ -1038,7 +1037,7 @@ tbody tr:hover { background: var(--surface); }
 }
 
 .variant-label {
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1056,7 +1055,7 @@ tbody tr:hover { background: var(--surface); }
 .variant-row:last-child { margin-bottom: 0; }
 
 .variant-name {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--text3);
   min-width: 50px;
@@ -1106,7 +1105,7 @@ tbody tr:hover { background: var(--surface); }
   color: var(--text);
   font-size: 11px;
   font-family: var(--font);
-  transition: all var(--transition);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
 .search-wrap input:focus {
@@ -1115,7 +1114,7 @@ tbody tr:hover { background: var(--surface); }
 }
 
 .count {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--text3);
   white-space: nowrap;
   padding: 0 6px;
@@ -1167,14 +1166,14 @@ tbody tr:hover { background: var(--surface); }
   color: var(--text2);
   font-size: 11px;
   cursor: pointer;
-  transition: all var(--transition);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition), transform var(--transition), box-shadow var(--transition);
   font-family: var(--font);
 }
 
 .page-btn:hover:not(:disabled) { background: var(--surface); color: var(--text); }
 .page-btn.active { background: var(--accentSolid); color: var(--onAccent); border-color: var(--accentSolid); }
 .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-.page-info { font-size: 10px; color: var(--text3); padding: 0 6px; }
+.page-info { font-size: 11px; color: var(--text3); padding: 0 6px; }
 
 /* ─── Request Detail ─── */
 .req-detail-inner {
@@ -1196,7 +1195,7 @@ tbody tr:hover { background: var(--surface); }
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 10px;
-  font-size: 10px;
+  font-size: 11px;
   font-family: var(--mono);
   color: var(--text2);
   overflow-x: auto;
@@ -1218,7 +1217,7 @@ tbody tr:hover { background: var(--surface); }
   font-size: 11px;
   color: var(--text2);
   cursor: pointer;
-  transition: all var(--transition);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition), transform var(--transition), box-shadow var(--transition);
   font-family: var(--mono);
 }
 
@@ -1226,7 +1225,7 @@ tbody tr:hover { background: var(--surface); }
 .date-chip.active { border-color: var(--accent); background: var(--accentDim); color: var(--accentText); }
 
 .dc-count {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text3);
   font-weight: 500;
 }
@@ -1279,7 +1278,7 @@ tbody tr:hover { background: var(--surface); }
   border-radius: var(--radius);
   padding: 8px;
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
 }
 
@@ -1301,7 +1300,7 @@ tbody tr:hover { background: var(--surface); }
 
 .log-e .lvl {
   font-weight: 600;
-  font-size: 9px;
+  font-size: 11px;
   padding: 0 4px;
   border-radius: 2px;
   white-space: nowrap;
@@ -1362,7 +1361,7 @@ tbody tr:hover { background: var(--surface); }
 .cost-table th {
   text-align: left;
   padding: 6px 12px;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text3);
   font-weight: 600;
   text-transform: uppercase;
@@ -1435,7 +1434,7 @@ tbody tr:hover { background: var(--surface); }
   font-size: 12px;
   color: var(--text);
   opacity: 0;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
   z-index: 1000;
   pointer-events: none;
   box-shadow: 0 4px 16px rgba(0,0,0,0.4);
@@ -1467,7 +1466,7 @@ tbody tr:hover { background: var(--surface); }
   font-size: 11px;
   cursor: pointer;
   user-select: none;
-  transition: all var(--transition);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition), transform var(--transition), box-shadow var(--transition);
 }
 
 .psel-trigger:hover { border-color: var(--border2); }
@@ -1513,4 +1512,9 @@ tbody tr:hover { background: var(--surface); }
   .config-row { grid-template-columns: 1fr; }
   .form-row { grid-template-columns: 1fr; }
   .model-cards-grid { grid-template-columns: 1fr; }
+}
+
+/* Respect reduced-motion accessibility preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

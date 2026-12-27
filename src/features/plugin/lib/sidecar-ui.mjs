@@ -226,12 +226,39 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
       white-space: nowrap;
       border: 0;
     }
-    :where(button, a[href], input, select, textarea, [tabindex]):focus-visible {
+    :where(button, a[href], input, select, textarea, summary, [tabindex]):focus-visible {
       outline: 2px solid var(--kit-focus);
       outline-offset: 2px;
     }
-    #agy-kit-panel :where(button, a[href], input, select, textarea, [tabindex]):focus-visible {
+    #agy-kit-panel :where(button, a[href], input, select, textarea, summary, [tabindex]):focus-visible {
       outline-color: var(--kit-focus-panel);
+    }
+    .kit-disclosure {
+      margin-top: 10px;
+      border-radius: 8px;
+      background: var(--kit-surface);
+      border: 1px solid var(--kit-surface-border);
+      overflow: hidden;
+    }
+    .kit-disclosure > summary {
+      cursor: pointer;
+      padding: 8px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--kit-strong);
+      list-style-position: inside;
+    }
+    .kit-disclosure[open] > summary {
+      border-bottom: 1px solid var(--kit-surface-border);
+    }
+    .kit-disclosure > form {
+      margin-top: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -240,7 +267,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
       padding: 16px;
       background: var(--background, #fafafa);
       color: var(--foreground, var(--kit-page-fg));
-      font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font: 13px/1.5 var(--kit-shared-font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
     }
     .card {
       border: 1px solid var(--border, rgba(127, 127, 127, 0.22));
@@ -355,7 +382,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
       border-radius: 8px;
       background: var(--secondary, rgba(127, 127, 127, 0.08));
       color: var(--kit-page-muted);
-      font: 11px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font: 11px/1.5 var(--kit-shared-font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
       white-space: pre-wrap;
       overflow-wrap: anywhere;
       max-height: 140px;
@@ -414,15 +441,15 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
               <span id="kit-gateway-status" style="font-weight:600;color:var(--kit-muted);">Checking…</span>
             </div>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
-              <button type="button" id="kit-gateway-start" data-kit-service="gateway" data-kit-action="start" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
+              <button type="button" id="kit-gateway-start" data-kit-service="gateway" data-kit-action="start" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;font-size:11px;">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg>
                 <span>Start</span>
               </button>
-              <button type="button" id="kit-gateway-stop" data-kit-service="gateway" data-kit-action="stop" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
+              <button type="button" id="kit-gateway-stop" data-kit-service="gateway" data-kit-action="stop" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;font-size:11px;">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
                 <span>Stop</span>
               </button>
-              <button type="button" id="kit-gateway-restart" data-kit-service="gateway" data-kit-action="restart" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
+              <button type="button" id="kit-gateway-restart" data-kit-service="gateway" data-kit-action="restart" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;font-size:11px;">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
                 <span>Restart</span>
               </button>
@@ -434,15 +461,15 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
               <span id="kit-proxy-status" style="font-weight:600;color:var(--kit-muted);">Checking…</span>
             </div>
             <div style="display:flex;gap:5px;flex-wrap:wrap;">
-              <button type="button" id="kit-proxy-start" data-kit-service="proxy" data-kit-action="start" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
+              <button type="button" id="kit-proxy-start" data-kit-service="proxy" data-kit-action="start" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;font-size:11px;">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="6 3 20 12 6 21 6 3"/></svg>
                 <span>Start</span>
               </button>
-              <button type="button" id="kit-proxy-stop" data-kit-service="proxy" data-kit-action="stop" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
+              <button type="button" id="kit-proxy-stop" data-kit-service="proxy" data-kit-action="stop" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;font-size:11px;">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
                 <span>Stop</span>
               </button>
-              <button type="button" id="kit-proxy-restart" data-kit-service="proxy" data-kit-action="restart" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;font-size:10.5px;">
+              <button type="button" id="kit-proxy-restart" data-kit-service="proxy" data-kit-action="restart" class="secondary" style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;font-size:11px;">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
                 <span>Restart</span>
               </button>
@@ -457,14 +484,14 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
               <span>Tail Logs</span>
             </div>
             <div style="display:flex;align-items:center;gap:4px;">
-              <button type="button" id="kit-log-src-gateway" class="secondary" style="padding:2px 7px;font-size:10px;border-color:var(--kit-accent-border);color:var(--kit-accent);">Gateway</button>
-              <button type="button" id="kit-log-src-proxy" class="secondary" style="padding:2px 7px;font-size:10px;">Proxy</button>
-              <button type="button" id="kit-logs-refresh" class="secondary" aria-label="Refresh logs" style="display:inline-flex;align-items:center;padding:3px 6px;font-size:10px;">
+              <button type="button" id="kit-log-src-gateway" class="secondary" style="padding:3px 7px;font-size:11px;border-color:var(--kit-accent-border);color:var(--kit-accent);">Gateway</button>
+              <button type="button" id="kit-log-src-proxy" class="secondary" style="padding:3px 7px;font-size:11px;">Proxy</button>
+              <button type="button" id="kit-logs-refresh" class="secondary" aria-label="Refresh logs" style="display:inline-flex;align-items:center;padding:4px 6px;font-size:11px;">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
               </button>
             </div>
           </div>
-          <pre id="kit-logs-output" tabindex="0" aria-label="Tail logs output" style="margin:0;padding:7px 8px;max-height:130px;overflow:auto;border-radius:6px;background:var(--kit-log-bg);border:1px solid var(--kit-surface-border);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10.5px;line-height:1.4;color:var(--kit-log-text);white-space:pre-wrap;word-break:break-word;">Loading logs…</pre>
+          <pre id="kit-logs-output" tabindex="0" aria-label="Tail logs output" style="margin:0;padding:7px 8px;max-height:130px;overflow:auto;border-radius:6px;background:var(--kit-log-bg);border:1px solid var(--kit-surface-border);font-family:var(--kit-shared-font-mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:11px;line-height:1.45;color:var(--kit-log-text);white-space:pre-wrap;word-break:break-word;">Loading logs…</pre>
         </div>
         <div class="actions" style="margin-top:10px;">
           <a id="kit-gateway-link" class="btn secondary" href="http://127.0.0.1:51000" target="_blank" rel="noopener noreferrer" style="border-color:var(--kit-accent-border);color:var(--kit-accent);">Open Gateway Dashboard</a>
@@ -508,13 +535,15 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
           </div>
           <div id="kit-model-feedback" class="meta" style="font-size:11px;" hidden></div>
         </form>
-        <form id="kit-routing-form" aria-labelledby="kit-routing-form-title" style="display:grid;gap:7px;margin-top:10px;padding:10px;border-radius:8px;background:var(--kit-surface);border:1px solid var(--kit-surface-border);">
+        <details id="kit-routing-disclosure" class="kit-disclosure">
+          <summary id="kit-routing-summary">Advanced Routing</summary>
+        <form id="kit-routing-form" aria-labelledby="kit-routing-form-title" style="display:grid;gap:7px;padding:10px;">
           <div style="font-size:11px;font-weight:600;color:var(--kit-strong);" id="kit-routing-form-title">Routing (addon_settings.json)</div>
-          <div id="kit-routing-form-desc" style="font-size:10px;color:var(--kit-muted);">Subagent type/tier maps, @aliases, hidden native models, and 429 overflow target. Saved atomically with .bak backup.</div>
+          <div id="kit-routing-form-desc" style="font-size:11px;color:var(--kit-muted);">Subagent type/tier maps, @aliases, hidden native models, and 429 overflow target. Saved atomically with .bak backup.</div>
           <div style="display:grid;gap:4px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <span id="kit-routing-types-label" style="font-size:11px;color:var(--kit-text);">Subagent Type Map</span>
-              <button type="button" id="kit-routing-add-type" class="secondary" style="padding:2px 7px;font-size:10px;">Add</button>
+              <button type="button" id="kit-routing-add-type" class="secondary" style="padding:3px 8px;font-size:11px;">Add</button>
             </div>
             <div id="kit-routing-types" style="display:grid;gap:4px;"></div>
           </div>
@@ -522,19 +551,19 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
             <span id="kit-routing-tiers-label" style="font-size:11px;color:var(--kit-text);">Subagent Tier Map</span>
             <div id="kit-routing-tiers" style="display:grid;gap:4px;">
               <div style="display:grid;grid-template-columns:76px 1fr;gap:4px;align-items:center;">
-                <label for="kit-tier-inherit" style="font-size:10px;color:var(--kit-muted);">inherit</label>
+                <label for="kit-tier-inherit" style="font-size:11px;color:var(--kit-muted);">inherit</label>
                 <input type="text" id="kit-tier-inherit" data-tier="inherit" list="kit-routing-model-options" placeholder="Optional model or @alias" style="padding:4px 6px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:11px;">
               </div>
               <div style="display:grid;grid-template-columns:76px 1fr;gap:4px;align-items:center;">
-                <label for="kit-tier-flash_lite" style="font-size:10px;color:var(--kit-muted);">flash_lite</label>
+                <label for="kit-tier-flash_lite" style="font-size:11px;color:var(--kit-muted);">flash_lite</label>
                 <input type="text" id="kit-tier-flash_lite" data-tier="flash_lite" list="kit-routing-model-options" placeholder="Optional model or @alias" style="padding:4px 6px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:11px;">
               </div>
               <div style="display:grid;grid-template-columns:76px 1fr;gap:4px;align-items:center;">
-                <label for="kit-tier-flash" style="font-size:10px;color:var(--kit-muted);">flash</label>
+                <label for="kit-tier-flash" style="font-size:11px;color:var(--kit-muted);">flash</label>
                 <input type="text" id="kit-tier-flash" data-tier="flash" list="kit-routing-model-options" placeholder="Optional model or @alias" style="padding:4px 6px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:11px;">
               </div>
               <div style="display:grid;grid-template-columns:76px 1fr;gap:4px;align-items:center;">
-                <label for="kit-tier-pro" style="font-size:10px;color:var(--kit-muted);">pro</label>
+                <label for="kit-tier-pro" style="font-size:11px;color:var(--kit-muted);">pro</label>
                 <input type="text" id="kit-tier-pro" data-tier="pro" list="kit-routing-model-options" placeholder="Optional model or @alias" style="padding:4px 6px;border-radius:6px;border:1px solid var(--kit-input-border);background:var(--kit-input-bg);color:var(--kit-input-text);font-size:11px;">
               </div>
             </div>
@@ -542,7 +571,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
           <div style="display:grid;gap:4px;">
             <div style="display:flex;justify-content:space-between;align-items:center;">
               <span id="kit-routing-aliases-label" style="font-size:11px;color:var(--kit-text);">Model Aliases (@name)</span>
-              <button type="button" id="kit-routing-add-alias" class="secondary" style="padding:2px 7px;font-size:10px;">Add</button>
+              <button type="button" id="kit-routing-add-alias" class="secondary" style="padding:3px 8px;font-size:11px;">Add</button>
             </div>
             <div id="kit-routing-aliases" style="display:grid;gap:4px;"></div>
           </div>
@@ -561,6 +590,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
           </div>
           <div id="kit-routing-feedback" class="meta" style="font-size:11px;" role="status" hidden></div>
         </form>
+        </details>
       </div>
       <div id="kit-view-accounts" role="tabpanel" aria-labelledby="kit-tab-accounts" hidden>
         <div id="kit-accounts-list" style="display:grid;gap:8px;font-size:12px;color:var(--kit-text);"></div>
@@ -1385,7 +1415,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
               pill.textContent = label;
               const color = tone === 'exceeded' ? 'var(--kit-danger)' : (tone === 'warning' ? 'var(--kit-warn)' : 'var(--kit-muted)');
               const border = tone === 'exceeded' ? 'var(--kit-danger)' : (tone === 'warning' ? 'var(--kit-warn)' : 'var(--kit-surface-border)');
-              pill.style.cssText = 'display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:10px;line-height:1.4;border:1px solid ' + border + ';color:' + color + ';white-space:nowrap;';
+              pill.style.cssText = 'display:inline-flex;align-items:center;padding:1px 6px;border-radius:999px;font-size:11px;line-height:1.4;border:1px solid ' + border + ';color:' + color + ';white-space:nowrap;';
               return pill;
             };
             if (u.requests > 0) badges.appendChild(makePill(u.requests + ' req', 'none'));
@@ -1538,7 +1568,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
         rm.type = 'button';
         rm.className = 'secondary';
         rm.textContent = rt.remove;
-        rm.style.cssText = 'padding:3px 6px;font-size:10px;color:var(--kit-danger);';
+        rm.style.cssText = 'padding:4px 7px;font-size:11px;color:var(--kit-danger);';
         rm.addEventListener('click', () => row.remove());
         row.appendChild(k);
         row.appendChild(v);
