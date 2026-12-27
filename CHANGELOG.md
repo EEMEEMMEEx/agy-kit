@@ -2,6 +2,12 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.1.1] - 2026-12-27
+
+### Fixed
+- **Migrated plugin manifest ID (`src/core/migration/execute.mjs`)**: after copy-verifying `legacy.pluginInstallDir` into `plugins/agy-kit`, added a journaled, undo-safe `normalize-plugin-manifest` step that rewrites `plugin.json.name` from the legacy plugin ID to `agy-kit` so subsequent `src/features/plugin/scripts/install.mjs` runs do not reject the directory as another project.
+- **v2 patch deployment lookup (`src/features/patcher/scripts/deploy.mjs`)**: `stateDirectory()` now falls back to `<stateHome>/state/patch/<key>` when legacy `<stateHome>/deployments/<key>` is absent, allowing `deploy.mjs` and `doctor.mjs` to locate migrated verified backups without manual copying.
+
 ## [2.1.0] - 2026-12-27
 
 ### Changed

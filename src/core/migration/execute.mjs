@@ -182,6 +182,7 @@ function resolveComponentTarget(component, legacy, layout) {
     case 'gateway-db': return layout.gatewayDbPath;
     case 'host-registration': return legacy.hostConfigFile;
     case 'plugin-install': return layout.host.pluginInstallDir;
+    case 'plugin-manifest': return path.join(layout.host.pluginInstallDir, 'plugin.json');
     default: return null;
   }
 }
@@ -712,6 +713,22 @@ export async function executeMigration(options = {}) {
           const m = copyTreeVerified(legacy.pluginInstallDir, layout.host.pluginInstallDir);
           return m.treeHash;
         });
+        const stagedManifestPath = path.join(layout.host.pluginInstallDir, 'plugin.json');
+        if (fs.existsSync(stagedManifestPath)) {
+          try {
+            const rawManifest = JSON.parse(fs.readFileSync(stagedManifestPath, 'utf8'));
+            if (rawManifest && typeof rawManifest === 'object' && rawManifest.name === LEGACY_IDS.pluginId) {
+              const nextManifestText = `${JSON.stringify({ ...rawManifest, name: PLUGIN_ID }, null, 2)}\n`;
+              const expectedManifestDigest = sha256Buffer(nextManifestText);
+              runStep('normalize-plugin-manifest', 'plugin-manifest', 'write', stagedManifestPath, 'plugin-install/plugin.json', expectedManifestDigest, () => {
+                atomicWriteFileSync(stagedManifestPath, nextManifestText, { mode: 0o644 });
+                return sha256File(stagedManifestPath);
+              });
+            }
+          } catch {
+            // Preserve unparseable manifest bytes as copied; plugin installer validates separately.
+          }
+        }
         cleanupPending.push({ id: 'cleanup-plugin-install', kind: 'plugin-install', expectedHash: expected });
       }
 

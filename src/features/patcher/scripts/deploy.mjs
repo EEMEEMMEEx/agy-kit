@@ -209,7 +209,11 @@ export function stateDirectory(resources, options = {}) {
   // and an app path may lead through a link. The installer itself works on the resolved path.
   const canonical = exists(resources) ? fs.realpathSync(resources) : path.resolve(resources);
   const key = createHash('sha256').update(canonical).digest('hex').slice(0, 16);
-  return path.join(stateHome(options), 'deployments', key);
+  const root = stateHome(options);
+  const legacyDir = path.join(root, 'deployments', key);
+  const v2Dir = path.join(root, 'state', 'patch', key);
+  if (!exists(legacyDir) && exists(v2Dir)) return v2Dir;
+  return legacyDir;
 }
 /** Removes the restore data of an installation, wherever this or an earlier version kept it. */
 export function removeRestoreData(resources, options = {}) {

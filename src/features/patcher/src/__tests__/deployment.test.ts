@@ -677,6 +677,22 @@ describe('standalone deployment with real ASAR fixtures', () => {
       expectNoRestoreData(f.resources);
     },
   );
+
+  it('resolves migrated v2 patch state under state/patch when legacy deployments dir is absent', async () => {
+    const f = await fixture();
+    const legacyDir = stateDirectory(f.resources);
+    const key = path.basename(legacyDir);
+    const v2Dir = path.join(path.dirname(path.dirname(legacyDir)), 'state', 'patch', key);
+    fs.mkdirSync(v2Dir, { recursive: true });
+    try {
+      expect(stateDirectory(f.resources)).toBe(v2Dir);
+      fs.mkdirSync(legacyDir, { recursive: true });
+      expect(stateDirectory(f.resources)).toBe(legacyDir);
+    } finally {
+      fs.rmSync(v2Dir, { recursive: true, force: true });
+      fs.rmSync(legacyDir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('optional fixed-port Windows language-server patch', () => {

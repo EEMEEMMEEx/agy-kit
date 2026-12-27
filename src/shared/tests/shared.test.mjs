@@ -168,9 +168,9 @@ test('node-runtime enforces >=22.13 and returns platform agy-node candidates', (
 
 test('design-tokens and icons provide dark/light themes and uniform emoji-free SVG icons', () => {
   const css = renderDesignTokensCss();
-  assert.match(css, /--kit-accent:\s*#22d3ee/);
-  assert.match(css, /--kit-gold:\s*#d4af37/);
-  assert.match(css, /--kit-text-secondary:\s*#b8c4d4/);
+  assert.match(css, /--kit-accent:\s*#0a84ff/);
+  assert.match(css, /--kit-gold:\s*#ff9f0a/);
+  assert.match(css, /--kit-text-secondary:\s*#d1d1d6/);
   assert.match(css, /--kit-border-control:/);
   assert.match(css, /\[data-theme="light"\]/);
   const mediaCss = renderDesignTokensCss({
@@ -180,7 +180,7 @@ test('design-tokens and icons provide dark/light themes and uniform emoji-free S
     selectorDark: '@media (prefers-color-scheme: dark)',
   });
   assert.match(mediaCss, /@media \(prefers-color-scheme: dark\)/);
-  assert.match(mediaCss, /--kit-shared-bg:\s*#f6f8fb/);
+  assert.match(mediaCss, /--kit-shared-bg:\s*#f2f2f7/);
   assert.ok(AGY_KIT_TOKENS.dark.bg !== AGY_KIT_TOKENS.light.bg);
   assert.ok(ICON_NAMES.length >= 10);
   for (const name of ICON_NAMES) {

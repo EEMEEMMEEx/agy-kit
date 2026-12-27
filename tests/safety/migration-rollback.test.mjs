@@ -404,6 +404,8 @@ test('v2 -> v1 rollback guards DB drift, blocks unverified patch state, recovers
     });
     assert.equal(mig.phase, RECEIPT_PHASES.COMPLETED);
     const layout = resolveStateLayout({ home: fx.home, override: fx.stateDir });
+    const migratedManifest = JSON.parse(fs.readFileSync(path.join(layout.host.pluginInstallDir, 'plugin.json'), 'utf8'));
+    assert.equal(migratedManifest.name, 'agy-kit');
 
     // Refuse blind v1 downgrade over v2-patched app without verified original backup.
     await assert.rejects(
