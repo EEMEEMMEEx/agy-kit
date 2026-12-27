@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.0.1] - 2026-12-27
+
+### Fixed
+- **Windows `.cmd`/`.bat` launcher `ComSpec` casing** (`src/features/plugin/lib/launcher.mjs`): resolved `env?.ComSpec || env?.COMSPEC` (with `SystemRoot`/`WINDIR` fallback) so callers passing a plain shallow-copied `{ ...process.env }` object on Windows do not fall back to bare `cmd.exe` and hit `ENOENT` when `PATH` is narrowed (`launcher.test.mjs:214`).
+
 ## [2.0.0] - 2026-12-27
 
 ### Breaking Changes

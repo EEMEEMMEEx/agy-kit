@@ -3319,7 +3319,8 @@ export async function openFileWithApp(
     }
     const commandLine = [command, ...args].map(arg => `"${arg}"`).join(' ');
     args = ['/d', '/s', '/c', `"${commandLine}"`];
-    command = env?.ComSpec || 'cmd.exe';
+    const systemRoot = env?.SystemRoot || env?.SYSTEMROOT || env?.windir || env?.WINDIR || '';
+    command = env?.ComSpec || env?.COMSPEC || (systemRoot ? `${systemRoot}\\System32\\cmd.exe` : 'cmd.exe');
     spawnOptions.windowsVerbatimArguments = true;
   }
 
