@@ -1,22 +1,53 @@
-# Welcome to the agy-kit Wiki
+# agy-kit Wiki
 
-**agy-kit** is the unified Antigravity toolkit providing a native plugin UI, sidecar, CDP telemetry, session branching, an Electron `app.asar` patcher, a local proxy, and an optional model gateway under one CLI, one design system, and one release pipeline. It replaces the legacy **agy-kit** and **agy-kit** projects.
+**agy-kit** is the unified Antigravity toolkit: native plugin UI, sidecar services, CDP telemetry, session branching, an Electron `app.asar` patch engine, local proxy, and an optional model gateway under one CLI and one release pipeline.
 
-## Key Capabilities
+Version 2 consolidates the toolkit into one package (`src/` + `native/`) with a two-phase journaled migration for legacy plugin and model-addon installs.
 
-- **Unified CLI (`agy-kit`)**: Single entry point for installing, patching, managing the plugin sidecar, running the local proxy and model routing gateway, configuring IDE/MCP integrations, and running diagnostics.
-- **Control Center Sidecar**: Live status for the Model Gateway (`:51000`) and Local Proxy / Patcher (`:50999`) with authenticated `/api/kit-status` telemetry.
-- **Unified Data Layer**: Shared provider presets, baseline model pricing, and user overrides (`kit-config.json`) projected atomically to both Plugin and Gateway.
-- **Safe Lifecycle & Migration**: Shared `agy-kit-patch.lock` prevents Antigravity auto-relaunch during patching, and `agy-kit migrate` upgrades legacy installs non-destructively.
+## Quick Start
+
+1. Install with the one-line installer:
+
+   **Windows (PowerShell)**
+
+   ```powershell
+   irm https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.ps1 | iex
+   ```
+
+   **Linux / macOS / WSL**
+
+   ```sh
+   curl -fsSL https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.sh | sh
+   ```
+
+2. Verify the installation or launch the guided first-run wizard:
+
+   ```bash
+   agy-kit doctor
+   agy-kit init
+   ```
+
+3. Reopen Antigravity to load updated plugin files. The installer never stops or launches Antigravity.
 
 ## Requirements
 
 - **Node.js `>= 22.13.0`** (or Antigravity's bundled `agy-node` runtime)
-- Supported platforms: **Windows**, **macOS**, **Linux**, and **WSL**
+- **Antigravity `2.33+`** (verified through `2.43.1` on Windows)
+- **Platforms:** Windows, macOS, Linux, and WSL2
 
-## Documentation Pages
+## Key Capabilities
 
-- [[Installation]] — Fresh setup, uninstallation, and migrating from legacy `agy-kit` / `agy-kit`
-- [[CLI Usage & Commands|CLI-Usage-and-Commands]] — Complete reference for all `agy-kit` commands and flags
-- [[Architecture]] — Monorepo workspaces, unified data layer, storage paths, and lock coordination
-- [[Troubleshooting]] — Diagnostics, recovery, port conflicts, and SHA-256 Git repository notes
+- **Unified CLI (`agy-kit`)**: One entry point for setup, 6-component installs, plugin management, patching, proxy and gateway services, IDE/MCP integration, encrypted backups, updates, and diagnostics.
+- **Control Center Sidecar**: Live status for Model Gateway (`:51000`) and Local Proxy / Patcher (`:50999`) through authenticated `/api/kit-status`.
+- **Unified Data Layer**: Shared provider presets, baseline pricing, and overrides projected atomically to Plugin and Gateway by `agy-kit config sync`.
+- **Safe Lifecycle & Migration**: Shared `agy-kit-patch.lock` prevents relaunch during patching; the state-schema-3 patch engine refuses drift and rolls back automatically; `agy-kit migrate` moves legacy installs with `--rollback-v1` and `--finalize`.
+
+## Documentation
+
+| Page | What it covers |
+| :--- | :--- |
+| [[Installation]] | Fresh setup, component installs, upgrades, uninstall, and legacy migration |
+| [[CLI-Usage-and-Commands|CLI Usage & Commands]] | Command reference, workflows, and development scripts |
+| [[Architecture]] | Single-package layout (`src/`, `native/`), data paths, and coordination |
+| [[Patch-Survival|Patch Survival]] | Compatibility table, drift states, exit codes, and autostart |
+| [[Troubleshooting]] | Diagnostics, recovery, port conflicts, migration issues, and Git SHA-256 notes |

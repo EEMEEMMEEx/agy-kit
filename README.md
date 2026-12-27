@@ -198,7 +198,7 @@ agy-kit init
   </table>
 </details>
 
-## Everyday Workflows
+## Workflows
 
 | Task | Commands |
 | :--- | :--- |
