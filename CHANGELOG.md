@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.0.4] - 2026-12-27
+
+### Fixed
+- **Legacy ID parity in native Rust crates** (`native/node-rs/src/port.rs`, `native/cli/src/{doctor,init,main}.rs`): restored `agy-powertools` in `legacy_paths_obj` (with a unit test) and `agy-powertools` / `antigravity-add-model` in legacy detection and migration messages that were accidentally renamed in `v2.0.0`. Previously masked locally by pre-Phase-7 cached `.node` binaries; caught by fresh Linux prebuilds in the `v2.0.3` release workflow.
+
 ## [2.0.3] - 2026-12-27
 
 ### Fixed

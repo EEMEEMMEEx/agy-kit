@@ -48,7 +48,7 @@ enum Commands {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<String>,
     },
-    /// Migrate existing agy-kit or agy-kit installs
+    /// Migrate existing agy-powertools or antigravity-add-model installs
     Migrate {
         #[arg(trailing_var_arg = true, allow_hyphen_values = true)]
         args: Vec<String>,
@@ -361,7 +361,7 @@ fn handle_migrate(default_paths: &KitPaths, args: &[String]) -> i32 {
             if json_out {
                 println!("{}", serde_json::to_string_pretty(&val).unwrap());
             } else if val["nothingToMigrate"].as_bool().unwrap_or(false) {
-                println!("[INFO] Nothing to migrate — no legacy agy-kit or agy-kit data found.");
+                println!("[INFO] Nothing to migrate — no legacy agy-powertools or antigravity-add-model data found.");
             } else {
                 let prefix = if dry_run { "[DRY-RUN] " } else { "[OK] " };
                 println!(

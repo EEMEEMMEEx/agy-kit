@@ -372,21 +372,21 @@ fn legacy_paths_obj(obj: &Map<String, Value>) -> Result<Map<String, Value>, Stri
         "pluginDir".into(),
         Value::String(path_join(
             &platform,
-            &[&gemini, "config", "plugins", "agy-kit"],
+            &[&gemini, "config", "plugins", "agy-powertools"],
         )),
     );
     out.insert(
         "pluginDataDir".into(),
         Value::String(path_join(
             &platform,
-            &[&agy_data, "plugin_data", "agy-kit"],
+            &[&agy_data, "plugin_data", "agy-powertools"],
         )),
     );
     out.insert(
         "sidecarDataDir".into(),
         Value::String(path_join(
             &platform,
-            &[&agy_data, "sidecar_data", "agy-kit"],
+            &[&agy_data, "sidecar_data", "agy-powertools"],
         )),
     );
     Ok(out)
@@ -584,6 +584,29 @@ mod tests {
         assert_eq!(
             paths["configFile"],
             json!("/home/demo/.gemini/config/config.json")
+        );
+    }
+
+    #[test]
+    fn builds_legacy_powertools_paths() {
+        let opts = json!({
+            "platform": "win32",
+            "home": "C:\\Users\\demo",
+            "env": {}
+        });
+        let obj = options_obj(&opts, "platform").unwrap();
+        let legacy = legacy_paths_obj(&obj).unwrap();
+        assert_eq!(
+            legacy["pluginDir"],
+            json!("C:\\Users\\demo\\.gemini\\config\\plugins\\agy-powertools")
+        );
+        assert_eq!(
+            legacy["pluginDataDir"],
+            json!("C:\\Users\\demo\\.gemini\\antigravity\\plugin_data\\agy-powertools")
+        );
+        assert_eq!(
+            legacy["sidecarDataDir"],
+            json!("C:\\Users\\demo\\.gemini\\antigravity\\sidecar_data\\agy-powertools")
         );
     }
 }
