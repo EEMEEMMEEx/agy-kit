@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 336" width="1200" height="336" fill="none" role="img" aria-labelledby="title desc">
   <title id="title">agy-kit — Unified Antigravity Toolkit</title>
-  <desc id="desc">Native plugin UI, Control Center sidecar, Electron app.asar patcher, local proxy, and optional model gateway under one CLI.</desc>
+  <desc id="desc">agy-kit v2 with unified CLI and core: plugin and sidecar, Electron app.asar patcher, local proxy, and optional model gateway, accelerated by Rust with JavaScript fallbacks.</desc>
 
   <defs>
     <!-- Main Obsidian Carbon Surface -->
@@ -201,7 +201,7 @@
   </g>
 
   <!-- Left Column: Typography -->
-  <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif">
+  <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
     <text x="196" y="88" font-size="12.5" font-weight="600" letter-spacing="2.6" fill="#E5C158">UNIFIED ANTIGRAVITY TOOLKIT</text>
     <text x="194" y="148" font-size="60" font-weight="700" letter-spacing="-1.6" fill="url(#wordmarkGrad)">agy-kit</text>
     <rect x="196" y="166" width="210" height="2" rx="1" fill="url(#accentRule)"/>
@@ -215,7 +215,7 @@
   </g>
 
   <!-- Bottom Feature Pills -->
-  <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif" font-size="13.5" font-weight="500">
+  <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="500">
     <!-- Pill 1 -->
     <rect x="64" y="272" width="144" height="32" rx="16" fill="#0F172A" stroke="#38BDF8" stroke-opacity="0.40" stroke-width="1"/>
     <circle cx="84" cy="288" r="3.5" fill="#38BDF8"/>
@@ -233,7 +233,7 @@
   </g>
 
   <!-- Right Column: Modular Toolkit Architecture Preview -->
-  <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', system-ui, sans-serif">
+  <g font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
     <!-- Connecting Vector Lines -->
     <g stroke-width="1.3" stroke-linecap="round" fill="none">
       <path d="M 845 108 L 845 132" stroke="#38BDF8" stroke-opacity="0.52" stroke-dasharray="3 4"/>
@@ -264,11 +264,11 @@
     <text x="1022" y="72" font-size="14.5" font-weight="600" fill="#F8FAFC">app.asar Patcher</text>
     <text x="1022" y="92" font-size="12" fill="#94A3B8">AST Checks · Rollback</text>
 
-    <!-- Center Hub Bar: Unified CLI & Catalog -->
+    <!-- Center Hub Bar: Unified CLI & Core v2 -->
     <rect x="742" y="132" width="414" height="54" rx="12" fill="#0F172A" stroke="url(#hubStroke)" stroke-width="1.35"/>
     <circle cx="770" cy="159" r="5" fill="#38BDF8" filter="url(#softGlow)"/>
-    <text x="786" y="156" font-size="14" font-weight="600" fill="#F8FAFC" letter-spacing="0.3">Unified CLI &amp; Shared Data Layer</text>
-    <text x="786" y="174" font-size="11.5" fill="#94A3B8">kit-config.json · agy-kit-patch.lock · single version source</text>
+    <text x="786" y="156" font-size="14" font-weight="600" fill="#F8FAFC" letter-spacing="0.3">Unified CLI &amp; Core v2</text>
+    <text x="786" y="174" font-size="11.5" fill="#94A3B8">src/ · native/ · config v2 · single source</text>
     <rect x="1076" y="146" width="66" height="26" rx="7" fill="#17253B" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1"/>
     <text x="1109" y="164" text-anchor="middle" font-size="11.5" font-weight="600" fill="#7DD3FC">10 napi</text>
 
@@ -296,6 +296,6 @@
     <text x="1022" y="260" font-size="12" fill="#94A3B8">SQLite · :51000</text>
 
     <!-- Subtle Bottom Caption Inside Right Panel -->
-    <text x="949" y="302" text-anchor="middle" font-size="11.5" letter-spacing="1.4" fill="#64748B">WCAG 2.1 AA · AES-256-GCM BACKUP · IDEMPOTENT REAPPLY</text>
+    <text x="949" y="302" text-anchor="middle" font-size="12" letter-spacing="1.2" fill="#94A3B8">WCAG 2.1 AA · AES-256-GCM BACKUP · IDEMPOTENT REAPPLY</text>
   </g>
 </svg>

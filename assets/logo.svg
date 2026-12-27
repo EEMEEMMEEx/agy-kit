@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-labelledby="logoTitle logoDesc">
+  <title id="logoTitle">agy-kit logo</title>
+  <desc id="logoDesc">Obsidian squircle with a faceted platinum and champagne-gold letter A, liquid cyan orbital arc, and floating diamond core.</desc>
   <defs>
     <!-- Obsidian Carbon Chassis -->
     <linearGradient id="chassisBg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">

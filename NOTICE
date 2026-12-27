@@ -5,25 +5,26 @@ The combined distribution of agy-kit is provided under the Apache License,
 Version 2.0 (see LICENSE). Individual components retain their original
 upstream licenses and copyright notices as listed below:
 
-- packages/patcher (derived from vahapogut/antigravity-add-model)
-  Apache License, Version 2.0 — see packages/patcher/LICENSE
+- src/features/patcher (derived from vahapogut/antigravity-add-model)
+  Apache License, Version 2.0 — see src/features/patcher/LICENSE
 
-- packages/plugin (derived from WhiteBr1ck/agy-powertools)
+- src/features/plugin (derived from WhiteBr1ck/agy-powertools)
   MIT License — Copyright (c) 2026 WhiteBr1ck and contributors
-  See packages/plugin/LICENSE
+  See src/features/plugin/LICENSE
 
-- packages/gateway (derived from vahapogut/antigravity-add-model/gateway)
+- src/features/gateway (derived from vahapogut/antigravity-add-model/gateway)
   MIT License — Copyright (c) 2026 Antigravity Proxy
-  See packages/gateway/LICENSE.upstream
+  See src/features/gateway/LICENSE.upstream and src/features/gateway/UPSTREAM.md
 
-- packages/shared, packages/cli, and rust/* crates authored for agy-kit
+- src/shared, src/cli, src/core, src/installer, src/features/patch, and native/* crates
+  authored for agy-kit
   MIT License — Copyright (c) 2026 EEMEEMMEEx and agy-kit contributors
 
 MIT License (for the MIT-licensed components listed above)
 
 Copyright (c) 2026 EEMEEMMEEx and agy-kit contributors
-Copyright (c) 2026 WhiteBr1ck and contributors (packages/plugin)
-Copyright (c) 2026 Antigravity Proxy (packages/gateway)
+Copyright (c) 2026 WhiteBr1ck and contributors (src/features/plugin)
+Copyright (c) 2026 Antigravity Proxy (src/features/gateway)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
