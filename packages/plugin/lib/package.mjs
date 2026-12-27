@@ -31,7 +31,7 @@ export function safePackagePath(name){
 }
 
 export function sanitizePluginReadme(content, version) {
-  const summary = `<p>v${version} | MIT License | Antigravity 2.33+ | Node.js &gt;= 22.13 | Windows / macOS / Linux</p>`;
+  const summary = `<p><code>v${version} | MIT License</code> &nbsp; <code>Antigravity 2.33+</code> &nbsp; <code>Node.js &gt;= 22.13</code> &nbsp; <code>Windows / macOS / Linux / WSL2</code></p>`;
   return content
     .replace(/<!--\s*plugin-badges:start\s*-->[\s\S]*?<!--\s*plugin-badges:end\s*-->/g, summary)
     .replace(/<p>\s*(?:(?:<strong>[^<]*<\/strong>)|(?:<a href="[^"]*">[^<]*<\/a>))(?:\s*\|\s*(?:(?:<strong>[^<]*<\/strong>)|(?:<a href="[^"]*">[^<]*<\/a>)))*\s*<\/p>/g, paragraph => {

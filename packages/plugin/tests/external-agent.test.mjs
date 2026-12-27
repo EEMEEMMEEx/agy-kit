@@ -2835,7 +2835,7 @@ test('cleanup invariants: deleted files gone, zero-hook hooks.json, clean mcp_co
 
   const hooksCfg = JSON.parse(readFileSync(resolve('hooks.json'), 'utf8'));
   assert.equal(Object.hasOwn(hooksCfg, 'agy-powertools-external-collab'), false);
-  assert.equal(hooksCfg['agy-powertools-telemetry']?.enabled, false);
+  assert.equal(hooksCfg['agy-powertools-telemetry']?.enabled, true);
 
   const mcpCfg = JSON.parse(readFileSync(resolve('mcp_config.json'), 'utf8'));
   assert.ok(mcpCfg.mcpServers.external, 'mcp_config.json server key must be "external"');

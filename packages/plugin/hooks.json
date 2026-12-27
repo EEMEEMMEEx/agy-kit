@@ -1,6 +1,6 @@
 {
   "agy-powertools-telemetry": {
-    "enabled": false,
+    "enabled": true,
     "PreInvocation": [
       {
         "type": "command",

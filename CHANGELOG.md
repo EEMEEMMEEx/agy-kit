@@ -2,6 +2,16 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.41.6] - 2026-12-27
+
+### Changed
+- **Enable data-only telemetry hook by default** (`packages/plugin/hooks.json`, `packages/plugin/tests/external-agent.test.mjs`): set `agy-powertools-telemetry.enabled` to `true` so `PreInvocation` and `PostInvocation` record metadata-only events to `powertools-telemetry.jsonl` when plugin `settings.enabled` is `true`, and updated the corresponding test expectation.
+
+## [1.41.5] - 2026-12-27
+
+### Changed
+- **Plugin Overview page redesign** (`packages/plugin/README.md`, `packages/plugin/README_EN.md`, `packages/plugin/lib/package.mjs`): removed the redundant `Agy Kit` heading and duplicated tagline beneath Antigravity's plugin header, rendered metadata (`v<version> | MIT License`, Antigravity, Node.js, platforms) as compact inline `<code>` pills in `sanitizePluginReadme`, added quick anchor links and a 2-column feature grid in English and Thai, simplified the CLI table, and updated verified Windows compatibility from `2.40.x` to `2.43.1`.
+
 ## [1.41.4] - 2026-12-26
 
 ### Changed
