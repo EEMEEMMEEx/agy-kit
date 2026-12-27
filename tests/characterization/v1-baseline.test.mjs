@@ -121,7 +121,7 @@ test('characterization: deploy fingerprint hashes fixture resources deterministi
 test('characterization: both Node and Rust gateway DB implementations enable WAL mode', () => {
   const rootDir = getRootDir();
   const nodeDb = fs.readFileSync(path.join(rootDir, 'packages/gateway/src/db.ts'), 'utf8');
-  const rustDb = fs.readFileSync(path.join(rootDir, 'packages/gateway/rust/app/src/db.rs'), 'utf8');
+  const rustDb = fs.readFileSync(path.join(rootDir, 'native/gateway/src/db.rs'), 'utf8');
   assert.match(nodeDb, /PRAGMA journal_mode = WAL;/);
   assert.match(rustDb, /PRAGMA journal_mode = WAL;/);
 });

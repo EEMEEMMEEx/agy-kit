@@ -1,5 +1,5 @@
-// >>> rust-anything: patcherproviders-rs is on. `rust-anything disable ../../../rust/patcherproviders-rs` removes this block.
-const __rustAnything_patcherproviders_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_PATCHERPROVIDERS !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module') as { createRequire: (p: string) => NodeRequire }; const at = (p.getBuiltinModule('node:path') as { join: (...a: string[]) => string }).join(__dirname, '../../../rust/patcherproviders-rs/index.cjs'); return m.createRequire(at)(at); } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e; } })())(globalThis.process);
+// >>> rust-anything: patcherproviders-rs is on. `rust-anything disable ../../../native/patcherproviders-rs` removes this block.
+const __rustAnything_patcherproviders_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_PATCHERPROVIDERS !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module') as { createRequire: (p: string) => NodeRequire }; const at = (p.getBuiltinModule('node:path') as { join: (...a: string[]) => string }).join(__dirname, '../../../native/patcherproviders-rs/index.cjs'); return m.createRequire(at)(at); } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e; } })())(globalThis.process);
 // @ts-expect-error rust-anything CJS/Vitest live binding reassignment
 if (__rustAnything_patcherproviders_rs) { isOpencodeEndpoint = __rustAnything_patcherproviders_rs.isOpencodeEndpoint; }
 // <<< rust-anything: patcherproviders-rs

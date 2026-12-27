@@ -48,7 +48,7 @@ export function resolveTargetInfo(targetTriple) {
     return { triple: null, tag: `darwin-${arch}`, os: 'darwin' };
   }
   if (platform === 'linux') {
-    const { isMuslLinux } = require(path.join(ROOT_DIR, 'rust', 'load-native.cjs'));
+    const { isMuslLinux } = require(path.join(ROOT_DIR, 'native', 'load-native.cjs'));
     const libc = isMuslLinux() ? 'musl' : 'gnu';
     return { triple: null, tag: `linux-${arch}-${libc}`, os: 'linux' };
   }
@@ -71,7 +71,7 @@ export function buildRustPrebuilds({
   const built = [];
 
   for (const crate of ACTIVE_RUST_CRATES) {
-    const crateDir = path.join(rootDir, 'rust', crate.dir);
+    const crateDir = path.join(rootDir, 'native', crate.dir);
     if (!fs.existsSync(path.join(crateDir, 'Cargo.toml'))) {
       throw new Error(`Missing active Rust crate: ${crateDir}`);
     }

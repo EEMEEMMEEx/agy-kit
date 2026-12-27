@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.41.12] - 2026-12-27
+
+### Changed
+- **v2 refactor Phase 6B-1 native layout move (`rust/*` → `native/`)** (`native/*`, `scripts/*`, `.github/workflows/rust-cross-build.yml`, `packages/*`): moved `rust/` to `native/`, `packages/gateway/rust/app` to `native/gateway`, and `packages/cli/rust/app` to `native/cli` via `git mv`, and updated all Rust `napi-rs` bridge imports, asset includes, build/release scripts, parity checks, and CI workflow paths while keeping prebuilt `.node` binaries intact.
+
 ## [1.41.11] - 2026-12-27
 
 ### Changed

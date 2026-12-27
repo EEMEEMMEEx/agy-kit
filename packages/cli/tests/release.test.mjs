@@ -110,22 +110,22 @@ test('packageReleaseArchives creates .tar.gz, .zip, and matching SHA256SUMS.txt 
     const tarName = `agy-kit-${res.tag}.tar.gz`;
     const tarEntries = execFileSync('tar', ['-tzf', path.join(tmpDir, tarName)], { encoding: 'utf8' });
     assert.match(tarEntries, /agy-kit\/packages\/cli\/bin\/agy-kit\.mjs/);
-    assert.match(tarEntries, /agy-kit\/rust\/load-native\.cjs/);
-    assert.match(tarEntries, /agy-kit\/rust\/utils-rs\/index\.cjs/);
-    assert.match(tarEntries, /agy-kit\/rust\/workspace-context-rs\/index\.cjs/);
+    assert.match(tarEntries, /agy-kit\/native\/load-native\.cjs/);
+    assert.match(tarEntries, /agy-kit\/native\/utils-rs\/index\.cjs/);
+    assert.match(tarEntries, /agy-kit\/native\/workspace-context-rs\/index\.cjs/);
     assert.doesNotMatch(tarEntries, /(^|\/)node_modules\//);
     assert.doesNotMatch(tarEntries, /(^|\/)(scratch|backups)\//);
-    assert.doesNotMatch(tarEntries, /agy-kit\/rust\/[^/]+\/(src|target)\//);
+    assert.doesNotMatch(tarEntries, /agy-kit\/native\/[^/]+\/(src|target)\//);
     assert.equal(res.nativePrebuilds.crates.length, 10);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
 
-test('rust/load-native.cjs resolves platform candidates and throws MODULE_NOT_FOUND when missing', async () => {
+test('native/load-native.cjs resolves platform candidates and throws MODULE_NOT_FOUND when missing', async () => {
   const { createRequire } = await import('node:module');
   const req = createRequire(import.meta.url);
-  const loadNative = req(path.join(getRootDir(), 'rust', 'load-native.cjs'));
+  const loadNative = req(path.join(getRootDir(), 'native', 'load-native.cjs'));
   const candidates = loadNative.getPlatformCandidates('utils_rs');
   assert.ok(candidates.length >= 2);
   assert.equal(candidates[candidates.length - 1], 'utils_rs.node');
@@ -145,17 +145,17 @@ test('plugin shared bundle resolves rust bridge paths from the repository root',
     });
   }
   const pureText = fs.readFileSync(purePath, 'utf8');
-  const bridgeMatch = pureText.match(/((?:\.\.\/)+rust\/model-store-rs\/index\.cjs)/);
+  const bridgeMatch = pureText.match(/((?:\.\.\/)+native\/model-store-rs\/index\.cjs)/);
 
   assert.ok(bridgeMatch, 'plugin shared bundle must contain the model-store Rust bridge path');
-  assert.equal(bridgeMatch[1], '../../../../rust/model-store-rs/index.cjs');
+  assert.equal(bridgeMatch[1], '../../../../native/model-store-rs/index.cjs');
   const resolvedBridge = path.resolve(path.dirname(purePath), bridgeMatch[1]);
-  assert.equal(resolvedBridge, path.join(rootDir, 'rust', 'model-store-rs', 'index.cjs'));
+  assert.equal(resolvedBridge, path.join(rootDir, 'native', 'model-store-rs', 'index.cjs'));
   assert.equal(fs.existsSync(resolvedBridge), true);
 
   const { createRequire } = await import('node:module');
   const req = createRequire(import.meta.url);
-  const loadNative = req(path.join(rootDir, 'rust', 'load-native.cjs'));
+  const loadNative = req(path.join(rootDir, 'native', 'load-native.cjs'));
   const crateDir = path.dirname(resolvedBridge);
   const hasLocalNative = loadNative
     .getPlatformCandidates('model_store_rs')

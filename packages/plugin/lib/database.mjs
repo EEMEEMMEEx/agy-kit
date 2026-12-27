@@ -15,7 +15,7 @@ const __pluginHotpaths = ((p) => {
     const selfDir = pathMod.dirname(urlMod.fileURLToPath(metaUrl));
     for (const rel of [
       pathMod.join(selfDir, 'native'),
-      pathMod.join(selfDir, '../../../rust/plugin-hotpaths-rs'),
+      pathMod.join(selfDir, '../../../native/plugin-hotpaths-rs'),
     ]) {
       try {
         const loader = req(pathMod.join(rel === pathMod.join(selfDir, 'native') ? selfDir : pathMod.join(rel, '..'), 'load-native.cjs'));

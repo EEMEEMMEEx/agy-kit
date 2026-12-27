@@ -59,7 +59,7 @@ for (const [out, file] of Object.entries(entries)) {
   for (const target of [join(dist, 'esm', `${out}.mjs`), cjsOut]) {
     const text = readFileSync(target, 'utf8');
     const fixed = text
-      .replace(/(?:\.\.\/)+rust\//g, `${ups}rust/`)
+      .replace(/(?:\.\.\/)+(?:rust|native)\//g, `${ups}native/`)
       .replace(/\bimport_meta\d*\.dirname\b/g, '__dirname');
     if (fixed !== text) writeFileSync(target, fixed);
   }

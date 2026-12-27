@@ -1,6 +1,6 @@
-// >>> rust-anything: model-store-rs is on. `rust-anything disable ../../../rust/model-store-rs` removes this block.
+// >>> rust-anything: model-store-rs is on. `rust-anything disable ../../../native/model-store-rs` removes this block.
 // @ts-ignore
-const __rustAnything_model_store_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_MODEL_STORE !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../../../rust/model-store-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
+const __rustAnything_model_store_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_MODEL_STORE !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../../../native/model-store-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
 // @ts-ignore
 if (__rustAnything_model_store_rs) { redactModelRecord = __rustAnything_model_store_rs.redactModelRecord; fromPatcherModelEntry = __rustAnything_model_store_rs.fromPatcherModelEntry }
 // <<< rust-anything: model-store-rs

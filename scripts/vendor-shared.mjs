@@ -69,7 +69,7 @@ async function bundle(entry, outfile, platform, format) {
   const depth = relative(root, dirname(outfile)).split(/[\\/]+/).filter(Boolean).length;
   const ups = '../'.repeat(depth);
   const text = readFileSync(outfile, 'utf8');
-  let fixed = text.replace(/(?:\.\.\/)+rust\/([a-z0-9-]+-rs\/index\.cjs|load-native\.cjs)/g, `${ups}rust/$1`);
+  let fixed = text.replace(/(?:\.\.\/)+(?:rust|native)\/([a-z0-9-]+-rs\/index\.cjs|load-native\.cjs)/g, `${ups}native/$1`);
   if (format === 'cjs') {
     fixed = fixed.replace(/\bimport_meta\d*\.dirname\b/g, '__dirname');
   }

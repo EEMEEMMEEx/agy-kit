@@ -11,31 +11,31 @@ pub fn dashboard_asset(path: &str) -> Option<EmbeddedAsset> {
     match normalized {
         "/index.html" => Some(EmbeddedAsset {
             content_type: "text/html; charset=utf-8",
-            bytes: include_bytes!("../../../dashboard/index.html"),
+            bytes: include_bytes!("../../../packages/gateway/dashboard/index.html"),
         }),
         "/login.html" => Some(EmbeddedAsset {
             content_type: "text/html; charset=utf-8",
-            bytes: include_bytes!("../../../dashboard/login.html"),
+            bytes: include_bytes!("../../../packages/gateway/dashboard/login.html"),
         }),
         "/dashboard.css" => Some(EmbeddedAsset {
             content_type: "text/css; charset=utf-8",
-            bytes: include_bytes!("../../../dashboard/dashboard.css"),
+            bytes: include_bytes!("../../../packages/gateway/dashboard/dashboard.css"),
         }),
         "/agy-kit-logo.svg" => Some(EmbeddedAsset {
             content_type: "image/svg+xml",
-            bytes: include_bytes!("../../../dashboard/agy-kit-logo.svg"),
+            bytes: include_bytes!("../../../packages/gateway/dashboard/agy-kit-logo.svg"),
         }),
         "/antigravity-logo.png" => Some(EmbeddedAsset {
             content_type: "image/png",
-            bytes: include_bytes!("../../../dashboard/antigravity-logo.png"),
+            bytes: include_bytes!("../../../packages/gateway/dashboard/antigravity-logo.png"),
         }),
         "/vendor/chart.umd.js" => Some(EmbeddedAsset {
             content_type: "application/javascript; charset=utf-8",
-            bytes: include_bytes!("../../../dashboard/vendor/chart.umd.js"),
+            bytes: include_bytes!("../../../packages/gateway/dashboard/vendor/chart.umd.js"),
         }),
         "/tokens.css" => Some(EmbeddedAsset {
             content_type: "text/css; charset=utf-8",
-            bytes: include_bytes!("../../../../shared/dist/tokens.css"),
+            bytes: include_bytes!("../../../packages/shared/dist/tokens.css"),
         }),
         _ => None,
     }
@@ -43,10 +43,10 @@ pub fn dashboard_asset(path: &str) -> Option<EmbeddedAsset> {
 
 pub fn default_config_asset(name: &str) -> Option<&'static str> {
     match name {
-        "blocklist.json" => Some(include_str!("../../../defaults/blocklist.json")),
-        "models.json" => Some(include_str!("../../../defaults/models.json")),
-        "pricing.json" => Some(include_str!("../../../defaults/pricing.json")),
-        "reasoning-effort.json" => Some(include_str!("../../../defaults/reasoning-effort.json")),
+        "blocklist.json" => Some(include_str!("../../../packages/gateway/defaults/blocklist.json")),
+        "models.json" => Some(include_str!("../../../packages/gateway/defaults/models.json")),
+        "pricing.json" => Some(include_str!("../../../packages/gateway/defaults/pricing.json")),
+        "reasoning-effort.json" => Some(include_str!("../../../packages/gateway/defaults/reasoning-effort.json")),
         _ => None,
     }
 }

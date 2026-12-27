@@ -6,10 +6,10 @@ on:
     tags:
       - 'v*'
     paths:
-      - 'packages/gateway/rust/**'
-      - 'packages/cli/rust/**'
-      - 'rust/asar-rs/**'
-      - 'rust/patcher-cli/**'
+      - 'native/gateway/**'
+      - 'native/cli/**'
+      - 'native/asar-rs/**'
+      - 'native/patcher-cli/**'
       - '.github/workflows/rust-cross-build.yml'
 
 permissions:
@@ -83,26 +83,26 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: |
-            packages/gateway/rust/app -> target
-            packages/cli/rust/app -> target
-            rust/patcher-cli -> target
+            native/gateway -> target
+            native/cli -> target
+            native/patcher-cli -> target
 
       - name: Build agy-gateway
-        run: cargo build --release --manifest-path packages/gateway/rust/app/Cargo.toml --target ${{ matrix.target }}
+        run: cargo build --release --manifest-path native/gateway/Cargo.toml --target ${{ matrix.target }}
 
       - name: Build agy-kit
-        run: cargo build --release --manifest-path packages/cli/rust/app/Cargo.toml --target ${{ matrix.target }}
+        run: cargo build --release --manifest-path native/cli/Cargo.toml --target ${{ matrix.target }}
 
       - name: Build agy-patcher
-        run: cargo build --release --manifest-path rust/patcher-cli/Cargo.toml --target ${{ matrix.target }}
+        run: cargo build --release --manifest-path native/patcher-cli/Cargo.toml --target ${{ matrix.target }}
 
       - name: Package artifacts & SHA256SUMS
         shell: bash
         run: |
           mkdir -p dist-rust
-          cp "packages/gateway/rust/app/target/${{ matrix.target }}/release/agy-gateway${{ matrix.ext }}" dist-rust/
-          cp "packages/cli/rust/app/target/${{ matrix.target }}/release/agy-kit${{ matrix.ext }}" dist-rust/
-          cp "rust/patcher-cli/target/${{ matrix.target }}/release/agy-patcher${{ matrix.ext }}" dist-rust/
+          cp "native/gateway/target/${{ matrix.target }}/release/agy-gateway${{ matrix.ext }}" dist-rust/
+          cp "native/cli/target/${{ matrix.target }}/release/agy-kit${{ matrix.ext }}" dist-rust/
+          cp "native/patcher-cli/target/${{ matrix.target }}/release/agy-patcher${{ matrix.ext }}" dist-rust/
           (cd dist-rust && sha256sum * > SHA256SUMS.txt)
 
       - name: Upload target artifacts

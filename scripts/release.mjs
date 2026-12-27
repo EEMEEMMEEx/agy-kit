@@ -15,9 +15,9 @@ const OWNED_MANIFESTS = [
 ];
 
 const OWNED_CARGO_MANIFESTS = [
-  'packages/gateway/rust/app/Cargo.toml',
-  'packages/cli/rust/app/Cargo.toml',
-  'rust/patcher-cli/Cargo.toml',
+  'native/gateway/Cargo.toml',
+  'native/cli/Cargo.toml',
+  'native/patcher-cli/Cargo.toml',
 ];
 
 const SIDECAR_MANIFEST = 'packages/plugin/sidecars/inspector/sidecar.json';
@@ -110,8 +110,8 @@ function createZip(stageParent, folderName, outFile) {
 }
 
 function stageRustRuntime(rootDir, stageRoot, { requirePrebuilds = false } = {}) {
-  const rustSrcRoot = path.join(rootDir, 'rust');
-  const rustDstRoot = path.join(stageRoot, 'rust');
+  const rustSrcRoot = path.join(rootDir, 'native');
+  const rustDstRoot = path.join(stageRoot, 'native');
   const loaderSrc = path.join(rustSrcRoot, 'load-native.cjs');
   const bundledBinaries = [];
 

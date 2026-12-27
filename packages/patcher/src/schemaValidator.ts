@@ -1,5 +1,5 @@
-// >>> rust-anything: schemavalidator-rs is on. `rust-anything disable ../../../rust/schemavalidator-rs` removes this block.
-const __rustAnything_schemavalidator_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_SCHEMAVALIDATOR !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module') as { createRequire: (p: string) => NodeRequire }; const at = (p.getBuiltinModule('node:path') as { join: (...a: string[]) => string }).join(__dirname, '../../../rust/schemavalidator-rs/index.cjs'); return m.createRequire(at)(at); } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e; } })())(globalThis.process);
+// >>> rust-anything: schemavalidator-rs is on. `rust-anything disable ../../../native/schemavalidator-rs` removes this block.
+const __rustAnything_schemavalidator_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_SCHEMAVALIDATOR !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module') as { createRequire: (p: string) => NodeRequire }; const at = (p.getBuiltinModule('node:path') as { join: (...a: string[]) => string }).join(__dirname, '../../../native/schemavalidator-rs/index.cjs'); return m.createRequire(at)(at); } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e; } })())(globalThis.process);
 // @ts-expect-error rust-anything CJS/Vitest live binding reassignment
 if (__rustAnything_schemavalidator_rs) { validateCustomModel = __rustAnything_schemavalidator_rs.validateCustomModel; }
 // <<< rust-anything: schemavalidator-rs

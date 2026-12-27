@@ -39,8 +39,8 @@ function installedAsarPath() {
 function findBinary() {
   const candidates = [
     process.env.AGY_PATCHER_BIN,
-    path.join(REPO_ROOT, 'rust', 'patcher-cli', 'target', 'release', BIN_NAME),
-    path.join(REPO_ROOT, 'rust', 'patcher-cli', 'target', 'debug', BIN_NAME),
+    path.join(REPO_ROOT, 'native', 'patcher-cli', 'target', 'release', BIN_NAME),
+    path.join(REPO_ROOT, 'native', 'patcher-cli', 'target', 'debug', BIN_NAME),
   ].filter(Boolean);
   return candidates.find((p) => fs.existsSync(p)) || null;
 }
@@ -90,7 +90,7 @@ async function createSampleAsar(targetDir, version, withGuard) {
 export async function runParityChecks({ requireBinary = false } = {}) {
   const bin = findBinary();
   if (!bin) {
-    const msg = 'SKIPPED: agy-patcher binary not found. Build with `cargo build --manifest-path rust/patcher-cli/Cargo.toml`.';
+    const msg = 'SKIPPED: agy-patcher binary not found. Build with `cargo build --manifest-path native/patcher-cli/Cargo.toml`.';
     if (requireBinary) throw new Error(msg);
     console.log(msg);
     return { skipped: true, passed: 0, failed: 0 };
@@ -184,7 +184,7 @@ export async function runParityChecks({ requireBinary = false } = {}) {
     });
 
     await check('ast-check matches all ADR-006 golden parity fixtures (read-only)', async () => {
-      const fixturesDir = path.join(REPO_ROOT, 'rust', 'research', 'ast-fixtures');
+      const fixturesDir = path.join(REPO_ROOT, 'native', 'research', 'ast-fixtures');
       const manifest = JSON.parse(fs.readFileSync(path.join(fixturesDir, 'manifest.json'), 'utf8'));
       assert.ok(Array.isArray(manifest.fixtures) && manifest.fixtures.length >= 40);
       for (const item of manifest.fixtures) {
