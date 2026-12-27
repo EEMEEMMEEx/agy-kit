@@ -112,11 +112,11 @@ test('Playwright: Gateway Dashboard renders Obsidian-Gold-Cyan Dark/Light themes
     });
     assert.equal(logoOk, true, 'agy-kit SVG logo should load with non-zero dimensions');
 
-    // 2. Dark theme default (Obsidian #07090e) -> toggle to Light (#f6f8fb)
+    // 2. Dark theme default (Apple grouped #000000) -> toggle to Light (#f2f2f7)
     const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    assert.equal(darkBg, 'rgb(7, 9, 14)');
+    assert.equal(darkBg, 'rgb(0, 0, 0)');
     const darkAccent = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());
-    assert.equal(darkAccent, '#22d3ee');
+    assert.equal(darkAccent, '#0a84ff');
 
     await page.click('#agyKitThemeToggle');
     const lightTheme = await page.evaluate(() => ({
@@ -125,8 +125,8 @@ test('Playwright: Gateway Dashboard renders Obsidian-Gold-Cyan Dark/Light themes
       accent: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
     }));
     assert.equal(lightTheme.attr, 'light');
-    assert.equal(lightTheme.bg, 'rgb(246, 248, 251)');
-    assert.equal(lightTheme.accent, '#0891b2');
+    assert.equal(lightTheme.bg, 'rgb(242, 242, 247)');
+    assert.equal(lightTheme.accent, '#007aff');
 
     // 3. Thai (TH i18n) toggle across tabs (tables, action buttons, provider forms) & restoration
     await page.click('#agyKitLangToggle');

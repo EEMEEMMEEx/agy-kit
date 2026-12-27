@@ -3,22 +3,22 @@ import { ipcRenderer, webFrame } from 'electron';
 
 // @agy-kit/shared/tokens:start (synced from AGY_KIT_TOKENS by scripts/vendor-shared.mjs)
 const KIT_DARK_TOKENS = {
-  bg: "#07090e",
-  surface: "rgba(255, 255, 255, 0.03)",
-  surface2: "rgba(255, 255, 255, 0.07)",
-  border: "rgba(212, 175, 55, 0.13)",
-  borderStrong: "rgba(212, 175, 55, 0.24)",
+  bg: "#000000",
+  surface: "#1c1c1e",
+  surface2: "#2c2c2e",
+  border: "rgba(84, 84, 88, 0.55)",
+  borderStrong: "rgba(142, 142, 147, 0.45)",
   text: "#f1f5f9",
   textMuted: "#94a3b8",
-  accent: "#22d3ee",
-  onAccent: "#06222a",
-  success: "#10b981",
-  danger: "#f87171",
+  accent: "#0a84ff",
+  onAccent: "#ffffff",
+  success: "#4ade80",
+  danger: "#fca5a5",
   selectBg: "#16161d",
-  selectHoverBg: "#1d1d27",
+  selectHoverBg: "#2c2c2e",
   selectOptgroupBg: "#111119",
-  selectOptionHoverBg: "#1f2937",
-  selectActiveBg: "#164e63",
+  selectOptionHoverBg: "#2c2c2e",
+  selectActiveBg: "#0c3562",
   selectText: "#fafafa",
   fontSans: "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, system-ui, sans-serif",
 } as const;
@@ -929,15 +929,15 @@ window.addEventListener('DOMContentLoaded', () => {
       .agy-select-option[aria-selected="true"]{background:${t.selectActiveBg};color:${t.selectText};font-weight:600}
       #agy-custom-models-section input:focus,#agy-modal-overlay input:focus,#agy-modal-overlay select:focus,#agy-modal-overlay textarea:focus{outline:none;border-color:var(--kit-accent);box-shadow:0 0 0 2px rgba(34,211,238,0.16)}
       #agy-modal-overlay textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical}#agy-modal-overlay input[type=checkbox]{width:auto;accent-color:var(--kit-accent)}
-      #agy-modal-overlay{position:fixed;inset:0;z-index:999999;background:rgba(5,5,7,0.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px}
-      #agy-modal-card{width:680px;max-width:100%;max-height:90vh;overflow:auto;background:#101218;border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:20px 22px 22px;box-shadow:0 28px 90px rgba(0,0,0,0.72)}
+      #agy-modal-overlay{position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,0.68);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);display:flex;align-items:center;justify-content:center;padding:20px}
+      #agy-modal-card{width:680px;max-width:100%;max-height:90vh;overflow:auto;background:#1c1c1e;border:0.5px solid rgba(255,255,255,0.14);border-radius:18px;padding:22px 24px 24px;box-shadow:0 28px 90px rgba(0,0,0,0.65)}
       #agy-modal-card>.agy-toolbar{padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--kit-line-soft)}
       .agy-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.agy-discovery{max-height:240px;overflow:auto;margin:12px 0}
       .agy-choice{display:flex;gap:10px;align-items:center;padding:7px 0;overflow-wrap:anywhere}.agy-choice span{min-width:0}
       #agy-modal-overlay details{border:1px solid var(--kit-line);border-radius:10px;margin:12px 0;padding:12px 14px;background:rgba(255,255,255,0.02)}#agy-modal-overlay summary{cursor:pointer;margin-bottom:8px;font-weight:500;color:var(--kit-text)}#agy-modal-overlay details:not([open]) summary{margin-bottom:0}
       .agy-fleet{margin:16px 0;border:1px solid var(--kit-line);border-radius:12px;padding:14px 16px;min-width:0;background:var(--kit-card)}.agy-fleet-table{width:100%;border-collapse:separate;border-spacing:0 10px;text-align:left;table-layout:fixed}.agy-fleet-table td{padding:0}.agy-fleet-card{background:rgba(255,255,255,0.02);border:1px solid var(--kit-line);border-radius:10px;padding:14px 16px;min-width:0}.agy-fleet-card-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.agy-fleet-card-header .agy-actions{margin:0}.agy-fleet-label{font-size:13.5px;font-weight:600;overflow-wrap:anywhere}.agy-fleet-pools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:12px}.agy-fleet-pool{border:1px solid var(--kit-line-soft);border-radius:9px;padding:12px;background:rgba(255,255,255,0.02);min-width:0}.agy-fleet-pool .agy-actions{margin-bottom:0}.agy-fleet-account-state{margin-top:5px}.agy-pool-badge{display:inline-block;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,0.06);color:var(--kit-muted);font-size:11px;font-weight:500;border:1px solid var(--kit-line)}.agy-pool-preferred,.agy-plan-pro{color:var(--kit-success)}.agy-pool-disabled{color:var(--kit-danger)}.agy-fleet-quotas{display:grid;gap:10px;margin:12px 0}.agy-quota-group{display:grid;gap:8px}.agy-quota-group-title{font-size:11px;font-weight:600;color:#d4d4d8}.agy-quota-bucket{min-width:0}.agy-quota-heading{display:flex;justify-content:space-between;gap:8px;font-size:12px;flex-wrap:wrap}.agy-quota-bucket progress{display:block;width:100%;height:7px;margin:5px 0;accent-color:var(--kit-success)}.agy-quota-bucket[data-exhausted="true"] progress{accent-color:var(--kit-danger)}.agy-quota-bucket[data-exhausted="true"] .agy-quota-value{color:var(--kit-danger)}.agy-quota-reset{font-size:11px;color:var(--kit-muted)}.agy-fleet-fallback{display:flex;align-items:center;gap:8px;font-size:12px}.agy-fleet-fallback input{width:auto!important;accent-color:var(--kit-success)}.agy-fleet-details[hidden]{display:none}
       #agy-fleet-target-pool{font:inherit;color-scheme:dark;color:${t.selectText};background-color:${t.selectBg};border:1px solid var(--kit-line);border-radius:7px;padding:6px;max-width:240px}#agy-fleet-target-pool option{color-scheme:dark;background-color:${t.selectBg};color:${t.selectText}}#agy-fleet-target-pool optgroup{color-scheme:dark;background-color:${t.selectOptgroupBg};color:${t.textMuted}}#agy-fleet-target-pool option:checked{background-color:${t.selectActiveBg};color:${t.selectText}}
-      .agy-model-search-box{position:relative;display:block;width:100%;box-sizing:border-box;padding:6px 8px 8px;border-bottom:1px solid rgba(255,255,255,0.08)}.agy-model-search-icon{position:absolute;left:17px;top:50%;transform:translateY(calc(-50% - 1px));width:13px;height:13px;color:var(--kit-muted);pointer-events:none;opacity:.8}.agy-model-search-input{box-sizing:border-box;width:100%;height:32px;font:inherit;font-size:12.5px;color:${t.selectText};background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:0 10px 0 34px;transition:border-color 140ms ease,box-shadow 140ms ease,background-color 140ms ease}.agy-model-search-input::placeholder{color:${t.textMuted}}.agy-model-search-input:focus{outline:none;border-color:var(--kit-accent);background:rgba(255,255,255,0.08);box-shadow:0 0 0 2px rgba(34,211,238,0.18)}.agy-model-no-results{padding:12px 10px;text-align:center;color:var(--kit-muted);font-size:12px}
+      .agy-model-search-box{position:relative;display:block;width:100%;box-sizing:border-box;padding:6px 8px 8px;border-bottom:0.5px solid rgba(255,255,255,0.1)}.agy-model-search-icon{position:absolute;left:17px;top:50%;transform:translateY(calc(-50% - 1px));width:13px;height:13px;color:var(--kit-muted);pointer-events:none;opacity:.85}.agy-model-search-input{box-sizing:border-box;width:100%;height:34px;font:inherit;font-size:13px;color:${t.selectText};background:rgba(120,120,128,0.22);border:0;border-radius:10px;padding:0 10px 0 34px;transition:box-shadow 140ms ease,background-color 140ms ease}.agy-model-search-input::placeholder{color:${t.textMuted}}.agy-model-search-input:focus{outline:none;background:rgba(120,120,128,0.3);box-shadow:0 0 0 2px var(--kit-accent)}.agy-model-no-results{padding:14px 10px;text-align:center;color:var(--kit-muted);font-size:12px}
       @media(max-width:640px){.agy-grid{grid-template-columns:1fr}#agy-modal-card{padding:16px}.agy-card>.agy-row{padding:12px}.agy-row .agy-actions{width:100%}.agy-control-bar{flex-direction:column;align-items:stretch}.agy-search-wrap{flex:1 1 auto}}
       @media(prefers-reduced-transparency:reduce){#agy-modal-overlay{background:rgba(5,5,7,0.92);backdrop-filter:none;-webkit-backdrop-filter:none}}
       @media(prefers-reduced-motion:reduce){#agy-custom-models-section .agy-switch,#agy-custom-models-section .agy-switch::before,#agy-custom-models-section .agy-btn,#agy-modal-overlay .agy-btn,.agy-row,.agy-select-trigger,.agy-select-chevron,.agy-select-option,.agy-model-search-input,#agy-custom-models-section input,#agy-modal-overlay input,#agy-modal-overlay select,#agy-modal-overlay textarea{transition:none!important}}

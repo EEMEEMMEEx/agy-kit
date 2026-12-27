@@ -150,30 +150,23 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Ambient background glow */
-body::before {
-  content: '';
-  position: fixed;
-  top: -200px;
-  right: -200px;
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, rgba(34,211,238,0.05) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-}
+/* Functional layer: Liquid Glass sidebar & topbar; Content layer: opaque cells */
+body::before { content: none; }
 
 /* Scrollbar */
-::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 2px; }
+::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 9999px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
 
-/* ─── Sidebar ─── */
+/* ─── Sidebar (Liquid Glass functional layer) ─── */
 .sidebar {
   width: 200px;
-  background: rgba(255,255,255,0.02);
-  border-right: 1px solid var(--border);
+  background: var(--kit-glass-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  border-right: 0.5px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--kit-glass-highlight);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
@@ -187,22 +180,21 @@ body::before {
   display: flex;
   align-items: center;
   gap: 10px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 0.5px solid var(--border);
 }
 
 .sidebar-header .logo {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  background: linear-gradient(135deg, #22d3ee, #06b6d4);
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--accentSolid);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
   font-size: 11px;
-  color: #fff;
+  color: var(--onAccent);
   flex-shrink: 0;
-  box-shadow: 0 2px 12px rgba(34,211,238,0.28);
 }
 
 .sidebar-header .logo-img {
@@ -228,28 +220,27 @@ body::before {
 }
 
 .nav {
-  padding: 4px 0;
+  padding: 8px 10px;
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
-  border-radius: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
   cursor: pointer;
-  color: var(--text3);
+  color: var(--text2);
   transition: background-color var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition), transform var(--transition), box-shadow var(--transition);
   position: relative;
   overflow: hidden;
-  font-size: 12px;
-  font-weight: 450;
+  font-size: 13px;
+  font-weight: 500;
   letter-spacing: -0.01em;
-  /* button reset (nav items are real <button> elements) */
   width: 100%;
   margin: 0;
   border: 0;
@@ -261,27 +252,17 @@ body::before {
 }
 
 .nav-item:hover {
-  background: var(--surface);
-  color: var(--text2);
+  background: var(--kit-surface-2, var(--surface2));
+  color: var(--text);
 }
 
 .nav-item.active {
   background: var(--accentDim);
   color: var(--accentText);
-  font-weight: 500;
+  font-weight: 600;
 }
 
-.nav-item.active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 2px;
-  height: 14px;
-  border-radius: 0 1px 1px 0;
-  background: var(--accent);
-}
+.nav-item.active::before { content: none; }
 
 .nav-item .icon {
   width: 20px;
@@ -393,20 +374,23 @@ body::before {
   min-width: 0;
 }
 
-/* ─── Topbar ─── */
+/* ─── Topbar (Liquid Glass functional layer) ─── */
 .topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 24px;
-  border-bottom: 1px solid var(--border);
-  background: rgba(255,255,255,0.015);
+  border-bottom: 0.5px solid var(--border);
+  background: var(--kit-glass-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: inset 0 1px 0 var(--kit-glass-highlight);
   flex-shrink: 0;
-  height: 48px;
+  height: 54px;
 }
 
 .topbar-left { display: flex; align-items: center; gap: 10px; }
-.topbar h2 { font-size: 14px; font-weight: 600; letter-spacing: -0.02em; }
+.topbar h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
 .topbar .subtitle { font-size: 11px; color: var(--text3); display: none; letter-spacing: 0.02em; }
 .topbar-actions { display: flex; gap: 6px; }
 
@@ -502,9 +486,11 @@ body::before {
 
 .stat-card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 0.5px solid var(--border);
   border-radius: var(--radius);
-  padding: 14px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  font-variant-numeric: tabular-nums;
   position: relative;
   overflow: hidden;
   transition: background-color var(--transition), border-color var(--transition), color var(--transition), opacity var(--transition), transform var(--transition), box-shadow var(--transition);
@@ -928,6 +914,10 @@ tbody tr:hover { background: var(--surface); }
 }
 /* Light theme: brand-tinted badges fall below 4.5:1, so the tint is dropped and
    the neutral surface is used (the hue still arrives through the card icon). */
+:root:not([data-theme="light"]) .model-card-badge {
+  background: var(--surface2) !important;
+  color: var(--accentText) !important;
+}
 [data-theme="light"] .model-card-badge {
   background: var(--surface3) !important;
   color: var(--text) !important;
@@ -1514,7 +1504,14 @@ tbody tr:hover { background: var(--surface); }
   .model-cards-grid { grid-template-columns: 1fr; }
 }
 
-/* Respect reduced-motion accessibility preference */
+/* Respect reduced-motion & reduced-transparency preferences */
+@media (prefers-reduced-transparency: reduce) {
+  .sidebar, .topbar {
+    background: var(--kit-bg-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

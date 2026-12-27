@@ -2,6 +2,14 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.1.0] - 2026-12-27
+
+### Changed
+- **Apple Design full visual system redesign** (approved prototype `agy-kit-redesign.html`):
+  - **Shared tokens (`src/shared/src/design-tokens.mjs`)**: migrated dark and light palettes to Apple semantic grouped surfaces (`#000000`/`#1c1c1e` dark, `#f2f2f7`/`#ffffff` light), single Apple blue accent (`#0a84ff`/`#007aff`, accessible `#0974df`/`#0071ec` fill, `#59acff`/`#0062ce` text), Liquid Glass functional tokens (`glassBg`, `glassBorder`, `glassHighlight`), segmented tokens, and `10px`/`14px`/`22px` radii. Kept `dark.inputBg`, `dark.text`, and `dark.textMuted` locked for native popup legibility tests.
+  - **Gateway Dashboard & Login (`src/features/gateway/dashboard/`)**: replaced flat/glowing chrome with two-layer Liquid Glass sidebar & topbar (opaque fallback on `prefers-reduced-transparency`), rounded pill navigation, opaque elevated content cards with `tabular-nums`, and a clean inset login card.
+  - **Overview, Sidecar & Model Picker (`native-panels.js`, `sidecar-ui.mjs`, `customPreload.ts`)**: added Liquid Glass sticky toolbar header with solid fallback, flat `18px` opaque Apple KPI cards (`32px` tabular numerals), shape + color Model Health cues, unified Apple neutral Sidecar Control Center palette, and Spotlight-style `10px` recessed Model Picker search bar with `18px` elevated modal sheet.
+
 ## [2.0.6] - 2026-12-27
 
 ### Changed

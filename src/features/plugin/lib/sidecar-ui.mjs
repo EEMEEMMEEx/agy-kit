@@ -135,65 +135,65 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
        background on Windows/Electron; force a dark, high-contrast popup. */
     select, select option, select optgroup {
       color-scheme: dark;
-      background-color: ${AGY_KIT_TOKENS.light.text};
+      background-color: #0f172a;
       color: ${AGY_KIT_TOKENS.dark.text};
     }
     select optgroup { color: ${AGY_KIT_TOKENS.dark.textMuted}; }
-    select option:checked, select option:hover { background-color: ${AGY_KIT_TOKENS.dark.selectActiveBg}; color: ${AGY_KIT_TOKENS.dark.text}; }
+    select option:checked, select option:hover { background-color: #164e63; color: ${AGY_KIT_TOKENS.dark.text}; }
     /* Accessibility tokens: the panel paints its own surfaces, so it owns its
        text colors too. Light host values by default, dark host values under
        prefers-color-scheme. Every text pair is >=4.5:1 and every control border
        and focus ring is >=3:1 against the surface it is painted on. */
     :root {
-      --kit-page-bg: #fafafa;
-      --kit-page-fg: #1f2328;
-      --kit-page-muted: #4f5256;
-      --kit-page-muted: color-mix(in srgb, var(--foreground, #1f2328) 78%, var(--background, #fafafa));
-      --kit-focus: var(--foreground, #1f2328);
-      --kit-focus-panel: var(--kit-accent);
-      --kit-btn-bg: #e2e8f0;
-      --kit-panel-bg: #eff2f6;
-      --kit-panel-border: #8a7333;
+      --kit-page-bg: #f2f2f7;
+      --kit-page-fg: #000000;
+      --kit-page-muted: #4c4c54;
+      --kit-page-muted: color-mix(in srgb, var(--foreground, #000000) 72%, var(--background, #f2f2f7));
+      --kit-focus: var(--kit-shared-focus-ring);
+      --kit-focus-panel: var(--kit-shared-focus-ring);
+      --kit-btn-bg: rgba(120, 120, 128, 0.14);
+      --kit-panel-bg: #f2f2f7;
+      --kit-panel-border: rgba(60, 60, 67, 0.22);
       --kit-surface: var(--kit-shared-surface);
-      --kit-surface-border: #b6bdc7;
+      --kit-surface-border: rgba(60, 60, 67, 0.18);
       --kit-text: var(--kit-shared-text-secondary);
       --kit-strong: var(--kit-shared-text);
       --kit-muted: var(--kit-shared-text-muted);
-      --kit-accent: #075e73;
-      --kit-accent-border: #075e73;
-      --kit-gold: #8a7333;
+      --kit-accent: var(--kit-shared-accent-text);
+      --kit-accent-border: var(--kit-shared-accent-text);
+      --kit-gold: var(--kit-shared-gold);
       --kit-success: var(--kit-shared-success);
       --kit-danger: var(--kit-shared-danger);
       --kit-warn: var(--kit-shared-warning);
       --kit-input-bg: var(--kit-shared-input-bg);
       --kit-input-text: var(--kit-shared-text);
-      --kit-input-border: #5b6672;
+      --kit-input-border: rgba(60, 60, 67, 0.36);
       --kit-log-bg: var(--kit-shared-input-bg);
       --kit-log-text: var(--kit-shared-text);
-      --kit-track: #d0d5dd;
+      --kit-track: #d1d1d6;
       --kit-scheme: light;
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --kit-panel-bg: #0d1524;
-        --kit-panel-border: #8a7333;
-        --kit-surface: #16202e;
-        --kit-surface-border: #3b4757;
-        --kit-text: #cbd5e1;
+        --kit-panel-bg: #0e0e10;
+        --kit-panel-border: rgba(84, 84, 88, 0.58);
+        --kit-surface: #1c1c1e;
+        --kit-surface-border: rgba(84, 84, 88, 0.55);
+        --kit-text: #d1d1d6;
         --kit-strong: var(--kit-shared-text);
         --kit-muted: var(--kit-shared-text-muted);
-        --kit-accent: var(--kit-shared-accent-hover);
-        --kit-accent-border: var(--kit-shared-accent-hover);
+        --kit-accent: var(--kit-shared-accent-text);
+        --kit-accent-border: var(--kit-shared-accent-text);
         --kit-gold: var(--kit-shared-gold);
         --kit-success: var(--kit-shared-success);
         --kit-danger: var(--kit-shared-danger);
         --kit-warn: var(--kit-shared-warning);
-        --kit-input-bg: #0b1220;
+        --kit-input-bg: #111115;
         --kit-input-text: var(--kit-shared-text);
-        --kit-input-border: #64748b;
-        --kit-log-bg: #080f1a;
-        --kit-log-text: #cbd5e1;
-        --kit-btn-bg: #26303f;
+        --kit-input-border: rgba(142, 142, 147, 0.65);
+        --kit-log-bg: #111115;
+        --kit-log-text: #d1d1d6;
+        --kit-btn-bg: rgba(120, 120, 128, 0.28);
         --kit-scheme: dark;
       }
     }
