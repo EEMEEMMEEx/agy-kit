@@ -8,7 +8,7 @@ import {
   rollbackToV1,
 } from '../core/migration/index.mjs';
 import { COMPONENT_ORDER, planInstall, planUninstall } from '../installer/index.mjs';
-import { runCli as runLegacyCli } from '../../packages/cli/src/cli.mjs';
+import { runCli as runLegacyCli } from './cli.mjs';
 
 function parseFlags(argv) {
   const flags = {

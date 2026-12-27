@@ -4,14 +4,13 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { atomicWriteFileSync, getKitVersion, getRootDir } from '../packages/shared/src/index.mjs';
+import { atomicWriteFileSync, getKitVersion, getRootDir } from '../src/shared/src/index.mjs';
 import { ACTIVE_RUST_CRATES } from './build-rust-prebuilds.mjs';
 
 const OWNED_MANIFESTS = [
-  'packages/shared/package.json',
-  'packages/cli/package.json',
-  'packages/plugin/package.json',
-  'packages/plugin/plugin.json',
+  'src/shared/package.json',
+  'src/features/plugin/package.json',
+  'src/features/plugin/plugin.json',
 ];
 
 const OWNED_CARGO_MANIFESTS = [
@@ -20,8 +19,8 @@ const OWNED_CARGO_MANIFESTS = [
   'native/patcher-cli/Cargo.toml',
 ];
 
-const SIDECAR_MANIFEST = 'packages/plugin/sidecars/inspector/sidecar.json';
-const GENERATED_VERSION_FILE = 'packages/shared/src/generated-version.mjs';
+const SIDECAR_MANIFEST = 'src/features/plugin/sidecars/inspector/sidecar.json';
+const GENERATED_VERSION_FILE = 'src/shared/src/generated-version.mjs';
 
 export function renderGeneratedVersionModule(version) {
   return [
@@ -40,7 +39,7 @@ export function renderGeneratedVersionModule(version) {
 const RELEASE_ASSETS = [
   'install.ps1',
   'install.sh',
-  'packages/cli/bin/agy-kit.mjs',
+  'bin/agy-kit.mjs',
 ];
 
 const STAGE_FILES = [
@@ -56,8 +55,9 @@ const STAGE_FILES = [
 
 const STAGE_DIRS = [
   'assets',
+  'bin',
   'scripts',
-  'packages',
+  'src',
 ];
 
 const EXCLUDED_NAMES = new Set([
@@ -209,7 +209,7 @@ export function packageReleaseArchives(
   const nativePrebuilds = stageRustRuntime(rootDir, stageRoot, { requirePrebuilds });
 
   if (process.platform !== 'win32') {
-    for (const execRel of ['install.sh', 'packages/cli/bin/agy-kit.mjs']) {
+    for (const execRel of ['install.sh', 'bin/agy-kit.mjs']) {
       const stagedExec = path.join(stageRoot, execRel);
       if (fs.existsSync(stagedExec)) {
         fs.chmodSync(stagedExec, 0o755);
@@ -250,11 +250,8 @@ export function packageReleaseArchives(
     tag,
     generatedAt: new Date().toISOString(),
     packages: {
-      shared: readPkgVersion('packages/shared/package.json'),
-      cli: readPkgVersion('packages/cli/package.json'),
-      plugin: readPkgVersion('packages/plugin/package.json'),
-      patcher: readPkgVersion('packages/patcher/package.json'),
-      gateway: readPkgVersion('packages/gateway/package.json'),
+      shared: readPkgVersion('src/shared/package.json'),
+      plugin: readPkgVersion('src/features/plugin/package.json'),
     },
     nativePrebuilds,
     assets,
@@ -382,11 +379,8 @@ export function buildReleaseManifest(rootDir = getRootDir(), outRel = 'dist/rele
     version,
     generatedAt: new Date().toISOString(),
     packages: {
-      shared: readPkgVersion('packages/shared/package.json'),
-      cli: readPkgVersion('packages/cli/package.json'),
-      plugin: readPkgVersion('packages/plugin/package.json'),
-      patcher: readPkgVersion('packages/patcher/package.json'),
-      gateway: readPkgVersion('packages/gateway/package.json'),
+      shared: readPkgVersion('src/shared/package.json'),
+      plugin: readPkgVersion('src/features/plugin/package.json'),
     },
     assets,
   };

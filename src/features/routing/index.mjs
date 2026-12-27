@@ -7,7 +7,7 @@ export {
   getUnifiedProvider,
   normalizeModelKey,
   resolveUnifiedPricing,
-} from '../../../packages/shared/src/providers.mjs';
+} from '../../shared/src/providers.mjs';
 
 export function selectFailoverChain({ providers = [], preferred = [], exclude = [] } = {}) {
   const excluded = new Set(exclude.map((id) => String(id).trim()));

@@ -10,11 +10,11 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as asar from '@electron/asar';
-import { compatibilityFor } from '../packages/patcher/scripts/compatibility.mjs';
-import { recordVerdict, readLedger } from '../packages/patcher/scripts/compatibility-ledger.mjs';
-import { fingerprint } from '../packages/patcher/scripts/deploy.mjs';
-import { planRuntimePatch } from '../packages/patcher/scripts/runtime-patch.mjs';
-import { staticSidebarReport } from '../packages/patcher/scripts/verify-sidebar.mjs';
+import { compatibilityFor } from '../src/features/patcher/scripts/compatibility.mjs';
+import { recordVerdict, readLedger } from '../src/features/patcher/scripts/compatibility-ledger.mjs';
+import { fingerprint } from '../src/features/patcher/scripts/deploy.mjs';
+import { planRuntimePatch } from '../src/features/patcher/scripts/runtime-patch.mjs';
+import { staticSidebarReport } from '../src/features/patcher/scripts/verify-sidebar.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BIN_NAME = process.platform === 'win32' ? 'agy-patcher.exe' : 'agy-patcher';

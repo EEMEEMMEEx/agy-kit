@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { COMPATIBILITY_TABLE, parseVersion } from '../packages/patcher/scripts/compatibility.mjs';
+import { COMPATIBILITY_TABLE, parseVersion } from '../src/features/patcher/scripts/compatibility.mjs';
 
 function compare(left, right) {
   for (let i = 0; i < 3; i++) {

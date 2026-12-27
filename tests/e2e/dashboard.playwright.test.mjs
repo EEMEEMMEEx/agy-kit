@@ -4,11 +4,11 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { launchBrowserOrSkip } from './browser-helper.mjs';
-import { renderDesignTokensCss } from '../../packages/shared/src/design-tokens.mjs';
+import { renderDesignTokensCss } from '../../src/shared/src/design-tokens.mjs';
 
 const SHARED_TOKENS_CSS = `${renderDesignTokensCss()}\n`;
 
-const DASHBOARD_DIR = path.resolve('packages/gateway/dashboard');
+const DASHBOARD_DIR = path.resolve('src/features/gateway/dashboard');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',

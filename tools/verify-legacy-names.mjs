@@ -21,9 +21,18 @@ const EXEMPT_PREFIXES = [
 
 const V2_PREFIXES = [
   'bin/',
-  'src/',
+  'src/core/',
+  'src/installer/',
+  'src/cli/main.mjs',
+  'src/features/patch/',
+  'src/features/routing/',
+  'src/features/accounts/',
+  'src/features/models/',
+  'src/features/gateway/index.mjs',
   'tools/',
-  'tests/unit/',
+  'tests/unit/core/',
+  'tests/unit/features/',
+  'tests/unit/cli/root-cli-and-runner.test.mjs',
   'tests/integration/',
 ];
 
@@ -38,14 +47,16 @@ function isExempt(relPosix) {
 function listCandidateFiles(scope) {
   if (scope === 'v2') {
     const out = [];
-    const walk = (dir) => {
-      if (!fs.existsSync(dir)) return;
-      for (const entry of fs.readdirSync(dir).sort()) {
-        const full = path.join(dir, entry);
-        const stat = fs.lstatSync(full);
-        if (stat.isSymbolicLink()) continue;
-        if (stat.isDirectory()) walk(full);
-        else if (stat.isFile()) out.push(path.relative(ROOT, full).replace(/\\/g, '/'));
+    const walk = (target) => {
+      if (!fs.existsSync(target)) return;
+      const rootStat = fs.lstatSync(target);
+      if (rootStat.isSymbolicLink()) return;
+      if (rootStat.isFile()) {
+        out.push(path.relative(ROOT, target).replace(/\\/g, '/'));
+        return;
+      }
+      for (const entry of fs.readdirSync(target).sort()) {
+        walk(path.join(target, entry));
       }
     };
     for (const prefix of V2_PREFIXES) {

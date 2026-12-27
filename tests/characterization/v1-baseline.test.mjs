@@ -12,30 +12,27 @@ import {
   patcherStateHome,
   gatewayDataDir,
   acquireFileLock as acquireSharedLock,
-} from '../../packages/shared/src/index.mjs';
-import { COMMANDS, formatHelp, runCli } from '../../packages/cli/src/cli.mjs';
+} from '../../src/shared/src/index.mjs';
+import { COMMANDS, formatHelp, runCli } from '../../src/cli/cli.mjs';
 import {
   fingerprint as deployFingerprint,
   stateHome as deployStateHome,
-} from '../../packages/patcher/scripts/deploy.mjs';
-import { acquireFileLock as acquirePatcherLock } from '../../packages/patcher/scripts/lib/fs-resilience.mjs';
+} from '../../src/features/patcher/scripts/deploy.mjs';
+import { acquireFileLock as acquirePatcherLock } from '../../src/features/patcher/scripts/lib/fs-resilience.mjs';
 
-test('characterization: root version is authoritative while component manifests currently diverge', () => {
+test('characterization: root version is authoritative across unified single-package layout', () => {
   const rootDir = getRootDir();
   const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(rootDir, rel), 'utf8'));
   const rootPkg = readJson('package.json');
-  const pluginPkg = readJson('packages/plugin/package.json');
-  const patcherPkg = readJson('packages/patcher/package.json');
-  const gatewayPkg = readJson('packages/gateway/package.json');
+  const pluginPkg = readJson('src/features/plugin/package.json');
+  const patcherPkg = readJson('src/features/patcher/package.json');
 
   assert.equal(getKitVersion({ fresh: true }), rootPkg.version);
   assert.equal(KIT_VERSION, rootPkg.version);
   assert.equal(pluginPkg.version, rootPkg.version);
   assert.equal(pluginPkg.name, 'agy-powertools');
-  assert.equal(patcherPkg.name, 'antigravity');
-  assert.equal(patcherPkg.version, '2.0.2');
-  assert.equal(gatewayPkg.name, '@vahapogut/antigravity-model-gateway');
-  assert.equal(gatewayPkg.version, '1.0.0');
+  assert.equal(patcherPkg.private, true);
+  assert.equal(patcherPkg.version, undefined);
 });
 
 test('characterization: v1 path resolvers match existing contract across platforms', () => {
@@ -120,7 +117,7 @@ test('characterization: deploy fingerprint hashes fixture resources deterministi
 
 test('characterization: both Node and Rust gateway DB implementations enable WAL mode', () => {
   const rootDir = getRootDir();
-  const nodeDb = fs.readFileSync(path.join(rootDir, 'packages/gateway/src/db.ts'), 'utf8');
+  const nodeDb = fs.readFileSync(path.join(rootDir, 'src/features/gateway/src/db.ts'), 'utf8');
   const rustDb = fs.readFileSync(path.join(rootDir, 'native/gateway/src/db.rs'), 'utf8');
   assert.match(nodeDb, /PRAGMA journal_mode = WAL;/);
   assert.match(rustDb, /PRAGMA journal_mode = WAL;/);

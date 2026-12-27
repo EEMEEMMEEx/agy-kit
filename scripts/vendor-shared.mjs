@@ -2,13 +2,13 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
-import { AGY_KIT_TOKENS } from '../packages/shared/src/design-tokens.mjs';
+import { AGY_KIT_TOKENS } from '../src/shared/src/design-tokens.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const sharedSrc = join(root, 'packages', 'shared', 'src');
+const sharedSrc = join(root, 'src', 'shared', 'src');
 
 function syncPreloadTokens() {
-  const preloadPath = join(root, 'packages', 'patcher', 'src', 'customPreload.ts');
+  const preloadPath = join(root, 'src', 'features', 'patcher', 'src', 'customPreload.ts');
   const current = readFileSync(preloadPath, 'utf8');
   const startMarker = '// @agy-kit/shared/tokens:start (synced from AGY_KIT_TOKENS by scripts/vendor-shared.mjs)';
   const endMarker = '// @agy-kit/shared/tokens:end';
@@ -78,7 +78,7 @@ async function bundle(entry, outfile, platform, format) {
   }
 }
 
-await bundle(join(sharedSrc, 'index.mjs'), join(root, 'packages', 'patcher', 'dist', 'shared.js'), 'node', 'cjs');
-await bundle(join(sharedSrc, 'pure.mjs'), join(root, 'packages', 'plugin', 'lib', '_shared', 'pure.mjs'), 'neutral', 'esm');
-await bundle(join(sharedSrc, 'index.mjs'), join(root, 'packages', 'plugin', 'lib', '_shared', 'node.mjs'), 'node', 'esm');
+await bundle(join(sharedSrc, 'index.mjs'), join(root, 'src', 'features', 'patcher', 'dist', 'shared.js'), 'node', 'cjs');
+await bundle(join(sharedSrc, 'pure.mjs'), join(root, 'src', 'features', 'plugin', 'lib', '_shared', 'pure.mjs'), 'neutral', 'esm');
+await bundle(join(sharedSrc, 'index.mjs'), join(root, 'src', 'features', 'plugin', 'lib', '_shared', 'node.mjs'), 'node', 'esm');
 console.log('Vendored @agy-kit/shared into patcher/dist and plugin/lib/_shared');

@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync, renameSync, unlinkSync } from 
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sanitizePluginReadme, sha256, sourceVersion } from '../packages/plugin/lib/package.mjs';
+import { sanitizePluginReadme, sha256, sourceVersion } from '../src/features/plugin/lib/package.mjs';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const source = join(repoRoot, 'packages', 'plugin');

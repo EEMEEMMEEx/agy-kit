@@ -1,6 +1,6 @@
 {
   "name": "agy-kit",
-  "version": "1.41.12",
+  "version": "1.41.13",
   "private": true,
   "description": "Unified Antigravity toolkit: native plugin UI, sidecar, patcher, local proxy, and model gateway",
   "type": "module",
@@ -8,9 +8,6 @@
   "engines": {
     "node": ">=22.13.0"
   },
-  "workspaces": [
-    "packages/*"
-  ],
   "bin": {
     "agy-kit": "./bin/agy-kit.mjs"
   },
@@ -19,22 +16,22 @@
     "test:v2": "node tests/run.mjs --suite v2",
     "test:shared": "node tests/run.mjs --suite shared",
     "test:cli": "node tests/run.mjs --suite cli",
-    "test:plugin": "npm --workspace=packages/plugin test",
-    "test:patcher": "npm --workspace=packages/patcher test",
-    "test:gateway": "npm --workspace=packages/gateway test",
+    "test:plugin": "node --test src/features/plugin/tests/*.test.mjs",
+    "test:patcher": "node --input-type=module -e \"import { spawnSync } from 'node:child_process'; import { resolve } from 'node:path'; const bin = resolve('node_modules/vitest/vitest.mjs'); process.exit(spawnSync(process.execPath, [bin, 'run'], { cwd: 'src/features/patcher', stdio: 'inherit' }).status ?? 1);\"",
+    "test:gateway": "node --import tsx src/features/gateway/test/run-gateway.ts",
     "test:ui": "node tests/run.mjs --suite ui",
     "test:a11y": "node tests/run.mjs --suite a11y",
     "test:all": "node tests/run.mjs --suite all",
-    "lint": "npm --workspace=packages/patcher run lint -- --max-warnings=0",
-    "typecheck": "npm --workspace=packages/gateway run typecheck",
+    "lint": "eslint -c src/features/patcher/eslint.config.mjs \"src/features/patcher/src/**/*.ts\" --max-warnings=0",
+    "typecheck": "tsc -p src/features/gateway/tsconfig.json --noEmit",
     "verify:legacy": "node tools/verify-legacy-names.mjs --scope v2",
-    "verify:sidebar": "node packages/patcher/scripts/verify-sidebar.mjs",
-    "verify:sidebar:static": "node packages/patcher/scripts/verify-sidebar.mjs --static",
+    "verify:sidebar": "node src/features/patcher/scripts/verify-sidebar.mjs",
+    "verify:sidebar:static": "node src/features/patcher/scripts/verify-sidebar.mjs --static",
     "test:parity": "node scripts/test-patcher-parity.mjs",
-    "build:shared": "npm --workspace=packages/shared run build",
+    "build:shared": "node src/shared/scripts/build.mjs",
     "build:vendor": "node scripts/vendor-shared.mjs",
-    "build:patcher": "npm --workspace=packages/patcher run build && npm run build:vendor",
-    "build:gateway": "npm --workspace=packages/gateway run build",
+    "build:patcher": "tsc -p src/features/patcher/tsconfig.json && npm run build:vendor",
+    "build:gateway": "tsc -p src/features/gateway/tsconfig.json",
     "build:rust": "node scripts/build-rust-prebuilds.mjs --smoke",
     "build": "npm run build:shared && npm run build:patcher && npm run build:gateway",
     "profile:hotpaths": "node scripts/profile-hotpaths.mjs",
@@ -42,14 +39,37 @@
     "release:package": "npm run build && node scripts/release.mjs --package",
     "release:check": "node scripts/release.mjs --check",
     "release:sync-version": "node scripts/release.mjs --sync-version",
-    "doctor": "node packages/cli/bin/agy-kit.mjs doctor",
-    "migrate": "node packages/cli/bin/agy-kit.mjs migrate",
-    "agy-kit": "node packages/cli/bin/agy-kit.mjs"
+    "doctor": "node bin/agy-kit.mjs doctor",
+    "migrate": "node bin/agy-kit.mjs migrate",
+    "agy-kit": "node bin/agy-kit.mjs"
+  },
+  "dependencies": {
+    "@agy-kit/shared": "file:./src/shared",
+    "@electron/asar": "4.3.4",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "chart.js": "4.6.3",
+    "chrome-devtools-mcp": "^1.17.0",
+    "dotenv": "^17.4.2",
+    "electron-log": "^5.4.3",
+    "electron-updater": "^6.8.11",
+    "react-day-picker": "10.0.3",
+    "shell-env": "^4.0.3",
+    "typescript": "^6.0.3",
+    "undici": "^7.30.1"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.75.0",
     "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
-    "playwright-core": "^1.66.1"
+    "eslint": "^9.33.0",
+    "eslint-config-prettier": "^10.2.0",
+    "jsdom": "^29.1.1",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "vitest": "^4.1.12"
   },
   "overrides": {
     "semver": "^7.8.6"

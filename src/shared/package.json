@@ -1,0 +1,121 @@
+{
+  "name": "@agy-kit/shared",
+  "version": "1.41.13",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.mjs",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.mjs",
+      "require": "./dist/cjs/index.cjs"
+    },
+    "./version": {
+      "types": "./dist/types/version.d.ts",
+      "import": "./dist/esm/version.mjs",
+      "require": "./dist/cjs/version.cjs"
+    },
+    "./tokens": {
+      "types": "./dist/types/tokens.d.ts",
+      "import": "./dist/esm/tokens.mjs",
+      "require": "./dist/cjs/tokens.cjs"
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./schema": {
+      "types": "./dist/types/schema.d.ts",
+      "import": "./dist/esm/schema.mjs",
+      "require": "./dist/cjs/schema.cjs"
+    },
+    "./providers": {
+      "types": "./dist/types/providers.d.ts",
+      "import": "./dist/esm/providers.mjs",
+      "require": "./dist/cjs/providers.cjs"
+    },
+    "./model-store": {
+      "types": "./dist/types/model-store.d.ts",
+      "import": "./dist/esm/model-store.mjs",
+      "require": "./dist/cjs/model-store.cjs"
+    },
+    "./addon-settings": {
+      "types": "./dist/types/addon-settings.d.ts",
+      "import": "./dist/esm/addon-settings.mjs",
+      "require": "./dist/cjs/addon-settings.cjs"
+    },
+    "./node/paths": {
+      "types": "./dist/types/node/paths.d.ts",
+      "import": "./dist/esm/node/paths.mjs",
+      "require": "./dist/cjs/node/paths.cjs"
+    },
+    "./node/fs": {
+      "types": "./dist/types/node/fs.d.ts",
+      "import": "./dist/esm/node/fs.mjs",
+      "require": "./dist/cjs/node/fs.cjs"
+    },
+    "./node/model-store": {
+      "types": "./dist/types/node/model-store.d.ts",
+      "import": "./dist/esm/node/model-store.mjs",
+      "require": "./dist/cjs/node/model-store.cjs"
+    },
+    "./node/config-sync": {
+      "types": "./dist/types/node/config-sync.d.ts",
+      "import": "./dist/esm/node/config-sync.mjs",
+      "require": "./dist/cjs/node/config-sync.cjs"
+    },
+    "./node/version": {
+      "types": "./dist/types/node/version.d.ts",
+      "import": "./dist/esm/node/version.mjs",
+      "require": "./dist/cjs/node/version.cjs"
+    },
+    "./pure": {
+      "types": "./dist/types/pure.d.ts",
+      "import": "./dist/esm/pure.mjs",
+      "require": "./dist/cjs/pure.cjs"
+    },
+    "./catalog": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.mjs",
+      "require": "./dist/cjs/index.cjs"
+    },
+    "./design-tokens": {
+      "types": "./dist/types/tokens.d.ts",
+      "import": "./dist/esm/tokens.mjs",
+      "require": "./dist/cjs/tokens.cjs"
+    },
+    "./icons": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.mjs",
+      "require": "./dist/cjs/index.cjs"
+    },
+    "./paths": {
+      "types": "./dist/types/node/paths.d.ts",
+      "import": "./dist/esm/node/paths.mjs",
+      "require": "./dist/cjs/node/paths.cjs"
+    },
+    "./fs-resilience": {
+      "types": "./dist/types/node/fs.d.ts",
+      "import": "./dist/esm/node/fs.mjs",
+      "require": "./dist/cjs/node/fs.cjs"
+    },
+    "./node-runtime": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.mjs",
+      "require": "./dist/cjs/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "types",
+    "scripts"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [1.41.13] - 2026-12-27
+
+### Changed
+- **v2 refactor Phase 6B-2 single-package layout (`packages/*` → `src/`)** (`package.json`, `src/shared/`, `src/cli/`, `src/features/{plugin,patcher,gateway}/`, `tests/unit/cli/`, `scripts/*`, `.github/workflows/*`, `native/gateway/src/assets.rs`): dissolved `packages/` workspaces into one root `package.json` aligned on `typescript ^6.0.3` (with minimal `{"type":"commonjs"}` boundary in `src/features/patcher/package.json` and plugin runtime manifest in `src/features/plugin/package.json`), deleted duplicate `plugin/{install,uninstall}.{ps1,sh}` and `plugin/package-lock.json`, updated all imports/scripts/workflows/asset paths/native bridge depths, and regenerated `package-lock.json`.
+
 ## [1.41.12] - 2026-12-27
 
 ### Changed

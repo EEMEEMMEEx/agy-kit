@@ -31,27 +31,26 @@ jobs:
       - name: Verify single version source
         run: npm run release:check
       - name: Lint patcher TypeScript
-        run: npm --workspace=packages/patcher run lint -- --max-warnings=0
+        run: npm run lint
       - name: Build shared package
         run: npm run build:shared
       - name: Typecheck gateway
-        run: npm --workspace=packages/gateway run typecheck
+        run: npm run typecheck
       - name: Check POSIX installer syntax
         run: |
           sh -n install.sh
-          sh -n packages/plugin/install.sh
       - name: Check ESM JavaScript syntax
         run: |
-          node --check packages/cli/bin/agy-kit.mjs
+          node --check bin/agy-kit.mjs
           node --check scripts/release.mjs
-          for f in packages/shared/src/*.mjs packages/cli/src/*.mjs tests/e2e/*.mjs; do
+          for f in src/shared/src/*.mjs src/cli/*.mjs tests/e2e/*.mjs; do
             node --check "$f"
           done
       - name: Validate workspace package.json files
         run: |
           node -e "
             const fs = require('node:fs');
-            for (const p of ['package.json','packages/shared/package.json','packages/cli/package.json','packages/plugin/package.json','packages/patcher/package.json','packages/gateway/package.json']) {
+            for (const p of ['package.json','src/shared/package.json','src/features/plugin/package.json','src/features/patcher/package.json']) {
               JSON.parse(fs.readFileSync(p, 'utf8'));
             }
             console.log('All package.json files are valid JSON');
@@ -67,7 +66,7 @@ jobs:
       - name: Validate PowerShell scripts via AST parser
         shell: pwsh
         run: |
-          $files = @('install.ps1', 'packages/plugin/install.ps1')
+          $files = @('install.ps1')
           foreach ($file in $files) {
             $tokens = $null
             $errors = $null
@@ -111,12 +110,12 @@ jobs:
       - name: Validate macOS launchd plist template
         if: matrix.os == 'macos-15-intel'
         run: |
-          plutil -lint packages/patcher/scripts/macos/com.agy-kit.reapply.plist
+          plutil -lint src/features/patcher/scripts/macos/com.agy-kit.reapply.plist
           PLIST_FILE="$(node --input-type=module -e "
             import fs from 'node:fs';
             import os from 'node:os';
             import path from 'node:path';
-            import { renderLaunchdPlist } from './packages/patcher/scripts/reapply.mjs';
+            import { renderLaunchdPlist } from './src/features/patcher/scripts/reapply.mjs';
             const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-plist-'));
             const resources = path.join(tmp, 'Antigravity.app', 'Contents', 'Resources');
             fs.mkdirSync(resources, { recursive: true });
@@ -130,12 +129,12 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: |
           if command -v systemd-analyze >/dev/null 2>&1; then
-            systemd-analyze verify packages/patcher/scripts/linux/agy-kit-reapply.path packages/patcher/scripts/linux/agy-kit-reapply.service || true
+            systemd-analyze verify src/features/patcher/scripts/linux/agy-kit-reapply.path src/features/patcher/scripts/linux/agy-kit-reapply.service || true
             TMP_UNIT_DIR="$(mktemp -d)"
             node --input-type=module -e "
               import fs from 'node:fs';
               import path from 'node:path';
-              import { renderSystemdUnits } from './packages/patcher/scripts/reapply.mjs';
+              import { renderSystemdUnits } from './src/features/patcher/scripts/reapply.mjs';
               const dir = process.argv[1];
               const resources = path.join(dir, 'antigravity', 'resources');
               fs.mkdirSync(resources, { recursive: true });

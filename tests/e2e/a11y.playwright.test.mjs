@@ -5,8 +5,8 @@ import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
-import { startSidecarWebUi } from '../../packages/plugin/lib/sidecar-ui.mjs';
-import { renderDesignTokensCss } from '../../packages/shared/src/design-tokens.mjs';
+import { startSidecarWebUi } from '../../src/features/plugin/lib/sidecar-ui.mjs';
+import { renderDesignTokensCss } from '../../src/shared/src/design-tokens.mjs';
 import { launchBrowserOrSkip } from './browser-helper.mjs';
 
 const SHARED_TOKENS_CSS = `${renderDesignTokensCss()}\n`;
@@ -20,7 +20,7 @@ import {
   writeA11yReport,
 } from './a11y-helper.mjs';
 
-const DASHBOARD_DIR = path.resolve('packages/gateway/dashboard');
+const DASHBOARD_DIR = path.resolve('src/features/gateway/dashboard');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',

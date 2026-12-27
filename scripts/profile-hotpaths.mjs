@@ -4,42 +4,42 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 
-import { mapContentsToMessages, mapTools } from '../packages/gateway/dist/mapper.js';
-import { estimateMessageTokens, estimateToolTokens } from '../packages/gateway/dist/token-estimator.js';
+import { mapContentsToMessages, mapTools } from '../src/features/gateway/dist/mapper.js';
+import { estimateMessageTokens, estimateToolTokens } from '../src/features/gateway/dist/token-estimator.js';
 import {
   buildSummarizationPrompt,
   needsCompaction,
   selectMessagesToCompact,
-} from '../packages/gateway/dist/compaction.js';
+} from '../src/features/gateway/dist/compaction.js';
 import {
   normalizeToolCall,
   normalizeToolCalls,
-} from '../packages/gateway/dist/tool-normalizer.js';
+} from '../src/features/gateway/dist/tool-normalizer.js';
 import {
   findEndpointMismatches,
   getGoEndpoint,
   getZenEndpoint,
-} from '../packages/gateway/dist/opencode-endpoints.js';
+} from '../src/features/gateway/dist/opencode-endpoints.js';
 import {
   getWorkspaceContextEnvelope,
   isWorkspaceContextFile,
   wrapToolResultForContextFile,
-} from '../packages/gateway/dist/workspace-context.js';
-import { OpenAICompatAdapter } from '../packages/gateway/dist/adapters/openai.js';
-import { BUILTIN_PROVIDERS, getProviderDefinition } from '../packages/gateway/dist/provider-catalog.js';
-import { parseSessionData } from '../packages/plugin/sidecars/inspector/main.mjs';
+} from '../src/features/gateway/dist/workspace-context.js';
+import { OpenAICompatAdapter } from '../src/features/gateway/dist/adapters/openai.js';
+import { BUILTIN_PROVIDERS, getProviderDefinition } from '../src/features/gateway/dist/provider-catalog.js';
+import { parseSessionData } from '../src/features/plugin/sidecars/inspector/main.mjs';
 
 const require = createRequire(import.meta.url);
 const {
   collectToolSchemas,
   normalizeToolArgs,
   normalizeToolSchema,
-} = require('../packages/patcher/dist/proxy/translators/utils.js');
+} = require('../src/features/patcher/dist/proxy/translators/utils.js');
 const {
   validateAnthropicEvent,
   validateCustomModels,
   validateGenerateContentResponse,
-} = require('../packages/patcher/dist/schemaValidator.js');
+} = require('../src/features/patcher/dist/schemaValidator.js');
 
 const ITERATIONS = {
   stream: 360,

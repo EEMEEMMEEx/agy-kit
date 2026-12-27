@@ -11,4 +11,4 @@ export {
   toPatcherModelEntry,
   toPluginModelRecord,
   toPluginPublicModel,
-} from '../../../packages/shared/src/model-store.mjs';
+} from '../../shared/src/model-store.mjs';

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import net from 'node:net';
-import { startSidecarWebUi } from '../../packages/plugin/lib/sidecar-ui.mjs';
+import { startSidecarWebUi } from '../../src/features/plugin/lib/sidecar-ui.mjs';
 import { launchBrowserOrSkip } from './browser-helper.mjs';
 
 function getFreePort() {
