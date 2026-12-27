@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.0.3] - 2026-12-27
+
+### Fixed
+- **Native Rust bridge relative depths in `src/shared/src/`** (`fs-resilience.mjs`, `model-store.mjs`, `node-runtime.mjs`, `node/config-sync.mjs`, `node/paths.mjs`): restored the extra `../` segment removed during the Phase 6B-2 move so `RUST_ANYTHING_MODE=new` resolves `native/<crate>/index.cjs` instead of `src/native/<crate>/index.cjs`.
+
 ## [2.0.2] - 2026-12-27
 
 ### Fixed

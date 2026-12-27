@@ -1,6 +1,6 @@
-// >>> rust-anything: fs-resilience-rs is on. `rust-anything disable ../../native/fs-resilience-rs` removes this block.
+// >>> rust-anything: fs-resilience-rs is on. `rust-anything disable ../../../native/fs-resilience-rs` removes this block.
 // @ts-ignore
-const __rustAnything_fs_resilience_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_FS_RESILIENCE !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../../native/fs-resilience-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
+const __rustAnything_fs_resilience_rs = ((p) => p && p.env.RUST_ANYTHING_MODE !== 'old' && p.env.RUST_ANYTHING_UNIT_FS_RESILIENCE !== 'original' && (() => { try { const m = p.getBuiltinModule('node:module'); const at = p.getBuiltinModule('node:path').join(import.meta.dirname, "../../../native/fs-resilience-rs/index.cjs"); return m.createRequire(at)(at) } catch (e) { if (p.env.RUST_ANYTHING_MODE === 'new') throw e } })())(globalThis.process)
 // @ts-ignore
 if (__rustAnything_fs_resilience_rs) { isProcessAlive = __rustAnything_fs_resilience_rs.isProcessAlive; isLockActive = __rustAnything_fs_resilience_rs.isLockActive }
 // <<< rust-anything: fs-resilience-rs

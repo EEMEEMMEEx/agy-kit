@@ -1,5 +1,5 @@
 // src/shared/src/generated-version.mjs
-var KIT_VERSION = "2.0.2";
+var KIT_VERSION = "2.0.3";
 var KIT_TAG = `v${KIT_VERSION}`;
 function formatUserAgent(component = "agy-kit") {
   const name = String(component || "").trim() || "agy-kit";
