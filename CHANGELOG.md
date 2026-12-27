@@ -2,6 +2,12 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.0.2] - 2026-12-27
+
+### Fixed
+- **Release workflow native path** (`.github/workflows/release.yml`): updated artifact download path and native load verification from `rust/` to `native/` to match the v2.0.0 layout before publishing the `v2.0.2` release.
+- **README v2.0.0 paths & migration docs** (`README.md`): fixed broken preview image paths (`packages/patcher/assets/` → `src/features/patcher/assets/`), updated `rust/plugin-hotpaths-rs` → `native/plugin-hotpaths-rs`, replaced duplicated legacy names with neutral wording, and documented `migrate --rollback-v1` / `--finalize`, `src/core`, and single-package layout.
+
 ## [2.0.1] - 2026-12-27
 
 ### Fixed

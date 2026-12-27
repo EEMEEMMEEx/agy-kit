@@ -24,7 +24,7 @@
 
 <p align="center">
   Everything you need to extend, monitor, patch, and route Antigravity — unified under one CLI, one design system, and one release pipeline.<br/>
-  Replaces the legacy <strong>agy-kit</strong> and <strong>agy-kit</strong> projects with <a href="#upgrading-from-legacy-installs">non-destructive migration</a>.
+  Replaces legacy plugin and model-addon installs with <a href="#upgrading-from-legacy-installs">non-destructive migration</a>.
 </p>
 
 ---
@@ -73,14 +73,14 @@
   </tr>
   <tr>
     <td align="center">
-      <a href="packages/patcher/assets/model_manager.jpg">
-        <img src="packages/patcher/assets/model_manager.jpg" alt="Custom Models manager grouped by provider with search, local discovery, import, export, and remote gateway controls" width="100%" />
+      <a href="src/features/patcher/assets/model_manager.jpg">
+        <img src="src/features/patcher/assets/model_manager.jpg" alt="Custom Models manager grouped by provider with search, local discovery, import, export, and remote gateway controls" width="100%" />
       </a>
       <br/><sub>Provider groups, model discovery, import/export, and remote gateway controls.</sub>
     </td>
     <td align="center">
-      <a href="packages/patcher/assets/model_gateway.jpg">
-        <img src="packages/patcher/assets/model_gateway.jpg" alt="Model Gateway dashboard showing default model routing, custom alias mappings, fallback configuration, and context window controls" width="100%" />
+      <a href="src/features/patcher/assets/model_gateway.jpg">
+        <img src="src/features/patcher/assets/model_gateway.jpg" alt="Model Gateway dashboard showing default model routing, custom alias mappings, fallback configuration, and context window controls" width="100%" />
       </a>
       <br/><sub>Default routing, alias mappings, fallback chains, and context window limits.</sub>
     </td>
@@ -91,8 +91,8 @@
   <summary><strong>More Preview: Add Custom Model Editor</strong></summary>
   <br/>
   <p align="center">
-    <a href="packages/patcher/assets/model_editor.jpg">
-      <img src="packages/patcher/assets/model_editor.jpg" alt="Add custom model modal editor with provider, API format, model ID, test connection, and fetch provider models" width="88%" />
+    <a href="src/features/patcher/assets/model_editor.jpg">
+      <img src="src/features/patcher/assets/model_editor.jpg" alt="Add custom model modal editor with provider, API format, model ID, test connection, and fetch provider models" width="88%" />
     </a>
   </p>
 </details>
@@ -153,19 +153,23 @@ curl -fsSL https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.sh 
 </details>
 
 <details id="upgrading-from-legacy-installs">
-  <summary><strong>Upgrading from Legacy Installs (<code>agy-kit</code> / <code>agy-kit</code>)</strong></summary>
+  <summary><strong>Upgrading from Legacy Installs</strong></summary>
   <br/>
 
   ```bash
   # Preview changes without modifying disk
   npx agy-kit migrate --dry-run
 
-  # Apply non-destructive migration
+  # Apply two-phase journaled migration (read-only WAL-safe SQLite snapshot)
   npx agy-kit migrate
+
+  # Roll back locally to v1 before finalizing, or remove the rollback bundle
+  npx agy-kit migrate --rollback-v1 --dry-run
+  npx agy-kit migrate --finalize
   ```
 
-  - `agy-kit` data is copied into `~/.gemini/antigravity/plugin_data/agy-kit`, `config.json` is backed up, and the legacy plugin entry is disabled so two sidecars never run simultaneously.
-  - `agy-kit` patch backups (`AGY_KIT_STATE_DIR`) and gateway SQLite data (`AGY_KIT_GATEWAY_DATA_DIR`) are preserved in-place so `agy-kit patch restore` and `agy-kit gateway` work immediately.
+  - Legacy plugin data and configs migrate into the unified state root (`AGY_KIT_STATE_DIR`) under schema-v2 `config.json`, keeping secrets strictly in the OS credential vault.
+  - Legacy patch backups and gateway SQLite data are verified before cutover and retained under `backups/rollback-v1/<id>/` until you explicitly run `agy-kit migrate --finalize`.
 </details>
 
 ## CLI Reference
@@ -191,11 +195,11 @@ curl -fsSL https://raw.githubusercontent.com/EEMEEMMEEx/agy-kit/main/install.sh 
 
 ```mermaid
 flowchart LR
-  CLI["agy-kit CLI (Node / Rust)"] --> Shared["@agy-kit/shared (kit-config.json & lock)"]
-  Shared --> Plugin["Plugin & Control Center Sidecar"]
-  Shared --> Patcher["Electron app.asar Patcher"]
-  Shared --> Proxy["Local Desktop Proxy (:50999)"]
-  Shared --> Gateway["Model Routing Gateway (:51000)"]
+  CLI["agy-kit CLI (bin/agy-kit.mjs / Rust)"] --> Core["src/core (config v2, locks, logger)"]
+  Core --> Plugin["Plugin & Control Center Sidecar"]
+  Core --> Patcher["Electron app.asar Patcher"]
+  Core --> Proxy["Local Desktop Proxy (:50999)"]
+  Core --> Gateway["Model Routing Gateway (:51000)"]
   Rust["Hybrid Rust Binaries & 10 napi Crates"] -. "accelerates (JS fallback)" .-> CLI
   Rust -. "accelerates (JS fallback)" .-> Plugin
   Rust -. "accelerates (JS fallback)" .-> Patcher
@@ -203,7 +207,7 @@ flowchart LR
 ```
 
 - **Standalone Rust binaries:** `agy-gateway` (HTTP/SQLite gateway), `agy-kit` (native `backup`, `migrate`, `doctor`, `update apply`, and `init` with Node fallback via `AGY_USE_NODE_CLI=1`), and `agy-patcher` (ASAR/ledger/sidebar checks and read-only `ast-check`, plus optional offline `--features ast-oxc` using `oxc_parser`).
-- **Native `napi` modules:** `10` crates built by `scripts/build-rust-prebuilds.mjs` and `.github/workflows/release.yml` (including `rust/plugin-hotpaths-rs` for protobuf/transcript hot paths), each keeping pure JS fallbacks.
+- **Native `napi` modules:** `10` crates built by `scripts/build-rust-prebuilds.mjs` and `.github/workflows/release.yml` (including `native/plugin-hotpaths-rs` for protobuf/transcript hot paths), each keeping pure JS fallbacks.
 
 ## Surviving Antigravity Updates
 
@@ -223,7 +227,7 @@ Run `npm install`, `npm run release:check`, `npm run build`, and `npm test` for 
   npm install
   npm run release:check           # Verify single version source across owned manifests
   npm run build                   # shared -> patcher (+ vendor) -> gateway
-  npm test                        # shared + cli + migrate + release tests
+  npm test                        # unified tests/run.mjs (v2 + shared + cli + migrate + release)
   npm run verify:sidebar:static   # Read-only check of the installed sidebar flag guard
   npm run test:parity             # Rust vs Node patcher CLI + 45 AST golden fixtures
   npm run test:gateway            # Gateway runtime + dashboard UI tests
@@ -247,7 +251,7 @@ Run `npm install`, `npm run release:check`, `npm run build`, and `npm test` for 
 | [Wiki Home](docs/wiki/Home.md) | Overview, key capabilities, and requirements |
 | [Installation](docs/wiki/Installation.md) | Fresh setup, uninstall, and legacy migration |
 | [CLI Usage & Commands](docs/wiki/CLI-Usage-and-Commands.md) | Workflows and complete flag reference |
-| [Architecture](docs/wiki/Architecture.md) | Monorepo workspaces, data paths, and lock coordination |
+| [Architecture](docs/wiki/Architecture.md) | Single-package layout (`src/`, `native/`), data paths, and lock coordination |
 | [Patch Survival](docs/wiki/Patch-Survival.md) | Update compatibility table, drift states, and autostart |
 | [Troubleshooting](docs/wiki/Troubleshooting.md) | Recovery, port conflicts, and diagnostics |
 | [Security Policy](SECURITY.md) | Vulnerability reporting and architecture security boundaries |

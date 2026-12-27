@@ -79,7 +79,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           pattern: rust-prebuilds-*
-          path: rust
+          path: native
           merge-multiple: true
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
@@ -100,7 +100,7 @@ jobs:
             const path = require('node:path');
             const crates = ['fs-resilience-rs','model-store-rs','modelstore-rs','node-rs','node-runtime-rs','patcherproviders-rs','plugin-hotpaths-rs','schemavalidator-rs','utils-rs','workspace-context-rs'];
             for (const c of crates) {
-              const mod = require(path.resolve('rust', c, 'index.cjs'));
+              const mod = require(path.resolve('native', c, 'index.cjs'));
               if (!mod || Object.keys(mod).length === 0) throw new Error('Empty native wrapper: ' + c);
             }
             console.log('Verified all ' + crates.length + ' native Rust modules load on ' + process.platform + '-' + process.arch);
