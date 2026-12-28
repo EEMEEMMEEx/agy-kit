@@ -2,6 +2,15 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.10.1] - 2026-12-28
+
+### Security
+- **CodeQL triage & hardening (`cli.ts`, `blocklist.ts`, `index.html`, `updater.ts`)**:
+  - **Clear-text logging (`src/features/gateway/src/cli.ts`)**: stopped printing raw `DASHBOARD_PASSWORD` and `AG_GATEWAY_TOKEN` in `init` output (logs `[set]` / `[not set]`).
+  - **ReDoS guard (`src/features/gateway/src/blocklist.ts`)**: added `isSafeRegexPattern()` rejecting backreferences and nested quantifiers before compiling user-configured `contentPatterns`.
+  - **DOM XSS defense-in-depth (`src/features/gateway/dashboard/index.html`)**: replaced raw `el.innerHTML = agyT(k)` with `renderSafeI18nHtml()` using a `DOMParser` tag allowlist (`strong`, `b`, `em`, `code`, `span`, `br`) and safe style filter.
+  - **Shell PATH hardening (`src/features/patcher/src/updater.ts`)**: switched detached POSIX relaunch from `'sh'` to absolute `'/bin/sh'`.
+
 ## [2.10.0] - 2026-12-28
 
 ### Added

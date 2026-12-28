@@ -1330,9 +1330,31 @@ function applyAgyKitI18n(){
     const k=el.getAttribute('data-i18n');
     if(k)el.textContent=agyT(k);
   });
+  const SAFE_I18N_TAGS=new Set(['STRONG','B','EM','CODE','SPAN','BR']);
+  const renderSafeI18nHtml=(target,rawHtml)=>{
+    target.replaceChildren();
+    const doc=new DOMParser().parseFromString(String(rawHtml??''),'text/html');
+    const appendSafe=(src,dst)=>{
+      for(const node of Array.from(src.childNodes)){
+        if(node.nodeType===3){dst.appendChild(document.createTextNode(node.textContent||''));continue;}
+        if(node.nodeType!==1)continue;
+        if(node.tagName==='SCRIPT'||node.tagName==='STYLE'||node.tagName==='IFRAME'||node.tagName==='OBJECT')continue;
+        if(SAFE_I18N_TAGS.has(node.tagName)){
+          const el=document.createElement(node.tagName.toLowerCase());
+          const st=node.getAttribute('style');
+          if(st&&!/expression|url\s*\(|javascript:/i.test(st))el.setAttribute('style',st);
+          appendSafe(node,el);
+          dst.appendChild(el);
+        }else{
+          appendSafe(node,dst);
+        }
+      }
+    };
+    appendSafe(doc.body,target);
+  };
   document.querySelectorAll('[data-i18n-html]').forEach((el)=>{
     const k=el.getAttribute('data-i18n-html');
-    if(k)el.innerHTML=agyT(k);
+    if(k)renderSafeI18nHtml(el,agyT(k));
   });
   document.querySelectorAll('[data-i18n-placeholder]').forEach((el)=>{
     const k=el.getAttribute('data-i18n-placeholder');

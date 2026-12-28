@@ -31,6 +31,14 @@ export function reload(): void {
   load();
 }
 
+function isSafeRegexPattern(pattern: string): boolean {
+  if (typeof pattern !== 'string' || !pattern || pattern.length > 256) return false;
+  // Reject backreferences and nested quantifiers (catastrophic backtracking / ReDoS).
+  if (/\\[1-9]/.test(pattern)) return false;
+  if (/\((?:[^()\\]|\\.)*[+*{](?:[^()\\]|\\.)*\)\s*[+*{]/.test(pattern)) return false;
+  return true;
+}
+
 export function checkBlocked(providers: string | string[], model: string, content?: string): { blocked: boolean; reason?: string } {
   const providerList = Array.isArray(providers) ? providers : [providers];
   for (const p of providerList) {
@@ -49,7 +57,7 @@ export function checkBlocked(providers: string | string[], model: string, conten
   }
   if (content && blocklist.contentPatterns.length > 0) {
     for (const pattern of blocklist.contentPatterns) {
-      if (typeof pattern !== 'string' || !pattern || pattern.length > 256) continue;
+      if (!isSafeRegexPattern(pattern)) continue;
       try {
         if (new RegExp(pattern, 'i').test(content)) {
           return { blocked: true, reason: `Content matches blocked pattern: ${pattern}` };

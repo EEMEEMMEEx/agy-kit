@@ -41,7 +41,9 @@ async function main(): Promise<void> {
       } finally { rl.close(); }
     }
     const active = readSettings();
-    console.log(`Config: ${USER_ENV_PATH}\nDashboard: http://127.0.0.1:${active.API_PORT}\nUsername: ${active.DASHBOARD_USER}\nPassword: ${active.DASHBOARD_PASSWORD}\nGateway token: ${active.AG_GATEWAY_TOKEN}`);
+    const passState = active.DASHBOARD_PASSWORD ? '[set]' : '[not set]';
+    const tokenState = active.AG_GATEWAY_TOKEN ? '[set]' : '[not set]';
+    console.log(`Config: ${USER_ENV_PATH}\nDashboard: http://127.0.0.1:${active.API_PORT}\nUsername: ${active.DASHBOARD_USER}\nPassword: ${passState}\nGateway token: ${tokenState}`);
     console.log('Start the gateway, then configure model routes in the dashboard.');
     return;
   }

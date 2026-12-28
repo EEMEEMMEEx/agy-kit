@@ -209,7 +209,7 @@ function headlessQuitAndInstall(downloadedFilePath: string): void {
       `;
       shArgs = ['-c', script, '_', String(currentPid), appPath, ...args];
     }
-    const child = spawn('sh', shArgs, {
+    const child = spawn('/bin/sh', shArgs, {
       detached: true,
       stdio: 'ignore',
       env: { ...process.env, ELECTRON_OZONE_PLATFORM_HINT: 'headless' },
