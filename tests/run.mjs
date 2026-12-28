@@ -36,7 +36,13 @@ const SUITES = {
   gateway: () => ({ cmd: process.platform === 'win32' ? 'npm.cmd' : 'npm', args: ['run', 'test:gateway'] }),
   ui: () => ({
     cmd: process.execPath,
-    args: ['--test', 'tests/e2e/dashboard.playwright.test.mjs', 'tests/e2e/sidecar.playwright.test.mjs'],
+    args: [
+      '--test',
+      'tests/e2e/dashboard.playwright.test.mjs',
+      'tests/e2e/sidecar.playwright.test.mjs',
+      'tests/e2e/settings.playwright.test.mjs',
+      'tests/e2e/panels.playwright.test.mjs',
+    ],
   }),
   a11y: () => ({ cmd: process.execPath, args: ['--test', 'tests/e2e/a11y.playwright.test.mjs'] }),
 };

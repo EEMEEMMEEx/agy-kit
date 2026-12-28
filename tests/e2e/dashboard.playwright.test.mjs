@@ -191,6 +191,28 @@ test('Playwright: Gateway Dashboard renders Obsidian-Gold-Cyan Dark/Light themes
     assert.equal(mobileMetrics.sidebarWidth, 60);
     assert.equal(mobileMetrics.overflowX, false);
 
+    // 4b. Narrow viewport (480px) + light select scheme + high-contrast / reduced-transparency checks
+    await page.setViewportSize({ width: 480, height: 800 });
+    await page.emulateMedia({ contrast: 'more', reducedTransparency: 'reduce' });
+    const isLight = await page.evaluate(() => document.documentElement.getAttribute('data-theme') === 'light');
+    if (!isLight) await page.click('#agyKitThemeToggle');
+    const narrowLight = await page.evaluate(() => {
+      const sel = document.querySelector('select');
+      const selStyle = sel ? getComputedStyle(sel) : null;
+      const topbarStyle = getComputedStyle(document.querySelector('.topbar'));
+      return {
+        theme: document.documentElement.getAttribute('data-theme'),
+        overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        selectScheme: selStyle?.colorScheme || '',
+        topbarBackdrop: topbarStyle.backdropFilter || '',
+      };
+    });
+    assert.equal(narrowLight.theme, 'light');
+    assert.equal(narrowLight.overflowX, false, 'Gateway dashboard should not overflow horizontally at 480px');
+    if (narrowLight.selectScheme) assert.equal(narrowLight.selectScheme, 'light');
+    assert.equal(narrowLight.topbarBackdrop, 'none', 'Topbar blur should be disabled under reduced transparency');
+    await page.emulateMedia({ contrast: 'no-preference', reducedTransparency: 'no-preference' });
+
     // 5. Login page renders new logo and supports TH i18n
     await page.goto(`${fixture.baseUrl}/login.html`, { waitUntil: 'domcontentloaded' });
     await page.click('#langBtn');

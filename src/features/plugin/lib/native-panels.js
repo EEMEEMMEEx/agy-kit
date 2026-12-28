@@ -278,7 +278,7 @@
       .pt-health{padding:0 18px 18px;display:flex;flex-direction:column;gap:10px;overflow-x:auto}.pt-health-row{display:grid;grid-template-columns:180px minmax(0,1fr) 48px;align-items:center;gap:10px;font-size:11.5px;font-variant-numeric:tabular-nums}.pt-health-row>span:last-child{text-align:right}.pt-health-rail{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;min-width:190px}.pt-health-cell{height:14px;border-radius:3px;background:color-mix(in srgb,var(--secondary) 82%,transparent);transition:transform 120ms ease}.pt-health-cell:hover{transform:scaleY(1.18)}.pt-health-cell[data-shape=ok]{border-radius:9999px}.pt-health-cell[data-shape=mixed]{clip-path:polygon(50% 6%,96% 90%,4% 90%);border-radius:0}.pt-health-cell[data-shape=err]{border-radius:2px}.pt-health-cell[data-shape=rec]{border-radius:9999px;box-shadow:inset 0 0 0 1.5px var(--primary);background:color-mix(in srgb,var(--primary) 22%,transparent)!important}.pt-health-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:2px;font-size:11px;color:var(--muted-foreground)}.pt-health-legend-item{display:inline-flex;align-items:center;gap:5px}.pt-health-dot{width:8px;height:8px;border-radius:2px;flex:none}.pt-health-dot[data-shape=ok]{border-radius:9999px}.pt-health-dot[data-shape=mixed]{clip-path:polygon(50% 6%,96% 90%,4% 90%);border-radius:0}.pt-health-dot[data-shape=err]{border-radius:2px}.pt-health-dot[data-shape=rec]{border-radius:9999px;box-shadow:inset 0 0 0 1.5px var(--primary)}.pt-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       @media(prefers-reduced-motion:reduce){.pt-heat-cell,.pt-health-cell{transition:none}.pt-health-cell:hover{transform:none}}
       .pt-distribution{padding:0 18px 20px;display:flex;flex-direction:column;gap:16px;min-width:0}
-      .pt-distribution-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:640px;width:100%;margin-inline:auto}
+      .pt-distribution-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:100%;width:100%;margin-inline:auto}
       .pt-distribution-chart{margin:0;display:flex;justify-content:center;min-width:0}
       .pt-dist-card{padding:2px 16px 16px;display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;align-items:center;min-width:0}
       .pt-dist-card .pt-donut{width:128px}
@@ -295,14 +295,14 @@
       .pt-donut svg{width:100%;height:100%;display:block}
       .pt-donut-total{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;pointer-events:none}
       .pt-donut-total strong{font-size:clamp(12px,13cqi,22px);line-height:1.2;font-weight:var(--agy-fw-medium,500);letter-spacing:-.025em;font-variant-numeric:tabular-nums;max-width:68%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;pointer-events:auto}
-      .pt-donut-total .pt-muted{font-size:clamp(10px,7cqi,12px);line-height:1.25}
+      .pt-donut-total .pt-muted{font-size:clamp(11px,7cqi,12px);line-height:1.25}
       .pt-donut-track{stroke:color-mix(in srgb,var(--muted-foreground) 20%,transparent)}
       .pt-donut-segment{stroke:color-mix(in oklab,var(--pt-chart) 82%,var(--card));transition:stroke 120ms ease-out,opacity 120ms ease-out}
       .pt-donut-segment:hover{stroke:var(--pt-chart)}
       .pt-donut-segment[data-dim=true]{opacity:.28}
       .pt-donut-segment[data-clickable=true]{cursor:pointer}
       .pt-distribution .pt-donut-dot,.pt-dist-card .pt-donut-dot,.pt-projects .pt-donut-dot{background:color-mix(in oklab,var(--pt-chart) 82%,var(--card))}
-      .pt-distribution-legend{display:flex;flex-direction:column;gap:12px;max-width:640px;width:100%;margin-inline:auto;min-width:0}
+      .pt-distribution-legend{display:flex;flex-direction:column;gap:12px;max-width:100%;width:100%;margin-inline:auto;min-width:0}
       .pt-distribution-legend-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(64px,max-content) minmax(72px,max-content);align-items:center;column-gap:20px;font-size:12px}
       .pt-distribution-legend-row-4{grid-template-columns:minmax(0,1fr) minmax(56px,max-content) minmax(64px,max-content) minmax(72px,max-content)}
       .pt-distribution-legend-clickable{cursor:pointer;border-radius:6px;padding:3px 6px;margin:-3px -6px;transition:background-color 120ms ease-out}

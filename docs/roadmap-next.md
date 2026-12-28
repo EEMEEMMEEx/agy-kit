@@ -1,7 +1,13 @@
-# agy-kit roadmap: next milestones (after v1.15.1)
+# agy-kit roadmap: completed milestones (archived reference)
 
-Status: **plan only**. Nothing in this document is implemented yet. Baseline is `v1.15.1`
-(`c55f0e8`, Antigravity standalone `2.42.0` verified, installed with `.\install.ps1 --all`).
+Status: **completed (Items 1–5 implemented)**. This document originally planned milestones after `v1.15.1` (`c55f0e8`). Current codebase is `v2.9.0`; all five items below now live in `src/`:
+- Item 1 (compatibility ledger): `src/features/patcher/scripts/compatibility-ledger.mjs`
+- Item 2 (`addon_settings.json` editor): `src/features/plugin/lib/addon-settings-store.mjs`
+- Item 3 (failover & quota timeline): `src/features/patcher/src/customPreload.ts` + `src/features/gateway/src/failover-diagnostics.ts`
+- Item 4 (macOS launchd / Linux systemd / POSIX guard): `src/features/patcher/scripts/reapply.mjs`
+- Item 5 (one-command `doctor --repair`): `src/features/patcher/scripts/repair.mjs`
+
+Safeguards S1–S5 below remain active and non-negotiable.
 
 ## 0. Non-negotiable safeguards (apply to every item)
 

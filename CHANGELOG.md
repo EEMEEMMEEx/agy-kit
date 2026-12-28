@@ -2,6 +2,16 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.9.0] - 2026-12-28
+
+### Added
+- **Expanded Playwright E2E coverage (`tests/e2e/panels.playwright.test.mjs`, `tests/e2e/dashboard.playwright.test.mjs`, `tests/run.mjs`)**: added Overview / Requests / Errors / Quota / Pricing browser coverage (token parity, zero emoji, dark/light, `480px` overflow, axe audit), wired `settings.playwright.test.mjs` and `panels.playwright.test.mjs` into `test:ui`, and added `480px` light `<select>`, `prefers-contrast: more`, and `prefers-reduced-transparency: reduce` assertions to Gateway Dashboard E2E.
+
+### Changed
+- **Failover timeline semantic tokens (`src/features/patcher/src/customPreload.ts`)**: replaced hardcoded `#e07a5f`, `#3b82f6`, and `#10b981` legend/SVG bar colors with `var(--kit-danger)`, `var(--kit-accent)`, and `var(--kit-success)`.
+- **Distribution legend room & clamp floor (`src/features/plugin/lib/native-panels.js`)**: widened `.pt-distribution-charts` and `.pt-distribution-legend` from `640px` to `100%` to reduce premature model-name truncation on wide screens, and raised `.pt-donut-total .pt-muted` `clamp()` floor from `10px` to `11px`.
+- **Docs & repo hygiene (`docs/roadmap-next.md`, `.gitignore`)**: marked completed Items 1–5 in `docs/roadmap-next.md` (preserving safeguards S1–S5) and ignored untracked `Pictures/`.
+
 ## [2.8.3] - 2026-12-28
 
 ### Changed

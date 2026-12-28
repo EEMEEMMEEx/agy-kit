@@ -3078,9 +3078,9 @@ window.addEventListener('DOMContentLoaded', () => {
         );
         const legend = element('div', 'agy-failover-legend');
         for (const [color, text] of [
-          ['#e07a5f', '429'],
-          ['#3b82f6', tr('Overflow')],
-          ['#10b981', tr('Pool failover')],
+          ['var(--kit-danger)', '429'],
+          ['var(--kit-accent)', tr('Overflow')],
+          ['var(--kit-success)', tr('Pool failover')],
         ] as const) {
           const item = element('span', 'agy-legend-item');
           const swatch = element('span', 'agy-legend-swatch');
@@ -3113,9 +3113,9 @@ window.addEventListener('DOMContentLoaded', () => {
           fo.buckets.forEach((b, i) => {
             const x = i * (barW + 3);
             const bars: Array<[number, string, number]> = [
-              [b.quota429, '#e07a5f', 0],
-              [b.overflowAttempts, '#3b82f6', segW],
-              [b.poolFailovers, '#10b981', segW * 2],
+              [b.quota429, 'var(--kit-danger)', 0],
+              [b.overflowAttempts, 'var(--kit-accent)', segW],
+              [b.poolFailovers, 'var(--kit-success)', segW * 2],
             ];
             for (const [val, fill, offset] of bars) {
               const h = Math.round((val / maxCount) * (height - 4));
