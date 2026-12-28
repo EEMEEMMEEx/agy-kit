@@ -21,16 +21,16 @@
     },
     "patched": {
       "dist/main.js": {
-        "sha256": "94dab695ef960332d443fb8e676ec665fa929116e61b8925ea4f8745a1608ce4",
-        "bytes": 303
+        "sha256": "414474a3f788c7922a7acf2dc47c7ab4cc2229f356eb8774e0064833e7ab0e6f",
+        "bytes": 287
       },
       "dist/languageServer.js": {
-        "sha256": "6e67b8b27c315bbd9ac709bf8952efc46cba277057f289ead7105160b417555f",
-        "bytes": 1211
+        "sha256": "7259560d39514a54d2ae967caaa728985c8db5904c8c723c48b1bf88fc9730c8",
+        "bytes": 1195
       },
       "dist/preload.js": {
-        "sha256": "2a132492ea560f8f52474d34f85f41edb6190aed947948c68198830535dcc362",
-        "bytes": 639
+        "sha256": "8472ab691d6a52d7f14c275679313a60a83864c0aad6ad9a260b3495e731e6a6",
+        "bytes": 623
       }
     }
   }

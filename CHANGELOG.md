@@ -2,6 +2,22 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.10.0] - 2026-12-28
+
+### Added
+- **Gateway Dashboard 13-locale i18n (`src/features/gateway/dashboard/i18n-packs.js`, `index.html`, `login.html`, `native/gateway/src/assets.rs`)**: added `zh-CN`, `zh-TW`, `ja`, `ko`, `de`, `es`, `fr`, `pt-BR`, `ru`, `tr`, and `vi` alongside `en`/`th` (full parity with `src/features/plugin/lib/locales/index.mjs`), upgraded the topbar control to an accessible `#agyKitLangSelect` pop-up menu, embedded `/i18n-packs.js` in the Rust gateway binary, and added `de`/`zh-CN` assertions in `dashboard.playwright.test.mjs`.
+- **Real `th`/`de` narrow-width E2E checks (`tests/e2e/panels.playwright.test.mjs`)**: loaded real `th.mjs` and `de.mjs` locale packs across all 5 dashboard tabs at `480px` width to verify zero horizontal overflow.
+
+### Changed
+- **Language server TLS pinning note (`src/features/patcher/src/languageServer.ts`)**: replaced the misleading `TODO: Generate the cert.pem file dynamically` comment with an accurate explanation of upstream `LS_CERT_FINGERPRINT` pinning (separate from Gateway's `scripts/gen-certs.mjs`).
+- **Rust migration map (`native/MAP.md`)**: updated outdated `packages/*` and `rust/*` paths to `src/features/*` and `native/*`, and added `native/plugin-hotpaths-rs` and `i18n-packs.js`.
+
+### Fixed
+- **AST parity exporter & fixtures (`src/features/patcher/scripts/export-ast-parity-fixtures.mjs`, `native/research/ast-fixtures/`)**: fixed `REPO_ROOT` (4 levels up) and `SHARED_FIXTURE_TS` path after the `src/features/patcher` restructure, and regenerated all 45 golden fixtures matching the `/* agy-kit: vendor-runtime-v2 */` marker (`test:parity` 9/9 PASS).
+- **Migration safety test env isolation (`tests/safety/migration-rollback.test.mjs`)**: passed `env: fx.env` to all migration/rollback calls so host `ANTIGRAVITY_APP_DATA_DIR` cannot leak into isolated fixture tests (9/9 PASS).
+- **Settings nav blur fallback (`src/features/plugin/lib/native-panels.js`, `tests/e2e/settings.playwright.test.mjs`)**: also disabled `backdrop-filter` on `.pt-settings-nav[data-scrolled]` under `prefers-contrast: more` and hardened the cross-OS Playwright emulation assertion.
+- **Unified `test:all` plugin runner cwd (`tests/run.mjs`)**: delegated the `plugin` suite to `npm run test:plugin` so plugin tests execute with `cwd: src/features/plugin` matching `package.json`.
+
 ## [2.9.0] - 2026-12-28
 
 ### Added

@@ -4,56 +4,56 @@
     {
       "id": "2.17-inline-endpoints",
       "file": "2.17-inline-endpoints.json",
-      "sha256": "6bbfa1a11ae857ef5d4690a062a627fad7881c895af15e9acd6b8466add79879",
+      "sha256": "421adb126fefe28f37dba870b8990221123e5400f5a23b71ec8542dd71503ce0",
       "ok": true,
       "mode": "inline-endpoints"
     },
     {
       "id": "2.17-inline-with-inference",
       "file": "2.17-inline-with-inference.json",
-      "sha256": "6acca24253476db0200406ae0c11d436968b6a2c50da2482246e23f8e58f5c7f",
+      "sha256": "3cad0fcea3ecc90f2d11eee35c7654ae8fc5f2a93e2132cdaa6dc786a0d69108",
       "ok": true,
       "mode": "inline-endpoints"
     },
     {
       "id": "2.17-legacy-headless",
       "file": "2.17-legacy-headless.json",
-      "sha256": "e7b6f2ed016fd569826f1f168a99ffdd63b7bf2a7e21bf3362d80176bc9aa816",
+      "sha256": "1b3d3042969220bb59be53d975cbed4b47b3e9700a7be527a850c1454f3fd220",
       "ok": true,
       "mode": "inline-endpoints"
     },
     {
       "id": "2.17-comment-mentions-allowed",
       "file": "2.17-comment-mentions-allowed.json",
-      "sha256": "33dfce95dcadc99f110779005cf67152794042f6ad73cb14a602378a90868797",
+      "sha256": "a0b7c445de66fa80d2bf61b5afa4a8fd9537e923b4c15c5b28cc2cafce9e5512",
       "ok": true,
       "mode": "inline-endpoints"
     },
     {
       "id": "2.32-shared-ls-defaults-legacy",
       "file": "2.32-shared-ls-defaults-legacy.json",
-      "sha256": "b2a3ff8b8b205bd0ad95a9b468d39d672673a3e2f62e6a38b38154d6e749afb1",
+      "sha256": "895e07ca1e9438f55597826c9ac2162a63236fb010880b31a86defc38e62cd08",
       "ok": true,
       "mode": "shared-ls-defaults-legacy"
     },
     {
       "id": "2.35-shared-ls-defaults-csrf",
       "file": "2.35-shared-ls-defaults-csrf.json",
-      "sha256": "51d1d0dea1cf64d799b5a9cc56040d0f0fd2926658d6fdc583b4614820fe32d1",
+      "sha256": "687b78b9a17c4ef4590eb004ff62572b3197eee5eaac962ce2d66bbdb2def5e7",
       "ok": true,
       "mode": "shared-ls-defaults-csrf"
     },
     {
       "id": "2.40-shared-ls-defaults-http-port",
       "file": "2.40-shared-ls-defaults-http-port.json",
-      "sha256": "5c0b425931bb558591fbe59268dc1032ee30d85e57ad1b299854740557cf3dbc",
+      "sha256": "146544d58f9b298086a17b11a1bf63749b33adde5ac72436b488e28693df2953",
       "ok": true,
       "mode": "shared-ls-defaults-http-port"
     },
     {
       "id": "already-patched-refused",
       "file": "already-patched-refused.json",
-      "sha256": "ed38f66a6dd59b1a58e2982dd1b2dff9b9fc55468de3cc9ef8503024c2952af1",
+      "sha256": "2c7068b7ecba3c250ec9c4f83a098617f29fa4325346723e9c2775e63df4ca15",
       "ok": false,
       "mode": null
     },

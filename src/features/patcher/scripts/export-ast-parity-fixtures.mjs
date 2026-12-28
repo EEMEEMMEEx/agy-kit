@@ -11,11 +11,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { planRuntimePatch } from './runtime-patch.mjs';
 
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 const DEFAULT_OUT = path.join(REPO_ROOT, 'native', 'research', 'ast-fixtures');
 const SHARED_FIXTURE_TS = path.join(
   REPO_ROOT,
-  'packages',
+  'src',
+  'features',
   'patcher',
   'src',
   '__tests__',

@@ -456,10 +456,10 @@ async function terminateLanguageServer(): Promise<void> {
 
 /**
  * Sets up certificate verification in Electron to trust the local self-signed cert
- * used by the language server. It verifies that the certificate fingerprint matches
- * the hardcoded `LS_CERT_FINGERPRINT`.
- *
- * TODO: Generate the cert.pem file dynamically
+ * served by the upstream Antigravity language server binary. Pins the certificate
+ * strictly to `LS_CERT_FINGERPRINT` (do not replace with dynamically generated
+ * certs or bypass verification — this function verifies the server's cert, it does
+ * not issue it; Gateway's separate user TLS cert is generated via scripts/gen-certs.mjs).
  */
 export function setupLocalCertTrust(): void {
   session.defaultSession.setCertificateVerifyProc((request, callback) => {

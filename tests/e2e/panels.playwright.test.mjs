@@ -5,6 +5,8 @@ import http from 'node:http';
 import path from 'node:path';
 import { launchBrowserOrSkip } from './browser-helper.mjs';
 import { injectAxe, runAxeAudit, resetA11yReport } from './a11y-helper.mjs';
+import thLocale from '../../src/features/plugin/lib/locales/th.mjs';
+import deLocale from '../../src/features/plugin/lib/locales/de.mjs';
 
 const PANELS_JS = fs.readFileSync(path.resolve('src/features/plugin/lib/native-panels.js'), 'utf8');
 const DASHBOARD_JS = fs.readFileSync(path.resolve('src/features/plugin/lib/dashboard.mjs'), 'utf8').replaceAll('export function', 'function');
@@ -22,6 +24,7 @@ function buildHostHtml() {
     .replace('${HELPERS_JS}', () => HELPERS_JS)
     .replace('${PANELS_JS}', () => PANELS_JS)
     .replace("version: '2.7.0',", `version: ${JSON.stringify(PKG_VERSION)},`)
+    .replace("t: (v) => v,", "t: (v) => (window.__localeDict && window.__localeDict[v]) || v,")
     .replace("dashboard: () => ({}),", "dashboard: () => (scenario.dashboard || {}),")
     .replace("consumeRequestedTab: () => 'settings',", "consumeRequestedTab: () => (scenario.initialTab || 'overview'),")
     .replace(
@@ -243,7 +246,42 @@ test('Playwright: Agy Kit dashboard panels cover Overview, Requests, Errors, Quo
     assert.equal(narrowOverview.isDark, false);
     assert.equal(narrowOverview.overflowX, false, 'Overview should not overflow at 480px in light mode');
 
-    // 4. Axe accessibility check on light Overview
+    // 4. Real Thai (th) and German (de) locale packs at narrow 480px viewport (catches long-label overflow)
+    for (const [localeCode, dict] of [
+      ['th', thLocale],
+      ['de', deLocale],
+    ]) {
+      await page.evaluate(
+        ([code, pack, sc]) => {
+          window.__localeDict = pack;
+          document.documentElement.lang = code;
+          window.__mountHarness({ language: code }, sc);
+        },
+        [localeCode, dict, scenario],
+      );
+      await page.waitForSelector('.pt-tabs');
+      for (let i = 0; i < 5; i++) {
+        await page.evaluate((idx) => {
+          document.querySelectorAll('.pt-tabs .pt-tab')[idx]?.click();
+        }, i);
+        await page.waitForTimeout(60);
+        const res = await page.evaluate(() => ({
+          overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+          tabCount: document.querySelectorAll('.pt-tabs .pt-tab').length,
+        }));
+        assert.ok(res.tabCount >= 5, `${localeCode} tab strip should render all tabs`);
+        assert.equal(res.overflowX, false, `${localeCode} tab index ${i} should not overflow at 480px`);
+      }
+    }
+
+    // 5. Axe accessibility check on light Overview
+    await page.evaluate((sc) => {
+      window.__localeDict = null;
+      document.documentElement.lang = 'en';
+      document.documentElement.classList.remove('dark');
+      window.__mountHarness({ language: 'en' }, sc);
+    }, scenario);
+    await page.waitForSelector('.pt-tabs');
     await injectAxe(page);
     await runAxeAudit(page, 'dashboard-overview-light-480');
 

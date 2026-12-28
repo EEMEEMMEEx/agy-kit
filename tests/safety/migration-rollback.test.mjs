@@ -183,6 +183,7 @@ test('dry-run and disk-space preflight perform zero writes', async () => {
 
     const dry = await executeMigration({
       home: fx.home,
+      env: fx.env,
       stateDirOverride: fx.stateDir,
       patcherStateOverride: fx.patchStateDir,
       dryRun: true,
@@ -196,6 +197,7 @@ test('dry-run and disk-space preflight perform zero writes', async () => {
     await assert.rejects(
       () => executeMigration({
         home: fx.home,
+        env: fx.env,
         stateDirOverride: fx.stateDir,
         patcherStateOverride: fx.patchStateDir,
         diskStatfs: () => ({ bsize: 4096, bavail: 1 }),
@@ -225,6 +227,7 @@ test('full two-phase migration produces neutral receipt, preserves rollback bund
 
     const res = await executeMigration({
       home: fx.home,
+      env: fx.env,
       stateDirOverride: fx.stateDir,
       patcherStateOverride: fx.patchStateDir,
       vault,
@@ -261,6 +264,7 @@ test('full two-phase migration produces neutral receipt, preserves rollback bund
     // Second run is strictly idempotent.
     const second = await executeMigration({
       home: fx.home,
+      env: fx.env,
       stateDirOverride: fx.stateDir,
       patcherStateOverride: fx.patchStateDir,
       vault,
@@ -269,7 +273,7 @@ test('full two-phase migration produces neutral receipt, preserves rollback bund
     assert.equal(second.idempotent, true);
 
     // Explicit finalize removes rollback bundle.
-    const fin = finalizeMigration({ home: fx.home, stateDirOverride: fx.stateDir });
+    const fin = finalizeMigration({ home: fx.home, env: fx.env, stateDirOverride: fx.stateDir });
     assert.equal(fin.finalized, true);
     assert.equal(fs.existsSync(bundle.dir), false);
   } finally {
@@ -289,6 +293,7 @@ test('crash before commit reconciles journal back to intact legacy; crash during
     await assert.rejects(
       () => executeMigration({
         home: fxA.home,
+        env: fxA.env,
         stateDirOverride: fxA.stateDir,
         patcherStateOverride: fxA.patchStateDir,
         vault,
@@ -304,6 +309,7 @@ test('crash before commit reconciles journal back to intact legacy; crash during
     // Restart twice — reconciles cleanly back to untouched legacy state.
     const rec1 = reconcileOrResumeMigration({
       home: fxA.home,
+      env: fxA.env,
       stateDirOverride: fxA.stateDir,
       patcherStateOverride: fxA.patchStateDir,
       vault,
@@ -316,6 +322,7 @@ test('crash before commit reconciles journal back to intact legacy; crash during
 
     const rec2 = reconcileOrResumeMigration({
       home: fxA.home,
+      env: fxA.env,
       stateDirOverride: fxA.stateDir,
       patcherStateOverride: fxA.patchStateDir,
       vault,
@@ -336,6 +343,7 @@ test('crash before commit reconciles journal back to intact legacy; crash during
     await assert.rejects(
       () => executeMigration({
         home: fxB.home,
+        env: fxB.env,
         stateDirOverride: fxB.stateDir,
         patcherStateOverride: fxB.patchStateDir,
         vault,
@@ -354,6 +362,7 @@ test('crash before commit reconciles journal back to intact legacy; crash during
 
     const resumed = reconcileOrResumeMigration({
       home: fxB.home,
+      env: fxB.env,
       stateDirOverride: fxB.stateDir,
       patcherStateOverride: fxB.patchStateDir,
       vault,
@@ -371,6 +380,7 @@ test('concurrent source modification after Phase 1 blocks Phase 3 deletion and p
     const vault = makeMemoryVault();
     const res = await executeMigration({
       home: fx.home,
+      env: fx.env,
       stateDirOverride: fx.stateDir,
       patcherStateOverride: fx.patchStateDir,
       vault,
@@ -398,6 +408,7 @@ test('v2 -> v1 rollback guards DB drift, blocks unverified patch state, recovers
 
     const mig = await executeMigration({
       home: fx.home,
+      env: fx.env,
       stateDirOverride: fx.stateDir,
       patcherStateOverride: fx.patchStateDir,
       vault,
@@ -411,6 +422,7 @@ test('v2 -> v1 rollback guards DB drift, blocks unverified patch state, recovers
     await assert.rejects(
       () => rollbackToV1({
         home: fx.home,
+        env: fx.env,
         stateDirOverride: fx.stateDir,
         patcherStateOverride: fx.patchStateDir,
         vault,
@@ -427,6 +439,7 @@ test('v2 -> v1 rollback guards DB drift, blocks unverified patch state, recovers
     await assert.rejects(
       () => rollbackToV1({
         home: fx.home,
+        env: fx.env,
         stateDirOverride: fx.stateDir,
         patcherStateOverride: fx.patchStateDir,
         vault,
@@ -438,6 +451,7 @@ test('v2 -> v1 rollback guards DB drift, blocks unverified patch state, recovers
     await assert.rejects(
       () => rollbackToV1({
         home: fx.home,
+        env: fx.env,
         stateDirOverride: fx.stateDir,
         patcherStateOverride: fx.patchStateDir,
         vault,
@@ -452,6 +466,7 @@ test('v2 -> v1 rollback guards DB drift, blocks unverified patch state, recovers
     );
     const undone = await rollbackToV1({
       home: fx.home,
+      env: fx.env,
       stateDirOverride: fx.stateDir,
       patcherStateOverride: fx.patchStateDir,
       vault,
@@ -463,6 +478,7 @@ test('v2 -> v1 rollback guards DB drift, blocks unverified patch state, recovers
     // Confirmed rollback completes cleanly back to v1 and archives v2 DB.
     const rb = await rollbackToV1({
       home: fx.home,
+      env: fx.env,
       stateDirOverride: fx.stateDir,
       patcherStateOverride: fx.patchStateDir,
       vault,
@@ -502,6 +518,7 @@ test('external edit blocks blind pre-commit undo and rollback cleanup crash resu
     await assert.rejects(
       () => executeMigration({
         home: fxE.home,
+        env: fxE.env,
         stateDirOverride: fxE.stateDir,
         patcherStateOverride: fxE.patchStateDir,
         onHook: (stage, ctx) => {
@@ -516,6 +533,7 @@ test('external edit blocks blind pre-commit undo and rollback cleanup crash resu
     assert.throws(
       () => reconcileOrResumeMigration({
         home: fxE.home,
+        env: fxE.env,
         stateDirOverride: fxE.stateDir,
         patcherStateOverride: fxE.patchStateDir,
       }),
@@ -533,6 +551,7 @@ test('external edit blocks blind pre-commit undo and rollback cleanup crash resu
     const vault = makeMemoryVault({ [vaultKey]: 'rc-secret' });
     await executeMigration({
       home: fxR.home,
+      env: fxR.env,
       stateDirOverride: fxR.stateDir,
       patcherStateOverride: fxR.patchStateDir,
       vault,
@@ -541,6 +560,7 @@ test('external edit blocks blind pre-commit undo and rollback cleanup crash resu
     await assert.rejects(
       () => rollbackToV1({
         home: fxR.home,
+        env: fxR.env,
         stateDirOverride: fxR.stateDir,
         patcherStateOverride: fxR.patchStateDir,
         vault,
@@ -557,6 +577,7 @@ test('external edit blocks blind pre-commit undo and rollback cleanup crash resu
     assert.equal(loadReceipt(layout.migrationReceiptFile).phase, RECEIPT_PHASES.ROLLBACK_COMMITTED);
     const resumed = await rollbackToV1({
       home: fxR.home,
+      env: fxR.env,
       stateDirOverride: fxR.stateDir,
       patcherStateOverride: fxR.patchStateDir,
       vault,

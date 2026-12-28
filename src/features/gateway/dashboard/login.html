@@ -241,6 +241,7 @@
     </p>
   </main>
 
+  <script src="/i18n-packs.js"></script>
   <script>
     const params = new URLSearchParams(location.search);
     const nextUrl = (() => {
@@ -269,9 +270,16 @@
       en: { btn: 'EN', sub: 'Model Gateway · agy-kit', user: 'Username', pass: 'Password', submit: 'Sign in' },
       th: { btn: 'ไทย', sub: 'เกตเวย์โมเดล · agy-kit', user: 'ชื่อผู้ใช้', pass: 'รหัสผ่าน', submit: 'เข้าสู่ระบบ' },
     };
+    if (window.AGY_KIT_I18N_EXTRA) {
+      for (const [k, pack] of Object.entries(window.AGY_KIT_I18N_EXTRA)) {
+        if (pack && pack.login) {
+          loginI18n[k] = { btn: pack.langLabel || k, ...pack.login };
+        }
+      }
+    }
     const langBtn = document.getElementById('langBtn');
     const applyLoginLang = (lang) => {
-      const code = lang === 'th' ? 'th' : 'en';
+      const code = loginI18n[lang] ? lang : 'en';
       const d = loginI18n[code];
       document.documentElement.lang = code;
       document.documentElement.setAttribute('data-lang', code);
@@ -295,7 +303,10 @@
         applyLoginLang(document.documentElement.getAttribute('data-lang') === 'th' ? 'en' : 'th');
       });
     }
-    try { if (localStorage.getItem('agy-kit-lang') === 'th') applyLoginLang('th'); } catch {}
+    try {
+      const savedLang = localStorage.getItem('agy-kit-lang');
+      if (savedLang && loginI18n[savedLang]) applyLoginLang(savedLang);
+    } catch {}
 
     btn.addEventListener('click', () => {
       const t = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';

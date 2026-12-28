@@ -89,11 +89,21 @@
         <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="position:absolute;left:7px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:var(--text3);pointer-events:none"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input type="text" id="globalSearch" placeholder="Search (/)..." aria-label="Search" onkeydown="if(event.key==='Enter')searchAll()" style="width:100%;padding:5px 8px 5px 26px;border-radius:6px;border:1px solid var(--border-control);background:var(--input-bg);color:var(--text);font-size:12px;font-family:var(--font)">
       </div>
-      <button type="button" class="lang-toggle-btn" id="agyKitLangToggle" title="Switch language (EN / ไทย)" onclick="toggleAgyKitLanguage()">
-        <svg aria-hidden="true" focusable="false" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-        <span id="agyKitLangLabel">EN</span>
-        <span data-i18n="switchLanguage" class="sr-only">Switch language</span>
-      </button>
+      <select class="lang-toggle-btn" id="agyKitLangSelect" title="Switch language" aria-label="Switch language" onchange="setAgyKitLanguage(this.value)">
+        <option value="en">EN</option>
+        <option value="th">ไทย</option>
+        <option value="zh-CN">简中</option>
+        <option value="zh-TW">繁中</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+        <option value="de">DE</option>
+        <option value="es">ES</option>
+        <option value="fr">FR</option>
+        <option value="pt-BR">PT-BR</option>
+        <option value="ru">RU</option>
+        <option value="tr">TR</option>
+        <option value="vi">VI</option>
+      </select>
       <button type="button" class="theme-toggle-btn" id="agyKitThemeToggle" title="Toggle theme" aria-label="Toggle light or dark theme" onclick="toggleAgyKitTheme()">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
       </button>
@@ -915,6 +925,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="/i18n-packs.js"></script>
 <script>
 try{const savedTheme=localStorage.getItem('agy-kit-theme');if(savedTheme==='light'||savedTheme==='dark')document.documentElement.setAttribute('data-theme',savedTheme);}catch{}
 const AGY_KIT_I18N={
@@ -1274,8 +1285,22 @@ const AGY_KIT_I18N={
 let _lastStatusData=null;
 let _lastProviderSettingsStatus=null;
 let _lastPriorityList=null;
+if(window.AGY_KIT_I18N_EXTRA){
+  Object.keys(window.AGY_KIT_I18N_EXTRA).forEach((code)=>{
+    if(!AGY_KIT_I18N[code])AGY_KIT_I18N[code]=window.AGY_KIT_I18N_EXTRA[code];
+  });
+}
+function normalizeAgyKitLang(lang){
+  const raw=String(lang||'').trim();
+  if(AGY_KIT_I18N[raw])return raw;
+  const lower=raw.toLowerCase();
+  const hit=Object.keys(AGY_KIT_I18N).find((k)=>k.toLowerCase()===lower);
+  if(hit)return hit;
+  const base=lower.split('-')[0];
+  return Object.keys(AGY_KIT_I18N).find((k)=>k.toLowerCase()===base)||'en';
+}
 function getAgyKitLang(){
-  return document.documentElement.getAttribute('data-lang')==='th'?'th':'en';
+  return normalizeAgyKitLang(document.documentElement.getAttribute('data-lang')||'en');
 }
 function agyT(path,vars){
   const code=getAgyKitLang();
@@ -1292,7 +1317,9 @@ function applyAgyKitI18n(){
   const code=getAgyKitLang();
   const dict=AGY_KIT_I18N[code];
   const label=document.getElementById('agyKitLangLabel');
-  if(label)label.textContent=dict.langLabel;
+  if(label)label.textContent=dict.langLabel||code;
+  const sel=document.getElementById('agyKitLangSelect');
+  if(sel&&sel.value!==code)sel.value=code;
   const search=document.getElementById('globalSearch');
   if(search){search.placeholder=dict.search;search.setAttribute('aria-label',dict.search);}
   const collapseSpan=document.querySelector('.sidebar-toggle span');
@@ -1365,7 +1392,7 @@ function applyAgyKitI18n(){
   }catch{}
 }
 function setAgyKitLanguage(lang){
-  const code=lang==='th'?'th':'en';
+  const code=normalizeAgyKitLang(lang);
   document.documentElement.lang=code;
   document.documentElement.setAttribute('data-lang',code);
   try{localStorage.setItem('agy-kit-lang',code);}catch{}
@@ -1389,7 +1416,7 @@ window.agyT=agyT;
 window.setAgyKitLanguage=setAgyKitLanguage;
 window.toggleAgyKitLanguage=toggleAgyKitLanguage;
 window.toggleAgyKitTheme=toggleAgyKitTheme;
-try{const savedLang=localStorage.getItem('agy-kit-lang');if(savedLang==='th')setAgyKitLanguage('th');}catch{}
+try{const savedLang=localStorage.getItem('agy-kit-lang');if(savedLang&&savedLang!=='en')setAgyKitLanguage(savedLang);}catch{}
 const API = '';
 let eventSource = null;
 const logBuf = [];

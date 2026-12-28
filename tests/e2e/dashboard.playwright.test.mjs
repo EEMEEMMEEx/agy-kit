@@ -128,8 +128,8 @@ test('Playwright: Gateway Dashboard renders Obsidian-Gold-Cyan Dark/Light themes
     assert.equal(lightTheme.bg, 'rgb(242, 242, 247)');
     assert.equal(lightTheme.accent, '#007aff');
 
-    // 3. Thai (TH i18n) toggle across tabs (tables, action buttons, provider forms) & restoration
-    await page.click('#agyKitLangToggle');
+    // 3. Multi-locale i18n (TH, DE, ZH-CN) via #agyKitLangSelect across tabs & restoration
+    await page.selectOption('#agyKitLangSelect', 'th');
     const thState = await page.evaluate(() => ({
       lang: document.documentElement.lang,
       title: document.getElementById('pageTitle')?.textContent?.trim(),
@@ -173,9 +173,13 @@ test('Playwright: Gateway Dashboard renders Obsidian-Gold-Cyan Dark/Light themes
     assert.equal(cfgTh.keyPlaceholder, 'ตั้งค่าแล้ว — เว้นว่างเพื่อใช้ค่าเดิม');
     assert.equal(cfgTh.saveBtn, 'บันทึกการเปลี่ยนแปลง');
 
-    // Toggle back to English and verify restoration
+    // Verify German (DE) and Simplified Chinese (ZH-CN) packs load without overflow, then restore EN
     await page.click('.nav-item[data-tab="dashboard"]');
-    await page.click('#agyKitLangToggle');
+    await page.selectOption('#agyKitLangSelect', 'de');
+    assert.equal(await page.evaluate(() => document.getElementById('pageTitle')?.textContent?.trim()), 'Übersicht');
+    await page.selectOption('#agyKitLangSelect', 'zh-CN');
+    assert.equal(await page.evaluate(() => document.getElementById('pageTitle')?.textContent?.trim()), '概览');
+    await page.selectOption('#agyKitLangSelect', 'en');
     assert.equal(await page.evaluate(() => document.getElementById('pageTitle')?.textContent?.trim()), 'Dashboard');
 
     // 4. Responsive layout check: desktop sidebar 200px -> tablet/mobile 60px without horizontal overflow

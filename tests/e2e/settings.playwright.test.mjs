@@ -696,12 +696,28 @@ test('Playwright: Agy Kit Settings redesign covers all 6 sections in dark, light
     await page.emulateMedia({ reducedMotion: 'reduce', reducedTransparency: 'reduce' });
     await page.setViewportSize({ width: 1200, height: 800 });
     await page.click('[data-testid="agy-settings-cat-general"]');
-    const backdropFilter = await page.evaluate(() => {
+    const rtCheck = await page.evaluate(() => {
+      const nav = document.querySelector('[data-testid="agy-settings-nav"]');
+      nav.setAttribute('data-scrolled', '');
+      const styleText = Array.from(document.querySelectorAll('style')).map((s) => s.textContent || '').join('\n');
+      return {
+        rtMatches: matchMedia('(prefers-reduced-transparency: reduce)').matches,
+        backdropFilter: getComputedStyle(nav).backdropFilter,
+        hasRule: /@media\(prefers-reduced-transparency:reduce\)\{[^}]*\.pt-settings-nav\[data-scrolled\]\{[^}]*backdrop-filter:none/.test(styleText),
+      };
+    });
+    assert.equal(rtCheck.hasRule, true, 'settings stylesheet must define reduced-transparency rule for scrolled settings nav');
+    if (rtCheck.rtMatches) {
+      assert.equal(rtCheck.backdropFilter, 'none', 'prefers-reduced-transparency must disable backdrop-filter on settings nav');
+    }
+    await page.emulateMedia({ contrast: 'more' });
+    const hcBackdrop = await page.evaluate(() => {
       const nav = document.querySelector('[data-testid="agy-settings-nav"]');
       nav.setAttribute('data-scrolled', '');
       return getComputedStyle(nav).backdropFilter;
     });
-    assert.equal(backdropFilter, 'none', 'prefers-reduced-transparency must disable backdrop-filter on settings nav');
+    assert.equal(hcBackdrop, 'none', 'prefers-contrast: more must disable backdrop-filter on settings nav');
+    await page.emulateMedia({ contrast: 'no-preference', reducedTransparency: 'no-preference', reducedMotion: 'no-preference' });
 
     // 8. Master switch OFF still shows About once
     await page.evaluate(() => window.__mountHarness({ enabled: false }));

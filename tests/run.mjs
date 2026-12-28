@@ -31,7 +31,7 @@ const SUITES = {
   integration: () => ({ cmd: process.execPath, args: ['--test', ...collectTests('tests/integration')] }),
   shared: () => ({ cmd: process.execPath, args: ['--test', ...collectTests('src/shared/tests')] }),
   cli: () => ({ cmd: process.execPath, args: ['--test', ...collectTests('tests/unit/cli')] }),
-  plugin: () => ({ cmd: process.execPath, args: ['--test', ...collectTests('src/features/plugin/tests')] }),
+  plugin: () => ({ cmd: process.platform === 'win32' ? 'npm.cmd' : 'npm', args: ['run', 'test:plugin'] }),
   patcher: () => ({ cmd: process.platform === 'win32' ? 'npm.cmd' : 'npm', args: ['run', 'test:patcher'] }),
   gateway: () => ({ cmd: process.platform === 'win32' ? 'npm.cmd' : 'npm', args: ['run', 'test:gateway'] }),
   ui: () => ({

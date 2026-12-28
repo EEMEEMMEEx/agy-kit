@@ -21,6 +21,10 @@ pub fn dashboard_asset(path: &str) -> Option<EmbeddedAsset> {
             content_type: "text/css; charset=utf-8",
             bytes: include_bytes!("../../../src/features/gateway/dashboard/dashboard.css"),
         }),
+        "/i18n-packs.js" => Some(EmbeddedAsset {
+            content_type: "text/javascript; charset=utf-8",
+            bytes: include_bytes!("../../../src/features/gateway/dashboard/i18n-packs.js"),
+        }),
         "/agy-kit-logo.svg" => Some(EmbeddedAsset {
             content_type: "image/svg+xml",
             bytes: include_bytes!("../../../src/features/gateway/dashboard/agy-kit-logo.svg"),
