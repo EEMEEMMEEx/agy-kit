@@ -13,7 +13,7 @@
     <key>ProgramArguments</key>
     <array>
       <string>/usr/local/bin/node</string>
-      <string>/path/to/agy-kit/packages/patcher/scripts/reapply.mjs</string>
+      <string>/path/to/agy-kit/src/features/patcher/scripts/reapply.mjs</string>
       <string>--auto</string>
       <string>--quiet</string>
       <string>--wait-stable</string>

@@ -14,6 +14,8 @@ memchr = "2.8"
 mimalloc = { version = "0.1", features = ["local_dynamic_tls"] }
 napi = "3"
 napi-derive = "3"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
 
 [build-dependencies]
 napi-build = "2"

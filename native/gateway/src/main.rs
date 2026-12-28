@@ -14,6 +14,9 @@ use tokio::sync::Notify;
 
 use agy_gateway::auth_sessions::SessionStore;
 use agy_gateway::blocklist::BlocklistData;
+use agy_gateway::cli::{
+    print_help, run_config, run_logs, run_setup, run_start_detached, run_status, run_stop,
+};
 use agy_gateway::dashboard_api::{AppState, build_dashboard_router, build_generation_router};
 use agy_gateway::data_paths::{DataPaths, set_private_file_mode};
 use agy_gateway::db::GatewayDb;
@@ -24,7 +27,11 @@ use agy_gateway::rate_limiter::{RateLimitConfig, RateLimiter};
 use agy_gateway::settings::read_settings;
 
 #[derive(Parser)]
-#[command(name = "agy-gateway", about = "Antigravity model gateway (Rust)")]
+#[command(
+    name = "agy-gateway",
+    about = "Antigravity model gateway (Rust)",
+    disable_help_subcommand = true
+)]
 struct Cli {
     #[command(subcommand)]
     command: Option<Commands>,
@@ -34,12 +41,33 @@ struct Cli {
 enum Commands {
     /// Start the gateway in the foreground (native Rust engine + dashboard APIs)
     Serve,
-    /// Start the gateway (delegates to Node gateway when not --foreground)
+    /// Start the gateway (detached background service unless --foreground)
     Start {
         #[arg(long)]
         foreground: bool,
     },
-    /// Pass through setup/stop/status/health/config/logs to the Node gateway CLI
+    /// Configure default provider and print dashboard connection summary
+    Setup {
+        #[arg(long)]
+        non_interactive: bool,
+    },
+    /// Get, set, or print masked gateway settings
+    Config {
+        args: Vec<String>,
+    },
+    /// Print gateway health JSON when running
+    Status,
+    /// Alias for status
+    Health,
+    /// Stop the running gateway via /admin/shutdown
+    Stop,
+    /// List or tail gateway service logs
+    Logs {
+        args: Vec<String>,
+    },
+    /// Show CLI usage help
+    Help,
+    /// Pass through any unknown subcommands to the Node gateway CLI
     #[command(external_subcommand)]
     External(Vec<String>),
 }
@@ -92,6 +120,7 @@ fn find_node_cli() -> Option<PathBuf> {
     let candidates = [
         exe_dir.join("../../dist/cli.js"),
         exe_dir.join("../../../dist/cli.js"),
+        PathBuf::from("src/features/gateway/dist/cli.js"),
         PathBuf::from("packages/gateway/dist/cli.js"),
         PathBuf::from("dist/cli.js"),
     ];
@@ -169,11 +198,13 @@ async fn run_gateway() -> Result<(), String> {
         .build()
         .map_err(|e| format!("Failed to build HTTP client: {e}"))?;
 
-    // Optional hybrid fallback for exotic unported routes (e.g., /vendor/chart.umd.js, /tokens.css, /api/events).
-    let pure_rust = env::var("AGY_PURE_RUST_GATEWAY").as_deref() == Ok("1");
+    // Pure Rust is the default; set AGY_HYBRID_GATEWAY=1 to opt into the Node child fallback.
+    // Static assets (/vendor/chart.umd.js, /tokens.css) and /api/events are served natively.
+    let hybrid_mode = env::var("AGY_HYBRID_GATEWAY").as_deref() == Ok("1")
+        && env::var("AGY_PURE_RUST_GATEWAY").as_deref() != Ok("1");
     let mut child: Option<tokio::process::Child> = None;
     let (upstream_gen_base, upstream_dash_base) =
-        if !pure_rust && let Some(node_cli) = find_node_cli() {
+        if hybrid_mode && let Some(node_cli) = find_node_cli() {
             let ugen = allocate_ephemeral_port().await?;
             let udash = allocate_ephemeral_port().await?;
             let node_bin = env::var("NODE").unwrap_or_else(|_| "node".into());
@@ -302,12 +333,13 @@ async fn main() {
     let raw_args: Vec<String> = env::args().skip(1).collect();
     if env::var("AGY_USE_NODE_GATEWAY").as_deref() == Ok("1") {
         let Some(node_cli) = find_node_cli() else {
-            eprintln!("Could not locate packages/gateway/dist/cli.js");
+            eprintln!("Could not locate src/features/gateway/dist/cli.js");
             std::process::exit(1);
         };
         std::process::exit(run_node_passthrough(&node_cli, &raw_args));
     }
 
+    let paths = DataPaths::from_env();
     match cli.command {
         Some(Commands::Serve) | Some(Commands::Start { foreground: true }) => {
             if let Err(err) = run_gateway().await {
@@ -315,19 +347,49 @@ async fn main() {
                 std::process::exit(1);
             }
         }
+        Some(Commands::Start { foreground: false }) => {
+            if let Err(err) = run_start_detached(&paths).await {
+                eprintln!("{err}");
+                std::process::exit(1);
+            }
+        }
+        Some(Commands::Setup { non_interactive }) => {
+            if let Err(err) = run_setup(&paths, non_interactive) {
+                eprintln!("{err}");
+                std::process::exit(1);
+            }
+        }
+        Some(Commands::Config { args }) => {
+            if let Err(err) = run_config(&paths, &args) {
+                eprintln!("{err}");
+                std::process::exit(1);
+            }
+        }
+        Some(Commands::Status) | Some(Commands::Health) => {
+            std::process::exit(run_status(&paths).await);
+        }
+        Some(Commands::Stop) => {
+            if let Err(err) = run_stop(&paths).await {
+                eprintln!("{err}");
+                std::process::exit(1);
+            }
+        }
+        Some(Commands::Logs { args }) => {
+            let list_only = args.first().map(String::as_str) == Some("list");
+            if let Err(err) = run_logs(&paths, list_only) {
+                eprintln!("{err}");
+                std::process::exit(1);
+            }
+        }
+        Some(Commands::Help) | None => {
+            print_help(&paths);
+        }
         Some(Commands::External(args)) => {
             let Some(node_cli) = find_node_cli() else {
-                eprintln!("Could not locate packages/gateway/dist/cli.js");
+                eprintln!("Could not locate src/features/gateway/dist/cli.js");
                 std::process::exit(1);
             };
             std::process::exit(run_node_passthrough(&node_cli, &args));
-        }
-        _ => {
-            let Some(node_cli) = find_node_cli() else {
-                eprintln!("Could not locate packages/gateway/dist/cli.js");
-                std::process::exit(1);
-            };
-            std::process::exit(run_node_passthrough(&node_cli, &raw_args));
         }
     }
 }

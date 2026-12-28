@@ -32,7 +32,7 @@ use crate::models::ModelResolver;
 use crate::pricing::PricingTable;
 use crate::rate_limiter::RateLimiter;
 use crate::security::{authorized, secure_origin};
-use crate::settings::{read_settings, write_settings};
+use crate::settings::{provider_url, read_settings, write_settings};
 use crate::token_estimator::estimate_tokens;
 
 const SERVICE_NAME: &str = "agy-kit-gateway";
@@ -684,6 +684,146 @@ async fn dash_auth_disable(State(state): State<AppState>, headers: HeaderMap) ->
         StatusCode::BAD_REQUEST,
         json!({ "error": "Dashboard authentication cannot be disabled" }),
     )
+}
+
+async fn dash_auth_configure(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    body: Body,
+) -> Response {
+    if let Some(err) = guard_dashboard(&state, &headers) {
+        return err;
+    }
+    let payload = match read_json_body(body, MAX_DASHBOARD_BYTES).await {
+        Ok(v) => v,
+        Err((status, msg)) => return json_response(status, json!({ "ok": false, "error": msg })),
+    };
+    let username = payload
+        .get("username")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .trim();
+    let password = payload
+        .get("password")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    if username.is_empty() || password.is_empty() {
+        return json_response(
+            StatusCode::BAD_REQUEST,
+            json!({ "ok": false, "error": "Username and password are required" }),
+        );
+    }
+    let mut updates = BTreeMap::new();
+    updates.insert("DASHBOARD_USER".to_string(), username.to_string());
+    updates.insert("DASHBOARD_PASSWORD".to_string(), password.to_string());
+    if let Err(err) = write_settings(&state.paths, &updates) {
+        return json_response(
+            StatusCode::BAD_REQUEST,
+            json!({ "ok": false, "error": err.to_string() }),
+        );
+    }
+    let _ = reload_all_state(&state);
+    json_response(StatusCode::OK, json!({ "ok": true }))
+}
+
+async fn dash_webhook_configure(
+    State(state): State<AppState>,
+    headers: HeaderMap,
+    body: Body,
+) -> Response {
+    if let Some(err) = guard_dashboard(&state, &headers) {
+        return err;
+    }
+    let payload = match read_json_body(body, MAX_DASHBOARD_BYTES).await {
+        Ok(v) => v,
+        Err((status, msg)) => return json_response(status, json!({ "ok": false, "error": msg })),
+    };
+    let webhook_url = payload
+        .get("url")
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .trim();
+    if !webhook_url.is_empty()
+        && let Err(err) = provider_url(webhook_url)
+    {
+        return json_response(
+            StatusCode::BAD_REQUEST,
+            json!({ "ok": false, "error": err.to_string() }),
+        );
+    }
+    let mut updates = BTreeMap::new();
+    updates.insert("FAILOVER_WEBHOOK_URL".to_string(), webhook_url.to_string());
+    if let Err(err) = write_settings(&state.paths, &updates) {
+        return json_response(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            json!({ "ok": false, "error": err.to_string() }),
+        );
+    }
+    let _ = reload_all_state(&state);
+    json_response(StatusCode::OK, json!({ "ok": true }))
+}
+
+async fn dash_webhook_test(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    if let Some(err) = guard_dashboard(&state, &headers) {
+        return err;
+    }
+    let webhook_url = state
+        .settings
+        .lock()
+        .unwrap()
+        .get("FAILOVER_WEBHOOK_URL")
+        .cloned()
+        .unwrap_or_default();
+    if webhook_url.trim().is_empty() {
+        return json_response(
+            StatusCode::OK,
+            json!({ "ok": false, "error": "No FAILOVER_WEBHOOK_URL configured" }),
+        );
+    }
+    let parsed = match provider_url(webhook_url.trim()) {
+        Ok(u) => u,
+        Err(err) => {
+            return json_response(
+                StatusCode::BAD_REQUEST,
+                json!({ "ok": false, "error": err.to_string() }),
+            );
+        }
+    };
+    let body = json!({
+        "event": "test",
+        "timestamp": Utc::now().to_rfc3339(),
+        "message": "Antigravity webhook test",
+    });
+    match state
+        .client
+        .post(parsed)
+        .header("content-type", "application/json")
+        .body(body.to_string())
+        .timeout(std::time::Duration::from_secs(5))
+        .send()
+        .await
+    {
+        Ok(resp) => {
+            let ok = resp.status().is_success();
+            let status = resp.status().as_u16();
+            let text = resp.text().await.unwrap_or_default();
+            json_response(
+                StatusCode::OK,
+                json!({ "ok": ok, "status": status, "body": text }),
+            )
+        }
+        Err(err) => json_response(
+            StatusCode::OK,
+            json!({ "ok": false, "error": err.to_string() }),
+        ),
+    }
+}
+
+async fn dash_failover_clear(State(state): State<AppState>, headers: HeaderMap) -> Response {
+    if let Some(err) = guard_dashboard(&state, &headers) {
+        return err;
+    }
+    json_response(StatusCode::OK, json!({ "ok": true }))
 }
 
 async fn dash_status(State(state): State<AppState>, headers: HeaderMap) -> Response {
@@ -1458,7 +1598,11 @@ pub fn build_dashboard_router(state: AppState) -> Router {
         .route("/api/auth/login", post(dash_login))
         .route("/api/auth/logout", post(dash_logout))
         .route("/api/auth/me", get(dash_me))
+        .route("/api/auth/configure", post(dash_auth_configure))
         .route("/api/auth/disable", post(dash_auth_disable))
+        .route("/api/webhook/configure", post(dash_webhook_configure))
+        .route("/api/webhook-test", post(dash_webhook_test))
+        .route("/api/failover/clear", post(dash_failover_clear))
         .route("/api/status", get(dash_status))
         .route("/api/config", get(dash_config_get).post(dash_config_post))
         .route("/api/models", get(dash_models_get).post(dash_models_post))
@@ -1621,4 +1765,144 @@ pub fn build_dashboard_router(state: AppState) -> Router {
             async move { proxy_or_asset(st, method, uri, headers, body, base, true).await }
         })
         .with_state(state)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use base64::Engine as _;
+    use tokio::net::TcpListener;
+
+    async fn spawn_test_dashboard() -> (String, std::path::PathBuf, Arc<Notify>) {
+        let dir = std::env::temp_dir().join(format!("agy-gw-dash-{}", Uuid::new_v4()));
+        let paths = DataPaths::from_root(&dir);
+        let mut seed = BTreeMap::new();
+        seed.insert("DASHBOARD_USER".into(), "admin".into());
+        seed.insert("DASHBOARD_PASSWORD".into(), "initial-password-1234".into());
+        write_settings(&paths, &seed).unwrap();
+        let settings = read_settings(&paths).unwrap();
+        let db = GatewayDb::open(&paths.db_path).unwrap();
+        let models_path = paths.data_file("models.json").unwrap();
+        let shutdown = Arc::new(Notify::new());
+        let state = AppState {
+            paths,
+            bind_host: "127.0.0.1".into(),
+            token: Arc::new(Mutex::new("tok-12345678901234".into())),
+            dashboard_user: Arc::new(Mutex::new("admin".into())),
+            dashboard_password: Arc::new(Mutex::new("initial-password-1234".into())),
+            settings: Arc::new(Mutex::new(settings)),
+            providers: Arc::new(Mutex::new(vec![])),
+            resolver: Arc::new(Mutex::new(ModelResolver::load_from_path(&models_path))),
+            pricing: Arc::new(Mutex::new(PricingTable::default())),
+            blocklist: Arc::new(Mutex::new(BlocklistData::default())),
+            rate_limiter: Arc::new(Mutex::new(RateLimiter::new(
+                crate::rate_limiter::RateLimitConfig {
+                    global_max: 0,
+                    provider_max: 0,
+                    window_ms: 60_000,
+                },
+            ))),
+            reasoning: Arc::new(Mutex::new(ReasoningStore::default())),
+            sessions: Arc::new(Mutex::new(SessionStore::default())),
+            db: Arc::new(Mutex::new(db)),
+            client: reqwest::Client::new(),
+            started_at: Instant::now(),
+            shutdown: shutdown.clone(),
+            upstream_gen_base: None,
+            upstream_dash_base: None,
+        };
+        let app = build_dashboard_router(state);
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let stop = shutdown.clone();
+        tokio::spawn(async move {
+            let _ = axum::serve(listener, app)
+                .with_graceful_shutdown(async move { stop.notified().await })
+                .await;
+        });
+        (format!("http://{addr}"), dir, shutdown)
+    }
+
+    #[tokio::test]
+    async fn wave_a_routes_enforce_auth_and_update_settings() {
+        let (base, dir, stop) = spawn_test_dashboard().await;
+        let client = reqwest::Client::new();
+        let auth_header = |u: &str, p: &str| {
+            format!(
+                "Basic {}",
+                base64::engine::general_purpose::STANDARD.encode(format!("{u}:{p}"))
+            )
+        };
+
+        for path in [
+            "/api/auth/configure",
+            "/api/webhook/configure",
+            "/api/webhook-test",
+            "/api/failover/clear",
+        ] {
+            let resp = client.post(format!("{base}{path}")).send().await.unwrap();
+            assert_eq!(resp.status(), reqwest::StatusCode::UNAUTHORIZED, "{path}");
+        }
+
+        let auth = auth_header("admin", "initial-password-1234");
+        let resp = client
+            .post(format!("{base}/api/failover/clear"))
+            .header("authorization", &auth)
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), reqwest::StatusCode::OK);
+        let body: Value = serde_json::from_str(&resp.text().await.unwrap()).unwrap();
+        assert_eq!(body["ok"], true);
+
+        let resp = client
+            .post(format!("{base}/api/webhook-test"))
+            .header("authorization", &auth)
+            .send()
+            .await
+            .unwrap();
+        let body: Value = serde_json::from_str(&resp.text().await.unwrap()).unwrap();
+        assert_eq!(body["ok"], false);
+
+        let resp = client
+            .post(format!("{base}/api/webhook/configure"))
+            .header("authorization", &auth)
+            .header("content-type", "application/json")
+            .body(json!({ "url": "file:///etc/passwd" }).to_string())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), reqwest::StatusCode::BAD_REQUEST);
+
+        let resp = client
+            .post(format!("{base}/api/webhook/configure"))
+            .header("authorization", &auth)
+            .header("content-type", "application/json")
+            .body(json!({ "url": "https://example.invalid/hook" }).to_string())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), reqwest::StatusCode::OK);
+
+        let resp = client
+            .post(format!("{base}/api/auth/configure"))
+            .header("authorization", &auth)
+            .header("content-type", "application/json")
+            .body(json!({ "username": "operator", "password": "updated-password-5678" }).to_string())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), reqwest::StatusCode::OK);
+        let new_auth = auth_header("operator", "updated-password-5678");
+        let resp = client
+            .post(format!("{base}/api/failover/clear"))
+            .header("authorization", &new_auth)
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), reqwest::StatusCode::OK);
+
+        stop.notify_one();
+        let _ = fs::remove_dir_all(&dir);
+    }
 }

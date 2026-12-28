@@ -12,7 +12,7 @@ const candidateClis = [
 const cli = candidateClis.find((candidate) => fs.existsSync(candidate)) || candidateClis[1];
 const rustBinName = process.platform === 'win32' ? 'agy-gateway.exe' : 'agy-gateway';
 const candidateRustBins = [
-  path.resolve(root, '..', 'gateway', 'rust', 'app', 'target', 'release', rustBinName),
+  path.resolve(root, '..', '..', '..', 'native', 'gateway', 'target', 'release', rustBinName),
   path.resolve(root, 'gateway', 'bin', rustBinName),
 ];
 const rustBin = process.env.AGY_USE_NODE_GATEWAY === '1'

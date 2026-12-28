@@ -2,6 +2,29 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.13.0] - 2026-12-28
+
+### Added
+- **Rust `parseSessionTranscript` aggregation kernel (`native/plugin-hotpaths-rs/src/session.rs`, `lib.rs`, `src/features/plugin/lib/session-parser.mjs`)**: moved JSONL step parsing (zero-DOM borrowed `serde` + `RawValue`), ISO-8601 timestamp parsing/formatting (pure Rust Hinnant civil-calendar math), `cleanPrompt`, tool `classify` (including JSON-quoted arg unwrapping and `Created At`/`Completed At` timestamp stripping), `toolIntervals` overlap merge, token rollups, and `ERROR_MESSAGE` extraction into `plugin-hotpaths-rs`, returning compact pre-aggregated turns and minimal `progressSteps` (`parseSessionData` 90x: `235.3 ms → 181.9 ms`, `includeSessions=false`: `227.8 ms → 172.3 ms`; `parseSessionTranscript` Rust pass: `72.0 ms`). Falls back transparently to JS when `execution` is supplied, non-ISO timestamps appear, or no `.node` binary is present.
+
+## [2.12.0] - 2026-12-28
+
+### Added
+- **Zero-copy JSONL & buffer line scanning in `plugin-hotpaths-rs` (`native/plugin-hotpaths-rs/src/lib.rs`, `src/features/plugin/lib/session-parser.mjs`, `src/features/plugin/lib/transcript-search.mjs`)**: added `readJsonlArray` (direct disk read + `memchr` blank-line compaction into a single JSON array string with resilient JS per-line fallback on malformed JSON) and `transcriptScanLineRanges` (raw UTF-8 `Buffer` scanning returning `[start, end, isMatchHint]` triples so non-matching lines are never decoded into JS strings).
+
+### Changed
+- **Profile-gated Wave C decision (`native/MAP.md`)**: measured baselines (`patcher.translators.utils` 1200x = 32.6 ms / 0.027 ms per call vs `session-parser` 90x = 224.7 ms and `transcript-search` 90x = 130.3 ms) and deferred a separate `translators-rs` crate because N-API marshaling would add cross-platform binary cost for negligible gain.
+
+## [2.11.0] - 2026-12-28
+
+### Added
+- **Pure-Rust `agy-gateway` CLI & missing dashboard routes (`native/gateway/src/cli.rs`, `main.rs`, `dashboard_api.rs`)**: ported `setup`, `config [get|set]`, `status`, `health`, `stop`, `logs [list]`, detached `start`, and `help` into Rust, added `POST /api/auth/configure`, `POST /api/webhook/configure`, `POST /api/webhook-test`, and `POST /api/failover/clear`, and flipped pure-Rust mode to default (`AGY_HYBRID_GATEWAY=1` opts into hybrid fallback; `AGY_USE_NODE_GATEWAY=1` remains the rollback kill switch).
+- **Expanded `plugin-hotpaths-rs` (`native/plugin-hotpaths-rs/src/lib.rs`, `src/features/plugin/lib/transcript-search.mjs`)**: added UTF-16-exact `transcriptBuildSnippet` and `transcriptFindCodeBlock` N-API exports with JS fallback for strings under 512 chars or when no prebuilt `.node` binary is present.
+
+### Fixed
+- **Post-reorg stale v1 paths (`src/cli/handlers.mjs`, `src/cli/updater.mjs`, `src/features/patcher/src/sharedLoader.ts`, `src/features/patcher/scripts/gateway.mjs`, `src/features/plugin/lib/lifecycle.mjs`, `src/features/patcher/scripts/verify-sidebar.mjs`, Linux/macOS templates, `compatibility.md`, `native/{gateway,cli,patcher-cli}`)**: replaced broken `packages/*` and `rust/*` references with `src/features/*`, root `bin/agy-kit.mjs`, and `native/*` (including `lifecycle.mjs` repo root depth and `native/cli/src/paths.rs` ancestor depth). Legacy release-tag URLs in `src/features/plugin/lib/updates.mjs` remain unchanged for old tags.
+- **`ast-check` addon preload scanning (`native/patcher-cli/src/ast_check.rs`)**: directory and ASAR scans now load optional `customPreload.js` and `contextUsagePreload.js` (checking `dist/<addon>` then `<addon>`) to match `check_sources`.
+
 ## [2.10.1] - 2026-12-28
 
 ### Security

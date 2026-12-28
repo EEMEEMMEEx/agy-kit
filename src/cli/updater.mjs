@@ -146,8 +146,8 @@ export async function applyKitUpdate(
     plan.push({
       id: 'patch-restore',
       cmd: process.execPath,
-      args: [path.join(rootDir, 'packages', 'patcher', 'scripts', 'deploy.mjs'), '--restore', ...patchResourcesArgs],
-      cwd: path.join(rootDir, 'packages', 'patcher'),
+      args: [path.join(rootDir, 'src', 'features', 'patcher', 'scripts', 'deploy.mjs'), '--restore', ...patchResourcesArgs],
+      cwd: path.join(rootDir, 'src', 'features', 'patcher'),
     });
   }
   if (!opts.skipGit && hasGitDir) {
@@ -170,16 +170,16 @@ export async function applyKitUpdate(
     plan.push({
       id: 'plugin-install',
       cmd: process.execPath,
-      args: [path.join(rootDir, 'packages', 'plugin', 'scripts', 'install.mjs')],
-      cwd: path.join(rootDir, 'packages', 'plugin'),
+      args: [path.join(rootDir, 'src', 'features', 'plugin', 'scripts', 'install.mjs')],
+      cwd: path.join(rootDir, 'src', 'features', 'plugin'),
     });
   }
   if (!opts.skipPatch) {
     plan.push({
       id: 'patch-apply',
       cmd: process.execPath,
-      args: [path.join(rootDir, 'packages', 'patcher', 'scripts', 'deploy.mjs'), ...patchResourcesArgs],
-      cwd: path.join(rootDir, 'packages', 'patcher'),
+      args: [path.join(rootDir, 'src', 'features', 'patcher', 'scripts', 'deploy.mjs'), ...patchResourcesArgs],
+      cwd: path.join(rootDir, 'src', 'features', 'patcher'),
     });
   }
 

@@ -297,7 +297,7 @@ fn main() {
                 std::process::exit(3);
             }
             let Some(script) = find_reapply_script() else {
-                eprintln!("Could not locate packages/patcher/scripts/reapply.mjs");
+                eprintln!("Could not locate src/features/patcher/scripts/reapply.mjs");
                 std::process::exit(1);
             };
             let status = std::process::Command::new("node")

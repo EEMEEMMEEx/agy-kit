@@ -20,4 +20,4 @@ Target = antigravity
 [Action]
 Description = Re-applying the agy-kit Antigravity patch...
 When = PostTransaction
-Exec = /usr/bin/env AGY_KIT_STATE_DIR=/var/lib/agy-kit /usr/bin/node /path/to/agy-kit/packages/patcher/scripts/reapply.mjs --auto --resources /opt/antigravity/resources
+Exec = /usr/bin/env AGY_KIT_STATE_DIR=/var/lib/agy-kit /usr/bin/node /path/to/agy-kit/src/features/patcher/scripts/reapply.mjs --auto --resources /opt/antigravity/resources

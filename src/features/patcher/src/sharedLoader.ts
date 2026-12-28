@@ -35,7 +35,7 @@ function callerFilename(): string | undefined {
 function resolveRequire(): NodeRequire {
   if (typeof require === 'function') return require;
   const { createRequire } = process.getBuiltinModule('node:module') as { createRequire: CreateRequire };
-  return createRequire(callerFilename() || path.join(process.cwd(), 'packages', 'patcher', 'package.json'));
+  return createRequire(callerFilename() || path.join(process.cwd(), 'src', 'features', 'patcher', 'package.json'));
 }
 
 /**

@@ -37,7 +37,7 @@ export function defaultSpawnNode(scriptPath, args = [], { cwd = getRootDir(), en
 }
 
 function resolvePackagePath(...parts) {
-  return path.join(getRootDir(), 'packages', ...parts);
+  return path.join(getRootDir(), 'src', 'features', ...parts);
 }
 
 export function createDefaultHandlers({ spawnNode = defaultSpawnNode } = {}) {

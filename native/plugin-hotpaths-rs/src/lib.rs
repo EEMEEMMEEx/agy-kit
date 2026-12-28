@@ -4,6 +4,9 @@ use memchr::memmem;
 use napi::bindgen_prelude::{Buffer, Error, Result, Status};
 use napi_derive::napi;
 
+mod session;
+pub use session::parse_session_transcript;
+
 #[cfg(feature = "global-allocator")]
 #[global_allocator]
 static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
@@ -472,6 +475,192 @@ pub fn transcript_prefilter_batch(
     hits
 }
 
+#[napi(object)]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SnippetResult {
+    pub snippet: String,
+    pub match_index: u32,
+    pub match_length: u32,
+}
+
+#[napi(object)]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CodeBlockResult {
+    pub kind: String,
+    pub text: String,
+    pub copy_text: String,
+}
+
+fn find_utf16_match(source: &str, needle_lower: &str) -> Option<(usize, usize)> {
+    if needle_lower.is_empty() {
+        return Some((0, 0));
+    }
+    let lower = source.to_lowercase();
+    let finder = memmem::Finder::new(needle_lower.as_bytes());
+    let byte_idx = finder.find(lower.as_bytes())?;
+    let lower_start_u16 = lower[..byte_idx].encode_utf16().count();
+    let needle_u16 = needle_lower.encode_utf16().count();
+
+    if lower.len() == source.len() && lower.is_ascii() {
+        return Some((lower_start_u16, needle_u16));
+    }
+
+    let lower_end_u16 = lower_start_u16 + needle_u16;
+    let mut lower_offset = 0usize;
+    let mut source_offset = 0usize;
+    let mut source_start = 0usize;
+    for ch in source.chars() {
+        if lower_offset <= lower_start_u16 {
+            source_start = source_offset;
+        }
+        for lc in ch.to_lowercase() {
+            lower_offset += lc.len_utf16();
+        }
+        source_offset += ch.len_utf16();
+        if lower_offset >= lower_end_u16 {
+            return Some((source_start, source_offset.saturating_sub(source_start)));
+        }
+    }
+    Some((source_start, source_offset.saturating_sub(source_start)))
+}
+
+fn build_snippet_inner(source: &str, needle_lower: &str, max_chars: usize) -> Option<SnippetResult> {
+    let clean = source.trim();
+    let (idx, match_len) = find_utf16_match(clean, needle_lower)?;
+    let clean_u16: Vec<u16> = clean.encode_utf16().collect();
+    let total = clean_u16.len();
+    let half = ((max_chars.saturating_sub(match_len)) / 2).max(24);
+    let mut start = idx.saturating_sub(half);
+    let end = (start + max_chars).min(total);
+    if end.saturating_sub(start) < max_chars && start > 0 {
+        start = end.saturating_sub(max_chars);
+    }
+    let prefix = if start > 0 { "…" } else { "" };
+    let suffix = if end < total { "…" } else { "" };
+    let body = String::from_utf16_lossy(&clean_u16[start..end]);
+    let snippet = format!("{prefix}{body}{suffix}");
+    let prefix_u16 = if start > 0 { 1u32 } else { 0u32 };
+    Some(SnippetResult {
+        snippet,
+        match_index: prefix_u16 + (idx.saturating_sub(start)) as u32,
+        match_length: match_len as u32,
+    })
+}
+
+fn find_code_block_inner(source: &str, needle_lower: &str) -> Option<CodeBlockResult> {
+    let finder = memmem::Finder::new(needle_lower.as_bytes());
+    let mut search_from = 0usize;
+    while let Some(rel_start) = source[search_from..].find("```") {
+        let start = search_from + rel_start;
+        let Some(rel_nl) = source[start + 3..].find('\n') else {
+            break;
+        };
+        let body = start + 3 + rel_nl;
+        let Some(rel_end) = source[body + 1..].find("```") else {
+            break;
+        };
+        let end = body + 1 + rel_end;
+        let text = source[body + 1..end].trim();
+        let text_lower = text.to_lowercase();
+        if finder.find(text_lower.as_bytes()).is_some() {
+            let copy_u16: Vec<u16> = text.encode_utf16().take(600).collect();
+            let copy_text = String::from_utf16_lossy(&copy_u16);
+            return Some(CodeBlockResult {
+                kind: "code".to_string(),
+                text: text.to_string(),
+                copy_text,
+            });
+        }
+        search_from = end + 3;
+    }
+    None
+}
+
+#[napi]
+pub fn read_jsonl_array(path: String) -> Option<String> {
+    let bytes = std::fs::read(&path).ok()?;
+    let mut out = Vec::with_capacity(bytes.len().saturating_add(2));
+    out.push(b'[');
+    let mut first = true;
+    let mut start = 0usize;
+    for end in memchr::memchr_iter(b'\n', &bytes).chain(std::iter::once(bytes.len())) {
+        let mut s = start;
+        let mut e = end;
+        while s < e && bytes[s].is_ascii_whitespace() {
+            s += 1;
+        }
+        while e > s && bytes[e - 1].is_ascii_whitespace() {
+            e -= 1;
+        }
+        if e > s {
+            if !first {
+                out.push(b',');
+            }
+            out.extend_from_slice(&bytes[s..e]);
+            first = false;
+        }
+        start = end + 1;
+    }
+    out.push(b']');
+    String::from_utf8(out).ok()
+}
+
+#[napi]
+pub fn transcript_scan_line_ranges(
+    buf: Buffer,
+    needle_lower: String,
+    escaped_lower: String,
+    double_escaped_lower: String,
+) -> Vec<u32> {
+    let bytes: &[u8] = buf.as_ref();
+    let f1 = memmem::Finder::new(needle_lower.as_bytes());
+    let f2 = memmem::Finder::new(escaped_lower.as_bytes());
+    let f3 = memmem::Finder::new(double_escaped_lower.as_bytes());
+    let f_user = memmem::Finder::new(br#""USER_INPUT""#);
+    let mut out = Vec::new();
+    let mut start = 0usize;
+    for end in memchr::memchr_iter(b'\n', bytes).chain(std::iter::once(bytes.len())) {
+        if end > start {
+            let line = &bytes[start..end];
+            let has_hint = if let Ok(text) = std::str::from_utf8(line) {
+                line_matches_prefilter(text, &f1, &f2, &f3)
+            } else {
+                let text = String::from_utf8_lossy(line);
+                line_matches_prefilter(&text, &f1, &f2, &f3)
+            };
+            if has_hint {
+                out.push(start as u32);
+                out.push(end as u32);
+                out.push(1);
+            } else if f_user.find(line).is_some() {
+                out.push(start as u32);
+                out.push(end as u32);
+                out.push(0);
+            }
+        }
+        start = end + 1;
+    }
+    out
+}
+
+#[napi]
+pub fn transcript_build_snippet(
+    source: String,
+    needle_lower: String,
+    max_chars: Option<u32>,
+) -> Option<SnippetResult> {
+    let cap = max_chars.unwrap_or(200) as usize;
+    build_snippet_inner(&source, &needle_lower, cap)
+}
+
+#[napi]
+pub fn transcript_find_code_block(
+    source: String,
+    needle_lower: String,
+) -> Option<CodeBlockResult> {
+    find_code_block_inner(&source, &needle_lower)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -488,5 +677,63 @@ mod tests {
         let f3 = memmem::Finder::new(b"foo");
         assert!(line_matches_prefilter("hello FOO", &f1, &f2, &f3));
         assert!(!line_matches_prefilter("hello bar", &f1, &f2, &f3));
+    }
+
+    #[test]
+    fn builds_snippets_and_finds_code_blocks_with_utf16_offsets() {
+        let ascii = format!("{} TargetWord {}", "a".repeat(120), "b".repeat(120));
+        let snip = build_snippet_inner(&ascii, "targetword", 60).unwrap();
+        assert!(snip.snippet.starts_with('…'));
+        assert!(snip.snippet.ends_with('…'));
+        let units: Vec<u16> = snip.snippet.encode_utf16().collect();
+        let s = snip.match_index as usize;
+        let l = snip.match_length as usize;
+        assert_eq!(String::from_utf16_lossy(&units[s..s + l]), "TargetWord");
+
+        let emoji_src = "🚀 hello Target";
+        let es = build_snippet_inner(emoji_src, "target", 200).unwrap();
+        let eunits: Vec<u16> = es.snippet.encode_utf16().collect();
+        assert_eq!(
+            String::from_utf16_lossy(
+                &eunits[es.match_index as usize..(es.match_index + es.match_length) as usize]
+            ),
+            "Target"
+        );
+
+        let md = "intro\n```js\nconst skip = 1;\n```\nmiddle\n```rust\nfn needle_fn() {}\n```\n";
+        let block = find_code_block_inner(md, "needle_fn").unwrap();
+        assert_eq!(block.kind, "code");
+        assert_eq!(block.text, "fn needle_fn() {}");
+        assert_eq!(block.copy_text, "fn needle_fn() {}");
+        assert!(find_code_block_inner(md, "missing").is_none());
+    }
+
+    #[test]
+    fn reads_jsonl_array_and_scans_line_ranges() {
+        let missing = std::env::temp_dir().join(format!("agy-missing-{}.jsonl", std::process::id()));
+        assert!(read_jsonl_array(missing.to_string_lossy().into_owned()).is_none());
+
+        let file = std::env::temp_dir().join(format!("agy-jsonl-{}.jsonl", std::process::id()));
+        let content = "\n  {\"type\":\"USER_INPUT\",\"c\":\"hi\"}  \r\n\n{\"type\":\"PLANNER_RESPONSE\",\"c\":\"HitMe\"}\n";
+        std::fs::write(&file, content).unwrap();
+        let arr = read_jsonl_array(file.to_string_lossy().into_owned()).unwrap();
+        let _ = std::fs::remove_file(&file);
+        assert_eq!(
+            arr,
+            r#"[{"type":"USER_INPUT","c":"hi"},{"type":"PLANNER_RESPONSE","c":"HitMe"}]"#
+        );
+
+        let buf = Buffer::from(content.as_bytes().to_vec());
+        let ranges = transcript_scan_line_ranges(
+            buf,
+            "hitme".into(),
+            "hitme".into(),
+            "hitme".into(),
+        );
+        assert_eq!(ranges.len(), 6);
+        assert_eq!(ranges[2], 0); // USER_INPUT only
+        assert_eq!(ranges[5], 1); // match hint
+        let matched = &content[ranges[3] as usize..ranges[4] as usize];
+        assert!(matched.contains("HitMe"));
     }
 }

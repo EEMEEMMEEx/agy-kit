@@ -74,6 +74,9 @@ function parseToolArgString(val) {
 }
 
 function buildSnippet(source, needleLower, maxChars = 200) {
+  if (__pluginHotpaths && typeof __pluginHotpaths.transcriptBuildSnippet === 'function' && source.length >= 512) {
+    return __pluginHotpaths.transcriptBuildSnippet(source, needleLower, maxChars);
+  }
   const clean = source.trim();
   const lower = clean.toLowerCase();
   let idx = lower.indexOf(needleLower);
@@ -106,6 +109,9 @@ function buildSnippet(source, needleLower, maxChars = 200) {
 }
 
 function findCodeBlock(source, needleLower) {
+  if (__pluginHotpaths && typeof __pluginHotpaths.transcriptFindCodeBlock === 'function' && source.length >= 512) {
+    return __pluginHotpaths.transcriptFindCodeBlock(source, needleLower);
+  }
   for (let start = source.indexOf('```'); start !== -1;) {
     const body = source.indexOf('\n', start + 3);
     if (body === -1) break;
@@ -161,10 +167,14 @@ function readSearchOptions(query, options) {
   const validQuery = rawQuery.length >= 2 || /[^\x00-\x7f]/.test(rawQuery);
   const positiveInt = (value, fallback) => Number.isInteger(value) && value > 0 ? value : fallback;
   const needleLower = rawQuery.toLowerCase();
+  const escapedLower = jsonEscape(needleLower);
+  const doubleEscapedLower = jsonEscape(escapedLower);
   return {
     validQuery,
     brainDir: join(options.appDataDir || getAppDataDir(), 'brain'),
     needleLower,
+    escapedLower,
+    doubleEscapedLower,
     prefilter: makePrefilter(needleLower),
     maxConversations: positiveInt(options.maxConversations, 250),
     maxResults: Math.min(100, positiveInt(options.maxResults, 40)),
@@ -248,17 +258,59 @@ function* scanTranscriptPrefix(end, turn) {
 }
 
 function* scanTranscript(entry, search, matches) {
-  const { needleLower, prefilter, maxFileBytes, tailBytes, maxPerConversation } = search;
+  const { needleLower, escapedLower, doubleEscapedLower, prefilter, maxFileBytes, tailBytes, maxPerConversation } = search;
   const offset = entry.size > maxFileBytes ? Math.max(0, entry.size - tailBytes) : 0;
   const position = Math.max(0, offset - 1);
   const window = yield { position, length: entry.size - position };
   // The extra byte tells us whether the tail already starts on a line boundary.
   const newline = offset ? window.indexOf(10) : -1;
   if (offset && newline === -1) return;
-  const content = window.subarray(newline + 1).toString('utf8');
+  const slice = window.subarray(newline + 1);
+  const turn = { number: 0, stepIndex: 0, title: '' };
+  const canScanNative = __pluginHotpaths
+    && typeof __pluginHotpaths.transcriptScanLineRanges === 'function'
+    && slice.length >= 1024
+    && slice.length < 0x80000000;
+
+  if (canScanNative) {
+    const ranges = __pluginHotpaths.transcriptScanLineRanges(slice, needleLower, escapedLower, doubleEscapedLower);
+    let hasAnyHint = false;
+    for (let k = 2; k < ranges.length; k += 3) {
+      if (ranges[k] === 1) { hasAnyHint = true; break; }
+    }
+    if (!hasAnyHint) return;
+    if (offset && !(yield* scanTranscriptPrefix(position + newline + 1, turn))) return;
+    for (let k = 0, i = 0; k < ranges.length; k += 3, i++) {
+      if (i > 0 && i % 128 === 0) yield;
+      const line = slice.subarray(ranges[k], ranges[k + 1]).toString('utf8');
+      const hasMatchHint = ranges[k + 2] === 1;
+      const step = parseLine(line);
+      updateTurn(step, turn);
+      if (!hasMatchHint) continue;
+      const chosen = extractCandidate(step, needleLower, search.reply.scope);
+      if (!chosen) continue;
+      const built = buildSnippet(chosen.text, needleLower);
+      if (!built) continue;
+      const createdAtMs = step.created_at ? Date.parse(step.created_at) : null;
+      if (matches.length === maxPerConversation) matches.shift();
+      matches.push({
+        conversationId: entry.id,
+        fallbackTitle: turn.title || '会话',
+        turnNumber: turn.number || 1,
+        stepIndexStart: turn.stepIndex,
+        stepIndex: Number.isInteger(step.step_index) ? step.step_index : turn.stepIndex,
+        kind: chosen.kind,
+        ...built,
+        copyText: chosen.copyText || '',
+        timestampMs: Number.isFinite(createdAtMs) ? createdAtMs : Math.round(entry.mtimeMs)
+      });
+    }
+    return;
+  }
+
+  const content = slice.toString('utf8');
   if (!prefilter(content)) return;
 
-  const turn = { number: 0, stepIndex: 0, title: '' };
   if (offset && !(yield* scanTranscriptPrefix(position + newline + 1, turn))) return;
 
   for (let start = 0, i = 0; start < content.length; i++) {

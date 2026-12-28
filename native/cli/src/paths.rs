@@ -137,30 +137,36 @@ pub fn find_node_cli() -> Option<PathBuf> {
             exe_dir.join("../../bin/agy-kit.mjs"),
             exe_dir.join("../../../bin/agy-kit.mjs"),
             exe_dir.join("../../../../bin/agy-kit.mjs"),
+            exe_dir.join("../../../../../bin/agy-kit.mjs"),
             exe_dir.join("../../../../../packages/cli/bin/agy-kit.mjs"),
         ];
         if let Some(found) = candidates.into_iter().find(|p| p.is_file()) {
             return Some(found);
         }
     }
-    let rel = PathBuf::from("packages/cli/bin/agy-kit.mjs");
-    if rel.is_file() { Some(rel) } else { None }
+    let candidates = [
+        PathBuf::from("bin/agy-kit.mjs"),
+        PathBuf::from("packages/cli/bin/agy-kit.mjs"),
+    ];
+    candidates.into_iter().find(|p| p.is_file())
 }
 
 pub fn find_repo_root() -> Option<PathBuf> {
     if let Some(cli) = find_node_cli()
         && let Ok(canon) = fs::canonicalize(cli)
     {
-        // packages/cli/bin/agy-kit.mjs -> repo root is 3 parents up
-        if let Some(root) = canon.ancestors().nth(4)
-            && root.join("package.json").is_file()
-        {
-            return Some(root.to_path_buf());
+        // Support both root bin/agy-kit.mjs (2 parents up) and legacy packages/cli/bin/agy-kit.mjs (4 parents up)
+        for depth in [2usize, 4usize] {
+            if let Some(root) = canon.ancestors().nth(depth)
+                && root.join("package.json").is_file()
+            {
+                return Some(root.to_path_buf());
+            }
         }
     }
     if let Ok(cwd) = env::current_dir()
         && cwd.join("package.json").is_file()
-        && cwd.join("packages").join("cli").is_dir()
+        && (cwd.join("src").join("cli").is_dir() || cwd.join("packages").join("cli").is_dir())
     {
         return Some(cwd);
     }

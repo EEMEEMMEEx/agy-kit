@@ -18,7 +18,7 @@ export const CHECKS = [
 ];
 
 const USAGE = [
-  'Usage: node packages/patcher/scripts/verify-sidebar.mjs [--static] [--resources PATH] [--home PATH]',
+  'Usage: node src/features/patcher/scripts/verify-sidebar.mjs [--static] [--resources PATH] [--home PATH]',
   '  default   read-only CDP check against a running Antigravity Hub (DevTools port required)',
   '  --static  read-only check of the installed patch archive, sidebar flag guard, and Agy Kit plugin',
 ].join('\n');

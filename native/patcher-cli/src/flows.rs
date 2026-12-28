@@ -276,8 +276,9 @@ pub fn macos_clone_plan(source_app: &Path, dest_app: &Path) -> Result<Value, Str
 
 pub fn find_reapply_script() -> Option<PathBuf> {
     let candidates = [
-        PathBuf::from("packages/patcher/scripts/reapply.mjs"),
+        PathBuf::from("src/features/patcher/scripts/reapply.mjs"),
         PathBuf::from("../patcher/scripts/reapply.mjs"),
+        PathBuf::from("packages/patcher/scripts/reapply.mjs"),
     ];
     candidates.into_iter().find(|p| p.is_file())
 }

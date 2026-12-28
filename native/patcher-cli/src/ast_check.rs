@@ -180,6 +180,17 @@ pub fn check_path(path: &Path) -> Result<AnchorReport, String> {
                 files.insert(rel.to_string(), text);
             }
         }
+        for addon in ADDON_PRELOAD_FILES {
+            for rel in [format!("dist/{addon}"), addon.to_string()] {
+                let candidate = path.join(&rel);
+                if candidate.is_file() {
+                    let text = fs::read_to_string(&candidate)
+                        .map_err(|e| format!("Failed reading {}: {e}", candidate.display()))?;
+                    files.insert(addon.to_string(), text);
+                    break;
+                }
+            }
+        }
         return Ok(check_sources(&files));
     }
 
@@ -208,6 +219,14 @@ pub fn check_path(path: &Path) -> Result<AnchorReport, String> {
     for rel in targets {
         if let Ok(bytes) = asar_rs::read_file_bytes(path, rel) {
             files.insert(rel.to_string(), String::from_utf8_lossy(&bytes).into_owned());
+        }
+    }
+    for addon in ADDON_PRELOAD_FILES {
+        for rel in [format!("dist/{addon}"), addon.to_string()] {
+            if let Ok(bytes) = asar_rs::read_file_bytes(path, &rel) {
+                files.insert(addon.to_string(), String::from_utf8_lossy(&bytes).into_owned());
+                break;
+            }
         }
     }
     Ok(check_sources(&files))
@@ -3713,5 +3732,38 @@ mod tests {
         assert!(!rep.ok);
         assert_eq!(rep.code.as_deref(), Some("UNSUPPORTED_RUNTIME"));
         assert!(rep.message.unwrap().contains("dist/preload.js"));
+    }
+
+    #[test]
+    fn check_path_dir_scans_addon_preloads() {
+        let dir = std::env::temp_dir().join(format!("agy-ast-addon-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("dist")).unwrap();
+        fs::write(
+            dir.join("dist/main.js"),
+            "const electron_1 = require('electron');\nelectron_1.app.whenReady();\n",
+        )
+        .unwrap();
+        fs::write(dir.join("dist/preload.js"), "// clean preload\n").unwrap();
+        fs::write(
+            dir.join("dist/languageServer.js"),
+            "function startLanguageServer(port, csrf, options = {}) { return new Promise((r) => { const args = ['--api_server_url', 'https://a.example', '--cloud_code_endpoint', 'https://b.example']; r(args); }); }\n",
+        )
+        .unwrap();
+        fs::write(
+            dir.join("dist/customPreload.js"),
+            "const fs = require('fs');\n",
+        )
+        .unwrap();
+        let rep = check_path(&dir).unwrap();
+        let _ = fs::remove_dir_all(&dir);
+        assert!(!rep.ok);
+        assert_eq!(rep.code.as_deref(), Some("UNSUPPORTED_RUNTIME"));
+        assert!(
+            rep.message
+                .as_deref()
+                .unwrap_or("")
+                .contains("customPreload.js")
+        );
     }
 }

@@ -8,6 +8,29 @@ import { requestEvents } from './analytics.mjs';
 import { isBufferedTailFlush, modelIdentity, resolveRequestSpeed, robustPeakTps, summarizeTtftValues } from './dashboard.mjs';
 import { readProgress, resolveTurnExecution } from './progress.mjs';
 
+const __pluginHotpaths = ((p) => {
+  if (!p || p.env.RUST_ANYTHING_MODE === 'old' || p.env.RUST_ANYTHING_UNIT_PLUGIN_HOTPATHS === 'original') return null;
+  try {
+    const metaUrl = import.meta?.url;
+    if (typeof metaUrl !== 'string' || !metaUrl.startsWith('file:')) return null;
+    const req = p.getBuiltinModule?.('node:module')?.createRequire?.(metaUrl);
+    const pathMod = p.getBuiltinModule?.('node:path');
+    const urlMod = p.getBuiltinModule?.('node:url');
+    if (!req || !pathMod || !urlMod) return null;
+    const selfDir = pathMod.dirname(urlMod.fileURLToPath(metaUrl));
+    for (const rel of [
+      pathMod.join(selfDir, 'native'),
+      pathMod.join(selfDir, '../../../../native/plugin-hotpaths-rs'),
+    ]) {
+      try {
+        const loader = req(pathMod.join(rel === pathMod.join(selfDir, 'native') ? selfDir : pathMod.join(rel, '..'), 'load-native.cjs'));
+        return loader(rel, 'plugin_hotpaths_rs');
+      } catch {}
+    }
+  } catch {}
+  return null;
+})(globalThis.process);
+
 export const getAppDataDir = () => process.env.AGY_KIT_APP_DATA_DIR || join(homedir(), '.gemini', 'antigravity');
 const validId = id => typeof id === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_~-]{0,127}$/.test(id);
 const transcriptPath = (id, dir = getAppDataDir()) => join(dir, 'brain', id, '.system_generated', 'logs', 'transcript.jsonl');
@@ -15,6 +38,15 @@ const CREATED_AT_RE = /Created At:\s*([^\r\n]+)/;
 const COMPLETED_AT_RE = /Completed At:\s*([^\r\n]+)/;
 const OUTPUT_PREVIEW_TIMESTAMPS_RE = /^(Created At|Completed At):[^\r\n]*[\r\n]+/gm;
 const readLines = path => {
+  if (__pluginHotpaths && typeof __pluginHotpaths.readJsonlArray === 'function') {
+    try {
+      const raw = __pluginHotpaths.readJsonlArray(path);
+      if (raw === null) return [];
+      return JSON.parse(raw);
+    } catch {
+      // Fall back to resilient per-line parsing when a line contains malformed JSON.
+    }
+  }
   try {
     const source = readFileSync(path, 'utf8');
     const steps = [];
@@ -155,17 +187,36 @@ export function parseSessionData(requestedId, { includeSessions = true, strict =
   const dir = appDataDir || getAppDataDir();
   const conversationId = strict && !requestedId ? '' : resolveConversationId(requestedId, { appDataDir: dir });
   const sessions = includeSessions ? listRecentConversations({ appDataDir: dir }) : [];
-  const steps = conversationId ? readLines(transcriptPath(conversationId, dir)) : [];
   const database = conversationId ? readDatabase(dir, conversationId) : null;
   const generations = database?.generations || [];
   const hookEvents = conversationId ? ['telemetry.jsonl', 'powertools-telemetry.jsonl'].flatMap(name => readLines(join(dir, 'brain', conversationId, '.system_generated', 'logs', name))) : [];
-  const turns = [];
-  let turn, modelName = '';
-  let latestInput = 0, latestCache = 0, latestOutput = 0;
-  let totalInput = 0, totalCache = 0, totalOutput = 0, orphanToolCount = 0;
-  let modelTimeMs = 0, timedOutputTokens = 0, generationTimeMs = 0;
-  const ttfts = [], toolIntervals = [];
-  for (let i = 0; i < steps.length; i++) {
+  let nativeAgg = null;
+  if (conversationId && !execution && __pluginHotpaths && typeof __pluginHotpaths.parseSessionTranscript === 'function') {
+    try {
+      const dbTimesJson = database?.times?.size ? JSON.stringify(Object.fromEntries(database.times)) : null;
+      const raw = __pluginHotpaths.parseSessionTranscript(transcriptPath(conversationId, dir), dbTimesJson);
+      if (raw !== null) nativeAgg = JSON.parse(raw);
+    } catch {
+      nativeAgg = null;
+    }
+  }
+  const steps = nativeAgg ? nativeAgg.progressSteps : (conversationId ? readLines(transcriptPath(conversationId, dir)) : []);
+  const stepCount = nativeAgg ? nativeAgg.stepCount : steps.length;
+  const turns = nativeAgg ? nativeAgg.turns : [];
+  let turn, modelName = nativeAgg ? nativeAgg.modelName : '';
+  let latestInput = nativeAgg ? nativeAgg.latestInput : 0;
+  let latestCache = nativeAgg ? nativeAgg.latestCache : 0;
+  let latestOutput = nativeAgg ? nativeAgg.latestOutput : 0;
+  let totalInput = nativeAgg ? nativeAgg.totalInput : 0;
+  let totalCache = nativeAgg ? nativeAgg.totalCache : 0;
+  let totalOutput = nativeAgg ? nativeAgg.totalOutput : 0;
+  let orphanToolCount = nativeAgg ? nativeAgg.orphanToolCount : 0;
+  let modelTimeMs = nativeAgg ? nativeAgg.modelTimeMs : 0;
+  let timedOutputTokens = nativeAgg ? nativeAgg.timedOutputTokens : 0;
+  let generationTimeMs = nativeAgg ? nativeAgg.generationTimeMs : 0;
+  const ttfts = nativeAgg ? nativeAgg.ttfts : [];
+  const toolIntervals = [];
+  for (let i = 0; !nativeAgg && i < steps.length; i++) {
     const step = steps[i];
     const timing = database?.times.get(step.step_index);
     const createdMs = timing?.createdMs ?? (step.created_at ? Date.parse(step.created_at) : null);
@@ -366,12 +417,15 @@ export function parseSessionData(requestedId, { includeSessions = true, strict =
     }
     t.toolGroups = [...groups.values()];
   }
-  let toolTimeMs = 0, interval = null;
-  for (const next of toolIntervals.sort((a, b) => a[0] - b[0])) {
-    if (!interval || next[0] > interval[1]) { if (interval) toolTimeMs += interval[1] - interval[0]; interval = [...next]; }
-    else interval[1] = Math.max(interval[1], next[1]);
+  let toolTimeMs = nativeAgg ? nativeAgg.toolTimeMs : 0, interval = null;
+  const hasToolIntervals = nativeAgg ? nativeAgg.hasToolIntervals : toolIntervals.length > 0;
+  if (!nativeAgg) {
+    for (const next of toolIntervals.sort((a, b) => a[0] - b[0])) {
+      if (!interval || next[0] > interval[1]) { if (interval) toolTimeMs += interval[1] - interval[0]; interval = [...next]; }
+      else interval[1] = Math.max(interval[1], next[1]);
+    }
+    if (interval) toolTimeMs += interval[1] - interval[0];
   }
-  if (interval) toolTimeMs += interval[1] - interval[0];
   const latestGen = contextGenerations(generations).at(-1);
   if (latestGen?.modelName) modelName = latestGen.modelName;
   const providerTimings = generations.filter(g => Number.isFinite(g.ttftMs) || Number.isFinite(g.streamingMs));
@@ -411,9 +465,11 @@ export function parseSessionData(requestedId, { includeSessions = true, strict =
     totalOutput = requestOutput;
   }
   const totalInputAndCache = totalInput + totalCache;
-  const errors = [];
-  for (const s of steps) {
-    if (s.type === 'ERROR_MESSAGE') errors.push({ id: `step-${s.step_index}`, timestampMs: database?.times.get(s.step_index)?.createdMs ?? Date.parse(s.created_at), message: s.content || '', stepIndex: s.step_index });
+  const errors = nativeAgg ? nativeAgg.errors : [];
+  if (!nativeAgg) {
+    for (const s of steps) {
+      if (s.type === 'ERROR_MESSAGE') errors.push({ id: `step-${s.step_index}`, timestampMs: database?.times.get(s.step_index)?.createdMs ?? Date.parse(s.created_at), message: s.content || '', stepIndex: s.step_index });
+    }
   }
   const isAuxRequest = r => r?.kind === 'compaction' || r?.role === 'compaction' || r?.kind === 'checkpoint' || r?.role === 'checkpoint';
   const decodeRequests = requests.filter(r => !isAuxRequest(r));
@@ -439,8 +495,8 @@ export function parseSessionData(requestedId, { includeSessions = true, strict =
       outputTokens: latestGen?.outputTokens ?? latestOutput
     },
     telemetry: {
-      turnCount: turns.length, stepCount: steps.length,
-      modelTimeMs: modelTimeMs || null, toolTimeMs: toolIntervals.length ? toolTimeMs : null,
+      turnCount: turns.length, stepCount,
+      modelTimeMs: modelTimeMs || null, toolTimeMs: hasToolIntervals ? toolTimeMs : null,
       ...summarizeTtftValues(ttfts, bufferedTtfts),
       tps: generationTimeMs > 0 ? Number((timedOutputTokens * 1000 / generationTimeMs).toFixed(1)) : null,
       peakTps,

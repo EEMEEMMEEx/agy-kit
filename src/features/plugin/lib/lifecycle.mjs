@@ -463,9 +463,9 @@ export async function installPlugin({source,bundle,crossVersion=false,home=homed
       if(existsSync(paths.installed)&&JSON.parse(readFileSync(join(paths.installed,'plugin.json'),'utf8')).name!=='agy-kit')throw Error('Installation location contains another project');
       receipt=writePackage(payload,stage,{crossVersion});
       if (source) {
-        const repoRoot = resolve(source, '..', '..');
-        const loaderSrc = join(repoRoot, 'rust', 'load-native.cjs');
-        const hotpathsDir = join(repoRoot, 'rust', 'plugin-hotpaths-rs');
+        const repoRoot = resolve(source, '..', '..', '..');
+        const loaderSrc = join(repoRoot, 'native', 'load-native.cjs');
+        const hotpathsDir = join(repoRoot, 'native', 'plugin-hotpaths-rs');
         if (existsSync(loaderSrc) && existsSync(hotpathsDir)) {
           const nodeBins = readdirSync(hotpathsDir).filter(name => /^plugin_hotpaths_rs\..+\.node$/.test(name));
           if (nodeBins.length > 0) {

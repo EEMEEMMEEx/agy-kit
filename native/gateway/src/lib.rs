@@ -2,6 +2,7 @@ pub mod adapters;
 pub mod assets;
 pub mod auth_sessions;
 pub mod blocklist;
+pub mod cli;
 pub mod dashboard_api;
 pub mod data_paths;
 pub mod db;

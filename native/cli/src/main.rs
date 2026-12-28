@@ -414,7 +414,7 @@ fn handle_update(paths: &KitPaths, args: &[String], raw_args: &[String]) -> i32 
         if let Some(node_cli) = find_node_cli() {
             return delegate_to_node(&node_cli, raw_args);
         }
-        eprintln!("[ERROR] Could not locate packages/cli/bin/agy-kit.mjs for `update {sub}`.");
+        eprintln!("[ERROR] Could not locate bin/agy-kit.mjs for `update {sub}`.");
         return 1;
     }
     eprintln!("Usage: agy-kit update <check|prepare|apply> [args...]");
@@ -427,7 +427,7 @@ fn main() {
         if let Some(node_cli) = find_node_cli() {
             std::process::exit(delegate_to_node(&node_cli, &raw_args));
         }
-        eprintln!("[ERROR] Could not locate packages/cli/bin/agy-kit.mjs");
+        eprintln!("[ERROR] Could not locate bin/agy-kit.mjs");
         std::process::exit(1);
     }
 
@@ -456,7 +456,7 @@ fn main() {
                 if let Some(node_cli) = find_node_cli() {
                     delegate_to_node(&node_cli, &raw_args)
                 } else {
-                    eprintln!("[ERROR] Could not locate packages/cli/bin/agy-kit.mjs for `doctor --repair`.");
+                    eprintln!("[ERROR] Could not locate bin/agy-kit.mjs for `doctor --repair`.");
                     1
                 }
             } else {
@@ -471,7 +471,7 @@ fn main() {
             if let Some(node_cli) = find_node_cli() {
                 delegate_to_node(&node_cli, args)
             } else {
-                eprintln!("[ERROR] Could not locate packages/cli/bin/agy-kit.mjs");
+                eprintln!("[ERROR] Could not locate bin/agy-kit.mjs");
                 1
             }
         }
@@ -479,7 +479,7 @@ fn main() {
             if let Some(node_cli) = find_node_cli() {
                 delegate_to_node(&node_cli, &raw_args)
             } else {
-                eprintln!("[ERROR] Could not locate packages/cli/bin/agy-kit.mjs");
+                eprintln!("[ERROR] Could not locate bin/agy-kit.mjs");
                 1
             }
         }

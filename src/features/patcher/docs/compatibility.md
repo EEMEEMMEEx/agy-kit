@@ -216,8 +216,8 @@ For routine re-application use the local-only, idempotent entry points:
 
 ```powershell
 .\install.ps1 --reapply
-node packages/patcher/scripts/reapply.mjs --auto
-node packages/patcher/scripts/deploy.mjs --self-test
+node src/features/patcher/scripts/reapply.mjs --auto
+node src/features/patcher/scripts/deploy.mjs --self-test
 ```
 
 `--reapply`/`--auto` skips when the verified state already matches, restores

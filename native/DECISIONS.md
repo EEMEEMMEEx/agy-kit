@@ -1,5 +1,7 @@
 # Architecture Decision Records (Hybrid Rust Migration)
 
+> Path note (2026-12-28): Historical ADRs below retain original `packages/*` and `rust/*` names; current layout maps them to `src/features/*`, root `bin/agy-kit.mjs`, and `native/*` (`10` active `napi` crates).
+
 ## ADR-001: Hybrid architecture — keep Electron & UI in JS/TS
 Status: accepted (2026-12-21)
 Context: Only `packages/patcher` imports Electron (`21` files in `src/`, `1` script injecting `require('electron')`); `packages/plugin/lib` injects JS into Chromium DOM; `locales/` holds ~36.8k lines of translations.
