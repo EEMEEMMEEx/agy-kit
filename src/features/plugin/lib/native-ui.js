@@ -515,7 +515,7 @@
       [data-agy-ov-toolbar]{position:sticky;top:0;z-index:2;background:inherit;flex-shrink:0}
       .agy-overview-pin-btn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;margin-right:2px;border:0;border-radius:6px;background:transparent;color:var(--muted-foreground);opacity:.55;cursor:pointer;transition:background-color 140ms ease,color 140ms ease,opacity 140ms ease;outline:none}
       .agy-overview-pin-btn:hover{background:color-mix(in srgb,var(--foreground) 8%,transparent);color:var(--foreground)!important;opacity:1!important}
-      .agy-overview-pin-btn:focus-visible{box-shadow:0 0 0 1.5px var(--border);opacity:1!important}
+      .agy-overview-pin-btn:focus-visible{box-shadow:0 0 0 1.5px var(--foreground);opacity:1!important}
       .agy-overview-pin-btn[aria-pressed="true"]{color:var(--foreground);background:transparent;opacity:.85}
       .agy-overview-pin-btn[aria-pressed="true"]:hover{background:color-mix(in srgb,var(--foreground) 8%,transparent);color:var(--foreground)!important;opacity:1!important}
       .agy-overview-pin-btn svg{width:13px;height:13px;display:block;flex-shrink:0;transition:transform 140ms ease}
@@ -606,7 +606,7 @@
       .agy-ctx-row:hover,.agy-ctx-row[data-active="true"]{background:color-mix(in srgb,var(--foreground) 6%,transparent)}
       .agy-ctx-row[data-dimmed="true"]{opacity:.46}
       .agy-ctx-row-expandable{cursor:pointer;border:0;background:transparent;font:inherit;width:calc(100% + 12px);text-align:left}
-      .agy-ctx-row-expandable:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--border)}
+      .agy-ctx-row-expandable:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--agy-pop-accent,var(--primary))}
       .agy-ctx-chevron{display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;flex-shrink:0;color:var(--muted-foreground);opacity:.72;transition:transform 140ms ease,opacity 140ms ease}
       .agy-ctx-row-expandable:hover .agy-ctx-chevron,.agy-ctx-row-expandable[aria-expanded="true"] .agy-ctx-chevron{opacity:1;color:var(--foreground)}
       .agy-ctx-row-expandable[aria-expanded="true"] .agy-ctx-chevron{transform:rotate(90deg)}
@@ -726,7 +726,7 @@
       .agy-spark-detail-left{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden}
       .agy-spark-detail-right{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}
       .agy-spark-detail-item{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex-shrink:0}
-      .agy-spark-tag{display:inline-flex;align-items:center;padding:1px 6px;border-radius:9999px;background:color-mix(in srgb,var(--foreground) 8%,transparent);color:var(--secondary-foreground);font-size:10px;line-height:1.35;white-space:nowrap}
+      .agy-spark-tag{display:inline-flex;align-items:center;padding:1px 6px;border-radius:9999px;background:color-mix(in srgb,var(--foreground) 8%,transparent);color:var(--secondary-foreground);font-size:11px;line-height:1.35;white-space:nowrap}
       .agy-spark-tag[data-tone="warn"]{background:color-mix(in srgb,var(--warning) 16%,transparent);color:var(--warning)}
       .agy-stats-models-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:28px;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:var(--muted-foreground);font:inherit;font-size:12px;cursor:pointer;text-align:left;transition:background-color 140ms cubic-bezier(0.32,0.72,0,1),color 140ms cubic-bezier(0.32,0.72,0,1)}
       .agy-stats-models-toggle:hover{background:var(--agy-pop-hover,color-mix(in srgb,var(--foreground) 6%,transparent));color:var(--foreground)}
@@ -1504,7 +1504,7 @@
         triggerLabel.textContent = labelOf(selected);
         const chevron = document.createElement('span');
         chevron.setAttribute('aria-hidden', 'true');
-        chevron.style.cssText = 'opacity:.65;font-size:10px;flex-shrink:0';
+        chevron.style.cssText = 'opacity:.65;font-size:11px;flex-shrink:0';
         chevron.textContent = '▾';
         trigger.append(triggerLabel, chevron);
 
@@ -3783,7 +3783,7 @@
         if (isPrerelease) {
           const betaTag = document.createElement('span');
           betaTag.dataset.testid = 'agy-update-banner-beta';
-          betaTag.setAttribute('style', 'flex:none;display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:9999px;font-size:10px;line-height:1;font-weight:var(--agy-fw-semibold,600);letter-spacing:.02em;background:color-mix(in srgb,var(--warning) 14%,transparent);color:var(--warning);border:1px solid color-mix(in srgb,var(--warning) 34%,transparent);white-space:nowrap');
+          betaTag.setAttribute('style', 'flex:none;display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:9999px;font-size:11px;line-height:1;font-weight:var(--agy-fw-semibold,600);letter-spacing:.02em;background:color-mix(in srgb,var(--warning) 14%,transparent);color:var(--warning);border:1px solid color-mix(in srgb,var(--warning) 34%,transparent);white-space:nowrap');
           betaTag.textContent = 'Beta';
           headRight.append(betaTag);
         }

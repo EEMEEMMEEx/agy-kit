@@ -3500,12 +3500,12 @@ const CHART_COLORS = ['#7c3aed','#a855f7','#22c55e','#eab308','#3b82f6','#ef4444
 function chartTheme() {
   const s = getComputedStyle(document.body);
   return {
-    text: (s.getPropertyValue('--text2') || '#94a3b8').trim(),
+    text: (s.getPropertyValue('--text2') || '#d1d1d6').trim(),
     text1: (s.getPropertyValue('--text') || '#f1f5f9').trim(),
     grid: (s.getPropertyValue('--border2') || 'rgba(255,255,255,0.06)').trim(),
-    accent: (s.getPropertyValue('--accent') || '#7c3aed').trim(),
-    surface2: (s.getPropertyValue('--surface2') || '#1a1a26').trim(),
-    surface: (s.getPropertyValue('--surface') || '#12121a').trim(),
+    accent: (s.getPropertyValue('--accent') || '#0a84ff').trim(),
+    surface2: (s.getPropertyValue('--surface2') || '#2c2c2e').trim(),
+    surface: (s.getPropertyValue('--surface') || '#1c1c1e').trim(),
   };
 }
 
@@ -3612,7 +3612,7 @@ async function loadCostData() {
           borderColor: theme.grid,
           font: { family: 'var(--font)' },
           plugins: {
-            legend: { position: type === 'doughnut' ? 'right' : 'bottom', align: 'center', labels: { color: theme.text, boxWidth: 12, padding: 8, font: { size: 10 } } },
+            legend: { position: type === 'doughnut' ? 'right' : 'bottom', align: 'center', labels: { color: theme.text, boxWidth: 12, padding: 8, font: { size: 11 } } },
             tooltip: { backgroundColor: theme.surface2, titleColor: theme.text1, bodyColor: theme.text1, borderColor: theme.grid, borderWidth: 1, cornerRadius: 8, padding: 10, bodyFont: { size: 12 } },
           },
           ...opts,
@@ -3630,11 +3630,11 @@ async function loadCostData() {
     const pLabels = prov.map(r => esc(r.key));
     const pColors = prov.map(r => {
       const meta = PROVIDER_META[r.key];
-      return meta ? meta.color + 'cc' : '#7c3aedcc';
+      return meta ? meta.color + 'cc' : theme.accent + 'cc';
     });
     const pBorder = prov.map(r => {
       const meta = PROVIDER_META[r.key];
-      return meta ? meta.color : '#7c3aed';
+      return meta ? meta.color : theme.accent;
     });
     if (prov.length) {
       createCostChart('costByProviderChart', 'doughnut', pLabels, [{
@@ -3646,7 +3646,7 @@ async function loadCostData() {
       }], {
         cutout: '55%',
         plugins: {
-          legend: { display: true, labels: { color: theme.text, boxWidth: 12, padding: 8, font: { size: 10 }, generateLabels: function(chart) {
+          legend: { display: true, labels: { color: theme.text, boxWidth: 12, padding: 8, font: { size: 11 }, generateLabels: function(chart) {
             const data = chart.data;
             return data.labels.map((label, i) => {
               const r = prov[i];
@@ -3682,8 +3682,8 @@ async function loadCostData() {
       }], {
         indexAxis: 'y',
         scales: {
-          x: { ticks: { color: theme.text, font: { size: 10 }, callback: (v) => Number(v) >= 1000 ? (Number(v)/1000).toFixed(1)+'k' : Number(v).toFixed(0) }, grid: { color: theme.grid } },
-          y: { ticks: { color: theme.text, font: { size: 10, family: 'var(--mono)' } }, grid: { display: false } },
+          x: { ticks: { color: theme.text, font: { size: 11 }, callback: (v) => Number(v) >= 1000 ? (Number(v)/1000).toFixed(1)+'k' : Number(v).toFixed(0) }, grid: { color: theme.grid } },
+          y: { ticks: { color: theme.text, font: { size: 11, family: 'var(--mono)' } }, grid: { display: false } },
         },
         plugins: { legend: { display: false } },
       });
@@ -3704,7 +3704,7 @@ async function loadCostData() {
         borderColor: theme.accent,
         borderWidth: 2,
         pointBackgroundColor: theme.accent,
-        pointBorderColor: '#0a0a0f',
+        pointBorderColor: theme.surface,
         pointBorderWidth: 1,
         pointRadius: 3,
         pointHoverRadius: 6,
@@ -3712,8 +3712,8 @@ async function loadCostData() {
         tension: 0.2,
       }], {
         scales: {
-          x: { ticks: { color: theme.text, font: { size: 10 }, maxTicksLimit: 12 }, grid: { color: theme.grid } },
-          y: { ticks: { color: theme.text, font: { size: 10 }, callback: (v) => Number(v) >= 1000 ? (Number(v)/1000).toFixed(1)+'k' : Number(v).toFixed(0) }, grid: { color: theme.grid } },
+          x: { ticks: { color: theme.text, font: { size: 11 }, maxTicksLimit: 12 }, grid: { color: theme.grid } },
+          y: { ticks: { color: theme.text, font: { size: 11 }, callback: (v) => Number(v) >= 1000 ? (Number(v)/1000).toFixed(1)+'k' : Number(v).toFixed(0) }, grid: { color: theme.grid } },
         },
         plugins: {
           legend: { display: false },

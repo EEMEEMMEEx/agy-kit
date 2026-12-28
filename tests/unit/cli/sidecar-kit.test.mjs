@@ -37,10 +37,13 @@ test('renderAuxPaneHtml includes agy-kit Control Center with Models & Accounts t
   assert.doesNotMatch(panelSlice, /\p{Extended_Pictographic}/u);
 });
 
-test('sidecar native selects use dark popup colors on Windows/Electron', () => {
-  const html = renderAuxPaneHtml({ version: '1.11.3', language: 'en' });
-  assert.match(html, /select, select option, select optgroup \{\s*color-scheme: dark;\s*background-color: #0f172a;\s*color: #f1f5f9;/);
-  assert.match(html, /select option:checked, select option:hover \{ background-color: #164e63; color: #f1f5f9; \}/);
+test('sidecar native selects follow OS light and dark popup palettes on Windows/Electron', () => {
+  const html = renderAuxPaneHtml({ version: '2.8.2', language: 'en' });
+  assert.match(html, /select, select option, select optgroup \{\s*color-scheme: light;\s*background-color: var\(--kit-shared-select-bg\);\s*color: var\(--kit-shared-select-text\);/);
+  assert.match(html, /@media \(prefers-color-scheme: dark\) \{\s*select, select option, select optgroup \{\s*color-scheme: dark;\s*background-color: var\(--kit-shared-select-bg\);\s*color: var\(--kit-shared-select-text\);/);
+  assert.match(html, /select option:checked, select option:hover \{ background-color: var\(--kit-shared-select-active-bg\); color: var\(--kit-shared-select-text\); \}/);
+  assert.match(html, /prefers-reduced-transparency: reduce/);
+  assert.match(html, /prefers-contrast: more/);
   assert.match(html, /<select id="kit-model-provider"/);
 });
 

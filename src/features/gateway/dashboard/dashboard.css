@@ -60,10 +60,10 @@ select option:checked, select option:hover { background-color: var(--kit-select-
 [data-theme="light"] select option,
 [data-theme="light"] select optgroup {
   color-scheme: light;
-  background-color: #ffffff;
-  color: #0f172a;
+  background-color: var(--kit-select-bg);
+  color: var(--kit-select-text);
 }
-[data-theme="light"] select optgroup { color: #475569; }
+[data-theme="light"] select optgroup { color: var(--kit-text-muted); }
 
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -1514,4 +1514,31 @@ tbody tr:hover { background: var(--surface); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --border: rgba(255, 255, 255, 0.36);
+    --border2: rgba(255, 255, 255, 0.52);
+    --border-control: rgba(255, 255, 255, 0.68);
+    --text2: #f2f2f7;
+    --text3: #e5e5ea;
+  }
+  [data-theme="light"] {
+    --border: rgba(0, 0, 0, 0.38);
+    --border2: rgba(0, 0, 0, 0.55);
+    --border-control: rgba(0, 0, 0, 0.72);
+    --text2: #1c1c1e;
+    --text3: #2c2c2e;
+  }
+  .sidebar, .topbar {
+    background: var(--kit-bg-elevated);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :focus-visible,
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible { outline-width: 3px; }
 }

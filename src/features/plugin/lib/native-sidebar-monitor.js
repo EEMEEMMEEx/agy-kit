@@ -748,10 +748,17 @@
         justify-content:space-between;
         gap:8px;
         margin-top:6px;
-        font-size:10.5px;
+        font-size:11px;
         line-height:1.2;
         color:color-mix(in srgb,var(--muted-foreground) 80%,transparent);
         font-variant-numeric:tabular-nums;
+      }
+      @media (prefers-reduced-transparency: reduce){
+        .pt-run-hover-card{background:var(--popover,var(--card,#18181b));backdrop-filter:none;-webkit-backdrop-filter:none}
+      }
+      @media (prefers-contrast: more){
+        .pt-run-hover-card{border-color:var(--foreground)}
+        .pt-run-hc-foot{color:var(--foreground)}
       }
       [data-agy-native-hc-suppressed="true"]{
         opacity:0!important;

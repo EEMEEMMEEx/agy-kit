@@ -55,7 +55,7 @@ function readJsonBody(req, maxBytes = 4096) {
 }
 
 import { getLocalePack, SUPPORTED_LANGUAGES } from './locales/index.mjs';
-import { AGY_KIT_TOKENS, renderDesignTokensCss } from './shared-tokens.mjs';
+import { renderDesignTokensCss } from './shared-tokens.mjs';
 
 const SIDECAR_SHARED_TOKENS_CSS = renderDesignTokensCss({
   prefix: 'kit-shared',
@@ -131,15 +131,24 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
     :root {
       color-scheme: light dark;
     }
-    /* Native dropdown popups ignore the closed control's translucent dark
-       background on Windows/Electron; force a dark, high-contrast popup. */
+    /* Native dropdown popups follow the active OS appearance on Windows/Electron
+       so controls and option lists stay legible in both light and dark modes. */
     select, select option, select optgroup {
-      color-scheme: dark;
-      background-color: #0f172a;
-      color: ${AGY_KIT_TOKENS.dark.text};
+      color-scheme: light;
+      background-color: var(--kit-shared-select-bg);
+      color: var(--kit-shared-select-text);
     }
-    select optgroup { color: ${AGY_KIT_TOKENS.dark.textMuted}; }
-    select option:checked, select option:hover { background-color: #164e63; color: ${AGY_KIT_TOKENS.dark.text}; }
+    select optgroup { color: var(--kit-shared-text-muted); }
+    select option:checked, select option:hover { background-color: var(--kit-shared-select-active-bg); color: var(--kit-shared-select-text); }
+    @media (prefers-color-scheme: dark) {
+      select, select option, select optgroup {
+        color-scheme: dark;
+        background-color: var(--kit-shared-select-bg);
+        color: var(--kit-shared-select-text);
+      }
+      select optgroup { color: var(--kit-shared-text-muted); }
+      select option:checked, select option:hover { background-color: var(--kit-shared-select-active-bg); color: var(--kit-shared-select-text); }
+    }
     /* Accessibility tokens: the panel paints its own surfaces, so it owns its
        text colors too. Light host values by default, dark host values under
        prefers-color-scheme. Every text pair is >=4.5:1 and every control border
@@ -260,6 +269,36 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
     }
+    @media (prefers-reduced-transparency: reduce) {
+      .card, #agy-kit-panel {
+        background: var(--kit-panel-bg);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      .toggle-row, .cmd-box, .update-notes {
+        background: var(--kit-surface);
+      }
+    }
+    @media (prefers-contrast: more) {
+      :root {
+        --kit-page-muted: #1c1c1e;
+        --kit-panel-border: rgba(0, 0, 0, 0.55);
+        --kit-surface-border: rgba(0, 0, 0, 0.45);
+        --kit-input-border: rgba(0, 0, 0, 0.72);
+        --kit-muted: #1c1c1e;
+      }
+      .card, .toggle-row { border-color: var(--kit-panel-border); }
+      :where(button, a[href], input, select, textarea, summary, [tabindex]):focus-visible { outline-width: 3px; }
+    }
+    @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+      :root {
+        --kit-page-muted: #f2f2f7;
+        --kit-panel-border: rgba(255, 255, 255, 0.52);
+        --kit-surface-border: rgba(255, 255, 255, 0.42);
+        --kit-input-border: rgba(255, 255, 255, 0.72);
+        --kit-muted: #e5e5ea;
+      }
+    }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
     body {
@@ -290,14 +329,14 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #f59e0b;
+      background: var(--kit-shared-warning);
       flex-shrink: 0;
     }
     .dot[data-healthy="true"] {
-      background: #16a34a;
+      background: var(--kit-shared-success);
     }
     .dot[data-state="incompatible"] {
-      background: #dc2626;
+      background: var(--kit-shared-danger);
     }
     h1 {
       margin: 0;
@@ -323,7 +362,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      background: var(--primary, #2563eb);
+      background: var(--primary, var(--kit-shared-accent-solid));
       color: var(--primary-foreground, #ffffff);
       transition: opacity 120ms ease;
       align-self: flex-start;
@@ -368,7 +407,7 @@ export function renderAuxPaneHtml({ version = '', language = 'zh-CN' } = {}) {
     .toggle-row-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
     .toggle-row-title { font-size: 12px; font-weight: 600; color: var(--foreground, var(--kit-page-fg)); }
     .toggle-row-desc { font-size: 11px; line-height: 1.45; color: var(--kit-page-muted); }
-    .toggle-row input[type=checkbox] { width: 16px; height: 16px; margin-top: 2px; flex: none; accent-color: var(--primary, #2563eb); cursor: pointer; }
+    .toggle-row input[type=checkbox] { width: 16px; height: 16px; margin-top: 2px; flex: none; accent-color: var(--primary, var(--kit-shared-accent)); cursor: pointer; }
     .update-box {
       border-top: 1px solid var(--border, rgba(127, 127, 127, 0.18));
       padding-top: 12px;

@@ -2,6 +2,21 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.8.3] - 2026-12-28
+
+### Changed
+- **Apple Design P4–P5 polish (`gateway/dashboard`, `native-panels.js`, `native-ui.js`, `native-beta-ai.js`, `native-sidebar-monitor.js`)**:
+  - **Gateway Dashboard & Login (`dashboard.css`, `login.html`, `index.html`)**: replaced light-mode `<select>` `#0f172a`/`#475569` literals with `--kit-select-*` tokens, added `prefers-contrast: more` (and `prefers-reduced-transparency: reduce` on `login.html`), aligned `chartTheme()` fallbacks and `pointBorderColor` to theme surface tokens, and raised all 6 Chart.js tick/legend font sizes from `10` to `11`.
+  - **Micro-text, focus rings & media fallbacks**: raised remaining `10px–10.5px` UI labels to the `11px` floor in `native-panels.js`, `native-ui.js`, `native-beta-ai.js`, and `native-sidebar-monitor.js`; added/upgraded high-contrast `:focus-visible` rings on `.pt-outline-item`, `.agy-overview-pin-btn`, and `.agy-ctx-row-expandable`; and added `prefers-reduced-transparency: reduce` and `prefers-contrast: more` rules to `native-beta-ai.js` and `native-sidebar-monitor.js`.
+
+## [2.8.2] - 2026-12-28
+
+### Changed
+- **Apple Design P1–P3 polish (`customPreload.ts`, `wizardHtml.ts`, `sidecar-ui.mjs`)**:
+  - **Custom Models & modal overlay (`src/features/patcher/src/customPreload.ts`)**: replaced legacy light-mode slate/cyan literals (`#0284c7`, `#0f172a`, `#475569`, `rgba(34,211,238,...)`) with Apple semantic tokens (`--kit-accent-solid: #0071ec`, `--kit-accent-text: #0052ad`, `#000000`, `rgba(60,60,67,0.73)`), added light-mode select/card/pill/switch parity, light-mode `prefers-reduced-transparency: reduce` scrim fallback, and `prefers-contrast: more` rules while preserving dark native select fallbacks.
+  - **IDE install wizard (`src/features/patcher/src/ideInstall/wizardHtml.ts`)**: removed the external Google Fonts `Inter` `@import`, enabled light/dark OS appearance parity (`defaultScheme: 'light'`, `@media (prefers-color-scheme: dark)`), replaced `transition: all` with explicit properties, restored accessible checkbox keyboard focus with `:focus-visible`, used `--kit-accent-solid` for primary CTA contrast, and added `prefers-reduced-motion: reduce` and `prefers-contrast: more` rules.
+  - **Sidecar Control Center (`src/features/plugin/lib/sidecar-ui.mjs`)**: made global native `<select>` popups follow light/dark `prefers-color-scheme` via shared `--kit-shared-select-*` tokens (replacing unconditional dark `#0f172a`/`#164e63`), aligned status dots and button/checkbox fallbacks to shared semantic tokens, and added `prefers-reduced-transparency: reduce` and `prefers-contrast: more` rules (updated `tests/unit/cli/sidecar-kit.test.mjs`).
+
 ## [2.8.1] - 2026-12-28
 
 ### Fixed

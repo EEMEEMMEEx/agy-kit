@@ -386,6 +386,13 @@ describe('custom model settings in the preserved vendor preload', () => {
     expect(css).toMatch(/#agy-modal-overlay option\{color-scheme:dark;background-color:#16161d;color:#fafafa\}/);
     expect(css).toMatch(/#agy-modal-overlay optgroup\{color-scheme:dark;background-color:#111119;color:#94a3b8\}/);
     expect(css).toMatch(/\.agy-select-menu\{[^}]*background:#16161d[^}]*color:#fafafa/);
+    expect(css).not.toContain('#0284c7');
+    expect(css).not.toContain('#0f172a');
+    expect(css).not.toContain('rgba(34,211,238');
+    expect(css).toContain('--kit-accent-solid:#0071ec');
+    expect(css).toContain('--kit-accent-text:#0052ad');
+    expect(css).toContain('#agy-modal-overlay[data-agy-theme="light"]{background:rgba(242,242,247,0.94)}');
+    expect(css).toMatch(/@media\(prefers-contrast:more\)\{#agy-custom-models-section,#agy-modal-overlay/);
     const select = f.document.getElementById('agy-provider') as HTMLSelectElement;
     expect(select?.tagName).toBe('SELECT');
     const trigger = f.document.getElementById('agy-provider-trigger') as HTMLButtonElement;

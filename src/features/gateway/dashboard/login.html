@@ -196,6 +196,14 @@
       body::before,.container,.error{animation:none !important}
       .field input,.submit,.submit::before,.theme-btn{transition:none !important}
     }
+    @media (prefers-reduced-transparency: reduce){
+      body::before{opacity:0.35}
+    }
+    @media (prefers-contrast: more){
+      :root{--border:rgba(255,255,255,0.48);--text-dim:#e5e5ea}
+      [data-theme="light"]{--border:rgba(0,0,0,0.48);--text-dim:#1c1c1e}
+      .theme-btn:focus-visible,.submit:focus-visible{outline-width:3px}
+    }
   </style>
 </head>
 <body>

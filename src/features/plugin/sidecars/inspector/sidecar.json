@@ -4,7 +4,7 @@
     "main.mjs"
   ],
   "env": {
-    "AGY_KIT_VERSION": "2.8.1",
+    "AGY_KIT_VERSION": "2.8.3",
     "NODE_USE_ENV_PROXY": "0"
   },
   "restart_policy": "always",

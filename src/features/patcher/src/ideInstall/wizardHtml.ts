@@ -9,8 +9,9 @@ import { renderDesignTokensCss } from '../sharedTokens';
 
 const WIZARD_TOKENS_CSS = renderDesignTokensCss({
   prefix: 'kit',
-  selectorDark: ':root',
-  selectorLight: null,
+  defaultScheme: 'light',
+  selectorLight: ':root',
+  selectorDark: '@media (prefers-color-scheme: dark)',
   includeSelectPopup: false,
 });
 
@@ -26,8 +27,6 @@ export function getWizardHtml(iconBase64: string): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Welcome to Antigravity</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
   * {
     margin: 0;
     padding: 0;
@@ -37,16 +36,20 @@ export function getWizardHtml(iconBase64: string): string {
   ${WIZARD_TOKENS_CSS}
 
   :root {
+    color-scheme: light dark;
     --bg-primary: var(--kit-bg);
-    --bg-secondary: var(--kit-bg-elevated);
+    --bg-secondary: var(--kit-surface);
     --bg-tertiary: var(--kit-popover);
     --bg-hover: var(--kit-popover-hover);
     --text-primary: var(--kit-text);
     --text-secondary: var(--kit-text-secondary);
     --text-muted: var(--kit-text-muted);
     --accent: var(--kit-accent);
-    --accent-hover: var(--kit-accent-hover);
+    --accent-solid: var(--kit-accent-solid);
+    --accent-solid-hover: var(--kit-accent-solid-hover);
+    --on-accent: var(--kit-on-accent);
     --border: var(--kit-border-strong);
+    --border-control: var(--kit-border-control);
     --radius: var(--kit-radius);
     --radius-sm: var(--kit-radius-sm);
     --transition: var(--kit-transition-base);
@@ -168,18 +171,26 @@ export function getWizardHtml(iconBase64: string): string {
   }
 
   .checkbox-label input {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 
   .custom-checkbox {
     width: 18px;
     height: 18px;
-    border: 2px solid #333;
-    border-radius: 4px;
+    border: 2px solid var(--border-control);
+    border-radius: 5px;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: var(--transition);
+    transition: background-color var(--transition), border-color var(--transition);
     background: var(--bg-secondary);
   }
 
@@ -187,16 +198,21 @@ export function getWizardHtml(iconBase64: string): string {
     border-color: var(--accent);
   }
 
+  .checkbox-label input:focus-visible + .custom-checkbox {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   .checkbox-label input:checked + .custom-checkbox {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: var(--accent-solid);
+    border-color: var(--accent-solid);
   }
 
   .custom-checkbox::after {
     content: '';
     width: 4px;
     height: 8px;
-    border: solid white;
+    border: solid var(--on-accent);
     border-width: 0 2px 2px 0;
     transform: rotate(45deg) translate(-1px, -1px);
     display: none;
@@ -223,20 +239,47 @@ export function getWizardHtml(iconBase64: string): string {
     border-radius: var(--radius-sm);
     border: none;
     cursor: pointer;
-    transition: all var(--transition);
+    transition: background-color var(--transition), transform var(--transition), opacity var(--transition);
     -webkit-app-region: no-drag;
   }
 
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
   .btn-primary {
-    background: var(--accent);
-    color: #fff;
+    background: var(--accent-solid);
+    color: var(--on-accent);
   }
   .btn-primary:hover {
-    background: var(--accent-hover);
+    background: var(--accent-solid-hover);
     transform: translateY(-1px);
   }
   .btn-primary:active {
     transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .step, .loader div {
+      animation: none !important;
+      opacity: 1;
+    }
+    .checkbox-label, .custom-checkbox, button {
+      transition: none !important;
+    }
+    .btn-primary:hover {
+      transform: none;
+    }
+  }
+
+  @media (prefers-contrast: more) {
+    .custom-checkbox {
+      border-color: var(--text-primary);
+    }
+    button:focus-visible, .checkbox-label input:focus-visible + .custom-checkbox {
+      outline-width: 3px;
+    }
   }
 
 </style>
@@ -250,7 +293,7 @@ export function getWizardHtml(iconBase64: string): string {
       <div class="loader">
         <div></div><div></div><div></div>
       </div>
-      <div class="text" style="font-size: 13px; opacity: 0.6; letter-spacing: 0.03em;">Setting up…</div>
+      <div class="text" style="font-size: 13px; color: var(--text-secondary); letter-spacing: 0.01em;">Setting up…</div>
     </div>
 
     <!-- Step 1: Welcome -->
