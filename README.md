@@ -1,6 +1,10 @@
 <div align="center">
   <a href="https://github.com/EEMEEMMEEx/agy-kit">
-    <img src="assets/hero-banner.svg" alt="agy-kit — Unified Antigravity Toolkit" width="100%" />
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/hero-banner.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="assets/hero-banner-light.svg" />
+      <img src="assets/hero-banner.svg" alt="agy-kit — Unified Antigravity Toolkit" width="100%" />
+    </picture>
   </a>
 
   <h1>agy-kit</h1>
