@@ -612,7 +612,99 @@
       .agy-ctx-row-expandable[aria-expanded="true"] .agy-ctx-chevron{transform:rotate(90deg)}
       .agy-ctx-children{margin:1px 0 4px 4px;padding-left:14px;border-left:1px solid color-mix(in srgb,var(--border) 85%,transparent)}
       .agy-ctx-child-row{padding:2px 0;font-size:11px;line-height:1.35}
-      .agy-step-cache-bar{display:flex;height:6px;gap:2px;border-radius:9999px;overflow:hidden;background:var(--secondary);margin-bottom:6px}
+      .agy-step-cache-bar{display:flex;height:7px;gap:2px;border-radius:9999px;overflow:hidden;background:color-mix(in srgb,var(--agy-pop-text,var(--foreground)) 11%,transparent);margin-bottom:6px}
+      :is([data-testid="agy-context-popup"],[data-testid="agy-stats-popup"]){
+        --agy-pop-bg:rgba(246,246,248,0.88);
+        --agy-pop-bg-solid:#f6f6f8;
+        --agy-pop-text:#111114;
+        --agy-pop-muted:#52525b;
+        --agy-pop-surface:rgba(120,120,128,0.09);
+        --agy-pop-hover:rgba(0,0,0,0.055);
+        --agy-pop-accent:#007aff;
+        --agy-pop-accent-ink:#0052ad;
+        --agy-pop-sep:rgba(60,60,67,0.16);
+        --agy-pop-border:rgba(0,0,0,0.10);
+        --agy-pop-highlight:rgba(255,255,255,0.82);
+        --agy-pop-shadow:0 18px 44px rgba(0,0,0,0.14),0 2px 8px rgba(0,0,0,0.06);
+        --foreground:var(--agy-pop-text);
+        --secondary-foreground:var(--agy-pop-text);
+        --muted-foreground:var(--agy-pop-muted);
+        --border:var(--agy-pop-sep);
+        --primary:var(--agy-pop-accent);
+        --card:var(--agy-pop-bg-solid);
+        color-scheme:light;
+        box-sizing:border-box;
+        width:min(324px,calc(100vw - 24px))!important;
+        max-width:calc(100vw - 24px)!important;
+        max-height:min(80vh,calc(100vh - 76px))!important;
+        padding:10px!important;
+        overflow-y:auto!important;
+        overflow-x:hidden!important;
+        overscroll-behavior:contain;
+        scrollbar-width:thin;
+        scrollbar-color:var(--agy-pop-sep) transparent;
+        border-radius:18px!important;
+        border:0.5px solid var(--agy-pop-border)!important;
+        background:var(--agy-pop-bg)!important;
+        color:var(--agy-pop-text)!important;
+        backdrop-filter:blur(28px) saturate(1.45);
+        -webkit-backdrop-filter:blur(28px) saturate(1.45);
+        box-shadow:inset 0 1px 0 var(--agy-pop-highlight),var(--agy-pop-shadow)!important;
+        font-variant-numeric:tabular-nums
+      }
+      [data-testid="agy-stats-popup"]{width:min(300px,calc(100vw - 24px))!important}
+      :is(.dark,[data-theme="dark"],body[data-agy-theme="dark"]) :is([data-testid="agy-context-popup"],[data-testid="agy-stats-popup"]){
+        --agy-pop-bg:rgba(28,28,30,0.84);
+        --agy-pop-bg-solid:#1c1c1e;
+        --agy-pop-text:#f5f5f7;
+        --agy-pop-muted:#a8a8b2;
+        --agy-pop-surface:rgba(255,255,255,0.055);
+        --agy-pop-hover:rgba(255,255,255,0.08);
+        --agy-pop-accent:#0a84ff;
+        --agy-pop-accent-ink:#59acff;
+        --agy-pop-sep:rgba(255,255,255,0.09);
+        --agy-pop-border:rgba(255,255,255,0.14);
+        --agy-pop-highlight:rgba(255,255,255,0.10);
+        --agy-pop-shadow:0 22px 54px rgba(0,0,0,0.56),0 2px 8px rgba(0,0,0,0.32);
+        color-scheme:dark
+      }
+      .agy-pop-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 8px}
+      .agy-pop-title{font-size:12px;font-weight:var(--agy-fw-semibold,600);letter-spacing:-0.005em;color:var(--agy-pop-muted,var(--muted-foreground))}
+      .agy-pop-scope-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:9999px;font-size:11px;font-weight:var(--agy-fw-medium,500);line-height:1.25;background:var(--agy-pop-surface,var(--secondary));color:var(--agy-pop-muted,var(--muted-foreground));border:0.5px solid var(--agy-pop-sep,var(--border));white-space:nowrap}
+      .agy-pop-scope-pill[data-tone="accent"]{background:color-mix(in srgb,var(--agy-pop-accent,var(--primary)) 16%,transparent);color:var(--agy-pop-accent-ink,var(--primary));border-color:color-mix(in srgb,var(--agy-pop-accent,var(--primary)) 28%,transparent)}
+      .agy-pop-hero{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 4px 8px;font-variant-numeric:tabular-nums}
+      .agy-pop-hero-val{font-size:18px;font-weight:var(--agy-fw-semibold,600);letter-spacing:-0.02em;line-height:1.2;color:var(--agy-pop-text,var(--foreground))}
+      .agy-pop-hero-cap{font-size:12px;font-weight:var(--agy-fw-medium,500);color:var(--agy-pop-muted,var(--muted-foreground));white-space:nowrap}
+      .agy-pop-meter{display:flex;height:8px;gap:1.5px;border-radius:9999px;overflow:hidden;background:color-mix(in srgb,var(--agy-pop-text,var(--foreground)) 11%,transparent);margin:0 4px 10px}
+      .agy-pop-group{display:flex;flex-direction:column;gap:1px;padding:4px;border-radius:10px;background:var(--agy-pop-surface,color-mix(in srgb,var(--secondary) 45%,transparent));border:0.5px solid var(--agy-pop-sep,var(--border))}
+      .agy-pop-group + .agy-pop-group,.agy-pop-section-gap{margin-top:8px}
+      .agy-pop-group-label{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 6px 4px;font-size:11px;font-weight:var(--agy-fw-semibold,600);letter-spacing:0.01em;color:var(--agy-pop-muted,var(--muted-foreground))}
+      .agy-pop-divider{height:0.5px;background:var(--agy-pop-sep,var(--border));margin:4px 6px}
+      .agy-pop-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px;padding:3px 6px;border-radius:7px;font-size:12.5px;line-height:1.35;font-variant-numeric:tabular-nums}
+      .agy-pop-disclosure{margin-top:6px;border-radius:10px}
+      .agy-pop-disclosure button:focus-visible{outline:2px solid var(--agy-pop-accent,var(--primary))!important;outline-offset:-1px;border-radius:8px}
+      .agy-pop-disclosure > button,.agy-pop-disclosure [role="button"]{min-height:28px;border-radius:8px;padding:4px 8px;transition:background-color 140ms cubic-bezier(0.32,0.72,0,1),color 140ms cubic-bezier(0.32,0.72,0,1)}
+      .agy-pop-disclosure > button:hover,.agy-pop-disclosure [role="button"]:hover{background:var(--agy-pop-hover,color-mix(in srgb,var(--foreground) 6%,transparent))}
+      .agy-ctx-row{border-radius:8px;padding:4px 6px;margin-inline:0;min-height:26px;font-size:12.5px;line-height:1.35;transition:background-color 140ms cubic-bezier(0.32,0.72,0,1),opacity 140ms cubic-bezier(0.32,0.72,0,1);cursor:default}
+      .agy-ctx-row:hover,.agy-ctx-row[data-active="true"]{background:var(--agy-pop-hover,color-mix(in srgb,var(--foreground) 6%,transparent))}
+      .agy-ctx-row[data-dimmed="true"]{opacity:.46}
+      .agy-ctx-row[data-free="true"]{margin-top:2px;padding-top:6px;border-top:0.5px solid var(--agy-pop-sep,var(--border));border-radius:0 0 8px 8px}
+      .agy-ctx-row-expandable{cursor:pointer;border:0;background:transparent;font-family:inherit;font-weight:inherit;font-size:12.5px;line-height:1.35;width:100%;min-height:28px;text-align:left}
+      .agy-ctx-row-expandable:focus-visible{outline:2px solid var(--agy-pop-accent,var(--primary));outline-offset:-2px}
+      .agy-ctx-children{margin:2px 4px 5px 10px;padding-left:12px;border-left:1px solid var(--agy-pop-sep,color-mix(in srgb,var(--border) 85%,transparent))}
+      .agy-ctx-child-row{padding:2px 2px;font-size:11.5px;line-height:1.35;min-height:22px}
+      .agy-spark-svg-wrap{outline:none;border-radius:6px;transition:box-shadow 140ms cubic-bezier(0.32,0.72,0,1)}
+      .agy-spark-svg-wrap:focus-visible{outline:2px solid var(--agy-pop-accent,var(--primary));outline-offset:2px}
+      @media(prefers-reduced-transparency:reduce){
+        :is([data-testid="agy-context-popup"],[data-testid="agy-stats-popup"]){background:var(--agy-pop-bg-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+      }
+      @media(prefers-contrast:more){
+        :is([data-testid="agy-context-popup"],[data-testid="agy-stats-popup"]){--agy-pop-border:rgba(0,0,0,0.45);--agy-pop-sep:rgba(0,0,0,0.28);background:var(--agy-pop-bg-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+        :is(.dark,[data-theme="dark"],body[data-agy-theme="dark"]) :is([data-testid="agy-context-popup"],[data-testid="agy-stats-popup"]){--agy-pop-border:rgba(255,255,255,0.42);--agy-pop-sep:rgba(255,255,255,0.28)}
+      }
+      @media(prefers-reduced-motion:reduce){
+        :is([data-testid="agy-context-popup"],[data-testid="agy-stats-popup"]),.agy-pop-disclosure > button,.agy-spark-svg-wrap,.agy-ctx-row-expandable{transition:none!important;animation:none!important}
+      }
       [data-testid="aux-pane-split"][data-agy-ext-aux-open="split"]{display:flex!important;min-width:0;overflow:hidden}
       [data-testid="aux-pane-split"][data-agy-ext-aux-open="split"] > :first-child{flex:1 1 0%!important;min-width:0!important;width:auto!important;max-width:none!important}
       [data-testid="aux-pane-split"][data-agy-ext-aux-open="overlay-aux"]{position:relative}
@@ -625,20 +717,20 @@
       [data-agy-ext-tab-active="1"] > :not([data-agy-kit-root="ext-aux-tab"]){opacity:.65}
       [data-agy-ext-tab-active="1"] > :not([data-agy-kit-root="ext-aux-tab"]):hover{opacity:1}
       .agy-step-cache-seg{height:100%;transition:width 220ms ease}
-      .agy-spark-card{margin:4px 8px 6px;padding:8px 10px 7px;border-radius:8px;border:1px solid var(--border);background:color-mix(in srgb,var(--secondary) 45%,transparent);display:flex;flex-direction:column;gap:5px}
+      .agy-spark-card{margin:8px 0 0;padding:9px 10px 8px;border-radius:10px;border:0.5px solid var(--agy-pop-sep,var(--border));background:var(--agy-pop-surface,color-mix(in srgb,var(--secondary) 45%,transparent));display:flex;flex-direction:column;gap:6px}
       .agy-spark-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11px;line-height:1.35;font-variant-numeric:tabular-nums;min-height:15px}
       .agy-spark-val{color:var(--foreground);font-weight:var(--agy-fw-semibold,600);white-space:nowrap}
       .agy-spark-meta{color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .agy-spark-detail{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:18px;padding-top:4px;border-top:1px solid color-mix(in srgb,var(--border) 75%,transparent);font-size:10px;line-height:1.3;color:var(--muted-foreground);font-variant-numeric:tabular-nums;min-width:0}
+      .agy-spark-detail{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px;padding-top:5px;border-top:0.5px solid var(--agy-pop-sep,color-mix(in srgb,var(--border) 75%,transparent));font-size:11px;line-height:1.3;color:var(--muted-foreground);font-variant-numeric:tabular-nums;min-width:0}
       .agy-spark-detail[data-active="true"]{color:var(--secondary-foreground)}
       .agy-spark-detail-left{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden}
       .agy-spark-detail-right{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}
       .agy-spark-detail-item{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;flex-shrink:0}
-      .agy-spark-tag{display:inline-flex;align-items:center;padding:0 4px;border-radius:4px;background:color-mix(in srgb,var(--foreground) 7%,transparent);color:var(--secondary-foreground);font-size:9.5px;line-height:1.45;white-space:nowrap}
+      .agy-spark-tag{display:inline-flex;align-items:center;padding:1px 6px;border-radius:9999px;background:color-mix(in srgb,var(--foreground) 8%,transparent);color:var(--secondary-foreground);font-size:10px;line-height:1.35;white-space:nowrap}
       .agy-spark-tag[data-tone="warn"]{background:color-mix(in srgb,var(--warning) 16%,transparent);color:var(--warning)}
-      .agy-stats-models-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:4px 8px;border:0;border-radius:6px;background:transparent;color:var(--muted-foreground);font:inherit;font-size:12px;cursor:pointer;text-align:left;transition:background-color 120ms ease,color 120ms ease}
-      .agy-stats-models-toggle:hover{background:color-mix(in srgb,var(--foreground) 6%,transparent);color:var(--foreground)}
-      .agy-stats-models-toggle:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--border)}
+      .agy-stats-models-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:28px;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:var(--muted-foreground);font:inherit;font-size:12px;cursor:pointer;text-align:left;transition:background-color 140ms cubic-bezier(0.32,0.72,0,1),color 140ms cubic-bezier(0.32,0.72,0,1)}
+      .agy-stats-models-toggle:hover{background:var(--agy-pop-hover,color-mix(in srgb,var(--foreground) 6%,transparent));color:var(--foreground)}
+      .agy-stats-models-toggle:focus-visible{outline:2px solid var(--agy-pop-accent,var(--primary));outline-offset:-2px}
       .agy-stats-models-toggle[aria-expanded="true"] .agy-ctx-chevron{transform:rotate(90deg);opacity:1;color:var(--foreground)}
       .agy-stats-models-list{display:flex;flex-direction:column;padding-bottom:2px}
       .agy-stats-model-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 8px 3px 16px;font-variant-numeric:tabular-nums;min-width:0}
@@ -5152,22 +5244,23 @@
         ? subagentList.map(meta => ({ meta, stats: subagentStats.get(meta.id) })).filter(item => item.stats)
         : [];
       return h(R.Fragment, null,
-        h('div', { className: 'flex flex-col px-2 pt-1.5 pb-1', 'data-testid': 'agy-context-breakdown' },
-          h('div', { className: 'flex items-center justify-between gap-2 mb-1.5', 'data-pt-tip': sectionTip },
-            h('span', { className: 'text-compact text-muted-foreground' }, uiText('上下文窗口', 'Context')),
+        h('div', { className: 'flex flex-col', 'data-testid': 'agy-context-breakdown' },
+          h('div', { className: 'agy-pop-header', 'data-pt-tip': sectionTip },
+            h('span', { className: 'agy-pop-title' }, uiText('上下文窗口', 'Context')),
             cw.compactedPending
               ? h('span', {
-                  'data-testid': 'agy-compact-pending-badge',
-                  style: { fontSize: 11, padding: '1px 6px', borderRadius: 9999, background: 'color-mix(in srgb, var(--primary) 14%, transparent)', color: 'var(--primary)' }
+                  className: 'agy-pop-scope-pill',
+                  'data-tone': 'accent',
+                  'data-testid': 'agy-compact-pending-badge'
                 }, uiText('刚完成压缩（估）', 'Compacted (est.)'))
               : cw.compactions > 0 && h('span', {
-                  style: { fontSize: 11, padding: '1px 6px', borderRadius: 9999, background: 'var(--secondary)', color: 'var(--muted-foreground)' }
+                  className: 'agy-pop-scope-pill'
                 }, uiText(`已压缩 ${cw.compactions} 次`, `Compacted ${cw.compactions}x`))),
-          h('div', { className: 'flex items-baseline justify-between gap-3 mb-2 tabular-nums', 'data-pt-tip': sectionTip },
-            h('span', { className: 'text-sm font-semibold text-foreground' }, usedHeadline),
-            h('span', { className: 'text-compact text-muted-foreground whitespace-nowrap' }, capacityRight)),
+          h('div', { className: 'agy-pop-hero', 'data-pt-tip': sectionTip },
+            h('span', { className: 'agy-pop-hero-val' }, usedHeadline),
+            h('span', { className: 'agy-pop-hero-cap' }, capacityRight)),
           h('div', {
-            style: { display: 'flex', height: 7, gap: 1, borderRadius: 9999, overflow: 'hidden', background: 'var(--secondary)', marginBottom: 8 },
+            className: 'agy-pop-meter',
             role: cw.usedPercent == null ? 'img' : 'meter',
             'aria-label': t('上下文用量'),
             'aria-valuenow': cw.usedPercent ?? undefined,
@@ -5184,10 +5277,10 @@
                 'data-dimmed': hoveredKey && hoveredKey !== segKey ? 'true' : undefined,
                 onMouseEnter: () => setHoveredKey(segKey),
                 onMouseLeave: () => setHoveredKey(null),
-                style: { width: `${Math.max(0.4, segmentWidthPct(c))}%`, background: colorFor(c, origIdx), height: '100%' }
+                style: { width: `${Math.max(0.4, segmentWidthPct(c))}%`, background: colorFor(c, origIdx), height: '100%', borderRadius: 2 }
               });
             })),
-          h('div', { className: 'flex flex-col gap-0.5' },
+          h('div', { className: 'agy-pop-group' },
             ...categories.map((c, i) => {
               const rowKey = c.key || c.label;
               const parentNorm = String(c.label || '').trim().toLowerCase();
@@ -5205,10 +5298,10 @@
                   style: {
                     width: 10,
                     height: 10,
-                    borderRadius: 2.5,
+                    borderRadius: 3,
                     flexShrink: 0,
-                    background: colorFor(c, i),
-                    boxShadow: c.key === 'free' ? 'inset 0 0 0 1px var(--border)' : 'none'
+                    background: c.key === 'free' ? 'transparent' : colorFor(c, i),
+                    boxShadow: c.key === 'free' ? 'inset 0 0 0 1.5px var(--agy-pop-muted, var(--border))' : 'none'
                   }
                 }),
                 expandable
@@ -5217,12 +5310,13 @@
                       h('span', { className: 'agy-ctx-chevron', 'aria-hidden': true }, ChevronIcon()))
                   : h('span', { key: 'label', className: 'flex-1 min-w-0 truncate text-secondary-foreground' }, contextCategoryName(c.label)),
                 h('span', { key: 'tokens', className: 'text-muted-foreground text-right whitespace-nowrap' }, tokens(c.tokens)),
-                h('span', { key: 'pct', className: 'text-foreground font-medium text-right whitespace-nowrap', style: { minWidth: '3.4em' } }, c.percent == null ? '-' : `${Number(c.percent).toFixed(1)}%`)
+                h('span', { key: 'pct', className: 'text-foreground font-medium text-right whitespace-nowrap', style: { minWidth: '3.6em' } }, c.percent == null ? '-' : `${Number(c.percent).toFixed(1)}%`)
               ];
               const rowProps = {
                 key: expandable ? `${rowKey}-btn` : rowKey,
                 className: `agy-ctx-row${expandable ? ' agy-ctx-row-expandable' : ''} flex items-center gap-2.5 text-compact tabular-nums`,
                 'data-testid': `agy-ctx-row-${rowKey}`,
+                'data-free': c.key === 'free' ? 'true' : undefined,
                 'data-active': hoveredKey === rowKey ? 'true' : undefined,
                 'data-dimmed': hoveredKey && hoveredKey !== rowKey ? 'true' : undefined,
                 onMouseEnter: () => setHoveredKey(rowKey),
@@ -5247,14 +5341,17 @@
                 },
                   h('span', { className: 'flex-1 min-w-0 truncate text-muted-foreground', 'data-pt-tip': child.label }, contextChildName(child.label)),
                   h('span', { className: 'text-muted-foreground text-right whitespace-nowrap' }, tokens(child.tokens)),
-                  h('span', { className: 'text-muted-foreground text-right whitespace-nowrap', style: { minWidth: '3.4em' } }, child.percent == null ? '-' : `${Number(child.percent).toFixed(1)}%`)))));
+                  h('span', { className: 'text-muted-foreground text-right whitespace-nowrap', style: { minWidth: '3.6em' } }, child.percent == null ? '-' : `${Number(child.percent).toFixed(1)}%`)))));
             })),
-          !cw.compactedPending && stepTotalIn > 0 && h('div', { className: 'flex flex-col gap-0.5 mt-2 pt-2 border-t border-border', 'data-testid': 'agy-step-cache-breakdown' },
+          !cw.compactedPending && stepTotalIn > 0 && h('div', { className: 'agy-pop-group agy-pop-section-gap px-2 py-1.5', 'data-testid': 'agy-step-cache-breakdown' },
+            h('div', { className: 'agy-pop-group-label', 'data-testid': 'agy-step-cache-scope' },
+              h('span', null, uiText('最近一次请求', 'Latest request')),
+              h('span', { className: 'tabular-nums' }, `${tokens(stepTotalIn)} in`)),
             h('div', {
               className: 'agy-step-cache-bar',
               'data-testid': 'agy-step-cache-bar',
               role: 'img',
-              'aria-label': uiText(`本步输入缓存复用 ${stepCachePct}，新增 ${stepNewPct}`, `Step input cache ${stepCachePct} cached, ${stepNewPct} new`)
+              'aria-label': uiText(`最近一次请求输入缓存复用 ${stepCachePct}，新增 ${stepNewPct}`, `Latest request input ${stepCachePct} cached, ${stepNewPct} new`)
             },
               stepCacheNum > 0 && h('span', {
                 className: 'agy-step-cache-seg',
@@ -5274,16 +5371,18 @@
                   borderRadius: stepCacheNum > 0 ? '2px 9999px 9999px 2px' : '9999px'
                 }
               })),
-            h('div', { className: 'flex items-center gap-2.5 py-0.5 text-compact tabular-nums', 'data-pt-tip': uiText('最近一次请求中命中服务端缓存直接复用的上下文 Token', 'Prompt tokens served from server cache in the latest request') },
-              h('span', { style: { width: 8, height: 8, borderRadius: 9999, flexShrink: 0, background: 'var(--primary)' } }),
-              h('span', { className: 'flex-1 min-w-0 truncate text-secondary-foreground' }, uiText('缓存复用上下文', 'Cached context')),
+            h('div', { className: 'agy-pop-row', 'data-pt-tip': uiText('最近一次请求中命中服务端缓存直接复用的上下文 Token', 'Prompt tokens served from server cache in the latest request') },
+              h('span', { className: 'inline-flex items-center gap-2 min-w-0 flex-1' },
+                h('span', { style: { width: 8, height: 8, borderRadius: 9999, flexShrink: 0, background: 'var(--primary)' } }),
+                h('span', { className: 'truncate text-secondary-foreground' }, uiText('缓存复用上下文', 'Cached context'))),
               h('span', { className: 'text-muted-foreground text-right whitespace-nowrap' }, tokens(cw.cacheReadTokens)),
-              h('span', { className: 'text-foreground font-medium text-right whitespace-nowrap', style: { minWidth: '3.4em' } }, stepCachePct)),
-            h('div', { className: 'flex items-center gap-2.5 py-0.5 text-compact tabular-nums', 'data-pt-tip': uiText('最近一次请求中新发送或未命中缓存的输入 Token', 'Fresh non-cached input tokens sent in the latest request') },
-              h('span', { style: { width: 8, height: 8, borderRadius: 9999, flexShrink: 0, background: 'var(--chart-2, var(--warning))' } }),
-              h('span', { className: 'flex-1 min-w-0 truncate text-secondary-foreground' }, uiText('本步新增输入', 'New input')),
+              h('span', { className: 'text-foreground font-medium text-right whitespace-nowrap', style: { minWidth: '3.6em' } }, stepCachePct)),
+            h('div', { className: 'agy-pop-row', 'data-pt-tip': uiText('最近一次请求中新发送或未命中缓存的输入 Token', 'Fresh non-cached input tokens sent in the latest request') },
+              h('span', { className: 'inline-flex items-center gap-2 min-w-0 flex-1' },
+                h('span', { style: { width: 8, height: 8, borderRadius: 9999, flexShrink: 0, background: 'var(--chart-2, var(--warning))' } }),
+                h('span', { className: 'truncate text-secondary-foreground' }, uiText('本步新增输入', 'New input'))),
               h('span', { className: 'text-muted-foreground text-right whitespace-nowrap' }, tokens(cw.inputTokens)),
-              h('span', { className: 'text-foreground font-medium text-right whitespace-nowrap', style: { minWidth: '3.4em' } }, stepNewPct)))),
+              h('span', { className: 'text-foreground font-medium text-right whitespace-nowrap', style: { minWidth: '3.6em' } }, stepNewPct)))),
         showOrchestrator && h(R.Fragment, null,
           separator('models-separator'),
           h('div', { className: 'flex flex-col px-2 pt-1 pb-1.5 gap-2', 'data-testid': 'agy-model-contexts' },
@@ -5406,7 +5505,7 @@
         }
         return Number((speedSeries.reduce((n, x) => n + x.v, 0) / speedSeries.length).toFixed(1));
       })();
-      const cwW = 244, cwH = 52, padX = 5, padTop = 7, padBot = 5;
+      const cwW = 244, cwH = 56, padX = 5, padTop = 7, padBot = 5;
       let chartCoords = [], chartLinePath = '', chartAreaPath = '', chartAvgY = null, chartLastCoord = null;
       if (speedSeries.length >= 2) {
         const vals = speedSeries.map(x => x.v);
@@ -5592,21 +5691,25 @@
         if (typeof s.costUsd === 'number' && Number.isFinite(s.costUsd)) { subCost += s.costUsd; subPriced++; }
       }
       const subCachePct = subIn + subCache > 0 ? Number((subCache / (subIn + subCache) * 100).toFixed(1)) : null;
-      return h('div', { className: 'flex flex-col pb-0.5', 'data-testid': 'agy-session-stats' },
-        h('div', { className: 'px-2 pt-1.5 pb-1 text-compact font-medium text-muted-foreground' }, t('会话统计')),
-        row('轮次 / 步数', `${stats.turnCount} / ${stats.stepCount}`, 'turns'),
-        row('累计 Token', tokens(stats.totalTokens), 'tokens'),
-        liveData.costUsd != null && h('div', {
-          key: 'cost',
-          className: 'flex items-center justify-between gap-3 px-2 py-1 text-compact tabular-nums',
-          'data-testid': 'agy-stats-cost-row',
-          'data-pt-tip': cacheSavingsTip
-        },
-          h('span', { className: 'text-muted-foreground' }, t('API 参考费用')),
-          h('span', { className: 'text-foreground whitespace-nowrap' }, moneyText(liveData.costUsd))),
-        row('平均速度', stats.tps == null ? tokens(null) : `${stats.tps} tok/s`, 'speed'),
-        h('div',{'data-pt-tip':t('峰值为单次请求的最高平均速度。')},row('峰值速度', stats.peakTps == null ? tokens(null) : `${stats.peakTps} tok/s`, 'peak')),
-        row('最近速度', stats.latestTps == null ? tokens(null) : `${stats.latestTps} tok/s`, 'latest'),
+      return h('div', { className: 'flex flex-col', 'data-testid': 'agy-session-stats' },
+        h('div', { className: 'agy-pop-header' },
+          h('span', { className: 'agy-pop-title' }, t('会话统计')),
+          h('span', { className: 'agy-pop-scope-pill', 'data-testid': 'agy-stats-scope-pill' }, uiText('全会话', 'Session'))),
+        h('div', { className: 'agy-pop-group' },
+          row('轮次 / 步数', `${stats.turnCount} / ${stats.stepCount}`, 'turns'),
+          row('累计 Token', tokens(stats.totalTokens), 'tokens'),
+          liveData.costUsd != null && h('div', {
+            key: 'cost',
+            className: 'flex items-center justify-between gap-3 px-2 py-1 text-compact tabular-nums',
+            'data-testid': 'agy-stats-cost-row',
+            'data-pt-tip': cacheSavingsTip
+          },
+            h('span', { className: 'text-muted-foreground' }, t('API 参考费用')),
+            h('span', { className: 'text-foreground whitespace-nowrap' }, moneyText(liveData.costUsd)))),
+        h('div', { className: 'agy-pop-group agy-pop-section-gap' },
+          row('平均速度', stats.tps == null ? tokens(null) : `${stats.tps} tok/s`, 'speed'),
+          h('div', { 'data-pt-tip': t('峰值为单次请求的最高平均速度。') }, row('峰值速度', stats.peakTps == null ? tokens(null) : `${stats.peakTps} tok/s`, 'peak')),
+          row('最近速度', stats.latestTps == null ? tokens(null) : `${stats.latestTps} tok/s`, 'latest')),
         speedSeries.length >= 2 && h('div', { className: 'agy-spark-card', 'data-testid': 'agy-throughput-sparkline' },
           h('div', { className: 'agy-spark-head' },
             hoveredPt
@@ -5621,9 +5724,32 @@
           h('svg', {
             viewBox: `0 0 ${cwW} ${cwH}`,
             'data-testid': 'agy-spark-svg',
+            className: 'agy-spark-svg-wrap',
             role: 'img',
-            'aria-label': uiText('近期请求吞吐曲线', 'Recent request throughput sparkline'),
+            tabIndex: 0,
+            'aria-label': uiText(
+              `近期 ${speedSeries.length} 次请求吞吐曲线${speedAvg != null ? `，均值 ${speedAvg} tok/s` : ''}${hoveredPt ? `，当前 #${hoveredPt.idx} ${hoveredPt.v} tok/s` : ''}`,
+              `Recent throughput chart for last ${speedSeries.length} requests${speedAvg != null ? `, average ${speedAvg} tok/s` : ''}${hoveredPt ? `, selected #${hoveredPt.idx} ${hoveredPt.v} tok/s` : ''}`
+            ),
             style: { width: '100%', height: cwH, display: 'block', overflow: 'visible', cursor: 'crosshair' },
+            onKeyDown: ev => {
+              if (!chartCoords.length) return;
+              const cur = chartCoords.findIndex(c => c.idx === hoveredReqIdx);
+              if (ev.key === 'ArrowRight') {
+                ev.preventDefault();
+                setHoveredReqIdx(chartCoords[cur < 0 ? 0 : Math.min(chartCoords.length - 1, cur + 1)].idx);
+              } else if (ev.key === 'ArrowLeft') {
+                ev.preventDefault();
+                setHoveredReqIdx(chartCoords[cur < 0 ? chartCoords.length - 1 : Math.max(0, cur - 1)].idx);
+              } else if (ev.key === 'Home') {
+                ev.preventDefault();
+                setHoveredReqIdx(chartCoords[0].idx);
+              } else if (ev.key === 'End') {
+                ev.preventDefault();
+                setHoveredReqIdx(chartCoords[chartCoords.length - 1].idx);
+              }
+            },
+            onBlur: () => setHoveredReqIdx(null),
             onMouseMove: ev => {
               if (!chartCoords.length) return;
               const rect = ev.currentTarget?.getBoundingClientRect?.();
@@ -5694,15 +5820,19 @@
                 className: 'agy-spark-tag',
                 'data-testid': 'agy-spark-detail-mode'
               }, sparkDetailModeLabel)))),
-        h('div', {
-          key: 'cache',
-          className: 'flex items-center justify-between gap-3 px-2 py-1 text-compact tabular-nums',
-          'data-testid': 'agy-stats-cache-row',
-          'data-pt-tip': cacheSavingsTip
-        },
-          h('span', { className: 'text-muted-foreground' }, t('缓存命中')),
-          h('span', { className: 'text-foreground whitespace-nowrap' }, stats.cacheHitPercent == null ? tokens(null) : `${stats.cacheHitPercent}%`)),
-        h(k0,{trigger:uiText('更多统计','More statistics'),defaultExpanded:false},
+        h('div', { className: 'agy-pop-group agy-pop-section-gap' },
+          h('div', {
+            key: 'cache',
+            className: 'flex items-center justify-between gap-3 px-2 py-1 text-compact tabular-nums',
+            'data-testid': 'agy-stats-cache-row',
+            'data-pt-tip': [uiText('统计范围：当前会话全部请求累计输入', 'Scope: cumulative across all requests in this session'), cacheSavingsTip].filter(Boolean).join(' | ')
+          },
+            h('span', { className: 'inline-flex items-center gap-1.5 min-w-0' },
+              h('span', { className: 'text-muted-foreground' }, t('缓存命中')),
+              h('span', { className: 'agy-pop-scope-pill', 'data-testid': 'agy-stats-cache-scope', style: { fontSize: 10, padding: '1px 6px' } }, uiText('会话', 'Session'))),
+            h('span', { className: 'text-foreground font-medium whitespace-nowrap' }, stats.cacheHitPercent == null ? tokens(null) : `${stats.cacheHitPercent}%`))),
+        h('div', { className: 'agy-pop-disclosure' },
+          h(k0, { trigger: uiText('更多统计', 'More statistics'), defaultExpanded: false },
           row('输入',tokens(stats.inputTokens),'input'),row('缓存读取',tokens(stats.cacheReadTokens),'cache-tokens'),row('输出',tokens(stats.outputTokens),'output'),
           h('div', {
             key: 'thinking',
@@ -5754,17 +5884,17 @@
                 },
                   h('span', { className: 'text-muted-foreground truncate min-w-0' }, m.shortName),
                   h('span', { className: 'text-foreground whitespace-nowrap shrink-0' }, m.costUsd != null ? moneyText(m.costUsd) : tokens(m.totalTokens)));
-              })))),
-        separator('time-separator'),
-        row('模型用时', duration(stats.modelTimeMs), 'model'), row('工具用时', duration(stats.toolTimeMs), 'tools'),
-        h('div', {
-          key: 'ttft',
-          className: 'flex items-center justify-between gap-3 px-2 py-1 text-compact tabular-nums',
-          'data-testid': 'agy-stats-ttft-row',
-          'data-pt-tip': ttftMeta.tooltip
-        },
-          h('span', { className: 'text-muted-foreground' }, t('首 Token 延迟')),
-          h('span', { className: 'text-foreground whitespace-nowrap' }, formatLatency(stats.avgTtftMs))),
+              }))))),
+        h('div', { className: 'agy-pop-group agy-pop-section-gap' },
+          row('模型用时', duration(stats.modelTimeMs), 'model'), row('工具用时', duration(stats.toolTimeMs), 'tools'),
+          h('div', {
+            key: 'ttft',
+            className: 'flex items-center justify-between gap-3 px-2 py-1 text-compact tabular-nums',
+            'data-testid': 'agy-stats-ttft-row',
+            'data-pt-tip': ttftMeta.tooltip
+          },
+            h('span', { className: 'text-muted-foreground' }, t('首 Token 延迟')),
+            h('span', { className: 'text-foreground whitespace-nowrap' }, formatLatency(stats.avgTtftMs)))),
         subItems.length > 0 && h(R.Fragment, null,
           separator('subagent-stats-separator'),
           h('div', { className: 'px-2 pt-1 pb-0.5' }, h(SubagentSectionHeader, { label: uiText('子智能体汇总', 'Subagents'), count: subItems.length, testId: 'agy-subagent-stats-summary' })),

@@ -774,3 +774,61 @@ test('Issue #275 13-language localization parity (all new static strings, Priced
     }
   }
 });
+
+test('v2.7.0 dashboard redesign: unified 1080px shell, cost-sorted Cost distribution, grouped/expandable Errors, and Quota/Pricing labels', () => {
+  const panelsSrc = readFileSync(new URL('../lib/native-panels.js', import.meta.url), 'utf8');
+  // Unified page width & header alignment
+  assert.match(panelsSrc, /--pt-page-width:1080px;/);
+  assert.doesNotMatch(panelsSrc, /\.pt-page\[data-page-tab=(?:requests|errors)\]\{--pt-page-width:/);
+  assert.match(panelsSrc, /\.pt-header\{display:grid;/);
+  assert.doesNotMatch(panelsSrc, /\.pt-header\{max-width:880px\}/);
+  assert.match(panelsSrc, /\.pt-header-wrap\{[^}]*scrollbar-gutter:stable/);
+  assert.match(panelsSrc, /@media\(prefers-contrast:more\)/);
+
+  // Cost distribution ranks priced models by cost instead of reusing token-sorted order
+  const now = Date.now();
+  const dash = {
+    updatedAtMs: now,
+    requests: [
+      { id: 'u1', timestampMs: now - 5000, model: 'Gemini Helium (High)', inputTokens: 100000, outputTokens: 5000, costUsd: null, status: 'success' },
+      { id: 'u2', timestampMs: now - 4500, model: 'DeepSeek V4.1', inputTokens: 80000, outputTokens: 2000, costUsd: null, status: 'success' },
+      { id: 'u3', timestampMs: now - 4000, model: 'Claude Haiku 5.5', inputTokens: 60000, outputTokens: 2000, costUsd: null, status: 'success' },
+      { id: 'u4', timestampMs: now - 3500, model: 'Model D Unpriced', inputTokens: 40000, outputTokens: 1000, costUsd: null, status: 'success' },
+      { id: 'u5', timestampMs: now - 3000, model: 'Model E Unpriced', inputTokens: 30000, outputTokens: 1000, costUsd: null, status: 'success' },
+      { id: 'p1', timestampMs: now - 2500, model: 'Claude Opus 5.5', inputTokens: 5000, outputTokens: 1000, costUsd: 1.62, status: 'success' },
+      { id: 'p2', timestampMs: now - 2000, model: 'Gemini 4 Neon', inputTokens: 4000, outputTokens: 1000, costUsd: 0.49, status: 'success' }
+    ],
+    errors: [
+      { id: 'e1', conversationId: 'c1', timestampMs: now - 3000, model: 'DeepSeek V4.1', status: 'error', error: 'HTTP 503 overloaded' },
+      { id: 'e2', conversationId: 'c1', timestampMs: now - 3000, model: 'DeepSeek V4.1', status: 'error', error: 'HTTP 503 overloaded' },
+      { id: 'e3', conversationId: 'c1', timestampMs: now - 3000, model: 'DeepSeek V4.1', status: 'error', error: 'HTTP 503 overloaded' },
+      { id: 'e4', conversationId: 'c2', timestampMs: now - 1000, model: 'Gemini 4 Neon', status: 'error', error: 'long error '.repeat(25) }
+    ]
+  };
+  const ui = createOverviewHarness(null, { overviewRange: 'today', language: 'en' }, { dashboard: dash });
+  const ovTree = ui.renderOverview(dash);
+  const costLegend = ui.find(ovTree, 'agy-distribution-cost-legend');
+  assert.ok(costLegend);
+  const costText = ui.collectText(costLegend);
+  assert.ok(costText.includes('claude-opus-5-5'), 'Priced low-token model must appear in Cost distribution');
+  assert.ok(costText.includes('gemini-4-neon'));
+  assert.equal(costText.includes('gemini-helium'), false, 'Unpriced models must not crowd out priced models in Cost distribution');
+  assert.ok(ui.find(ovTree, 'agy-cost-dist-unpriced-note'));
+
+  // Errors tab groups consecutive identical errors and expands long error text
+  let errTree = ui.renderEventTable(dash, true);
+  assert.equal(ui.collectText(ui.find(errTree, 'agy-error-group-count')).trim(), '×3');
+  assert.equal(ui.findAll(errTree, n => n.props?.['data-testid'] === 'agy-error-group-subrow').length, 0);
+  ui.find(errTree, 'agy-error-group-toggle').props.onClick();
+  errTree = ui.renderEventTable(dash, true);
+  assert.equal(ui.findAll(errTree, n => n.props?.['data-testid'] === 'agy-error-group-subrow').length, 3);
+
+  const expandBtn = ui.find(errTree, 'agy-error-expand-toggle');
+  assert.ok(expandBtn);
+  expandBtn.props.onClick();
+  errTree = ui.renderEventTable(dash, true);
+  assert.ok(ui.find(errTree, 'agy-error-expanded-text'));
+  assert.equal(ui.collectText(ui.find(errTree, 'agy-events-scope-badge')).trim(), 'All time');
+
+  ui.dispose();
+});

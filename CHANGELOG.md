@@ -2,6 +2,78 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.8.0] - 2026-12-27
+
+### Changed
+- **Apple Design Settings tab redesign (`src/features/plugin/lib/native-panels.js`, `src/features/plugin/lib/locales/*.mjs`)**:
+  - Reused dashboard `--pt-*` tokens, concentric radii (`18px`/`12px`/`8px`/`6px`/`9999px`), `StatusBadge`, and `StateBanner` across **General**, **Motion & Sidebar**, **Stats & Chat**, **Accounts & Proxy**, **System**, and **Advanced** (plus `enabled: false` and `QuickPopover`).
+  - Visually separated main pill tabs from flat underline section tabs (`.pt-settings-tabs`), pinned header/tabs/search while scrolling with frosted `[data-scrolled]` backdrop and reduced-transparency/contrast fallbacks, added responsive grid fallback for small windows without clipping or horizontal overflow, and upgraded cross-section search with inline origin badges, `<mark>` match highlights, accurate result count, hidden active tab underline during search, and empty state.
+  - Grouped rows cleanly (`min-height: 52px`, `64ch` max description width, aligned dropdowns, top-aligned switches on banner rows), split `Sidebar`/`Workspace layout` and `Billing & units`/`Composer & progress`, nested dependent controls with explicit reasons (`Default weight`, `Windows direct-launch shortcut`, `Composer intent prediction`), and consolidated the repeated **About** block into **System** (plus `enabled: false` and matching search).
+  - Added calm risk warnings for **Multi-account switching** and **Application proxy**, confirmation dialogs (`ConfirmActionModal`) for **Restore defaults** and **Import settings** (clearing stale status and rejecting invalid/oversized JSON inline), empty/loading/error/retry/add/edit states for **Custom Models** and **Custom providers**, opaque `560px` Add Provider modal with 2x2 protocol pills, and 33 localized strings across all 10 non-zh/en locale packs.
+  - Fixed WCAG 2.5.3 `Select`/`CustomFontSetting` accessible labels, light-mode warning banner border contrast, and `.pt-dep-reason` icon wrapping at `520px`; added isolated Playwright coverage (`tests/e2e/settings.playwright.test.mjs`) and updated `accounts`, `native-ui`, and `update-ui` unit tests.
+
+## [2.7.0] - 2026-12-27
+
+### Changed
+- **Apple Design dashboard redesign across all 6 tabs (`src/features/plugin/lib/native-panels.js`, `src/features/plugin/lib/locales/*.mjs`)**:
+  - Unified shared design tokens (`--pt-*` spacing, concentric `18px`/`12px`/`8px`/`6px`/`9999px` radii, `--pt-warning-text`, `--pt-accent-text`, `prefers-contrast: more`, `prefers-reduced-transparency: reduce`, `prefers-reduced-motion: reduce`), aligned `--pt-page-width: 1080px` and `scrollbar-gutter: stable` across header and every tab (`Overview`, `Requests`, `Errors`, `Quota`, `Pricing`, `Settings`), added a single-source header version pill (`v${env.version}`), and improved light-mode active pill and OFF-switch contrast plus `480px` `Local font` wrapping.
+  - **Overview**: added fallback status pill and tooltip for unavailable weekly quota window, snapshot `Updated` timestamp badge, `Retry errors (in total)` and `Avg / priced req` plus coverage percentage badge, interactive sparkline baseline/peak/timestamp tooltips, Heatmap bucket-unit/axis labels, Model health timeline time axis and matching cell shapes, **cost-sorted `Cost distribution`** (preserving canonical model colors and noting excluded unpriced models), plural `Tokens` donut labels, `D:\` root drive display polish, sticky `Model statistics` header with CSS sort cue and hollow rings for non-charted models.
+  - **Requests & Errors**: sticky table headers inside bounded scrollable wrappers, explicit `All time` scope badge and live match count, clear-filter button inside filter bar, consistent 1-decimal `tok/s`, prominent warning-icon `Anomaly` badge, **collapsible grouping for consecutive identical errors (`×N`)** keeping every entry individually accessible with its own timestamp/copy action, and inline expand/collapse for long error messages.
+  - **Quota & Pricing**: labeled percentages as `remaining` and reset times as `Resets <time>` across Google and OpenCode Go quotas, unified OpenCode Go controls with shared `Select` and `StateBanner` components, compacted cards into a balanced responsive grid, and refined Pricing effort chips, non-color source badge icons, `N/A` vs `—` tooltips, and `Delegated` orchestrator rows.
+  - Added 42 new localized UI strings across all 10 non-zh/en locale packs (`de`, `es`, `fr`, `ja`, `ko`, `pt-BR`, `ru`, `th`, `tr`, `vi`) and fixed `"Show a Agy Kit"` typo to `"Show an Agy Kit"`.
+
+## [2.6.1] - 2026-12-27
+
+### Fixed
+- **Context & Session statistics popup polish (`src/features/plugin/lib/native-ui.js`)**: aligned expandable category rows (`Messages`, `System prompt`, `System tools`, `Rules`) to `12.5px` matching non-expandable rows and applied `scrollbar-width: thin` for clean scrolling in compact windows.
+
+## [2.6.0] - 2026-12-27
+
+### Changed
+- **Apple Design Context & Session statistics status-bar popups (`src/features/plugin/lib/native-ui.js`)**:
+  - Unified `[data-testid="agy-context-popup"]` and `[data-testid="agy-stats-popup"]` with the Liquid Glass design system (`blur(28px) saturate(1.45)`, concentric `18px`/`10px`/`8px` radii, dark `#1c1c1e` and light `#f6f6f8` token parity, all computed text pairs ≥ 6.14:1 contrast, `prefers-reduced-transparency`, `prefers-contrast: more`, and `prefers-reduced-motion` fallbacks, plus viewport clamping and scrolling without covering triggers).
+  - Grouped metrics into clear inset cards, separated `Free space` with an outlined swatch, raised interactive hit targets to `28px`, refined the `Recent throughput` chart (`56px` height, theme-var-only styling, legible `11px` detail bar) with full keyboard scrubbing (`ArrowLeft`/`ArrowRight`/`Home`/`End`), and preserved every data field, expandable row, `data-testid`, and fallback path.
+  - Added explicit scope labels without altering data: `Latest request` on Context step cache breakdown (`Cached context` / `New input`) vs `Session` on Session statistics (`All turns` header pill and `Cache hit` badge), explaining why latest-request cache (`0%`) can differ from cumulative session cache (`92%`).
+
+## [2.5.2] - 2026-12-27
+
+### Fixed
+- **Thinking effort submenu isolation (`src/features/patcher/src/customPreload.ts`)**: excluded nested submenu/popover items (`role="menu"`, `data-radix-*`, `data-side`/`data-align`, `Thinking effort` containers, and floating `fixed`/panel `absolute` submenus) from `rawItems()` and cleared stale row tags, preventing `Custom Models` from jumping into the submenu or placing icons over `Low`/`Medium`/`High`.
+- **Model Picker header alignment (`src/features/patcher/src/customPreload.ts`)**: kept the `agy-kit` logo and `"Model"` title grouped cleanly on the left with the trailing refresh control pushed right even when wrapped in an extra element.
+
+## [2.5.1] - 2026-12-27
+
+### Fixed
+- **SubQ brand logo visibility (`src/features/patcher/src/customPreload.ts`)**: restored `width="16"` and `height="16"` on the five `<rect>` elements of the `subq` SVG mark stripped during minification.
+
+## [2.5.0] - 2026-12-27
+
+### Added
+- **Official brand SVG logos for Custom Models (`src/features/patcher/src/customPreload.ts`)**: replaced generic geometric glyphs with real vector brand marks from `@lobehub/icons-static-svg` and `subq.ai/favicon.svg` via `data-agy-model-brand` (`deepseek`, `claude`, `openai`, `hunyuan` for `Hy4`, `subq` for `SubQ Savant`, `gemini`, `qwen`, `grok`, `mistral`, `minimax`, `kimi`). Color logos preserve authentic brand colors on dark, light, and selected rows; monochrome marks (`openai`, `grok`) adapt to theme text color. Attributes are cleaned up on close.
+
+## [2.4.0] - 2026-12-27
+
+### Added
+- **Model-family icons for Custom Models (`src/features/patcher/src/customPreload.ts`)**: each custom model row now shows a family-specific monochrome glyph (Claude, GPT, DeepSeek; default for others) via a per-row CSS mask, replacing the single generic cube icon. Icons are cleared on close.
+
+## [2.3.1] - 2026-12-27
+
+### Fixed
+- **Model Picker custom-row detection (`src/features/patcher/src/customPreload.ts`)**: the footer account row ("Google AI Pro") no longer gets the custom-model cube icon and is excluded from the Custom Models count and search filter.
+
+## [2.3.0] - 2026-12-27
+
+### Added
+- **agy-kit logo in Model Picker header (`src/features/patcher/src/customPreload.ts`)**: inserts the `assets/logo.svg` mark (inline SVG, 18px, `aria-hidden`) before the "Model" title, styled with `.agy-picker-logo`, and removes it on close.
+
+## [2.2.0] - 2026-12-27
+
+### Changed
+- **Apple Design Model Picker popover redesign (`src/features/patcher/src/customPreload.ts`)**:
+  - Styled the entire detected Model Picker popover (`[data-agy-model-picker]`) with two-layer Liquid Glass translucency (`backdrop-filter: blur(28px) saturate(1.45)`), concentric `18px`/`10px` radii, full dark and light theme token parity (`data-agy-theme` synced to host), and `@media (prefers-reduced-transparency: reduce)`, `prefers-contrast: more`, and `prefers-reduced-motion: reduce` fallbacks.
+  - Upgraded the Spotlight-style search bar with a `20px` accessible Clear button (`×`), `aria-live="polite"` match-count announcements, native cancel-button suppression, and zero-double-border header integration (`>=28×28px` refresh hit target).
+  - Grouped icon-less custom models under a live-counted `Custom Models` section divider (`role="presentation"`, auto-hidden when filtered out) with uniform monochrome vector node icons via CSS mask (no DOM mutation inside vendor rows), quiet blue-tinted active selection styling with targeted `[data-agy-check-icon]` coloring, and restrained pill CTA footer styling. All injected nodes and attributes are removed cleanly on close.
+
 ## [2.1.1] - 2026-12-27
 
 ### Fixed

@@ -3953,7 +3953,10 @@ test('Issue #88: exportSettings/importSettings handle downloads, size guards, cr
       for (const item of node) { const hit = findByTestId(item, tid); if (hit) return hit; }
       return null;
     }
-    if (node.props?.['data-testid'] === tid) return node;
+    if (node.props?.['data-testid'] === tid || node.props?.testId === tid) return node;
+    if (typeof node.type === 'function' && node.type.name === 'ConfirmActionModal') {
+      try { const hit = findByTestId(node.type({ ...(node.props || {}), children: node.children }), tid); if (hit) return hit; } catch {}
+    }
     const extras = [node.props?.rightElement, node.props?.extraContent];
     for (const child of [...(Array.isArray(node.children) ? node.children : [node.children]), ...extras]) {
       const hit = findByTestId(child, tid);
@@ -3985,15 +3988,24 @@ test('Issue #88: exportSettings/importSettings handle downloads, size guards, cr
   await new Promise(r => setImmediate(r));
   assert.equal(exportCalls, 1);
   tree = renderSettings();
+  const textOf = node => {
+    if (typeof node === 'string' || typeof node === 'number') return String(node);
+    if (!node || typeof node !== 'object') return '';
+    if (Array.isArray(node)) return node.map(textOf).join('');
+    if (typeof node.type === 'function') {
+      try { return textOf(node.type({ ...(node.props || {}), children: node.children })); } catch { return ''; }
+    }
+    return textOf(node.children);
+  };
   const exportStatus = findByTestId(tree, 'agy-settings-transfer-status');
   assert.ok(exportStatus);
   assert.equal(exportStatus.props.role, 'status');
-  const exportMsg = exportStatus.children.join('');
+  const exportMsg = textOf(exportStatus);
   assert.match(exportMsg, /已导出配置/);
   assert.match(exportMsg, /代理账号密码/);
   assert.doesNotMatch(exportMsg, /[\u00b7\u2022\u2027\u30fb]/);
 
-  // Clicking import triggers hidden file input click, and selecting a file calls env.importSettings
+  // Clicking import triggers hidden file input click; valid JSON opens confirmation modal before calling env.importSettings
   let inputClicked = false;
   importInput.props.ref.current = { click() { inputClicked = true; }, value: 'backup.json' };
   importBtn.props.onClick();
@@ -4002,37 +4014,43 @@ test('Issue #88: exportSettings/importSettings handle downloads, size guards, cr
   await importInput.props.onChange({
     target: {
       value: 'backup.json',
-      files: [{ size: 42, text: async () => '{"format":"agy-kit-settings"}' }]
+      files: [{ size: 42, name: 'backup.json', text: async () => '{"format":"agy-kit-settings"}' }]
     }
   });
+  tree = renderSettings();
+  const importDialog = findByTestId(tree, 'agy-import-confirm-dialog');
+  assert.ok(importDialog, 'Import must require confirmation before overwriting settings');
+  assert.equal(importPayloads.length, 0, 'env.importSettings must not run before confirmation');
+  findByTestId(importDialog, 'agy-import-confirm-btn').props.onClick();
+  await new Promise(r => setImmediate(r));
   assert.deepEqual(importPayloads, ['{"format":"agy-kit-settings"}']);
   tree = renderSettings();
   const importStatus = findByTestId(tree, 'agy-settings-transfer-status');
   assert.ok(importStatus);
   assert.equal(importStatus.props.role, 'status');
-  const importMsg = importStatus.children.join('');
+  const importMsg = textOf(importStatus);
   assert.match(importMsg, /已导入配置/);
   assert.match(importMsg, /5/);
   assert.match(importMsg, /PingFang SC/);
   assert.match(importMsg, /代理账号密码/);
   assert.doesNotMatch(importMsg, /[\u00b7\u2022\u2027\u30fb]/);
 
-  // Invalid file renders inline error alert with zero middle dots
+  // Invalid file renders inline error alert immediately without opening confirmation dialog
   importMode = 'error';
   await importInput.props.onChange({
     target: {
       value: 'bad.json',
-      files: [{ size: 12, text: async () => '{bad' }]
+      files: [{ size: 12, name: 'bad.json', text: async () => '{bad' }]
     }
   });
   tree = renderSettings();
+  assert.equal(findByTestId(tree, 'agy-import-confirm-dialog')?.props?.open ?? false, false);
   const errStatus = findByTestId(tree, 'agy-settings-transfer-status');
   assert.ok(errStatus);
   assert.equal(errStatus.props.role, 'alert');
-  assert.equal(errStatus.props['data-tone'], 'error');
-  const errMsg = errStatus.children.join('');
+  assert.equal(errStatus.props.tone, 'error');
+  const errMsg = textOf(errStatus);
   assert.match(errMsg, /导入失败/);
-  assert.match(errMsg, /Invalid settings format/);
   assert.doesNotMatch(errMsg, /[\u00b7\u2022\u2027\u30fb]/);
 
   panels.dispose();
@@ -4318,7 +4336,10 @@ test('import validation error codes localize across zh-TW, en, fr, and ja withou
         for (const item of node) { const hit = findByTestId(item, tid); if (hit) return hit; }
         return null;
       }
-      if (node.props?.['data-testid'] === tid) return node;
+      if (node.props?.['data-testid'] === tid || node.props?.testId === tid) return node;
+      if (typeof node.type === 'function' && node.type.name === 'ConfirmActionModal') {
+        try { const hit = findByTestId(node.type({ ...(node.props || {}), children: node.children }), tid); if (hit) return hit; } catch {}
+      }
       const extras = [node.props?.rightElement, node.props?.extraContent];
       for (const child of [...(Array.isArray(node.children) ? node.children : [node.children]), ...extras]) {
         const hit = findByTestId(child, tid);
@@ -4337,10 +4358,21 @@ test('import validation error codes localize across zh-TW, en, fr, and ja withou
     findByTestId(tree, 'agy-settings-cat-system').props.onClick();
     tree = renderSettings();
     const importInput = findByTestId(tree, 'agy-import-settings-input');
-    await importInput.props.onChange({ target: { value: 'empty.json', files: [{ size: 20, text: async () => '{}' }] } });
+    await importInput.props.onChange({ target: { value: 'empty.json', files: [{ size: 20, name: 'empty.json', text: async () => '{}' }] } });
+    tree = renderSettings();
+    const confirmDlg = findByTestId(tree, 'agy-import-confirm-dialog');
+    assert.ok(confirmDlg);
+    findByTestId(confirmDlg, 'agy-import-confirm-btn').props.onClick();
+    await new Promise(r => setImmediate(r));
     tree = renderSettings();
     const errEl = findByTestId(tree, 'agy-settings-transfer-status');
-    const rendered = errEl.children.join('');
+    const textOf = node => {
+      if (typeof node === 'string' || typeof node === 'number') return String(node);
+      if (!node || typeof node !== 'object') return '';
+      if (Array.isArray(node)) return node.map(textOf).join('');
+      return textOf(node.children);
+    };
+    const rendered = textOf(errEl);
     assert.doesNotMatch(rendered, /原始简体/);
     assert.doesNotMatch(rendered, /[\u00b7\u2022\u2027\u30fb]/);
     if (lang === 'en') assert.equal(rendered, 'Import failed: No applicable settings found in file');
@@ -7606,7 +7638,7 @@ test('Settings Advanced 6th category tab renders inline Beta tags, dropdowns, cu
   const collectBetaSectionHeadings = root => findAll(root, n => (n.type === 'section' && typeof n.props?.title === 'string') || (n.type === 'h2' && n.props?.className === 'pt-section-title'))
     .map(n => (n.type === 'section' ? n.props.title : collectText(n)).trim());
   const zhHeadings = collectBetaSectionHeadings(tree);
-  assert.deepEqual(zhHeadings, ['翻译', '辅助与代理', '自定义模型 (Agy Kit)', '自定义供应商', '模型分配', '关于']);
+  assert.deepEqual(zhHeadings, ['翻译', '辅助与代理', '自定义模型 (Agy Kit)', '自定义供应商', '模型分配']);
   assert.equal(new Set(zhHeadings).size, zhHeadings.length, 'Beta tab must not have duplicate section headings');
   const betaVpSections = findAll(tree, n => n.type === 'section' && typeof n.props?.title === 'string');
   const translateSec = betaVpSections.find(n => n.props.title === '翻译');
@@ -7623,10 +7655,10 @@ test('Settings Advanced 6th category tab renders inline Beta tags, dropdowns, cu
     const labelText = collectText(row.props.label).replace(/\(Beta\)/g, '').trim();
     assert.equal(zhHeadings.includes(labelText), false, `Section heading must not duplicate toggle title "${labelText}"`);
   }
-  assert.match(collectText(findById(tree, 'agy-setting-row-betaThinkingTranslate')), /思维过程翻译.*\(Beta\)/);
-  assert.match(collectText(findById(tree, 'agy-setting-row-betaSidebarTitleTranslate')), /新会话标题自动翻译.*\(Beta\)/);
-  assert.match(collectText(findById(tree, 'agy-setting-row-betaComposerPredict')), /输入框意图预测.*\(Beta\)/);
-  assert.match(collectText(findById(tree, 'agy-setting-row-externalSubagents')), /子智能体 \(Agy Kit\).*\(Beta\)/);
+  assert.match(collectText(findById(tree, 'agy-setting-row-betaThinkingTranslate')), /思维过程翻译.*Beta/);
+  assert.match(collectText(findById(tree, 'agy-setting-row-betaSidebarTitleTranslate')), /新会话标题自动翻译.*Beta/);
+  assert.match(collectText(findById(tree, 'agy-setting-row-betaComposerPredict')), /输入框意图预测.*Beta/);
+  assert.match(collectText(findById(tree, 'agy-setting-row-externalSubagents')), /子智能体 \(Agy Kit\).*Beta/);
   assert.match(collectText(findById(tree, 'agy-setting-row-betaComposerPredict')), /空闲且输入框为空时在行内显示续写建议，按 Tab 采纳；需在下方配置自定义 AI 模型。/);
   assert.ok(findById(tree, 'agy-kit-models-section'));
   assert.ok(findById(tree, 'agy-ai-providers-section'));
@@ -7638,7 +7670,7 @@ test('Settings Advanced 6th category tab renders inline Beta tags, dropdowns, cu
   tree = renderTree(React.createElement(panels.Settings));
   const assistSecExpanded = findAll(tree, n => n.type === 'section' && n.props?.title === '辅助与代理')[0];
   assert.ok(findById(assistSecExpanded, 'agy-setting-row-externalSubagentsOptions'));
-  assert.deepEqual(collectBetaSectionHeadings(tree), ['翻译', '辅助与代理', '自定义模型 (Agy Kit)', '自定义供应商', '模型分配', '关于']);
+  assert.deepEqual(collectBetaSectionHeadings(tree), ['翻译', '辅助与代理', '自定义模型 (Agy Kit)', '自定义供应商', '模型分配']);
   findById(tree, 'agy-setting-externalSubagents').props.onCheckedChange(false);
   await new Promise(r => setImmediate(r));
   tree = renderTree(React.createElement(panels.Settings));
@@ -8788,6 +8820,7 @@ test('PR #149 cherry-picks: ContextDetails hover-linked segments + 2-color step 
   const cachedSeg = findAll(ctxTree, n => n.props?.['data-testid'] === 'agy-step-cache-bar-cached')[0];
   const newSeg = findAll(ctxTree, n => n.props?.['data-testid'] === 'agy-step-cache-bar-new')[0];
   assert.ok(cacheBar && cachedSeg && newSeg);
+  assert.ok(collectText(findAll(ctxTree, n => n.props?.['data-testid'] === 'agy-step-cache-scope')[0]).includes('最近一次请求'));
   assert.equal(cachedSeg.props.style.width, '80.00%');
   assert.equal(newSeg.props.style.width, '20.00%');
   assert.match(cachedSeg.props.style.background, /^var\(--/);
@@ -14087,6 +14120,32 @@ test('Issue #264 composer popovers: context children accordion, TTFT quantiles, 
   assert.ok(detailAfterLeave);
   assert.equal(detailAfterLeave.props['data-active'], undefined);
   assert.equal(collectText(findAll(detailAfterLeave, n => n.props?.['data-testid'] === 'agy-spark-detail-output')[0]), '输出 600');
+
+  // Scope labels clarify Latest request vs Session-wide cache metrics, and sparkline supports keyboard scrubbing
+  assert.ok(collectText(findAll(statsTree, n => n.props?.['data-testid'] === 'agy-stats-scope-pill')[0]).includes('全会话'));
+  assert.ok(collectText(findAll(statsTree, n => n.props?.['data-testid'] === 'agy-stats-cache-scope')[0]).includes('会话'));
+  assert.ok(findAll(ctxTree, n => n.props?.['data-testid'] === 'agy-ctx-row-free')[0]?.props?.['data-free'] === 'true');
+  const kbSpark = findAll(statsTree, n => n.props?.['data-testid'] === 'agy-spark-svg')[0];
+  assert.equal(kbSpark.props.tabIndex, 0);
+  assert.match(kbSpark.props['aria-label'], /均值/);
+  kbSpark.props.onKeyDown({ key: 'ArrowRight', preventDefault() {} });
+  statsTree = renderSlot('stats-264', statsDetailsEl);
+  assert.equal(collectText(findAll(statsTree, n => n.props?.['data-testid'] === 'agy-spark-readout')[0]).startsWith('#1 '), true);
+  findAll(statsTree, n => n.props?.['data-testid'] === 'agy-spark-svg')[0].props.onKeyDown({ key: 'End', preventDefault() {} });
+  statsTree = renderSlot('stats-264', statsDetailsEl);
+  assert.equal(collectText(findAll(statsTree, n => n.props?.['data-testid'] === 'agy-spark-readout')[0]).startsWith('#2 '), true);
+  findAll(statsTree, n => n.props?.['data-testid'] === 'agy-spark-svg')[0].props.onKeyDown({ key: 'Home', preventDefault() {} });
+  statsTree = renderSlot('stats-264', statsDetailsEl);
+  assert.equal(collectText(findAll(statsTree, n => n.props?.['data-testid'] === 'agy-spark-readout')[0]).startsWith('#1 '), true);
+  findAll(statsTree, n => n.props?.['data-testid'] === 'agy-spark-svg')[0].props.onBlur();
+  statsTree = renderSlot('stats-264', statsDetailsEl);
+  assert.equal(findAll(statsTree, n => n.props?.['data-testid'] === 'agy-spark-crosshair').length, 0);
+
+  // Verify accessible CSS media fallbacks in native-ui.js
+  const nativeUiSrc = readFileSync(new URL('../lib/native-ui.js', import.meta.url), 'utf8');
+  assert.ok(nativeUiSrc.includes('prefers-reduced-transparency:reduce'));
+  assert.ok(nativeUiSrc.includes('prefers-contrast:more'));
+  assert.ok(nativeUiSrc.includes('backdrop-filter:blur(28px) saturate(1.45)'));
 
   // 3. Switch currency to CNY (rate 7.2) + English language: cache savings tooltip & model costs reformat to CNY and English labels render cleanly
   await envRef.change({ currency: 'CNY', language: 'en' });

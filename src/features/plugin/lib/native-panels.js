@@ -90,14 +90,13 @@
     const section=(title,children)=>h(VP,{title:t(title)},children);
     const card=(title,children,right)=>h('section',{className:'pt-card'},h('div',{className:'pt-card-head'},typeof title==='string'?h('h2',null,t(title)):title,right),children);
     const style=document.createElement('style');style.dataset.agyPanelStyle='';style.textContent=`
-      .pt-page,.pt-qp{--pt-motion-fast:120ms;--pt-motion-enter:180ms;--pt-ease-out:cubic-bezier(.22,1,.36,1)}
-      .pt-page{--pt-success-text:color-mix(in srgb,var(--success) 78%,var(--foreground));--pt-error-text:color-mix(in srgb,var(--error) 78%,var(--foreground));--pt-page-width:880px;container:agy-page/inline-size;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:clip;background:var(--background);color:var(--foreground)}
-      .pt-page[data-page-tab=requests]{--pt-page-width:980px}
-      .pt-page[data-page-tab=errors]{--pt-page-width:1200px}
+      .pt-page,.pt-qp{--pt-space-1:4px;--pt-space-2:8px;--pt-space-3:12px;--pt-space-4:16px;--pt-space-5:20px;--pt-space-6:24px;--pt-radius-card:18px;--pt-radius-inset:12px;--pt-radius-control:8px;--pt-radius-chip:6px;--pt-radius-pill:9999px;--pt-motion-fast:120ms;--pt-motion-enter:180ms;--pt-ease-out:cubic-bezier(.32,.72,0,1);--pt-surface-inset:color-mix(in srgb,var(--secondary) 48%,var(--card));--pt-border-hairline:color-mix(in srgb,var(--foreground) 10%,var(--border));--pt-border-strong:color-mix(in srgb,var(--foreground) 22%,var(--border));--pt-table-sticky-bg:color-mix(in srgb,var(--card) 94%,var(--secondary));--pt-accent-text:color-mix(in srgb,var(--primary) 82%,var(--foreground));--pt-warning-text:color-mix(in srgb,var(--warning) 72%,var(--foreground))}
+      .pt-page{--pt-success-text:color-mix(in srgb,var(--success) 78%,var(--foreground));--pt-error-text:color-mix(in srgb,var(--error) 78%,var(--foreground));--pt-page-width:1080px;container:agy-page/inline-size;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:clip;background:var(--background);color:var(--foreground)}
       .pt-page[data-sticky-filter=true] .pt-content{padding-top:0;scroll-padding-top:64px}
-      .pt-header-wrap{position:relative;z-index:20;width:100%;box-sizing:border-box;padding:16px 24px 12px;background:color-mix(in srgb,var(--background) 74%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);border-bottom:0.5px solid transparent;transition:border-color 140ms ease}
+      .pt-header-wrap{position:relative;z-index:20;width:100%;box-sizing:border-box;padding:16px 24px 12px;overflow-y:hidden;overflow-x:clip;scrollbar-gutter:stable;background:color-mix(in srgb,var(--background) 76%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border-bottom:0.5px solid transparent;transition:border-color 140ms ease}
       .pt-header-wrap[data-scrolled]{border-bottom-color:var(--border)}
-      @media(prefers-reduced-transparency:reduce){.pt-header-wrap{background:var(--background);-webkit-backdrop-filter:none;backdrop-filter:none}}
+      @media(prefers-reduced-transparency:reduce){.pt-header-wrap{background:var(--background);-webkit-backdrop-filter:none;backdrop-filter:none}.pt-table-sticky thead th,.pt-popover-card{background:var(--card)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+      @media(prefers-contrast:more){.pt-page,.pt-qp{--pt-border-hairline:color-mix(in srgb,var(--foreground) 34%,var(--border))}.pt-card,.pt-table th,.pt-table td,.pt-field,.pt-search,.pt-tabs,.pt-qp-tabs{border-color:var(--pt-border-strong)}}
       .pt-page[data-sticky-filter=true] .pt-header-wrap[data-scrolled]{border-bottom-color:transparent}
       .pt-page .pt-filter-bar{position:sticky;top:0;z-index:19;background:var(--background);padding:16px 4px 12px;margin:0 -4px;border-bottom:1px solid transparent;transition:border-color 140ms ease}
       .pt-page[data-sticky-filter=true][data-scrolled] .pt-filter-bar{border-bottom-color:var(--border)}
@@ -106,9 +105,79 @@
       .pt-body{flex:1 0 auto;display:flex;flex-direction:column}
       .pt-content:has(>.pt-body>.pt-settings){padding:8px 0 0;overflow:hidden;scrollbar-gutter:auto}
       .pt-body:has(>.pt-settings){flex:1;min-height:0;max-width:none}
-      .pt-header{max-width:880px}
       .pt-header{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:12px 20px}
       .pt-header h1{display:flex;align-items:center;gap:10px;margin:0;font-size:20px;font-weight:var(--agy-fw-semibold,600);letter-spacing:-.025em;line-height:1.25}
+      .pt-hdr-ver{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:var(--pt-radius-pill,9999px);font-size:11px;line-height:1;font-weight:var(--agy-fw-medium,500);font-variant-numeric:tabular-nums;color:var(--muted-foreground);background:var(--pt-surface-inset,var(--secondary));border:0.5px solid var(--pt-border-hairline,var(--border));letter-spacing:0}
+      .pt-state-badge{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:var(--pt-radius-pill,9999px);font-size:11px;line-height:1;font-weight:var(--agy-fw-medium,500);white-space:nowrap;border:0.5px solid var(--pt-border-hairline,var(--border));background:var(--pt-surface-inset,var(--secondary));color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+      .pt-state-badge[data-tone=info],.pt-state-badge[data-tone=active]{color:var(--pt-accent-text,var(--primary));border-color:color-mix(in srgb,var(--primary) 34%,var(--border));background:color-mix(in srgb,var(--primary) 10%,transparent)}
+      .pt-state-badge[data-tone=ok],.pt-state-badge[data-tone=success]{color:var(--pt-success-text);border-color:color-mix(in srgb,var(--success) 34%,var(--border));background:color-mix(in srgb,var(--success) 10%,transparent)}
+      .pt-state-badge[data-tone=warning]{color:var(--pt-warning-text,var(--warning));border-color:color-mix(in srgb,var(--warning) 36%,var(--border));background:color-mix(in srgb,var(--warning) 11%,transparent)}
+      .pt-state-badge[data-tone=error]{color:var(--pt-error-text);border-color:color-mix(in srgb,var(--error) 36%,var(--border));background:color-mix(in srgb,var(--error) 11%,transparent)}
+      .pt-state-banner{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:var(--pt-radius-inset,12px);border:0.5px solid var(--pt-border-hairline,var(--border));background:var(--pt-surface-inset,var(--secondary));color:var(--foreground);font-size:12px;line-height:1.45}
+      .pt-state-banner-main{display:flex;align-items:flex-start;gap:8px;min-width:0;flex:1}
+      .pt-state-banner[data-tone=info]{border-color:color-mix(in srgb,var(--primary) 32%,var(--border));background:color-mix(in srgb,var(--primary) 8%,var(--card))}
+      .pt-state-banner[data-tone=warning]{border-color:color-mix(in srgb,var(--warning) 48%,var(--border));background:color-mix(in srgb,var(--warning) 10%,var(--card))}
+      html:not(.dark) .pt-state-banner[data-tone=warning]{border:1px solid color-mix(in srgb,var(--warning) 56%,var(--border));background:color-mix(in srgb,var(--warning) 9%,var(--card))}
+      .pt-state-banner[data-tone=error]{border-color:color-mix(in srgb,var(--error) 40%,var(--border));background:color-mix(in srgb,var(--error) 9%,var(--card))}
+      .pt-state-banner-ico{flex:none;margin-top:1px;color:var(--muted-foreground)}
+      .pt-state-banner[data-tone=info] .pt-state-banner-ico{color:var(--pt-accent-text,var(--primary))}
+      .pt-state-banner[data-tone=warning] .pt-state-banner-ico{color:var(--pt-warning-text,var(--warning))}
+      .pt-state-banner[data-tone=error] .pt-state-banner-ico{color:var(--pt-error-text)}
+      .pt-table-sticky{max-height:min(68vh,720px);overflow:auto;scrollbar-width:thin;box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding-bottom:6px}
+      .pt-table-sticky thead th{position:sticky;top:0;z-index:2;background:var(--pt-table-sticky-bg,var(--card));border-bottom:1px solid var(--pt-border-hairline,var(--border));box-shadow:0 1px 0 var(--pt-border-hairline,var(--border))}
+      th[aria-sort=descending] .pt-sort-cue::after{content:'↓';margin-left:3px;font-size:10px;opacity:.85}
+      .pt-sort-cue{display:inline-flex;align-items:center;gap:3px}
+      .pt-sort-arrow{font-size:10px;opacity:.85}
+      .pt-cell-na{color:var(--muted-foreground);font-style:normal}
+      .pt-orch-note{display:inline-flex;align-items:center;justify-content:flex-start;gap:8px;flex-wrap:wrap;color:var(--muted-foreground);font-size:12px}
+      .pt-range-meta{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+      .pt-range-fallback{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:var(--pt-radius-pill,9999px);font-size:11.5px;line-height:1.35;color:var(--pt-warning-text,var(--warning));background:color-mix(in srgb,var(--warning) 10%,var(--card));border:0.5px solid color-mix(in srgb,var(--warning) 32%,var(--border));cursor:help}
+      .pt-spark-wrap{position:relative;display:flex;flex-direction:column;gap:3px;margin-top:auto}
+      .pt-spark-hit-row{position:absolute;inset:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;z-index:1;bottom:16px}
+      .pt-spark-hit{display:block;height:100%;border:0;padding:0;margin:0;background:transparent;cursor:crosshair;border-radius:2px}
+      .pt-spark-hit:hover,.pt-spark-hit:focus-visible{background:color-mix(in srgb,var(--primary) 16%,transparent);outline:none}
+      .pt-spark-hit:focus-visible{box-shadow:inset 0 0 0 1px var(--primary)}
+      .pt-spark-axis{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;line-height:1.2;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+      .pt-heat-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+      .pt-heat-y{display:grid;grid-template-rows:repeat(7,1fr);font-size:10px;line-height:1;color:var(--muted-foreground);text-align:right;padding-right:4px;user-select:none;align-items:center;font-variant-numeric:tabular-nums}
+      .pt-heat-body{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px;align-items:stretch;min-width:460px}
+      .pt-health-axis{display:grid;grid-template-columns:180px minmax(0,1fr) 48px;gap:10px;font-size:11px;color:var(--muted-foreground);font-variant-numeric:tabular-nums;padding-top:2px}
+      .pt-health-axis-ticks{display:flex;align-items:center;justify-content:space-between}
+      .pt-dist-note{display:flex;align-items:center;gap:5px;padding:0 16px 12px;font-size:11.5px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+      .pt-donut-dot-muted{background:transparent!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--muted-foreground) 65%,transparent)}
+      .pt-err-cell{display:flex;flex-direction:column;gap:4px;min-width:0}
+      .pt-err-top{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;min-width:0}
+      .pt-err-text-full{display:block;overflow-wrap:anywhere;word-break:break-word;white-space:pre-wrap;line-height:18px;font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:11.5px;padding:6px 8px;border-radius:var(--pt-radius-chip,6px);background:var(--pt-surface-inset,var(--secondary));border:0.5px solid var(--pt-border-hairline,var(--border));max-height:220px;overflow:auto}
+      .pt-err-controls{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .pt-err-expand-btn{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;padding:2px 6px;margin-left:-6px;border-radius:var(--pt-radius-chip,6px);color:var(--pt-accent-text,var(--primary));font:inherit;font-size:11.5px;font-weight:var(--agy-fw-medium,500);cursor:pointer;line-height:1.3}
+      .pt-err-expand-btn:hover{background:color-mix(in srgb,var(--primary) 10%,transparent)}
+      .pt-err-expand-btn:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+      .pt-err-count-badge{display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 6px;border-radius:var(--pt-radius-pill,9999px);font-size:11px;font-weight:var(--agy-fw-semibold,600);line-height:1;font-variant-numeric:tabular-nums;color:var(--pt-error-text);background:color-mix(in srgb,var(--error) 14%,transparent);border:0.5px solid color-mix(in srgb,var(--error) 34%,var(--border));white-space:nowrap}
+      .pt-err-group-row{background:color-mix(in srgb,var(--error) 4%,transparent)}
+      .pt-err-subrow td{background:color-mix(in srgb,var(--secondary) 32%,var(--card));border-bottom:0.5px solid var(--pt-border-hairline,var(--border));padding-top:6px;padding-bottom:6px;font-size:12px}
+      .pt-err-subrow-indent{padding-left:20px!important;position:relative}
+      .pt-err-subrow-indent::before{content:'';position:absolute;left:9px;top:0;bottom:0;width:1.5px;background:color-mix(in srgb,var(--error) 34%,var(--border))}
+      .pt-events-summary{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+      .pt-quota-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+      .pt-quota-card-compact{padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.4}
+      .pt-quota-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+      .pt-quota-card-name{font-weight:var(--agy-fw-medium,500);color:var(--foreground);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .pt-quota-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+      .pt-quota-reset{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+      .pt-quota-pct{display:inline-flex;align-items:baseline;gap:4px;font-weight:var(--agy-fw-semibold,600);font-variant-numeric:tabular-nums;white-space:nowrap}
+      .pt-quota-pct-label{font-size:11px;font-weight:var(--agy-fw-normal,400);color:var(--muted-foreground)}
+      .pt-quota-pct[data-tone=warning]{color:var(--pt-warning-text,var(--warning))}
+      .pt-quota-pct[data-tone=critical]{color:var(--pt-error-text)}
+      .pt-quota-pct[data-tone=healthy]{color:var(--pt-success-text)}
+      .pt-go-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px 12px;flex-wrap:wrap}
+      .pt-go-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+      .pt-go-controls .pt-field{height:30px;min-height:30px;padding:0 10px;border-radius:var(--pt-radius-control,8px);font-size:12px}
+      .pt-price-row-orch td{background:color-mix(in srgb,var(--secondary) 22%,transparent)}
+      .pt-font-controls{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;min-width:0;max-width:100%}
+      .pt-page .pt-settings-panel .pt-host-row-desc,.pt-page .pt-settings-panel .pt-muted{max-width:68ch}
+      html:not(.dark) .pt-tabs[data-tab-indicator]::before,html:not(.dark) .pt-tabs:not([data-tab-indicator])>.pt-tab[aria-current=page]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0.5px 0 rgba(0,0,0,.06)}
+      html:not(.dark) .pt-price-mode-btn[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0.5px 0 rgba(0,0,0,.06)}
+      html:not(.dark) .pt-host-switch:not([aria-checked=true]){background:rgba(120,120,128,0.28);box-shadow:inset 0 0 0 0.5px rgba(0,0,0,0.08)}
       .pt-heading-icon,.pt-metric-icon{display:grid;place-items:center;flex:none;color:var(--primary);background:color-mix(in srgb,var(--primary) 12%,var(--card));border-radius:8px}
       .pt-heading-icon{width:32px;height:32px}
       .pt-header>.pt-toolbar{justify-content:flex-end;flex-wrap:nowrap;gap:10px}
@@ -139,7 +208,7 @@
       .pt-filter-bar .pt-field{display:inline-flex;flex-direction:row;flex-wrap:nowrap;align-items:center;justify-content:center;gap:6px;height:32px;min-height:32px;padding:0 12px;border-radius:9999px;white-space:nowrap;flex-shrink:0;background:color-mix(in srgb,var(--secondary) 72%,var(--card));border-color:color-mix(in srgb,var(--foreground) 12%,var(--border))}
       .pt-filter-bar .pt-muted{font-variant-numeric:tabular-nums}
       .pt-field:hover:not(:disabled),.pt-field[aria-expanded=true]{background:var(--secondary);border-color:color-mix(in srgb,var(--foreground) 20%,var(--border))}
-      .pt-field>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt-field:disabled{opacity:.42;cursor:not-allowed}
+      .pt-field>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt-field:disabled{opacity:.64;cursor:not-allowed}
       .pt-search:focus-within{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 16%,transparent)}
       .pt-search{display:flex;align-items:center;gap:8px;min-width:min(176px,100%);flex:1;color:var(--muted-foreground);transition:border-color var(--pt-motion-fast,120ms) ease,box-shadow var(--pt-motion-fast,120ms) ease}
       .pt-search input{min-width:0;width:100%;background:transparent;border:0;outline:none;color:var(--foreground);font:inherit}
@@ -185,8 +254,8 @@
       .pt-skel-tr:last-child{border-bottom:0}
       @media(prefers-reduced-motion:reduce){.pt-skel,.pt-skel-ring{animation:none!important}}
       .pt-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.pt-metric .pt-spark{margin-top:auto}.pt-metric{padding:15px 16px;display:flex;flex-direction:column;gap:8px}.pt-muted{color:var(--muted-foreground);font-size:12px;font-weight:var(--agy-fw-normal,400);line-height:1.45}.pt-value{font-size:26px;line-height:1.2;font-weight:var(--agy-fw-semibold,600);font-variant-numeric:tabular-nums;letter-spacing:-.02em}.pt-spark{width:100%;height:34px;display:block;color:var(--primary)}
-      .pt-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pt-table-wrap{overflow:auto;max-width:100%}.pt-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;font-variant-numeric:tabular-nums}.pt-table th{font-size:12px;color:var(--muted-foreground);font-weight:var(--agy-fw-normal,400);white-space:nowrap}.pt-table th,.pt-table td{padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:middle}.pt-table tr:last-child td{border-bottom:0}.pt-status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.pt-status[data-state=success]{color:var(--pt-success-text)}.pt-status[data-state=error]{color:var(--pt-error-text)}.pt-status-dot{width:6px;height:6px;flex:none;border-radius:50%;background:var(--muted-foreground)}.pt-status[data-state=success] .pt-status-dot{background:var(--success)}.pt-status[data-state=error] .pt-status-dot{background:var(--error)}.pt-requests{table-layout:fixed;min-width:840px}.pt-requests .pt-date{white-space:nowrap;font-size:12px;overflow:hidden;text-overflow:ellipsis}.pt-table .numeric{text-align:right;white-space:nowrap}
-      .pt-errors{table-layout:fixed;min-width:600px}.pt-table thead tr{height:36px}.pt-requests tbody tr,.pt-errors tbody tr{height:46px}.pt-requests tbody tr:hover{background:color-mix(in srgb,var(--secondary) 45%,transparent)}.pt-cache-drop-row{background:color-mix(in srgb,var(--error) 8%,transparent);box-shadow:inset 3px 0 0 var(--error)}.pt-cache-drop-row:hover{background:color-mix(in srgb,var(--error) 13%,transparent)!important}.pt-cache-hit[data-tone=high]{color:var(--pt-success-text);font-weight:var(--agy-fw-medium,500)}.pt-cache-hit[data-tone=low]{color:var(--warning)}.pt-cache-hit[data-tone=drop]{color:var(--pt-error-text);font-weight:var(--agy-fw-semibold,600)}.pt-cache-drop-tag{display:inline-flex;align-items:center;padding:0 5px;height:15px;border-radius:4px;font-size:11px;font-weight:var(--agy-fw-semibold,600);line-height:1;background:color-mix(in srgb,var(--error) 16%,transparent);color:var(--pt-error-text);margin-top:2px}.pt-cost-val[data-high=true]{color:var(--warning);font-weight:var(--agy-fw-semibold,600)}.pt-error-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:18px;max-height:36px}.pt-price-model{font-weight:var(--agy-fw-medium,500);white-space:nowrap}.pt-efforts{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;align-items:center}.pt-effort{font-size:11px;line-height:16px;padding:0 5px;border:1px solid var(--border);border-radius:4px;color:var(--muted-foreground)}
+      .pt-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.pt-table-wrap{overflow:auto;max-width:100%;width:100%;min-width:0;box-sizing:border-box}.pt-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px;font-variant-numeric:tabular-nums}.pt-table th{font-size:12px;color:var(--muted-foreground);font-weight:var(--agy-fw-normal,400);white-space:nowrap}.pt-table th,.pt-table td{padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:middle}.pt-table tr:last-child td{border-bottom:0}.pt-status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.pt-status[data-state=success]{color:var(--pt-success-text)}.pt-status[data-state=error]{color:var(--pt-error-text)}.pt-status-dot{width:6px;height:6px;flex:none;border-radius:50%;background:var(--muted-foreground)}.pt-status[data-state=success] .pt-status-dot{background:var(--success)}.pt-status[data-state=error] .pt-status-dot{background:var(--error)}.pt-requests{table-layout:fixed;min-width:840px}.pt-requests .pt-date{white-space:nowrap;font-size:12px;overflow:hidden;text-overflow:ellipsis}.pt-table .numeric{text-align:right;white-space:nowrap}
+      .pt-errors{table-layout:fixed;min-width:600px}.pt-table thead tr{height:36px}.pt-requests tbody tr,.pt-errors tbody tr{height:46px}.pt-requests tbody tr:hover{background:color-mix(in srgb,var(--secondary) 45%,transparent)}.pt-cache-drop-row{background:color-mix(in srgb,var(--error) 8%,transparent);box-shadow:inset 3px 0 0 var(--error)}.pt-cache-drop-row:hover{background:color-mix(in srgb,var(--error) 13%,transparent)!important}.pt-cache-hit[data-tone=high]{color:var(--pt-success-text);font-weight:var(--agy-fw-medium,500)}.pt-cache-hit[data-tone=low]{color:var(--pt-warning-text,var(--warning))}.pt-cache-hit[data-tone=drop]{color:var(--pt-error-text);font-weight:var(--agy-fw-semibold,600)}.pt-cache-drop-tag{display:inline-flex;align-items:center;gap:3px;padding:0 6px;height:17px;border-radius:var(--pt-radius-pill,9999px);font-size:11px;font-weight:var(--agy-fw-semibold,600);line-height:1;background:color-mix(in srgb,var(--error) 15%,transparent);border:0.5px solid color-mix(in srgb,var(--error) 36%,var(--border));color:var(--pt-error-text);margin-top:2px;white-space:nowrap}.pt-cost-val[data-high=true]{color:var(--pt-warning-text,var(--warning));font-weight:var(--agy-fw-semibold,600)}.pt-error-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:18px;max-height:36px}.pt-price-model{font-weight:var(--agy-fw-medium,500);white-space:nowrap}.pt-efforts{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;align-items:center}.pt-effort{display:inline-flex;align-items:center;height:18px;font-size:11px;line-height:1;padding:0 6px;border:0.5px solid var(--pt-border-hairline,var(--border));border-radius:var(--pt-radius-chip,6px);background:var(--pt-surface-inset,transparent);color:var(--secondary-foreground)}
       .pt-price-controls{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
       .pt-price-mode{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;border:1px solid var(--border);background:color-mix(in srgb,var(--secondary) 45%,var(--card))}
       .pt-price-mode-btn{height:24px;padding:0 9px;border:0;border-radius:6px;background:transparent;color:var(--muted-foreground);font:inherit;font-size:12px;font-weight:var(--agy-fw-medium,500);cursor:pointer;white-space:nowrap;transition:background 120ms ease,color 120ms ease}
@@ -194,9 +263,10 @@
       .pt-price-mode-btn[aria-pressed=true]{background:var(--card);color:var(--foreground);box-shadow:0 1px 2px rgba(0,0,0,.14)}
       .pt-price-mode-btn:focus-visible{outline:2px solid var(--primary);outline-offset:-1px}
       .pt-price-promo-tag{display:inline-flex;align-items:center;font-size:11px;line-height:16px;padding:0 6px;border-radius:4px;font-weight:var(--agy-fw-medium,500);white-space:nowrap;border:1px solid var(--border);background:color-mix(in srgb,var(--secondary) 70%,transparent);color:var(--muted-foreground)}
-      .pt-price-promo-tag[data-active=true]{background:color-mix(in srgb,var(--warning) 14%,transparent);border-color:color-mix(in srgb,var(--warning) 34%,transparent);color:var(--warning)}
-      .pt-price-source-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:16px;padding:0 6px;border-radius:4px;font-weight:var(--agy-fw-medium,500);white-space:nowrap;border:1px solid var(--border);color:var(--muted-foreground);background:color-mix(in srgb,var(--secondary) 55%,transparent)}
-      .pt-price-source-tag[data-source=user]{color:var(--primary);border-color:color-mix(in srgb,var(--primary) 38%,var(--border));background:color-mix(in srgb,var(--primary) 12%,transparent)}
+      .pt-price-promo-tag[data-active=true]{background:color-mix(in srgb,var(--warning) 14%,transparent);border-color:color-mix(in srgb,var(--warning) 34%,transparent);color:var(--pt-warning-text,var(--warning))}
+      .pt-price-source-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:16px;padding:0 7px;border-radius:var(--pt-radius-pill,9999px);font-weight:var(--agy-fw-medium,500);white-space:nowrap;border:0.5px solid var(--pt-border-hairline,var(--border));color:var(--secondary-foreground);background:var(--pt-surface-inset,color-mix(in srgb,var(--secondary) 55%,transparent))}
+      .pt-price-source-tag[data-source=user]{color:var(--pt-accent-text,var(--primary));border-color:color-mix(in srgb,var(--primary) 38%,var(--border));background:color-mix(in srgb,var(--primary) 12%,transparent)}
+      .pt-price-source-tag[data-source=missing]{color:var(--muted-foreground);border-style:dashed;background:transparent}
       .pt-price-source-tag[data-source=gateway],.pt-price-source-tag[data-source=gateway-prefix-stripped],.pt-price-source-tag[data-source=opencode-go],.pt-price-source-tag[data-source=opencode-go-prefix-stripped]{color:var(--pt-success-text);border-color:color-mix(in srgb,var(--success) 34%,var(--border));background:color-mix(in srgb,var(--success) 10%,transparent)}
       .pt-price-input{width:78px;height:26px;padding:0 7px;border:1px solid var(--border);border-radius:6px;background:var(--card);color:var(--foreground);font:inherit;font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
       .pt-price-input:focus-visible{outline:2px solid var(--primary);outline-offset:-1px}
@@ -205,7 +275,7 @@
       .pt-compaction-tag{display:inline-flex;align-items:center;padding:0 5px;height:16px;border-radius:4px;font-size:11px;font-weight:var(--agy-fw-medium,500);line-height:1;white-space:nowrap;border:1px solid color-mix(in srgb,var(--primary) 28%,var(--border));background:color-mix(in srgb,var(--primary) 12%,transparent);color:var(--primary)}
       .pt-cost-th{text-decoration:underline dotted color-mix(in srgb,var(--muted-foreground) 55%,transparent);text-underline-offset:3px;cursor:help}
       .pt-heat{padding:0 18px 16px;display:flex;flex-direction:column;gap:8px;overflow:auto}.pt-heat-grid{display:grid;gap:4px;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(7px,1fr);min-width:430px;aspect-ratio:53/7;width:100%}.pt-heat-cell{border-radius:3.5px;min-width:0;min-height:7px;background:color-mix(in srgb,var(--secondary) 88%,transparent);transition:transform 100ms ease,box-shadow 100ms ease}.pt-heat-cell:hover{box-shadow:0 0 0 1px color-mix(in srgb,var(--foreground) 38%,transparent)}.pt-heat-axis{display:flex;align-items:center;justify-content:space-between;min-width:430px;font-size:11px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}.pt-heat-legend{display:flex;align-items:center;justify-content:flex-end;gap:5px;font-size:11px;color:var(--muted-foreground);padding-top:2px}.pt-heat-swatch{width:10px;height:10px;border-radius:2.5px;background:var(--secondary);display:inline-block}
-      .pt-health{padding:0 18px 18px;display:flex;flex-direction:column;gap:10px}.pt-health-row{display:grid;grid-template-columns:135px minmax(0,1fr) 48px;align-items:center;gap:10px;font-size:11px;font-variant-numeric:tabular-nums}.pt-health-row>span:last-child{text-align:right}.pt-health-rail{display:grid;grid-template-columns:repeat(32,1fr);gap:3px}.pt-health-cell{height:14px;border-radius:3px;background:color-mix(in srgb,var(--secondary) 82%,transparent);transition:transform 120ms ease}.pt-health-cell:hover{transform:scaleY(1.18)}.pt-health-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:2px;font-size:11px;color:var(--muted-foreground)}.pt-health-legend-item{display:inline-flex;align-items:center;gap:5px}.pt-health-dot{width:8px;height:8px;border-radius:2px;flex:none}.pt-health-dot[data-shape=ok]{border-radius:9999px}.pt-health-dot[data-shape=mixed]{clip-path:polygon(50% 6%,96% 90%,4% 90%);border-radius:0}.pt-health-dot[data-shape=err]{border-radius:2px}.pt-health-dot[data-shape=rec]{border-radius:9999px;box-shadow:inset 0 0 0 1.5px var(--primary)}.pt-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .pt-health{padding:0 18px 18px;display:flex;flex-direction:column;gap:10px;overflow-x:auto}.pt-health-row{display:grid;grid-template-columns:180px minmax(0,1fr) 48px;align-items:center;gap:10px;font-size:11.5px;font-variant-numeric:tabular-nums}.pt-health-row>span:last-child{text-align:right}.pt-health-rail{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;min-width:190px}.pt-health-cell{height:14px;border-radius:3px;background:color-mix(in srgb,var(--secondary) 82%,transparent);transition:transform 120ms ease}.pt-health-cell:hover{transform:scaleY(1.18)}.pt-health-cell[data-shape=ok]{border-radius:9999px}.pt-health-cell[data-shape=mixed]{clip-path:polygon(50% 6%,96% 90%,4% 90%);border-radius:0}.pt-health-cell[data-shape=err]{border-radius:2px}.pt-health-cell[data-shape=rec]{border-radius:9999px;box-shadow:inset 0 0 0 1.5px var(--primary);background:color-mix(in srgb,var(--primary) 22%,transparent)!important}.pt-health-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-top:2px;font-size:11px;color:var(--muted-foreground)}.pt-health-legend-item{display:inline-flex;align-items:center;gap:5px}.pt-health-dot{width:8px;height:8px;border-radius:2px;flex:none}.pt-health-dot[data-shape=ok]{border-radius:9999px}.pt-health-dot[data-shape=mixed]{clip-path:polygon(50% 6%,96% 90%,4% 90%);border-radius:0}.pt-health-dot[data-shape=err]{border-radius:2px}.pt-health-dot[data-shape=rec]{border-radius:9999px;box-shadow:inset 0 0 0 1.5px var(--primary)}.pt-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       @media(prefers-reduced-motion:reduce){.pt-heat-cell,.pt-health-cell{transition:none}.pt-health-cell:hover{transform:none}}
       .pt-distribution{padding:0 18px 20px;display:flex;flex-direction:column;gap:16px;min-width:0}
       .pt-distribution-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;max-width:640px;width:100%;margin-inline:auto}
@@ -273,7 +343,7 @@
       .pt-about-sub{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:var(--agy-fw-normal,400);line-height:1.5;color:var(--muted-foreground)}
       .pt-about-sub[data-tone=ok]{color:var(--pt-success-text)}
       .pt-about-sub[data-tone=error]{color:var(--pt-error-text)}
-      .pt-about-sub-link{display:inline-flex;align-items:center;gap:2px;color:var(--primary);text-decoration:none;font-size:12px}
+      .pt-about-sub-link{display:inline-flex;align-items:center;gap:2px;color:var(--pt-accent-text,var(--primary));text-decoration:none;font-size:12px}
       .pt-about-sub-link:hover{text-decoration:underline;text-underline-offset:2px}
       .pt-about-actions{display:inline-flex;align-items:center;gap:6px;flex:none}
       .pt-about-btn{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
@@ -426,9 +496,10 @@
       .pt-acct-icon-seg{display:inline-flex;align-items:center;height:32px;border:1px solid var(--border);border-radius:8px;padding:2px;gap:2px;background:color-mix(in oklab,var(--secondary) 20%,transparent);flex-shrink:0}
       .pt-acct-icon-btn{width:28px;height:26px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:var(--muted-foreground);cursor:pointer}.pt-acct-icon-btn[aria-pressed=true]{background:var(--secondary);color:var(--foreground)}
       .pt-acct-autoswitch{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--card);font-size:12px;white-space:nowrap}
-      .pt-acct-modal-backdrop{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:16px}
-      .pt-acct-modal-card{width:100%;max-width:440px;padding:20px;border-radius:12px;border:1px solid var(--border);background:var(--background);color:var(--foreground);box-shadow:0 12px 32px rgba(0,0,0,.22);display:flex;flex-direction:column;gap:14px}
-      .pt-acct-warn-box{padding:10px 12px;border-radius:8px;border:1px solid color-mix(in srgb,var(--warning) 45%,var(--border));background:color-mix(in srgb,var(--warning) 12%,transparent);font-size:12px;line-height:1.55;display:flex;align-items:flex-start;gap:8px}
+      .pt-acct-modal-backdrop{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.52);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:16px}
+      .pt-acct-modal-card{width:100%;max-width:460px;padding:20px;border-radius:var(--pt-radius-card,18px);border:0.5px solid var(--pt-border-hairline,var(--border));background:var(--card,var(--background));color:var(--foreground);box-shadow:0 20px 52px rgba(0,0,0,.38),inset 0 1px 0 color-mix(in srgb,var(--foreground) 8%,transparent);display:flex;flex-direction:column;gap:14px;opacity:1}
+      @media(prefers-reduced-transparency:reduce){.pt-acct-modal-backdrop{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(0,0,0,.68)}}
+      .pt-acct-warn-box{padding:10px 12px;border-radius:var(--pt-radius-inset,12px);border:0.5px solid color-mix(in srgb,var(--warning) 42%,var(--border));background:color-mix(in srgb,var(--warning) 10%,var(--card));font-size:12px;line-height:1.55;display:flex;align-items:flex-start;gap:8px;color:var(--foreground)}
       .pt-acct-risk-list{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.55;color:var(--muted-foreground)}
       .pt-proxy-banner{padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;background:color-mix(in srgb,var(--secondary) 36%,transparent)}
       .pt-proxy-banner[data-state=mismatch]{background:color-mix(in srgb,var(--warning) 10%,transparent)}
@@ -457,7 +528,8 @@
       .pt-proxy-cand-tag{font-size:11px;line-height:16px;padding:0 5px;border-radius:4px;background:var(--secondary);color:var(--muted-foreground)}
       .pt-proxy-cand-tag[data-tone=ok]{background:color-mix(in srgb,var(--success) 14%,transparent);color:var(--pt-success-text)}
       .pt-proxy-cand-tag[data-tone=warning]{background:color-mix(in srgb,var(--warning) 16%,transparent);color:var(--warning)}
-      .pt-bubble-panel{padding:12px 12px 14px;display:flex;flex-direction:column;gap:12px;background:color-mix(in srgb,var(--secondary) 22%,transparent)}
+      .pt-bubble-panel{padding:12px 12px 14px;margin:0 12px 12px 24px;border-radius:var(--pt-radius-inset,12px);border:0.5px solid var(--pt-border-hairline,var(--border));border-left:2.5px solid color-mix(in srgb,var(--primary) 42%,var(--border));display:flex;flex-direction:column;gap:12px;background:var(--pt-surface-inset,color-mix(in srgb,var(--secondary) 32%,transparent));box-sizing:border-box}
+      .pt-host-card>.pt-bubble-panel{border-top:0.5px solid var(--pt-border-hairline,var(--border))}
       .pt-css-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
       .pt-css-path{font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:11.5px;color:var(--muted-foreground);background:var(--card);border:1px solid color-mix(in srgb,var(--border) 80%,transparent);border-radius:6px;padding:3px 8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 200px}
       .pt-css-editor{width:100%;min-height:148px;max-height:360px;resize:vertical;padding:10px 12px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--foreground);font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,Consolas,monospace);font-size:12px;line-height:1.5;tab-size:2;box-sizing:border-box;outline:none}
@@ -533,25 +605,73 @@
       .pt-beam-subrow{padding-top:10px;border-top:1px solid color-mix(in srgb,var(--border) 68%,transparent)}
       .pt-beam-preview-row{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--border) 68%,transparent)}
       .pt-settings-foot{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-top:-4px}
-      .pt-settings-nav{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;flex:none}
+      .pt-settings-nav{position:relative;z-index:15;display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;flex:none;padding-top:2px;padding-bottom:10px;background:var(--background);border-bottom:0.5px solid var(--pt-border-hairline,var(--border));transition:border-color var(--pt-motion-fast,120ms) ease,background-color var(--pt-motion-fast,120ms) ease}
+      .pt-settings-nav[data-scrolled]{background:color-mix(in srgb,var(--background) 82%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);border-bottom-color:var(--pt-border-strong,var(--border))}
+      @media(prefers-reduced-transparency:reduce){.pt-settings-nav[data-scrolled]{background:var(--background);-webkit-backdrop-filter:none;backdrop-filter:none}}
+      @media(prefers-contrast:more){.pt-settings-nav[data-scrolled]{border-bottom-color:var(--pt-border-strong)}}
       .pt-page .pt-settings>:is(.pt-settings-nav,[role=alert]){
         box-sizing:border-box;width:100%;max-width:calc(var(--pt-page-width) + 2 * var(--pt-content-gutter));
-        margin-inline:auto;padding-inline:var(--pt-content-gutter)
+        margin-inline:auto;padding-inline:var(--pt-content-gutter);overflow-y:hidden;scrollbar-gutter:stable
       }
-      .pt-settings-tabs{flex:0 1 auto;max-width:100%}
-      .pt-settings-search{min-width:150px;max-width:220px;flex:0 1 200px;padding-right:6px}
+      .pt-tabs.pt-settings-tabs{flex:0 1 auto;max-width:100%;min-height:36px;padding:0;gap:2px;border:0;border-radius:0;background:transparent;--pt-tab-active-bg:transparent;--pt-tab-active-shadow:none;--pt-tab-radius:9999px}
+      .pt-tabs.pt-settings-tabs>.pt-tab{min-height:34px;padding:0 11px;border-radius:var(--pt-radius-control,8px) var(--pt-radius-control,8px) 0 0;color:var(--muted-foreground);font-size:12.5px;font-weight:var(--agy-fw-medium,500);transition:color var(--pt-motion-fast,120ms) ease,background-color var(--pt-motion-fast,120ms) ease}
+      .pt-tabs.pt-settings-tabs>.pt-tab:not([aria-current=page]):hover{background:color-mix(in srgb,var(--foreground) 5%,transparent);color:var(--foreground)}
+      .pt-tabs.pt-settings-tabs[data-tab-indicator]::before{top:calc(var(--pt-tab-y) + var(--pt-tab-h) - 2px);height:2px;border-radius:9999px;background:var(--foreground);box-shadow:none}
+      .pt-tabs.pt-settings-tabs[data-searching][data-tab-indicator]::before{opacity:0}
+      .pt-tabs.pt-settings-tabs[data-searching]>.pt-tab[aria-current=page]{color:var(--muted-foreground);font-weight:var(--agy-fw-medium,500);box-shadow:none}
+      .pt-tabs.pt-settings-tabs:not([data-tab-indicator])>.pt-tab[aria-current=page]{background:transparent;box-shadow:inset 0 -2px 0 var(--foreground);color:var(--foreground)}
+      html:not(.dark) .pt-tabs.pt-settings-tabs[data-tab-indicator]::before{background:var(--foreground);box-shadow:none}
+      html:not(.dark) .pt-tabs.pt-settings-tabs:not([data-tab-indicator])>.pt-tab[aria-current=page]{background:transparent;box-shadow:inset 0 -2px 0 var(--foreground)}
+      .pt-tabs.pt-settings-tabs>.pt-tab[aria-current=page]{color:var(--foreground);font-weight:var(--agy-fw-semibold,600)}
+      .pt-tabs.pt-settings-tabs>.pt-tab:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;border-radius:var(--pt-radius-control,8px)}
+      .pt-settings-search{min-width:172px;max-width:256px;flex:0 1 232px;min-height:34px;padding:0 8px 0 12px;border-radius:var(--pt-radius-pill,9999px);border:0.5px solid var(--pt-border-hairline,var(--border));background:var(--pt-surface-inset,var(--card))}
       .pt-settings-search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
-      .pt-settings-search-clear{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;padding:0;border:0;border-radius:9999px;background:transparent;color:var(--muted-foreground);cursor:pointer;flex:none;line-height:1;font-size:14px}
+      .pt-settings-search-clear{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;border-radius:9999px;background:transparent;color:var(--muted-foreground);cursor:pointer;flex:none;line-height:1;font-size:14px}
       .pt-settings-search-clear:hover{background:color-mix(in srgb,var(--foreground) 10%,transparent);color:var(--foreground)}
       .pt-settings-search-clear:focus-visible{outline:2px solid var(--primary);outline-offset:-1px}
+      .pt-settings-search-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:0 2px;font-size:12px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+      .pt-search-hit{background:color-mix(in srgb,var(--primary) 22%,transparent);color:var(--foreground);border-radius:3px;padding:0 2px;font-weight:inherit}
+      .pt-settings-sec-head{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+      .pt-settings-sec-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px;flex-wrap:wrap}
+      .pt-settings-panel .pt-host-row{min-height:52px;padding:13px 16px;gap:14px 20px}
+      .pt-settings-panel .pt-host-row:has(.pt-state-banner){align-items:flex-start}
+      .pt-settings-panel .pt-host-row:has(.pt-state-banner) .pt-host-row-right{padding-top:2px}
+      .pt-settings-panel [data-testid="agy-project-link"]{color:var(--pt-accent-text,var(--primary))}
+      .pt-settings-search-custom{display:flex;flex-direction:column;gap:8px}
+      .pt-settings-search-custom-tag{display:flex;align-items:center;justify-content:flex-start}
+      .pt-settings-panel .pt-host-row-desc,.pt-settings-panel .pt-muted{max-width:64ch;line-height:1.5}
+      .pt-settings-panel .pt-host-row-right>.pt-field{min-width:176px;max-width:240px}
+      .pt-settings-panel .pt-host-card{border-radius:var(--pt-radius-card,18px);border:0.5px solid var(--pt-border-hairline,var(--border));box-shadow:0 1px 3px rgba(0,0,0,.04)}
+      .pt-settings-panel .pt-host-card>:not(:first-child){border-top-color:var(--pt-border-hairline,var(--border))}
       .pt-sub-toggle-row{align-items:center}
+      .pt-dep-reason{font-size:11.5px;line-height:1.45;color:var(--muted-foreground);margin-top:2px;display:flex;align-items:flex-start;gap:5px;flex-wrap:nowrap}
+      .pt-dep-reason>svg{flex:none;margin-top:2px}
+      .pt-dep-reason>span{min-width:0;flex:1}
+      .pt-dep-reason[data-tone=warning]{color:var(--pt-warning-text,var(--warning))}
+      .pt-dep-reason[data-tone=ok]{color:var(--pt-success-text)}
+      .pt-dep-link-btn{padding:0 4px;border:0;background:transparent;color:var(--pt-accent-text,var(--primary));font:inherit;font-size:11.5px;font-weight:var(--agy-fw-medium,500);cursor:pointer;text-decoration:underline;text-underline-offset:2px;border-radius:4px}
+      .pt-dep-link-btn:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+      .pt-btn-danger{color:var(--pt-error-text)!important;border:0.5px solid color-mix(in srgb,var(--error) 36%,var(--border))!important;background:color-mix(in srgb,var(--error) 6%,transparent)!important}
+      .pt-btn-danger:hover:not(:disabled){background:color-mix(in srgb,var(--error) 14%,transparent)!important;border-color:color-mix(in srgb,var(--error) 52%,var(--border))!important}
+      .pt-btn-danger-ghost{color:var(--pt-error-text)!important}
+      .pt-btn-danger-ghost:hover:not(:disabled){background:color-mix(in srgb,var(--error) 12%,transparent)!important}
+      .pt-btn-danger-solid{background:var(--error)!important;border-color:transparent!important;color:#fff!important}
+      .pt-btn-danger-solid:hover:not(:disabled){filter:brightness(1.06)}
+      .pt-btn-outlined{border:0.5px solid var(--pt-border-hairline,var(--border))!important;background:transparent!important}
+      .pt-btn-outlined:hover:not(:disabled){background:color-mix(in srgb,var(--foreground) 6%,transparent)!important}
+      .pt-settings-skel-card{display:flex;flex-direction:column;gap:0}
+      .pt-settings-skel-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border-bottom:0.5px solid var(--pt-border-hairline,var(--border))}
+      .pt-settings-skel-row:last-child{border-bottom:0}
+      .pt-settings-skel-copy{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+      .pt-settings-empty-box{padding:24px 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;color:var(--muted-foreground);font-size:12.5px;line-height:1.5}
+      .pt-settings-empty-box strong{color:var(--foreground);font-size:13px;font-weight:var(--agy-fw-medium,500)}
       .pt-settings,.pt-settings-panel{flex:1;min-width:0;min-height:0}
-      .pt-settings-panel{overflow:auto;scrollbar-gutter:stable;scroll-padding-top:12px;background:var(--background)}
+      .pt-settings-panel{overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;scrollbar-width:thin;scroll-padding-top:14px;background:var(--background)}
       .pt-settings-panel>*{box-sizing:border-box;flex:none;width:100%}
-      .pt-page .pt-settings-panel{padding:0 var(--pt-content-gutter) var(--pt-content-bottom)}
+      .pt-page .pt-settings-panel{padding:12px var(--pt-content-gutter) var(--pt-content-bottom)}
       .pt-page .pt-settings-panel>*{max-width:var(--pt-page-width);margin-inline:auto}
-      .pt-title-with-beta{display:inline-flex;align-items:center;gap:5px}
-      .pt-inline-beta{font-size:12px;font-weight:var(--agy-fw-normal,400);line-height:1.4;color:var(--muted-foreground)}
+      .pt-title-with-beta{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+      .pt-inline-beta{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:var(--pt-radius-pill,9999px);font-size:11px;font-weight:var(--agy-fw-medium,500);line-height:1;color:var(--pt-accent-text,var(--primary));background:color-mix(in srgb,var(--primary) 10%,transparent);border:0.5px solid color-mix(in srgb,var(--primary) 30%,var(--border));white-space:nowrap}
       .pt-beta-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
       .pt-beta-row .pt-acct-input{flex:1 1 200px;min-width:0}
       .pt-provider-empty{padding:20px 16px;text-align:center;color:var(--muted-foreground);font-size:13px;font-weight:var(--agy-fw-normal,400);line-height:1.55}
@@ -566,11 +686,13 @@
       .pt-provider-host{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
       .pt-provider-count-badge{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:9999px;font-size:11px;line-height:1;font-weight:var(--agy-fw-medium,500);font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--primary) 11%,transparent);color:var(--primary);white-space:nowrap}
       .pt-provider-actions{display:inline-flex;align-items:center;gap:4px;flex:none}
-      .pt-provider-modal{max-width:520px;max-height:calc(100vh - 32px);overflow-y:auto}
+      .pt-provider-modal{max-width:560px;max-height:calc(100vh - 32px);overflow-y:auto}
       .pt-provider-modal-title{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:var(--agy-fw-semibold,600);line-height:1.35;color:var(--foreground)}
-      .pt-provider-form{display:flex;flex-direction:column;gap:12px}
-      .pt-provider-proto-bar{display:flex;width:100%}
-      .pt-provider-proto-bar .pt-price-mode-btn{flex:1;height:28px;padding:0 6px;font-size:12px;font-weight:var(--agy-fw-normal,400);text-align:center}
+      .pt-provider-form{display:flex;flex-direction:column;gap:14px}
+      .pt-provider-form .pt-proxy-field{gap:5px}
+      .pt-provider-proto-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;width:100%;border-radius:var(--pt-radius-inset,12px);border:0.5px solid var(--pt-border-hairline,var(--border));background:var(--pt-surface-inset,var(--secondary));box-sizing:border-box}
+      .pt-provider-proto-bar .pt-price-mode-btn{height:30px;padding:0 10px;border-radius:var(--pt-radius-control,8px);font-size:12px;font-weight:var(--agy-fw-normal,400);text-align:center;color:var(--muted-foreground)}
+      .pt-provider-proto-bar .pt-price-mode-btn[aria-pressed=true]{background:var(--card);color:var(--foreground);font-weight:var(--agy-fw-semibold,600);border:0.5px solid var(--pt-border-hairline,var(--border));box-shadow:0 1px 3px rgba(0,0,0,.18)}
       .pt-key-input-wrap{position:relative;display:flex;align-items:center;width:100%}
       .pt-key-input-wrap .pt-acct-input{padding-right:36px}
       .pt-key-eye-btn{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:26px;height:26px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted-foreground);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color 120ms ease,color 120ms ease}
@@ -866,17 +988,25 @@
         .pt-distribution-legend-row{column-gap:12px;grid-template-columns:minmax(0,1fr) max-content max-content}
         .pt-distribution-legend-row-4{column-gap:8px;grid-template-columns:minmax(0,1fr) repeat(3,max-content)}
         .pt-metrics,.pt-acct-card-quotas{grid-template-columns:1fr}
-        .pt-metric{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,28%);gap:4px 10px}
-        .pt-metric-label{grid-column:1/-1}
-        .pt-metric .pt-spark{grid-column:2;grid-row:2/4;align-self:center;margin:0}
-        .pt-health-row{grid-template-columns:100px minmax(0,1fr) 36px}
+        .pt-metric{display:flex;flex-direction:column;gap:8px}
+        .pt-health-row,.pt-health-axis{grid-template-columns:120px minmax(0,1fr) 40px}
         .pt-settings-search{flex:1 1 100%;max-width:none}
         .pt-filter-bar .pt-search{flex-basis:100%}
         .pt-proxy-grid{grid-template-columns:88px minmax(0,1fr) 65px}
+        .pt-quota-grid{grid-template-columns:1fr}
+        .pt-settings-panel .pt-host-row:has(.pt-font-controls>:nth-child(2)){flex-wrap:wrap;align-items:flex-start}
+        .pt-font-controls:has(>:nth-child(2)){width:100%;justify-content:flex-start}
+        .pt-settings-panel .pt-host-row-right>.pt-field{min-width:0;max-width:100%;width:100%}
+        .pt-bubble-panel{margin:0 10px 10px 14px}
       }
       @container (max-width:520px){
-        .pt-header>.pt-toolbar>.pt-tabs,.pt-tabs.pt-settings-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;width:100%;gap:3px;overflow:visible;border-radius:12px;--pt-tab-radius:9px}
-        .pt-header>.pt-toolbar>.pt-tabs>.pt-tab,.pt-tabs.pt-settings-tabs>.pt-tab{min-width:0;min-height:32px;padding:4px 6px;border-radius:9px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
+        .pt-header>.pt-toolbar>.pt-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;width:100%;gap:3px;overflow:visible;border-radius:12px;--pt-tab-radius:9px}
+        .pt-header>.pt-toolbar>.pt-tabs>.pt-tab{min-width:0;min-height:32px;padding:4px 6px;border-radius:9px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
+        .pt-tabs.pt-settings-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;align-items:stretch;width:100%;gap:3px;overflow:visible;padding:3px;border:0.5px solid var(--pt-border-hairline,var(--border));border-radius:var(--pt-radius-inset,12px);background:var(--pt-surface-inset,var(--secondary));--pt-tab-radius:9px}
+        .pt-tabs.pt-settings-tabs>.pt-tab{min-width:0;min-height:32px;padding:4px 6px;border-radius:9px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;text-wrap:balance}
+        .pt-tabs.pt-settings-tabs[data-tab-indicator]::before{top:auto;inset:0 auto auto 0;height:var(--pt-tab-h);border-radius:9px;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.16)}
+        .pt-tabs.pt-settings-tabs:not([data-tab-indicator])>.pt-tab[aria-current=page]{background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.16)}
+        html:not(.dark) .pt-tabs.pt-settings-tabs[data-tab-indicator]::before{background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.12)}
       }
       @container (max-width:260px){
         .pt-header>.pt-toolbar>.pt-tabs,.pt-tabs.pt-settings-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -931,7 +1061,7 @@
         .pt-popover-card:not([data-popover-popup]){animation:pt-popover-in 180ms cubic-bezier(.22,1,.36,1)}
       }
       @media(prefers-reduced-motion:reduce){
-        .pt-tab,.pt-field,.pt-search,.pt-header-wrap,.pt-page .pt-filter-bar,.pt-ov-chev,.pt-qp-tab,.pt-donut-segment,.pt-filter-chip-clear,.pt-filter-chip-action,.pt-drill-link,.pt-drill-btn,.pt-model-row{transition:none}
+        .pt-tab,.pt-field,.pt-search,.pt-header-wrap,.pt-page .pt-filter-bar,.pt-ov-chev,.pt-qp-tab,.pt-donut-segment,.pt-filter-chip-clear,.pt-filter-chip-action,.pt-drill-link,.pt-drill-btn,.pt-model-row,.pt-err-expand-btn,.pt-spark-hit{transition:none}
         .pt-refresh-icon{animation:none!important}
         :is(.pt-content,.pt-settings-panel,.pt-qp-scroll)::view-transition-group(root),
         :is(.pt-content,.pt-settings-panel,.pt-qp-scroll)::view-transition-old(root),
@@ -1060,17 +1190,48 @@
           onClick:()=>onChange(key),onKeyDown:event=>navigateTabs(event,index,items,onChange)
         },t(label))));
     }
-    function Select({value,onChange,label,items,testId,disabled=false,preserveValueText=false}){const selected=items.find(([key])=>String(key)===String(value));const display=name=>typeof name!=='string'||preserveValueText||Object.values(globalThis.__agyLanguages || {}).includes(name)?name:t(name);if(disabled)return h('button',{type:'button',disabled:true,'aria-label':t(label),'data-testid':testId,className:'agy-field pt-field'},h('span',null,display(selected?.[1]||label)),icon('expand_more'));return h(kT,null,h(lT,{asChild:true},h('button',{type:'button','aria-label':t(label),'data-testid':testId,className:'agy-field pt-field'},h('span',{translate:preserveValueText&&selected?.[0]?'no':undefined},display(selected?.[1]||label)),icon('expand_more'))),h(mT,{align:'end',className:'min-w-44 max-h-80 overflow-y-auto'},...items.map(([key,name,tip])=>h(nT,{key,selected:String(key)===String(value),onClick:()=>onChange(key),'data-testid':testId?`${testId}-${key}`:undefined,'data-pt-tip':tip||undefined,translate:preserveValueText&&key?'no':undefined},display(name)))));}
+    function Select({value,onChange,label,items,testId,disabled=false,preserveValueText=false}){const selected=items.find(([key])=>String(key)===String(value));const display=name=>typeof name!=='string'||preserveValueText||Object.values(globalThis.__agyLanguages || {}).includes(name)?name:t(name);const shown=display(selected?.[1]||label);const lblText=t(label);const ariaLabel=shown&&String(shown)!==String(lblText)?`${lblText}: ${shown}`:lblText;if(disabled)return h('button',{type:'button',disabled:true,'aria-label':ariaLabel,'data-testid':testId,className:'agy-field pt-field'},h('span',null,shown),icon('expand_more'));return h(kT,null,h(lT,{asChild:true},h('button',{type:'button','aria-label':ariaLabel,'data-testid':testId,className:'agy-field pt-field'},h('span',{translate:preserveValueText&&selected?.[0]?'no':undefined},shown),icon('expand_more'))),h(mT,{align:'end',className:'min-w-44 max-h-80 overflow-y-auto'},...items.map(([key,name,tip])=>h(nT,{key,selected:String(key)===String(value),onClick:()=>onChange(key),'data-testid':testId?`${testId}-${key}`:undefined,'data-pt-tip':tip||undefined,translate:preserveValueText&&key?'no':undefined},display(name)))));}
     function CalendarDropdown({value,onChange,options:choices,...props}){const year=String(props['aria-label']||'').toLowerCase().includes('year')||Number(value)>31;return h(Select,{value,onChange:next=>onChange?.({target:{value:String(next)}}),label:year?text('选择年份','Choose year'):text('选择月份','Choose month'),items:choices.filter(option=>!option.disabled).map(option=>[option.value,option.label]),testId:year?'agy-calendar-year':'agy-calendar-month'});}
     function DateRangePicker({start,end,onChange}){const [open,setOpen]=R.useState(false),Calendar=globalThis.__agyLoadCalendar?.().DateRangeCalendar,from=start?new Date(start+'T00:00:00'):undefined,to=end?new Date(end+'T00:00:00'):undefined,label=from&&to?`${from.toLocaleDateString(env.options().language)} - ${to.toLocaleDateString(env.options().language)}`:text('选择日期范围','Select date range'),key=date=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;return h(HC,{open,onOpenChange:setOpen,placement:'bottom-start'},h(IC,{asChild:true},h('button',{type:'button',className:'agy-field pt-field','data-testid':'agy-date-range','aria-label':text('选择日期范围','Select date range')},icon('schedule'),h('span',null,label))),h(JC,{className:'!w-auto p-0 max-w-[calc(100vw-32px)] pt-popover-card','data-testid':'agy-date-range-popup','aria-label':text('日期范围','Date range'),role:'dialog'},Calendar&&h(Calendar,{value:from&&to?{from,to}:undefined,language:env.options().language,Dropdown:CalendarDropdown,Chevron:({orientation})=>icon(orientation==='left'?'chevron_left':'chevron_right'),onComplete:range=>{onChange(key(range.from),key(range.to));setOpen(false);}})));}
     function Tip({label,children}){const id=R.useId();return h(R.Fragment,null,h('span',{'data-tooltip-id':id,tabIndex:0},children),h(Sy,{id},label));}
     function Refresh({onClick,busy,label='刷新数据',testId}){return h(Uy,{variant:'ghost',size:'icon-lg',onClick,disabled:busy,'aria-busy':busy||undefined,tooltip:t(label),'aria-label':t(label),'data-testid':testId,className:'rounded-full border border-border'},icon('refresh',18,{className:busy?'pt-refresh-icon animate-spin':'pt-refresh-icon'}));}
-    function Spark({values}){
+    const fmtTps=v=>Number.isFinite(Number(v))&&Number(v)>0?`${Number(v).toFixed(1)} tok/s`:'-';
+    const fmtClockShort=ms=>{if(!Number.isFinite(ms))return '';const d=new Date(ms);return `${pad2(d.getMonth()+1)}/${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;};
+    function StatusBadge({tone='neutral',iconName=null,children,tip,testId}){
+      return h('span',{className:'pt-state-badge','data-tone':tone,'data-pt-tip':tip,'data-testid':testId},
+        iconName&&icon(iconName,11,{'aria-hidden':true}),children);
+    }
+    function StateBanner({tone='info',iconName=null,children,action=null,testId,role='status'}){
+      const resolvedIcon=iconName||(tone==='error'?'warning':tone==='warning'?'warning':'info');
+      return h('div',{className:'pt-state-banner','data-tone':tone,role,'data-testid':testId},
+        h('div',{className:'pt-state-banner-main'},
+          icon(resolvedIcon,14,{className:'pt-state-banner-ico','aria-hidden':true}),
+          h('div',{style:{minWidth:0,flex:1}},children)),
+        action);
+    }
+    function Spark({values,labels=null,formatter=null,unit=''}){
       const points=values.length>1?values:[values[0]??0,values[0]??0];
       const rawMax=Math.max(0,...points),max=rawMax>0?rawMax:1,line=points.map((value,index)=>`${index/(points.length-1)*300},${34-Math.max(0,value)/max*30}`).join(' ');
-      return h('svg',{viewBox:'0 0 300 36',className:'pt-spark',preserveAspectRatio:'none','aria-hidden':true},
-        h('polygon',{points:`0,36 ${line} 300,36`,fill:'currentColor',opacity:.12}),
-        h('polyline',{points:line,fill:'none',stroke:'currentColor',strokeWidth:1.75,strokeLinecap:'round',strokeLinejoin:'round',vectorEffect:'non-scaling-stroke'}));
+      const fmt=v=>typeof formatter==='function'?formatter(v):n(v);
+      const peak=rawMax>0?fmt(rawMax):'0';
+      const hasInteractive=Array.isArray(points)&&points.length>1&&rawMax>0;
+      const hitIndices=hasInteractive?Array.from({length:Math.min(points.length,16)},(_,i)=>Math.min(points.length-1,Math.round(i*(points.length-1)/(Math.min(points.length,16)-1)))):[];
+      return h('div',{className:'pt-spark-wrap'},
+        h('svg',{viewBox:'0 0 300 36',className:'pt-spark',preserveAspectRatio:'none','aria-hidden':true},
+          h('line',{x1:0,y1:34,x2:300,y2:34,stroke:'var(--border)',strokeWidth:1,strokeDasharray:'3 3',vectorEffect:'non-scaling-stroke'}),
+          h('polygon',{points:`0,36 ${line} 300,36`,fill:'currentColor',opacity:.12}),
+          h('polyline',{points:line,fill:'none',stroke:'currentColor',strokeWidth:1.75,strokeLinecap:'round',strokeLinejoin:'round',vectorEffect:'non-scaling-stroke'})),
+        hitIndices.length>0&&h('div',{className:'pt-spark-hit-row'},
+          ...hitIndices.map((ptIdx,slot)=>{
+            const lbl=Array.isArray(labels)&&labels[ptIdx]?labels[ptIdx]:`#${ptIdx+1}/${points.length}`;
+            const val=fmt(points[ptIdx]);
+            const tip=`${lbl}: ${val}${unit?` ${unit}`:''}`;
+            return h('button',{key:slot,type:'button',className:'pt-spark-hit','data-pt-tip':tip,'aria-label':tip});
+          })),
+        h('div',{className:'pt-spark-axis','aria-hidden':true},
+          h('span',null,labels&&labels[0]?labels[0]:text('起点','Start')),
+          h('span',null,`${text('峰值','Peak')} ${peak}`),
+          h('span',null,labels&&labels[labels.length-1]?labels[labels.length-1]:text('终点','Now'))));
     }
     function formatStepDur(ms){if(!Number.isFinite(ms)||ms<0)return '';if(ms<1000)return `${(Math.max(100,Math.round(ms/100)*100)/1000).toFixed(1)}s`;if(ms<60000)return `${(ms/1000).toFixed(1)}s`;const sec=Math.floor(ms/1000),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return h>0?`${h}h ${m}m ${s}s`:`${m}m ${s}s`;}
     function formatClock(ms){if(!Number.isFinite(ms)||ms<0)return '';const sec=Math.floor(ms/1000),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;return h>0?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`;}
@@ -3806,11 +3967,11 @@
         h(SubagentWorkspaceView,{initialSessionId,conversationId,mode:'docked',nativeTab}));
     }
     function Outline(){useData();const data=env.currentState?env.currentState():env.state();if(!data||!env.options().keepTurnOutline)return null;const turns=Array.isArray(data.turns)?data.turns:[];const lastIdx=turns.length-1;return h('nav',{'aria-label':text('会话目录','Conversation outline'),'data-testid':'agy-turn-outline',className:'pt-outline'},...turns.map((turn,idx)=>h('button',{key:turn.turnNumber,type:'button',className:'pt-outline-item','data-active':idx===lastIdx?'true':undefined,'data-pt-tip':`${turn.turnNumber}. ${turn.promptTitle}`,'data-pt-tip-place':'right','aria-label':`${turn.turnNumber}. ${turn.promptTitle}`,onClick:()=>env.navigateTurn(turn)},h('span',{className:'pt-outline-bar','aria-hidden':true}))));}
-    function Metric({label,value,detail,values,iconName,tip}){
+    function Metric({label,value,detail,values,iconName,tip,sparkLabels=null,sparkFormatter=null,sparkUnit=''}){
       return h('div',{className:'pt-card pt-metric','data-pt-tip':tip},
         h('div',{className:'pt-metric-label pt-muted'},h('span',null,t(label)),
           h('span',{className:'pt-metric-icon','aria-hidden':true},icon(iconName,16))),
-        h('div',{className:'pt-value'},value),detail&&h('div',{className:'pt-muted'},detail),h(Spark,{values}));
+        h('div',{className:'pt-value'},value),detail&&h('div',{className:'pt-muted'},detail),h(Spark,{values,labels:sparkLabels,formatter:sparkFormatter,unit:sparkUnit}));
     }
     function Heatmap({requests,range,metric:controlledMetric,onMetricChange}){
       const [localMetric,setLocalMetric]=R.useState('tokens');
@@ -3875,9 +4036,23 @@
           return showTime?fmtTime(d):fmtDate(d);
         });
       }
-      return card('用量热力图',h('div',{className:'pt-heat'},
-        h('div',{className:'pt-heat-grid','data-testid':'agy-usage-heatmap'},...cells),
-        h('div',{className:'pt-heat-axis'},...ticks.map((lbl,i)=>h('span',{key:i},lbl))),
+      const stepLabel=spanDays>=365
+        ?text('1 天 / 格','1 day / cell')
+        :(spanMs/totalCells>=3600000
+          ?text(`${((spanMs/totalCells)/3600000).toFixed(1)} 小时 / 格`,`${((spanMs/totalCells)/3600000).toFixed(1)}h / cell`)
+          :text(`${Math.max(1,Math.round((spanMs/totalCells)/60000))} 分钟 / 格`,`${Math.max(1,Math.round((spanMs/totalCells)/60000))} min / cell`));
+      const rowLabels=spanDays>=365
+        ?[text('日','Sun'),text('一','Mon'),text('二','Tue'),text('三','Wed'),text('四','Thu'),text('五','Fri'),text('六','Sat')]
+        :['1','2','3','4','5','6','7'];
+      const metricUnit=metric==='cost'?`${text('费用','Cost')} (${activeCurrency()})`:metric==='requests'?text('请求','Requests'):text('Token','Tokens');
+      return card('用量热力图',h('div',{className:'pt-heat',tabIndex:0,role:'region','aria-label':text('用量热力图网格','Usage heatmap grid')},
+        h('div',{className:'pt-heat-meta'},
+          h('span',null,`${text('单位','Unit')}: ${metricUnit} | ${stepLabel}`),
+          h('span',{'data-pt-tip':spanDays>=365?text('每列为一周，行从周日到周六','Each column is 1 week; rows run Sun to Sat'):text('时间从左到右推进，每列内 7 行从上到下依次排列','Time advances left to right; 7 rows run top to bottom within each column')},spanDays>=365?text('7 行 (周日-周六)','7 rows (Sun-Sat)'):text('7 行 x 53 列 (列内顺序)','7 rows x 53 cols (within column)'))),
+        h('div',{className:'pt-heat-body'},
+          h('div',{className:'pt-heat-y','aria-hidden':true},...rowLabels.map((lbl,i)=>h('span',{key:i},lbl))),
+          h('div',{className:'pt-heat-grid','data-testid':'agy-usage-heatmap'},...cells)),
+        h('div',{className:'pt-heat-axis',style:{paddingLeft:24}},...ticks.map((lbl,i)=>h('span',{key:i},lbl))),
         h('div',{className:'pt-heat-legend','aria-hidden':true},
           h('span',null,text('少','Less')),
           h('span',{className:'pt-heat-swatch'}),
@@ -3886,7 +4061,7 @@
         h(Tabs,{value:metric,onChange:setMetric,items:[['tokens','Token'],['requests',text('请求','Requests')],['cost','费用']]}));
     }
     const retryErrorsLabel=()=>text('重试错误','Retry errors');
-    function Health({summary}){
+    function Health({summary,range=null,onSelectModel=null}){
       const entries=summary.models.filter(m=>m.requests).slice(0,8);
       const successRate=({success,errors})=>{
         const total=success+errors;
@@ -3897,38 +4072,54 @@
         return `${Math.round(pct)}%`;
       };
       const overallRate=successRate(summary);
+      const rEnd=Number.isFinite(range?.end)?range.end:null;
+      const rStart=Number.isFinite(range?.start)&&rEnd!=null&&range.start<rEnd?range.start:null;
+      const showTimeAxis=rStart!=null&&rEnd!=null;
+      const spanDays=showTimeAxis?(rEnd-rStart)/864e5:0;
+      const fmtTick=ms=>{const d=new Date(ms);return spanDays<=2?`${pad2(d.getHours())}:${pad2(d.getMinutes())}`:`${pad2(d.getMonth()+1)}/${pad2(d.getDate())}`;};
       const renderBucket=(bucket,index)=>{
         const {good=0,errors=0,recorded=0,retryErrorCount=0}=bucket||{};
         const completed=good+errors;
         const counts=[completed?`${good}/${completed} ${t('成功')}`:'',recorded?`${recorded} ${t('已记录')}`:''].filter(Boolean).join(' + ');
         const retryCount=retryErrorCount?`${retryErrorCount} ${retryErrorsLabel()}`:'';
-        const tip=[counts,retryCount].filter(Boolean).join(' / ')||text('无请求','No requests');
+        const coreTip=[counts,retryCount].filter(Boolean).join(' / ')||text('无请求','No requests');
+        const windowHint=showTimeAxis?`${fmtTick(rStart+(rEnd-rStart)*index/32)} - ${fmtTick(rStart+(rEnd-rStart)*(index+1)/32)}: `:'';
         const background=errors?(good>=errors?'var(--warning)':'var(--error)'):good?'var(--success)':recorded?'color-mix(in srgb,var(--primary) 28%,var(--secondary))':undefined;
-        const shape=errors?(good>=errors?'9999px':'2px'):good?'4px':recorded?'9999px':undefined;
-        return h('span',{key:index,className:'pt-health-cell','data-pt-tip':tip,style:background?{background,borderRadius:shape,opacity:good&&!errors ? .82 : 1}:undefined});
+        const shape=errors?(good>=errors?'mixed':'err'):good?'ok':recorded?'rec':undefined;
+        return h('span',{key:index,className:'pt-health-cell','data-shape':shape,'data-pt-tip':coreTip,'aria-label':`${windowHint}${coreTip}`,style:background?{background,opacity:good&&!errors ? .85 : 1}:undefined});
       };
       return card(text('模型健康时间线','Model health timeline'),h('div',{className:'pt-health'},
         ...entries.map(model=>{
           const modelLabel=model.id||t('未知模型');
+          const clickable=typeof onSelectModel==='function';
           return h('div',{key:model.id||'__unknown__',className:'pt-health-row'},
-            h('span',{className:'pt-label','data-pt-tip':modelLabel},modelLabel),
+            clickable
+              ?h('button',{type:'button',className:'pt-label',style:{border:0,background:'transparent',padding:0,color:'inherit',font:'inherit',textAlign:'left',cursor:'pointer'},'data-pt-tip':`${modelLabel}\n${text('点击按此模型筛选概览','Click to filter overview by this model')}`,onClick:()=>onSelectModel(modelFilterKey(model.id))},modelLabel)
+              :h('span',{className:'pt-label','data-pt-tip':modelLabel},modelLabel),
             h('div',{className:'pt-health-rail'},...Array.from({length:32},(_,index)=>renderBucket(model.healthBuckets[index],index))),
             h('span',null,successRate(model)||'-'));
         }),
+        entries.length>0&&showTimeAxis&&h('div',{className:'pt-health-axis','aria-hidden':true},
+          h('span',null,text('32 个时间分桶','32 buckets')),
+          h('div',{className:'pt-health-axis-ticks'},
+            h('span',null,fmtTick(rStart)),
+            h('span',null,fmtTick(rStart+(rEnd-rStart)/2)),
+            h('span',null,fmtTick(rEnd))),
+          h('span',null,'')),
         entries.length>0&&h('div',{className:'pt-health-legend','aria-hidden':true},
-          h('span',{className:'pt-health-legend-item'},h('span',{className:'pt-health-dot','data-shape':'ok',style:{background:'var(--success)',opacity:.82}}),t('成功')),
+          h('span',{className:'pt-health-legend-item'},h('span',{className:'pt-health-dot','data-shape':'ok',style:{background:'var(--success)',opacity:.85}}),t('成功')),
           h('span',{className:'pt-health-legend-item'},h('span',{className:'pt-health-dot','data-shape':'mixed',style:{background:'var(--warning)'}}),text('部分异常','Mixed')),
           h('span',{className:'pt-health-legend-item'},h('span',{className:'pt-health-dot','data-shape':'err',style:{background:'var(--error)'}}),t('错误')),
           h('span',{className:'pt-health-legend-item'},h('span',{className:'pt-health-dot','data-shape':'rec',style:{background:'color-mix(in srgb,var(--primary) 28%,var(--secondary))'}}),t('已记录'))),
         !entries.length&&h('div',{className:'pt-distribution-empty pt-muted'},text('此时间范围内暂无请求','No requests in this time range'))),
       h('span',{className:'pt-muted',style:{fontVariantNumeric:'tabular-nums'}},overallRate?`${overallRate} ${t('成功')}`:'-'));
     }
-    function DistributionRing({metric,total,entries,testIdPrefix='',ariaLabels=null,nameOf=null,dataAttr='data-model',onSelect=null}){
-      const cost=metric==='cost',cur=activeCurrency(),label=cost?`${text('费用','Cost')} (${cur})`:'Token';
+    function DistributionRing({metric,total,entries,testIdPrefix='',ariaLabels=null,nameOf=null,dataAttr='data-model',onSelect=null,colorIndexOf=null}){
+      const cost=metric==='cost',cur=activeCurrency(),label=cost?`${text('费用','Cost')} (${cur})`:text('Token','Tokens');
       const ariaLabel=cost?(ariaLabels?.cost||text('各模型已记录费用占比','Recorded cost share by model')):(ariaLabels?.tokens||text('各模型 Token 占比','Token share by model'));
       const ring={cx:100,cy:100,r:78,fill:'none',strokeWidth:12};
       const circumference=2*Math.PI*ring.r;
-      const slices=total>0?entries.map((model,index)=>({model,index,value:cost?model.cost:model.tokens})).filter(slice=>slice.value>0):[];
+      const slices=total>0?entries.map((model,index)=>({model,index:typeof colorIndexOf==='function'?colorIndexOf(model,index):index,value:cost?model.cost:model.tokens})).filter(slice=>slice.value>0):[];
       let offset=0;
       return h('figure',{className:'pt-distribution-chart'},h('div',{className:'pt-donut'},
         h('svg',{viewBox:'0 0 200 200',role:'img','aria-label':ariaLabel,'data-testid':`agy-${testIdPrefix}${cost?'cost':'usage'}-donut`},
@@ -3946,19 +4137,29 @@
         h('div',{className:'pt-donut-total'},h('strong',{'data-testid':`agy-${testIdPrefix}distribution-${metric}-total`,'data-pt-tip':total==null?undefined:(cost?money(total):String(total))},cost?money(total):n(total)),h('span',{className:'pt-muted'},label))));
     }
     function Distribution({summary,selectedModelId=null,onSelectModel=null}) {
-      const entries=D.distributionModels(summary.models),empty=!entries.length,unpriced=!empty&&summary.cost==null;
+      const tokenEntries=D.distributionModels(summary.models),empty=!tokenEntries.length,unpriced=!empty&&summary.cost==null;
+      const colorByModel=new Map();
+      tokenEntries.forEach((m,i)=>{if(m.id!=='__other__')colorByModel.set(m.id,i);});
+      const pricedSorted=(summary.models||[]).filter(m=>Number.isFinite(m.cost)&&m.cost>0).sort((a,b)=>b.cost-a.cost||b.tokens-a.tokens);
+      const costEntries=pricedSorted.slice(0,5).map(m=>({id:m.id,tokens:m.tokens,cost:m.cost}));
+      const costRest=pricedSorted.slice(5);
+      if(costRest.length)costEntries.push({id:'__other__',tokens:costRest.reduce((s,m)=>s+m.tokens,0),cost:costRest.reduce((s,m)=>s+m.cost,0)});
+      const unpricedModelCount=(summary.models||[]).filter(m=>m.requests>0&&!Number.isFinite(m.cost)).length;
+      const colorIndexOf=(m,idx)=>m.id==='__other__'?5:(colorByModel.has(m.id)?colorByModel.get(m.id):Math.min(4,idx));
       const fmtShare=(val,tot)=>(tot>0&&Number.isFinite(val)&&val>0)?`${(val/tot*100).toFixed(1)}%`:'-';
       const renderCard=(metric,title,legendTestId)=>{
         const cost=metric==='cost',total=cost?summary.cost:summary.tokens;
-        const rows=entries.map((model,index)=>{
+        const listEntries=cost?costEntries:tokenEntries;
+        const rows=listEntries.map((model,index)=>{
           const modelLabel=model.id==='__other__'?text('其他','Other'):(model.id||t('未知模型'));
           const mKey=model.id||'__unknown__';
           const clickable=model.id!=='__other__'&&typeof onSelectModel==='function';
           const selected=Boolean(clickable&&selectedModelId===mKey);
           const val=cost?model.cost:model.tokens;
+          const cIdx=cost?colorIndexOf(model,index):index;
           return h('div',{
             key:mKey,
-            className:`pt-dist-card-row pt-chart-${index}${clickable?' pt-distribution-legend-clickable':''}`,
+            className:`pt-dist-card-row pt-chart-${cIdx}${clickable?' pt-distribution-legend-clickable':''}`,
             'data-selected':selected?'true':undefined,
             role:clickable?'button':undefined,
             tabIndex:clickable?0:undefined,
@@ -3969,13 +4170,19 @@
             h('span',{className:'tabular-nums','data-pt-tip':cost?undefined:String(model.tokens)},cost?money(val):n(val)),
             h('span',{className:'pt-dist-card-share tabular-nums'},cost&&val==null?'-':fmtShare(val,total)));
         });
-        return card(title,h('div',{className:'pt-dist-card'},
-          h(DistributionRing,{metric,total,entries,onSelect:onSelectModel}),
-          empty
-            ?h('div',{className:'pt-dist-card-empty','data-testid':cost?undefined:'agy-distribution-empty'},text('此时间范围内暂无请求','No requests in this time range'))
-            :(cost&&unpriced
-              ?h('div',{className:'pt-dist-card-empty'},text('暂无价格数据','No pricing data'))
-              :h('div',{className:'pt-dist-card-legend','data-testid':legendTestId},...rows))));
+        const cardContent=h(R.Fragment,null,
+          h('div',{className:'pt-dist-card'},
+            h(DistributionRing,{metric,total,entries:listEntries,onSelect:onSelectModel,colorIndexOf:cost?colorIndexOf:null}),
+            empty
+              ?h('div',{className:'pt-dist-card-empty','data-testid':cost?undefined:'agy-distribution-empty'},text('此时间范围内暂无请求','No requests in this time range'))
+              :(cost&&unpriced
+                ?h('div',{className:'pt-dist-card-empty'},text('暂无价格数据','No pricing data'))
+                :h('div',{className:'pt-dist-card-legend','data-testid':legendTestId},...rows))),
+          cost&&!empty&&!unpriced&&unpricedModelCount>0&&h('div',{className:'pt-dist-note','data-testid':'agy-cost-dist-unpriced-note'},
+            icon('info',12,{'aria-hidden':true}),
+            h('span',{'data-pt-tip':text('未定价模型仅计入 Token 统计，未包含在费用分布中','Unpriced models are counted in tokens only and excluded from cost distribution')},
+              text(`已排除 ${unpricedModelCount} 个未定价模型（按费用降序排列）`,`Sorted by cost; excludes ${unpricedModelCount} unpriced model${unpricedModelCount===1?'':'s'}`))));
+        return card(title,cardContent);
       };
       return h('div',{className:'pt-grid2 pt-distribution-split','data-testid':'agy-usage-distribution'},
         renderCard('tokens',text('Token 分布','Token distribution'),'agy-distribution-legend'),
@@ -4049,7 +4256,7 @@
       const metricVal=p=>metric==='cost'?(isCostPriced(p)?p.cost:0):metric==='requests'?(p?.requests||0):(p?.tokens||0);
       const projects=[...rawProjects].sort((a,b)=>metricVal(b)-metricVal(a)||b.tokens-a.tokens||b.requests-a.requests||a.displayName.localeCompare(b.displayName));
       const hasPricedProjects=projects.some(isCostPriced);
-      const labelOf=p=>p.isOther?text('其他','Other'):p.unassigned?text('未归属项目','Unassigned'):(p.displayName||p.name);
+      const labelOf=p=>p.isOther?text('其他','Other'):p.unassigned?text('未归属项目','Unassigned'):(/^[a-zA-Z]:$/.test(String(p.displayName||p.name||''))?`${p.displayName||p.name}\\`:(p.displayName||p.name));
       const fmtVal=v=>metric==='cost'?money(v):n(v);
       const totalMetric=projects.reduce((sum,p)=>sum+metricVal(p),0);
       const selectedProject=selectedId?projects.find(p=>p.id===selectedId)||null:null;
@@ -4059,7 +4266,7 @@
           return h('div',{className:'pt-distribution-empty pt-muted','data-testid':'agy-project-usage-empty'},text('此时间范围内暂无请求','No requests in this time range'));
         }
         const cur=activeCurrency();
-        const metricLabel=metric==='cost'?`${text('费用','Cost')} (${cur})`:metric==='requests'?text('请求','Requests'):'Token';
+        const metricLabel=metric==='cost'?`${text('费用','Cost')} (${cur})`:metric==='requests'?text('请求','Requests'):text('Token','Tokens');
         const topEntries=typeof D.distributionProjects==='function'
           ?D.distributionProjects(projects,{metric,limit:5}).map(entry=>({...entry,name:labelOf(entry)}))
           :[
@@ -4442,18 +4649,28 @@
           onClick:()=>onDrillDown(buildDrillPayload({tab:'errors'}))
         },h('span',{className:'pt-status-dot','aria-hidden':true}),`${fmtInt(summary.errors)} ${t('错误')}`)
         :requestCount('error',summary.errors,'错误');
+      const sparkSpan=Math.max(1,range.end-range.start);
+      const sparkLabels=Array.from({length:summary.points.length},(_,idx)=>{
+        const ms=range.start+sparkSpan*(idx/(Math.max(1,summary.points.length-1)));
+        const d=new Date(ms);
+        return sparkSpan/864e5<=2?`${pad2(d.getHours())}:${pad2(d.getMinutes())}`:`${pad2(d.getMonth()+1)}/${pad2(d.getDate())}`;
+      });
+      const updatedLabel=Number.isFinite(dashboard?.updatedAtMs)?new Date(dashboard.updatedAtMs).toLocaleTimeString(lang,{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}):'';
+      const pricedCoveragePct=summary.requests.length>0?`${(summary.priced/summary.requests.length*100).toFixed(1)}%`:'0.0%';
       const requestDetail=h('div',null,
         h('div',{className:'pt-metric-counts'},
           requestCount('success',summary.success,'成功'),errorCountEl,
           summary.recorded>0&&requestCount('recorded',summary.recorded,'已记录')),
-        summary.retryErrorCount>0&&h('div',{className:'pt-metric-retry'},h('span',{className:'pt-metric-retry-dot','aria-hidden':true}),`${fmtInt(summary.retryErrorCount)} ${retryErrorsLabel()}`));
+        summary.retryErrorCount>0&&h('div',{className:'pt-metric-retry','data-pt-tip':text('重试错误发生在上述请求内部，不额外增加请求总数','Retry errors occurred within the requests above and are not counted as extra requests')},h('span',{className:'pt-metric-retry-dot','aria-hidden':true}),`${fmtInt(summary.retryErrorCount)} ${retryErrorsLabel()} (${text('计入总数','in total')})`));
       const costDetail=(avgCost!=null||hasUnpriced)
         ?h('div',{style:{display:'flex',flexDirection:'column',gap:2,fontVariantNumeric:'tabular-nums'}},
-          avgCost!=null&&h('span',null,text(`单次均价 ${money(avgCost)}`,`Avg ${money(avgCost)} / req`)),
-          hasUnpriced&&h('span',{
-            'data-testid':'agy-overview-unpriced-hint',
-            'data-pt-tip':text('未定价模型的请求不计入费用总计','Requests from unpriced models are excluded from total cost')
-          },text(`已定价 ${fmtInt(summary.priced)} / ${fmtInt(summary.requests.length)} 次请求`,`Priced ${fmtInt(summary.priced)} / ${fmtInt(summary.requests.length)} requests`)))
+          avgCost!=null&&h('span',null,text(`单次均价 ${money(avgCost)} (已定价)`,`Avg ${money(avgCost)} / priced req`)),
+          hasUnpriced&&h('span',{style:{display:'inline-flex',alignItems:'center',gap:6,flexWrap:'wrap'}},
+            h('span',{
+              'data-testid':'agy-overview-unpriced-hint',
+              'data-pt-tip':text('未定价模型的请求不计入费用总计','Requests from unpriced models are excluded from total cost')
+            },text(`已定价 ${fmtInt(summary.priced)} / ${fmtInt(summary.requests.length)} 次请求`,`Priced ${fmtInt(summary.priced)} / ${fmtInt(summary.requests.length)} requests`)),
+            h('span',{className:'pt-state-badge','data-tone':summary.priced===0?'warning':'neutral'},pricedCoveragePct)))
         :false;
       const ttftTip=model=>{
         if(!(Number.isFinite(model.avgTtftMs)&&model.avgTtftMs>0))return undefined;
@@ -4506,7 +4723,11 @@
           showAccountFilter&&h(Select,{value:effectiveAccountFilter,onChange:setAccountFilter,label:text('账号','Account'),testId:'agy-overview-account-filter',items:accountItems,preserveValueText:true}),
           showDeviceFilter&&h(Select,{value:effectiveDeviceFilter,onChange:setDeviceFilter,label:text('设备','Device'),testId:'agy-overview-device-filter',items:deviceItems,preserveValueText:true}),
           preset==='custom'&&h(DateRangePicker,{start,end,onChange:(a,b)=>{setStart(a);setEnd(b);}}),
-          preset!=='custom'&&h('span',{className:'pt-muted','data-testid':'agy-range-summary','data-pt-tip':preset==='weeklyQuota'?weeklyTitle:undefined},rangeSummaryText),
+          preset!=='custom'&&h('span',{className:'pt-range-meta'},
+            preset==='weeklyQuota'&&range.status==='fallback'
+              ?h('span',{className:'pt-range-fallback','data-testid':'agy-range-summary','data-pt-tip':text('无法读取周限额重置周期，已安全回退为最近 7 天滚动统计','Weekly reset window unavailable; safely fell back to rolling last 7 days')},icon('info',12,{'aria-hidden':true}),rangeSummaryText)
+              :h('span',{className:'pt-muted','data-testid':'agy-range-summary','data-pt-tip':preset==='weeklyQuota'?weeklyTitle:undefined},rangeSummaryText),
+            updatedLabel&&h('span',{className:'pt-state-badge','data-pt-tip':text('所有概览卡片均基于此次快照计算；实时请求可能导致刷新间数值变化','All cards reflect this snapshot timestamp; live requests can advance totals between refreshes')},`${text('更新','Updated')} ${updatedLabel}`)),
           showWeeklySourceNote&&h('span',{className:'pt-range-note','data-testid':'agy-weekly-source-note','data-pt-tip':weeklySourceTip},text('周周期按当前主账号计算','Weekly window follows active account')),
           activeChips.length>0&&h('div',{className:'pt-active-filters','data-testid':'agy-overview-active-filters'},
             ...activeChips,
@@ -4523,11 +4744,11 @@
               onClick:()=>updateViewState({deviceFilter:'all',projectFilter:null,modelFilter:null})
             },t('清除筛选')))),
         h('div',{className:'pt-metrics'},
-          h(Metric,{label:'请求次数',value:n(summary.requests.length),detail:requestDetail,values:summary.points.map(p=>p.requests),iconName:'swap_horiz'}),
-          h(Metric,{label:'累计 Token',value:n(summary.tokens),detail:h('div',{style:{display:'flex',flexDirection:'column',gap:2}},h('span',null,`${n(totalIn)} ${t('输入')} / ${n(summary.outputTokens)} ${t('输出')}`),summary.cacheHitPercent!=null&&h('span',{'data-pt-tip':text(`缓存读取 ${n(summary.cacheReadTokens)} / 总输入 ${n(totalIn)}`,`Cache read ${n(summary.cacheReadTokens)} / Total input ${n(totalIn)}`)},text('缓存命中 ','Cache hit '),h('span',{className:'pt-cache-hit','data-tone':cacheTone(summary.cacheHitPercent,false),'data-testid':'agy-overview-cache-hit'},`${summary.cacheHitPercent.toFixed(1)}%`),` (${n(summary.cacheReadTokens)})`)),values:summary.points.map(p=>p.tokens),iconName:'token'}),
-          h(Metric,{label:'费用',value:money(summary.cost),detail:costDetail,values:summary.points.map(p=>p.cost),iconName:'payments'})),
+          h(Metric,{label:'请求次数',value:n(summary.requests.length),tip:`${fmtInt(summary.requests.length)} ${text('次请求','requests')}`,detail:requestDetail,values:summary.points.map(p=>p.requests),sparkLabels,sparkFormatter:v=>fmtInt(Math.round(v)),sparkUnit:text('次','req'),iconName:'swap_horiz'}),
+          h(Metric,{label:'累计 Token',value:n(summary.tokens),tip:`${fmtInt(summary.tokens)} ${text('Token','tokens')}`,detail:h('div',{style:{display:'flex',flexDirection:'column',gap:2}},h('span',null,`${n(totalIn)} ${t('输入')} / ${n(summary.outputTokens)} ${t('输出')}`),summary.cacheHitPercent!=null&&h('span',{'data-pt-tip':text(`缓存读取 ${n(summary.cacheReadTokens)} / 总输入 ${n(totalIn)}`,`Cache read ${n(summary.cacheReadTokens)} / Total input ${n(totalIn)}`)},text('缓存命中 ','Cache hit '),h('span',{className:'pt-cache-hit','data-tone':cacheTone(summary.cacheHitPercent,false),'data-testid':'agy-overview-cache-hit'},`${summary.cacheHitPercent.toFixed(1)}%`),` (${n(summary.cacheReadTokens)})`)),values:summary.points.map(p=>p.tokens),sparkLabels,sparkFormatter:n,sparkUnit:'tok',iconName:'token'}),
+          h(Metric,{label:'费用',value:money(summary.cost),detail:costDetail,values:summary.points.map(p=>p.cost),sparkLabels,sparkFormatter:money,iconName:'payments'})),
         h(Heatmap,{requests:summary.requests,range,metric:viewState.heatmapMetric||'tokens',onMetricChange:next=>updateViewState({heatmapMetric:next})}),
-        h(Health,{summary}),
+        h(Health,{summary,range,onSelectModel:toggleModelFilter}),
         h(Distribution,{summary,selectedModelId:effectiveModelFilter,onSelectModel:toggleModelFilter}),
         showDeviceFilter&&effectiveDeviceFilter==='all'&&h(DeviceDistribution,{summary,devices,onSelectDevice:setDeviceFilter}),
         h(ProjectUsage,{
@@ -4541,9 +4762,9 @@
           onExpandedChange:next=>updateViewState({projectExpanded:next}),
           onDrillDown:typeof onDrillDown==='function'?(pid,plabel)=>onDrillDown(buildDrillPayload({tab:'requests',projectId:pid,projectLabel:plabel})):null
         }),
-        card(text('模型数据','Model statistics'),activeModels.length?h('div',{className:'pt-table-wrap'},h('table',{className:'pt-table','data-testid':'agy-model-statistics'},h('thead',null,h('tr',null,...[['模型',t('模型')],['请求次数',t('请求次数')],['Token',t('Token')],['缓存命中',t('缓存命中')],['费用',t('费用')],['平均首字',text('平均首字','Avg TTFT')],['平均速度',t('平均速度')],['峰值速度',t('峰值速度')]].map(([key,label])=>h('th',{key,className:key==='模型'?'':'numeric'},label)))),h('tbody',null,...activeModels.map(model=>{
+        card(text('模型数据','Model statistics'),activeModels.length?h('div',{className:'pt-table-wrap pt-table-sticky'},h('table',{className:'pt-table','data-testid':'agy-model-statistics'},h('thead',null,h('tr',null,...[['模型',t('模型')],['请求次数',t('请求次数')],['Token',t('Token')],['缓存命中',t('缓存命中')],['费用',t('费用')],['平均首字',text('平均首字','Avg TTFT')],['平均速度',t('平均速度')],['峰值速度',t('峰值速度')]].map(([key,label])=>h('th',{key,className:key==='模型'?'':'numeric','aria-sort':key==='Token'?'descending':undefined},key==='Token'?h('span',{className:'pt-sort-cue'},label):label)))),h('tbody',null,...activeModels.map(model=>{
           const mKey=modelFilterKey(model.id);
-          const colorIdx=distEntries.findIndex(e=>e.id===model.id),chartClass=`pt-chart-${colorIdx>=0?colorIdx:5}`,mTotalIn=(model.inputTokens||0)+(model.cacheReadTokens||0),modelLabel=model.id||t('未知模型');
+          const colorIdx=distEntries.findIndex(e=>e.id===model.id),inTopChart=colorIdx>=0&&distEntries[colorIdx]?.id!=='__other__',chartClass=`pt-chart-${inTopChart?colorIdx:5}`,mTotalIn=(model.inputTokens||0)+(model.cacheReadTokens||0),modelLabel=model.id||t('未知模型');
           const isSelected=effectiveModelFilter===mKey;
           return h('tr',{
             key:mKey,
@@ -4559,7 +4780,7 @@
             onKeyDown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleModelFilter(mKey);}}
           },
             h('td',null,h('span',{className:`pt-distribution-model ${chartClass}`},
-              h('span',{className:'pt-donut-dot','aria-hidden':true}),
+              h('span',{className:inTopChart?'pt-donut-dot':'pt-donut-dot pt-donut-dot-muted','aria-hidden':true}),
               h('span',{className:'pt-label','data-pt-tip':`${modelLabel}\n${text('点击按此模型筛选概览','Click to filter overview by this model')}`},modelLabel),
               typeof onDrillDown==='function'&&h('button',{
                 type:'button',
@@ -4569,13 +4790,13 @@
                 'data-pt-tip':text('在请求事件中查看','View in Requests'),
                 onClick:e=>{e?.stopPropagation?.();onDrillDown(buildDrillPayload({tab:'requests',modelId:mKey}));}
               },icon('open_in_new',12)))),
-            h('td',{className:'numeric'},n(model.requests)),
+            h('td',{className:'numeric'},fmtInt(model.requests)),
             h('td',{className:'numeric','data-testid':'agy-model-tokens','data-pt-tip':tokensTip(model)},n(model.tokens)),
             h('td',{className:'numeric','data-testid':'agy-model-cache-hit','data-pt-tip':mTotalIn>0?text(`缓存读取 ${n(model.cacheReadTokens)} / 总输入 ${n(mTotalIn)}`,`Cache read ${n(model.cacheReadTokens)} / Total input ${n(mTotalIn)}`):undefined},h('span',{className:'pt-cache-hit','data-tone':cacheTone(model.cacheHitPercent,false)},model.cacheHitPercent==null?'-':`${model.cacheHitPercent.toFixed(1)}%`)),
             h('td',{className:'numeric'},money(model.cost)),
             h('td',{className:'numeric','data-testid':'agy-model-avg-ttft','data-pt-tip':ttftTip(model)},Number.isFinite(model.avgTtftMs)&&model.avgTtftMs>0?`${(model.avgTtftMs/1000).toFixed(1)}s`:'-'),
-            h('td',{className:'numeric'},model.avgTps==null?'-':`${model.avgTps.toFixed(1)} tok/s`),
-            h('td',{className:'numeric'},model.peakTps==null?'-':`${model.peakTps.toFixed(1)} tok/s`));
+            h('td',{className:'numeric'},fmtTps(model.avgTps)),
+            h('td',{className:'numeric'},fmtTps(model.peakTps)));
         })))):h('div',{className:'p-6 text-center pt-muted'},text('此时间范围内暂无请求','No requests in this time range'))));
     }
     function EventTable({dashboard,errors=false,initialFilter=null}) {
@@ -4604,6 +4825,9 @@
       const showDeviceFilter=!isRemoteSsh&&devices.length>1;
       const [deviceFilter,setDeviceFilter]=R.useState(()=>initialFilter?.device||'all');
       const [appliedFilterSeq,setAppliedFilterSeq]=R.useState(()=>initialFilter?.seq??null);
+      const [expandState,setExpandState]=R.useState(()=>({groups:{},errors:{}}));
+      const expandedGroups=expandState?.groups||{};
+      const expandedErrors=expandState?.errors||{};
       R.useEffect(()=>{
         if(initialFilter?.seq==null||initialFilter.seq===appliedFilterSeq)return;
         setAppliedFilterSeq(initialFilter.seq);
@@ -4695,6 +4919,44 @@
         if(a.kind==='missed')return text(`短间隔连续未命中：距上次同模型请求（输入 ${n(a.prevTotalIn)}）仅 ${sec} 秒，缓存读取仍为 0`,`Repeated cache miss ${sec}s after previous same-model request (${n(a.prevTotalIn)} input): 0 cache read`);
         return text(`短间隔${a.kind==='cleared'?'缓存清空':'缓存骤降'}：距上次同模型请求 ${sec} 秒，缓存命中率由 ${a.prevHit.toFixed(1)}% (${n(a.prevCache)}) 降至 ${a.curHit.toFixed(1)}% (${n(a.curCache)})`,`Cache ${a.kind==='cleared'?'wiped':'dropped'} ${sec}s after previous same-model request: ${a.prevHit.toFixed(1)}% (${n(a.prevCache)}) -> ${a.curHit.toFixed(1)}% (${n(a.curCache)})`);
       };
+      const hasActiveFilter=Boolean(query.trim()||model!=='all'||modelGroup||projectFilter||scope!=='all'||(!errors&&status!=='all')||(showDeviceFilter&&effectiveDeviceFilter!=='all'));
+      const toggleGroup=key=>setExpandState(prev=>({groups:{...(prev?.groups||{}),[key]:!prev?.groups?.[key]},errors:prev?.errors||{}}));
+      const toggleErrorText=key=>setExpandState(prev=>({groups:prev?.groups||{},errors:{...(prev?.errors||{}),[key]:!prev?.errors?.[key]}}));
+      const visibleSlice=rows.slice(0,limit);
+      const errorGroups=errors?(()=>{
+        const out=[];
+        for(let i=0;i<visibleSlice.length;i++){
+          const r=visibleSlice[i];
+          const sig=`${String(r.model||'')}\0${String(r.error||'')}\0${String(r.accountEmail||'').toLowerCase()}\0${String(r.deviceId||'')}`;
+          const prev=out[out.length-1];
+          if(prev&&prev.sig===sig){
+            prev.items.push(r);
+          }else{
+            out.push({sig,key:`errgrp:${r.id}:${i}`,items:[r]});
+          }
+        }
+        return out;
+      })():[];
+      const isStreamStall=msg=>/stream\s+idle\s+timeout|stream\s+reading\s+error\b.*(?:unexpected\s+eof|context\s+deadline\s+exceeded|idle\s+timeout)/i.test(String(msg||''));
+      const renderErrorTextBlock=(r,keyId)=>{
+        const msg=String(r.error||'');
+        const isLong=msg.length>140||msg.includes('\n');
+        const isExpanded=Boolean(expandedErrors[keyId]);
+        return h('div',{className:'pt-err-cell'},
+          h('div',{className:'pt-err-top'},
+            isStreamStall(msg)&&h('span',{className:'pt-compaction-tag','data-testid':'agy-error-stream-stall-badge','data-pt-tip':text('上游或代理连接发生流式断流或触发 10 分钟空闲超时','Upstream stream connection dropped or hit the 10m idle timeout')},text('断流超时','Stream stall')),
+            isExpanded
+              ?h('span',{className:'pt-err-text-full','data-testid':'agy-error-expanded-text'},msg)
+              :h('span',{className:'pt-error-text','data-pt-tip':msg||undefined,'data-pt-tip-mono':'true'},msg)),
+          isLong&&h('div',{className:'pt-err-controls'},
+            h('button',{
+              type:'button',
+              className:'pt-err-expand-btn',
+              'aria-expanded':isExpanded,
+              'data-testid':'agy-error-expand-toggle',
+              onClick:()=>toggleErrorText(keyId)
+            },icon(isExpanded?'expand_less':'expand_more',13,{'aria-hidden':true}),isExpanded?text('收起详情','Collapse'):text('展开完整错误','Show full'))));
+      };
       return h('div',{className:'pt-stack'},
         h('div',{className:'pt-toolbar pt-filter-bar','data-testid':errors?'agy-errors-filter-bar':'agy-requests-filter-bar'},
           h('div',{className:'pt-search'},icon('search',16,{'aria-hidden':true}),h('input',{ref:searchRef,type:'search',value:query,'aria-label':t('搜索事件'),placeholder:t('搜索事件'),onChange:e=>setQuery(e.target.value)})),
@@ -4703,42 +4965,79 @@
           h(Select,{value:model,onChange:next=>{setModel(next);setModelGroup(null);},label:'模型',testId:'agy-model-filter',items:[['all','全部模型'],...models.map(m=>[m,m])]}),
           h(Select,{value:scope,onChange:setScope,label:text('会话','Conversation'),testId:'agy-scope-filter',items:[['all','全部会话'],['current','当前会话']]}),
           !errors&&h(Select,{value:status,onChange:setStatus,label:'结果',testId:'agy-result-filter',items:[['all','全部结果'],['success','成功'],['error','错误'],['recorded','已记录'],['cache-drop',text('缓存异常','Cache anomaly')]]}),
+          hasActiveFilter&&h('button',{type:'button',className:'pt-filter-chip-action','data-testid':'agy-events-bar-clear',onClick:resetFilters},t('清除筛选')),
+          h('span',{className:'pt-events-summary',style:{marginLeft:'auto'}},
+            h('span',{className:'pt-state-badge','data-tone':'neutral','data-testid':'agy-events-scope-badge','data-pt-tip':errors?text('错误列表显示全部历史记录，可能早于概览默认时间范围','Shows all recorded errors across all time, which may exceed the Overview range'):text('显示全部已记录请求事件','Shows all recorded requests across all time')},text('全部时间','All time')),
+            h('span',{className:'tabular-nums'},`${visibleSlice.length} / ${rows.length}`)),
           eventChips.length>0&&h('div',{className:'pt-active-filters','data-testid':'agy-events-active-filters'},...eventChips)),
         copyError&&h('div',{role:'alert'},copyError),
-        h('div',{className:'pt-card pt-table-wrap',role:rows.length?'region':undefined,tabIndex:rows.length?0:undefined,'aria-label':rows.length?t(errors?'错误事件':'请求事件'):undefined},
+        h('div',{className:'pt-card pt-table-wrap pt-table-sticky',role:rows.length?'region':undefined,tabIndex:rows.length?0:undefined,'aria-label':rows.length?t(errors?'错误事件':'请求事件'):undefined},
           h('table',{key:errors?'errors':'requests',className:`pt-table ${errors?'pt-errors':'pt-requests'}`,'data-testid':errors?'agy-errors-table':'agy-requests-table'},
-            h('colgroup',null,...(errors?[164,190,null,48]:[164,null,74,98,78,86,88,76,78]).map((width,index)=>h('col',{key:index,style:width?{width}:undefined}))),
+            h('colgroup',null,...(errors?[164,196,null,52]:[164,null,84,104,76,82,96,74,76]).map((width,index)=>h('col',{key:index,style:width?{width}:undefined}))),
             h('thead',null,h('tr',null,...columns.map((label,index)=>h('th',{key:index,className:!errors&&index>=3?(label==='费用'?'numeric pt-cost-th':'numeric'):'','data-pt-tip':!errors&&label==='费用'?costTip:undefined},t(label))))),
-            h('tbody',null,...rows.slice(0,limit).map((r,index)=>{
-              const anomaly=!errors?anomalies.get(r.id):null;
-              const compact=isCompaction(r);
-              const hitTone=cacheTone(r.cacheHitPercent,Boolean(anomaly));
-              const reqEmail=String(r?.accountEmail||'').trim().toLowerCase();
-              return h('tr',{key:`${errors?'err':'req'}:${r.id}:${index}`,className:anomaly?'pt-cache-drop-row':undefined,'data-cache-anomaly':anomaly?anomaly.kind:undefined},
-                h('td',{className:'pt-muted pt-date'},time(r.timestampMs),((showAccountFilter&&effectiveAccountFilter==='all')||(isRemoteSsh&&Boolean(reqEmail)))&&h('div',{className:'pt-label','data-testid':'agy-request-account',style:{fontSize:11,opacity:.85},'data-pt-tip':reqEmail||text('升级前或未记录账号时间线的历史请求','Historical request recorded before account timeline tracking')},formatAccountLabel(reqEmail,metaMap,true)),showDeviceFilter&&effectiveDeviceFilter==='all'&&r.deviceName&&h('div',{className:'pt-label','data-testid':'agy-request-device',style:{fontSize:11,opacity:.75}},r.deviceName)),
-                h('td',{'data-pt-tip':r.model||undefined},
-                  h('div',{className:'pt-model-cell'},
-                    h('span',{className:'pt-error-text'},r.model||t('未知模型')),
-                    compact&&h('span',{className:'pt-compaction-tag','data-testid':'agy-request-compaction-badge','data-pt-tip':text('上下文压缩','Context compaction')},text('压缩','Compact')))),
-                errors?h(R.Fragment,null,h('td',null,
-                  /stream\s+idle\s+timeout|stream\s+reading\s+error\b.*(?:unexpected\s+eof|context\s+deadline\s+exceeded|idle\s+timeout)/i.test(String(r.error||''))&&h('span',{className:'pt-compaction-tag','data-testid':'agy-error-stream-stall-badge',style:{marginRight:6},'data-pt-tip':text('上游或代理连接发生流式断流或触发 10 分钟空闲超时','Upstream stream connection dropped or hit the 10m idle timeout')},text('断流超时','Stream stall')),
-                  h('span',{className:'pt-error-text','data-pt-tip':r.error||undefined,'data-pt-tip-mono':'true'},r.error)),h('td',null,h(Uy,{variant:'ghost',size:'icon',tooltip:t(copied===r.id?'已复制':'复制'),'aria-label':text('复制错误','Copy error'),'data-testid':'agy-copy-error',onClick:()=>{void copy(r);}},icon(copied===r.id?'check':'content_copy',15)))):
-                h(R.Fragment,null,
+            h('tbody',null,...(errors
+              ?errorGroups.flatMap(grp=>{
+                const first=grp.items[0];
+                const isGrouped=grp.items.length>1;
+                const grpOpen=Boolean(expandedGroups[grp.key]);
+                const firstEmail=String(first?.accountEmail||'').trim().toLowerCase();
+                const latestTs=grp.items[0]?.timestampMs;
+                const earliestTs=grp.items[grp.items.length-1]?.timestampMs;
+                const timeRangeDiff=isGrouped&&Number.isFinite(earliestTs)&&Number.isFinite(latestTs)&&earliestTs!==latestTs;
+                const headRow=h('tr',{key:grp.key,className:isGrouped?'pt-err-group-row':undefined,'data-error-group-size':isGrouped?String(grp.items.length):undefined},
+                  h('td',{className:'pt-muted pt-date'},
+                    time(first.timestampMs),
+                    timeRangeDiff&&h('div',{style:{fontSize:11,opacity:.85}},`${text('起于','Since')} ${time(earliestTs)}`),
+                    ((showAccountFilter&&effectiveAccountFilter==='all')||(isRemoteSsh&&Boolean(firstEmail)))&&h('div',{className:'pt-label','data-testid':'agy-request-account',style:{fontSize:11,opacity:.85},'data-pt-tip':firstEmail||text('升级前或未记录账号时间线的历史请求','Historical request recorded before account timeline tracking')},formatAccountLabel(firstEmail,metaMap,true)),
+                    showDeviceFilter&&effectiveDeviceFilter==='all'&&first.deviceName&&h('div',{className:'pt-label','data-testid':'agy-request-device',style:{fontSize:11,opacity:.75}},first.deviceName)),
+                  h('td',{'data-pt-tip':first.model||undefined},
+                    h('div',{className:'pt-model-cell'},
+                      h('span',{className:'pt-error-text'},first.model||t('未知模型')),
+                      isGrouped&&h('span',{className:'pt-err-count-badge','data-testid':'agy-error-group-count','data-pt-tip':text(`连续出现 ${grp.items.length} 次相同错误`,`${grp.items.length} identical consecutive errors`)},`×${grp.items.length}`))),
+                  h('td',null,
+                    renderErrorTextBlock(first,grp.key),
+                    isGrouped&&h('div',{className:'pt-err-controls',style:{marginTop:4}},
+                      h('button',{
+                        type:'button',
+                        className:'pt-err-expand-btn',
+                        'aria-expanded':grpOpen,
+                        'data-testid':'agy-error-group-toggle',
+                        onClick:()=>toggleGroup(grp.key)
+                      },icon(grpOpen?'expand_less':'expand_more',13,{'aria-hidden':true}),grpOpen?text(`收起 ${grp.items.length} 条记录`,`Hide ${grp.items.length} entries`):text(`展开全部 ${grp.items.length} 条记录`,`Show all ${grp.items.length} entries`)))),
+                  h('td',null,h(Uy,{variant:'ghost',size:'icon',tooltip:t(copied===first.id?'已复制':'复制'),'aria-label':text('复制错误','Copy error'),'data-testid':'agy-copy-error',onClick:()=>{void copy(first);}},icon(copied===first.id?'check':'content_copy',15))));
+                if(!isGrouped||!grpOpen)return[headRow];
+                return[headRow,...grp.items.map((item,subIdx)=>h('tr',{key:`${grp.key}:sub:${item.id}:${subIdx}`,className:'pt-err-subrow','data-testid':'agy-error-group-subrow'},
+                  h('td',{className:'pt-muted pt-date pt-err-subrow-indent'},`#${subIdx+1}  ${time(item.timestampMs)}`),
+                  h('td',{className:'pt-muted'},item.conversationId?`${text('会话','Conv')} ${String(item.conversationId).slice(0,10)}`:(item.model||t('未知模型'))),
+                  h('td',null,h('span',{className:'pt-error-text','data-pt-tip':item.error||undefined,'data-pt-tip-mono':'true'},item.error)),
+                  h('td',null,h(Uy,{variant:'ghost',size:'icon',tooltip:t(copied===item.id?'已复制':'复制'),'aria-label':text('复制错误','Copy error'),'data-testid':'agy-copy-error',onClick:()=>{void copy(item);}},icon(copied===item.id?'check':'content_copy',14)))))];
+              })
+              :visibleSlice.map((r,index)=>{
+                const anomaly=anomalies.get(r.id);
+                const compact=isCompaction(r);
+                const hitTone=cacheTone(r.cacheHitPercent,Boolean(anomaly));
+                const reqEmail=String(r?.accountEmail||'').trim().toLowerCase();
+                return h('tr',{key:`req:${r.id}:${index}`,className:anomaly?'pt-cache-drop-row':undefined,'data-cache-anomaly':anomaly?anomaly.kind:undefined},
+                  h('td',{className:'pt-muted pt-date'},time(r.timestampMs),((showAccountFilter&&effectiveAccountFilter==='all')||(isRemoteSsh&&Boolean(reqEmail)))&&h('div',{className:'pt-label','data-testid':'agy-request-account',style:{fontSize:11,opacity:.85},'data-pt-tip':reqEmail||text('升级前或未记录账号时间线的历史请求','Historical request recorded before account timeline tracking')},formatAccountLabel(reqEmail,metaMap,true)),showDeviceFilter&&effectiveDeviceFilter==='all'&&r.deviceName&&h('div',{className:'pt-label','data-testid':'agy-request-device',style:{fontSize:11,opacity:.75}},r.deviceName)),
+                  h('td',{'data-pt-tip':r.model||undefined},
+                    h('div',{className:'pt-model-cell'},
+                      h('span',{className:'pt-error-text'},r.model||t('未知模型')),
+                      compact&&h('span',{className:'pt-compaction-tag','data-testid':'agy-request-compaction-badge','data-pt-tip':text('上下文压缩','Context compaction')},text('压缩','Compact')))),
                   h('td',null,h(Status,{value:r.status})),
-                  h('td',{className:'numeric','data-pt-tip':speedTip(r)},r.tps==null?'-':`${r.tps} tok/s`,h('div',{className:'pt-muted'},r.ttftMs!=null?`${(r.ttftMs/1000).toFixed(1)}s`:(compact&&r.durationMs!=null?`${(r.durationMs/1000).toFixed(1)}s`:'-'))),
+                  h('td',{className:'numeric','data-pt-tip':speedTip(r)},fmtTps(r.tps),h('div',{className:'pt-muted'},r.ttftMs!=null?`${(r.ttftMs/1000).toFixed(1)}s`:(compact&&r.durationMs!=null?`${(r.durationMs/1000).toFixed(1)}s`:'-'))),
                   h('td',{className:'numeric'},n(r.inputTokens)),
                   h('td',{className:'numeric'},n(r.cacheReadTokens)),
                   h('td',{className:'numeric','data-testid':'agy-request-cache-hit','data-pt-tip':anomalyTip(anomaly)},
                     h('span',{className:'pt-cache-hit','data-tone':hitTone},r.cacheHitPercent==null?'-':`${r.cacheHitPercent.toFixed(1)}%`),
-                    anomaly&&h('div',null,h('span',{className:'pt-cache-drop-tag','data-testid':'agy-cache-drop-badge'},text(anomaly.kind==='cleared'?'缓存异常':anomaly.kind==='missed'?'未命中':'骤降',anomaly.kind==='cleared'?'Anomaly':anomaly.kind==='missed'?'Missed':'Drop')))),
+                    anomaly&&h('div',null,h('span',{className:'pt-cache-drop-tag','data-testid':'agy-cache-drop-badge'},icon('warning',10,{'aria-hidden':true}),text(anomaly.kind==='cleared'?'缓存异常':anomaly.kind==='missed'?'未命中':'骤降',anomaly.kind==='cleared'?'Anomaly':anomaly.kind==='missed'?'Missed':'Drop')))),
                   h('td',{className:'numeric'},n(r.outputTokens)),
-                  h('td',{className:'numeric'},h('span',{className:'pt-cost-val','data-high':r.costUsd!=null&&r.costUsd>=1?'true':undefined},money(r.costUsd)))));
-            }))),
+                  h('td',{className:'numeric'},h('span',{className:'pt-cost-val','data-high':r.costUsd!=null&&r.costUsd>=1?'true':undefined},money(r.costUsd))));
+              })))),
           !rows.length&&h('div',{className:'pt-empty-state','data-testid':'agy-events-empty'},
             h('span',{className:'pt-empty-icon','aria-hidden':true},icon(raw.length?'search':'receipt_long',18)),
             h('strong',{role:'status'},raw.length?text('无匹配结果','No matching results'):t(errors?'暂无错误记录':'暂无请求记录')),
             raw.length>0&&h(Uy,{variant:'secondary',size:'sm',type:'button',onClick:resetFilters,'data-testid':'agy-events-clear-filter'},text('清除筛选','Clear filter')))),
-        h('div',{className:'pt-row pt-muted'},`${Math.min(limit,rows.length)} / ${rows.length}`,rows.length>limit&&button('显示更多',()=>setLimit(limit+100))));
+        h('div',{className:'pt-row pt-muted'},`${visibleSlice.length} / ${rows.length}`,rows.length>limit&&h(Uy,{variant:'secondary',size:'sm',type:'button',onClick:()=>setLimit(limit+100)},t('显示更多'))));
     }
     function PlanBadge({tier}){const cap=env.capabilities()||{},plan=tier?D.subscriptionIdentity(tier):(cap.subscription||D.subscriptionIdentity({id:cap.planId,name:cap.plan}));return h('span',{className:'pt-plan-badge','data-plan':plan.style,'data-testid':'agy-subscription-badge','data-pt-tip':plan.family==='ultra'&&!plan.multiplier?text('客户端未提供 Ultra 倍率','The client does not report the Ultra multiplier'):undefined},h('span',{className:'pt-plan-symbol'},icon(plan.family==='ultra'?'auto_awesome':'verified',20)),plan.label);}
     function planInfoOf(tier){if(D?.subscriptionIdentity)return D.subscriptionIdentity(tier||{});const name=tier?.name||'';const id=tier?.id||'';const v=`${name} ${id}`;const family=/ultra/i.test(v)?'ultra':/\bpro\b/i.test(v)?'pro':/plus/i.test(v)?'plus':/team/i.test(v)?'team':/free/i.test(v)?'free':'unknown';return{family,multiplier:null,style:family,label:name||'-',id};}
@@ -4776,6 +5075,18 @@
           h('div',{className:'pt-row'},h('strong',{style:{fontSize:15,fontWeight:'var(--agy-fw-semibold,600)',lineHeight:1.35}},title),h(Uy,{variant:'ghost',size:'icon',type:'button','aria-label':t('关闭'),onClick:onClose},icon('close',16))),
           children));
       return portal?globalThis.ReactDOM.createPortal(modal,document.body):modal;
+    }
+    function ConfirmActionModal({open,title,description,details=[],tone='warning',confirmLabel,cancelLabel,busy=false,testId='agy-confirm-dialog',confirmTestId='agy-confirm-ok',cancelTestId='agy-confirm-cancel',onConfirm,onCancel}){
+      const isDanger=tone==='danger';
+      return h(ModalFrame,{open,title,onClose:busy?undefined:onCancel,testId},
+        h('div',{className:'pt-stack',style:{gap:12}},
+          h(StateBanner,{tone:isDanger?'error':'warning',role:'alert'},
+            h('span',null,description)),
+          details.length>0&&h('ul',{className:'pt-acct-risk-list'},
+            ...details.filter(Boolean).map((line,idx)=>h('li',{key:idx},line))),
+          h('div',{style:{display:'flex',justifyContent:'flex-end',gap:8,paddingTop:4,flexWrap:'wrap'}},
+            h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:busy,'data-testid':cancelTestId,onClick:onCancel},cancelLabel||t('取消')),
+            h(Uy,{variant:'primary',size:'sm',type:'button',disabled:busy,className:isDanger?'pt-btn-danger-solid':undefined,'data-testid':confirmTestId,onClick:onConfirm},confirmLabel||t('确认')))));
     }
     function MultiAccountRiskModal({open,onConfirm,onCancel}){
       return h(ModalFrame,{open,title:text('开启多账号切换前请确认风险','Confirm risks before enabling Multi-Account'),onClose:onCancel,testId:'agy-multi-account-risk-dialog'},
@@ -5065,49 +5376,44 @@
       const selectedGoBillingDay=Number.isInteger(opts.openCodeGoBillingDay)?opts.openCodeGoBillingDay:0;
       const refreshGoLimits=async()=>{if(goBusy)return;setGoBusy(true);setGoError('');try{await env.request('pricing.refresh');await Promise.all([env.refreshState?.(),env.loadDashboard?.(true,{refreshQuota:false})]);}catch(e){setGoError(e.message);}finally{setGoBusy(false);}};
       const resetGoCycle=async()=>{if(goBusy)return;setGoBusy(true);setGoError('');try{await env.request('opencodeGo.resetCycle');await env.loadDashboard?.(true,{refreshQuota:false});}catch(e){setGoError(e.message);}finally{setGoBusy(false);}};
+      const billingDayItems=[['0',text('累计','Cumulative')],...Array.from({length:31},(_,i)=>[String(i+1),`${text('账单日','Billing day')} ${i+1}`])];
       const renderOpenCodeGoSection=()=>{
         if(!goQuota?.available||!Array.isArray(goQuota.models)||!goQuota.models.length)return null;
         const goCycle=goQuota.cycle||null;
         const goAlertLevel=goQuota.totals?.alertLevel||'none';
         const nextResetLabel=goCycle?.nextResetAt?new Date(goCycle.nextResetAt).toLocaleDateString(env.options().language,{month:'2-digit',day:'2-digit'}):'';
         return h('section',{className:'pt-stack',style:{gap:12},'data-testid':'agy-opencode-go-quota'},
-          h('div',{className:'pt-row',style:{minHeight:34,flexWrap:'wrap',gap:8}},
+          h('div',{className:'pt-go-toolbar'},
             h('div',{style:{display:'flex',alignItems:'center',gap:8,minWidth:0,flexWrap:'wrap'}},
               h('h2',{className:'pt-section-title'},'OpenCode Go'),
               h('span',{className:'pt-price-source-tag','data-source':'opencode-go','data-pt-tip':text('基于本机 usage_ledger.json 与 OpenCode Go 月限额估算','Estimated from local usage_ledger.json vs OpenCode Go monthly cap')},text('本地估算','Local estimate'))),
-            h('div',{className:'pt-price-controls',style:{flexWrap:'wrap'}},
+            h('div',{className:'pt-go-controls'},
               h('div',{className:'pt-price-mode',role:'group','aria-label':text('OpenCode Go 套餐','OpenCode Go plan'),'data-testid':'agy-opencode-go-plan-toggle'},
                 ...goPlans.map(([id,label])=>h('button',{
                   key:id,type:'button',className:'pt-price-mode-btn','aria-pressed':selectedGoPlan===id,
                   'data-testid':`agy-opencode-go-plan-${id}`,
                   onClick:()=>{if(selectedGoPlan!==id)void env.change?.({openCodeGoPlan:id});}
                 },label))),
-              h('select',{
-                'aria-label':text('账单日','Billing day'),
-                'data-testid':'agy-opencode-go-billing-day',
-                className:'pt-acct-input',
-                style:{height:28,padding:'0 8px',fontSize:12,width:'auto',minWidth:96},
+              h(Select,{
                 value:String(selectedGoBillingDay),
-                onChange:e=>{const v=Number(e.target.value);void env.change?.({openCodeGoBillingDay:v>=1&&v<=31?v:null});}
-              },
-                h('option',{value:'0'},text('累计','Cumulative')),
-                ...Array.from({length:31},(_,i)=>h('option',{key:i+1,value:String(i+1)},`${text('账单日','Billing day')} ${i+1}`))),
+                onChange:next=>{const v=Number(next);void env.change?.({openCodeGoBillingDay:v>=1&&v<=31?v:null});},
+                label:text('账单日','Billing day'),
+                testId:'agy-opencode-go-billing-day',
+                items:billingDayItems
+              }),
               h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:goBusy,'data-testid':'agy-opencode-go-reset-cycle',onClick:()=>{void resetGoCycle();}},
                 h('span',null,text('重置周期','Reset cycle'))),
               h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:goBusy,'data-testid':'agy-opencode-go-refresh',onClick:()=>{void refreshGoLimits();}},
                 icon('refresh',14,{className:goBusy?'animate-spin':''}),
                 h('span',null,text(goBusy?'正在刷新…':'刷新限额',goBusy?'Refreshing…':'Refresh limits'))))),
-          goAlertLevel!=='none'&&h('div',{className:'pt-acct-warn-box',role:'status','data-testid':'agy-opencode-go-budget-alert','data-alert-level':goAlertLevel,style:goAlertLevel==='exceeded'?{borderColor:'var(--error)'}:undefined},
-            icon('warning',15,{style:{flexShrink:0,marginTop:2,color:goAlertLevel==='exceeded'?'var(--error)':'var(--warning)'}}),
-            h('span',null,`${text('预算提醒','Budget alert')}: ${goAlertLevel==='exceeded'?text('已超额','Over cap'):text('接近上限 (80%)','Near cap (80%)')}${nextResetLabel?` | ${text('下次重置','Resets on')} ${nextResetLabel}`:''}`)),
-          goCycle?.isPartial&&h('div',{className:'pt-acct-warn-box',role:'status','data-testid':'agy-opencode-go-cycle-partial'},
-            icon('info',15,{style:{flexShrink:0,marginTop:2,color:'var(--primary)'}}),
-            h('span',null,`${text('当前账单周期尚未记录基线，点击「重置周期」开始按周期增量统计。','No baseline captured yet for this billing cycle.')}${nextResetLabel?` (${text('下次重置','Resets on')} ${nextResetLabel})`:''}`)),
-          !goQuota.hasLimits&&h('div',{className:'pt-acct-warn-box',role:'status','data-testid':'agy-opencode-go-limits-missing'},
-            icon('info',15,{style:{flexShrink:0,marginTop:2,color:'var(--primary)'}}),
-            h('span',null,text('尚未拉取 OpenCode Go 月限额数据，点击「刷新限额」获取最新额度上限。','OpenCode Go monthly limits have not been fetched yet. Click "Refresh limits" to load them.'))),
+          goAlertLevel!=='none'&&h(StateBanner,{tone:goAlertLevel==='exceeded'?'error':'warning',testId:'agy-opencode-go-budget-alert'},
+            h('span',{'data-alert-level':goAlertLevel},`${text('预算提醒','Budget alert')}: ${goAlertLevel==='exceeded'?text('已超额','Over cap'):text('接近上限 (80%)','Near cap (80%)')}${nextResetLabel?` | ${text('下次重置','Resets on')} ${nextResetLabel}`:''}`)),
+          goCycle?.isPartial&&h(StateBanner,{tone:'info',testId:'agy-opencode-go-cycle-partial'},
+            `${text('当前账单周期尚未记录基线，点击「重置周期」开始按周期增量统计。','No baseline captured yet for this billing cycle.')}${nextResetLabel?` (${text('下次重置','Resets on')} ${nextResetLabel})`:''}`),
+          !goQuota.hasLimits&&h(StateBanner,{tone:'warning',iconName:'info',testId:'agy-opencode-go-limits-missing'},
+            text('尚未拉取 OpenCode Go 月限额数据，点击「刷新限额」获取最新额度上限。','OpenCode Go monthly limits have not been fetched yet. Click "Refresh limits" to load them.')),
           goError&&h('div',{role:'alert',className:'text-error',style:{fontSize:12},'data-testid':'agy-opencode-go-error'},goError),
-          h('div',{className:'pt-grid2'},
+          h('div',{className:'pt-quota-grid'},
             ...goQuota.models.map(m=>{
               const hasPlanMap=Boolean(m?.monthlyUsage&&typeof m.monthlyUsage==='object'&&Object.hasOwn(m.monthlyUsage,selectedGoPlan));
               const rawLimit=hasPlanMap?m.monthlyUsage[selectedGoPlan]:m?.limitUsd;
@@ -5118,11 +5424,9 @@
               const overLimit=limitUsd!=null&&spentUsd!=null&&spentUsd>limitUsd;
               const alertLevel=overLimit||(m?.budgetExceededCount||0)>0?'exceeded':(usedFraction!=null&&usedFraction>=0.8?'warning':'none');
               const isUnlimited=!m?.limitMissing&&(m?.unlimited||limitUsd==null);
-              const statusLabel=overLimit
-                ?`${text('已超额','Over cap')} 0.0%`
-                :(remainingFraction!=null?`${(remainingFraction*100).toFixed(1)}%${alertLevel==='warning'?` (${text('接近上限 (80%)','Near cap (80%)')})`:''}`:(isUnlimited?text('不限额','Unlimited'):'-'));
+              const pctTone=(overLimit||alertLevel==='exceeded'||(remainingFraction!=null&&remainingFraction<.1))?'critical':(alertLevel==='warning'||(remainingFraction!=null&&remainingFraction<.25))?'warning':(remainingFraction!=null?'healthy':'neutral');
               const fillWidth=remainingFraction!=null?`${remainingFraction*100}%`:'0%';
-              const fillBg=(overLimit||alertLevel==='exceeded'||(remainingFraction!=null&&remainingFraction<.1))?'var(--error)':(alertLevel==='warning'||(remainingFraction!=null&&remainingFraction<.25)?'var(--warning)':undefined);
+              const fillBg=pctTone==='critical'?'var(--error)':pctTone==='warning'?'var(--warning)':(remainingFraction!=null?'var(--success)':undefined);
               const totalTokens=(m?.inputTokens||0)+(m?.outputTokens||0);
               const tokenTipParts=[
                 `${text('未缓存输入','Uncached input')}: ${n(m?.uncachedInputTokens||0)}`,
@@ -5131,32 +5435,41 @@
               ];
               const costText=(limitUsd!=null&&spentUsd!=null)
                 ?`${money(spentUsd)} / ${money(limitUsd)}`
-                :(spentUsd!=null?money(spentUsd):'-');
+                :(spentUsd!=null?money(spentUsd):null);
               const costTipParts=[
                 limitUsd!=null?`${text('月限额','Monthly cap')}: ${money(limitUsd)}`:text('无固定月限额','No monthly dollar cap'),
                 m?.costSource==='ledger'?text('来源: ledger 估算','Source: ledger estimate'):null,
                 m?.note||null
               ].filter(Boolean);
-              return h('div',{key:m.id,className:'pt-card pt-quota','data-testid':`agy-opencode-go-model-${m.id}`,'data-over-limit':overLimit?'true':undefined,'data-alert-level':alertLevel!=='none'?alertLevel:undefined},
-                h('div',{className:'pt-row'},
-                  h('span',{style:{fontWeight:'var(--agy-fw-medium,500)',minWidth:0,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}},m.id),
-                  h('span',{className:'font-medium tabular-nums',style:overLimit?{color:'var(--error)'}:undefined},statusLabel)),
-                remainingFraction!=null&&h('div',{className:'pt-bar'},
+              const statusNode=overLimit
+                ?h('span',{className:'pt-quota-pct','data-tone':'critical'},`${text('已超额','Over cap')} 0.0%`)
+                :(remainingFraction!=null
+                  ?h('span',{className:'pt-quota-pct','data-tone':pctTone},
+                    `${(remainingFraction*100).toFixed(1)}%`,
+                    h('span',{className:'pt-quota-pct-label'},alertLevel==='warning'?text('剩余 (偏低)','rem. (low)'):text('剩余','remaining')))
+                  :(isUnlimited
+                    ?h(StatusBadge,{tone:'ok',iconName:'check'},text('不限额','Unlimited'))
+                    :h(StatusBadge,{tone:'neutral'},text('无限额数据','No cap'))));
+              return h('div',{key:m.id,className:'pt-card pt-quota-card-compact','data-testid':`agy-opencode-go-model-${m.id}`,'data-over-limit':overLimit?'true':undefined,'data-alert-level':alertLevel!=='none'?alertLevel:undefined},
+                h('div',{className:'pt-quota-card-head'},
+                  h('span',{className:'pt-quota-card-name','data-pt-tip':m.id},m.id),
+                  statusNode),
+                remainingFraction!=null&&h('div',{className:'pt-bar',role:'progressbar','aria-valuenow':Math.round(remainingFraction*100),'aria-valuemin':0,'aria-valuemax':100,'aria-label':`${m.id} ${text('剩余额度','remaining quota')}`},
                   h('div',{className:'pt-fill',style:{width:fillWidth,background:fillBg}})),
-                h('div',{className:'pt-row'},
+                h('div',{className:'pt-quota-card-foot'},
                   h('span',{className:'pt-estimate'},
                     h(Tip,{label:tokenTipParts.join(' | ')},
-                      h('span',{className:'inline-flex items-center gap-1'},icon('token',14),n(totalTokens))),
-                    h(Tip,{label:costTipParts.join(' | ')},
-                      h('span',{className:'inline-flex items-center gap-1'},icon('payments',14),costText))),
-                  h('span',{className:'pt-muted tabular-nums'},`${n(m?.requests||0)} ${text('次请求','req')}`)));
+                      h('span',{className:'inline-flex items-center gap-1'},icon('token',13),n(totalTokens))),
+                    costText!=null&&h(Tip,{label:costTipParts.join(' | ')},
+                      h('span',{className:'inline-flex items-center gap-1'},icon('payments',13),costText))),
+                  h('span',{className:'tabular-nums'},`${n(m?.requests||0)} ${text('次请求','req')}`)));
             })),
-          h('div',{className:'pt-muted',style:{fontSize:12},'data-testid':'agy-opencode-go-disclaimer'},
+          h('div',{className:'pt-muted',style:{fontSize:11.5},'data-testid':'agy-opencode-go-disclaimer'},
             text('基于本机 usage_ledger.json 累计估算（仅含经由 Agy Kit 的请求，不含外部客户端，且不随账单日自动清零）。','Cumulative local estimate from usage_ledger.json (Agy Kit traffic only; excludes external clients and does not auto-reset on billing date).')));
       };
       return h('div',{className:'pt-stack'},
         section(opts.multiAccount?text('当前账号额度','Current account quota'):text('订阅','Subscription'),h(TP,null,h(UP,{label:currentLabel,'data-testid':'agy-setting-row-current-plan',rightElement:h(PlanBadge)}))),
-        ...groups.map((group,gIdx)=>{const visibleBuckets=(Array.isArray(group?.buckets)?group.buckets:[]).filter(b=>b&&b.disabled!==true);if(!visibleBuckets.length)return null;return card(group.displayName,h('div',{className:'pt-grid2'},...visibleBuckets.map((bucket,bIdx)=>{const fraction=readBucketFraction(bucket),reset=readBucketResetMs(bucket,fraction),isWeekly=bucket.window==='weekly'||/weekly/i.test(bucket.bucketId||''),estimate=env.estimates()?.find(e=>e.bucketId===bucket.bucketId);return h('div',{key:bucket.bucketId||`${gIdx}-${bIdx}`,className:'pt-quota'},h('div',{className:'pt-row'},h('span',null,t(isWeekly?'周限额':'5 小时限额')),h('span',{className:'font-medium tabular-nums'},fraction==null?'-':`${(fraction*100).toFixed(1)}%`)),h('div',{className:'pt-bar'},h('div',{className:'pt-fill',style:{width:`${Math.max(0,Math.min(1,fraction||0))*100}%`,background:fraction!=null&&fraction<.1?'var(--error)':fraction!=null&&fraction<.25?'var(--warning)':undefined}})),h('div',{className:'pt-row'},h('span',{className:'pt-estimate'},h(Tip,{label:estimate?.estimateTokens==null?text('按本周期消耗推算100%的额度（消耗满 1% 后显示）','Estimated 100% quota from current cycle usage (shown after 1% use)'):text(`按本周期消耗推算100%的额度：${n(estimate.estimateTokens)} Token`,`Estimated 100% quota from current cycle usage: ${n(estimate.estimateTokens)} tokens`)},h('span',{className:'inline-flex items-center gap-1'},icon('token',14),n(estimate?.estimateTokens))),h(Tip,{label:estimate?.estimateUsd==null?text('按本周期消耗推算100%的额度（消耗满 1% 后显示）','Estimated 100% quota from current cycle usage (shown after 1% use)'):text(`按本周期消耗推算100%的额度：${money(estimate.estimateUsd)}`,`Estimated 100% quota from current cycle usage: ${money(estimate.estimateUsd)}`)},h('span',{className:'inline-flex items-center gap-1'},icon('payments',14),estimate?.estimateUsd==null?'-':money(estimate.estimateUsd)))),h('span',{className:'pt-muted'},reset?new Date(reset).toLocaleString(env.options().language,{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'')));})));}),
+        ...groups.map((group,gIdx)=>{const visibleBuckets=(Array.isArray(group?.buckets)?group.buckets:[]).filter(b=>b&&b.disabled!==true);if(!visibleBuckets.length)return null;return card(group.displayName,h('div',{className:'pt-grid2'},...visibleBuckets.map((bucket,bIdx)=>{const fraction=readBucketFraction(bucket),reset=readBucketResetMs(bucket,fraction),isWeekly=bucket.window==='weekly'||/weekly/i.test(bucket.bucketId||''),estimate=env.estimates()?.find(e=>e.bucketId===bucket.bucketId);const pctTone=fraction==null?'neutral':fraction<.1?'critical':fraction<.25?'warning':'healthy';const barColor=pctTone==='critical'?'var(--error)':pctTone==='warning'?'var(--warning)':'var(--success)';const hasEstimate=estimate?.estimateTokens!=null||estimate?.estimateUsd!=null;return h('div',{key:bucket.bucketId||`${gIdx}-${bIdx}`,className:'pt-quota'},h('div',{className:'pt-row'},h('span',{style:{fontWeight:'var(--agy-fw-medium,500)'}},t(isWeekly?'周限额':'5 小时限额')),h('span',{className:'pt-quota-pct','data-tone':pctTone},fraction==null?'-':`${(fraction*100).toFixed(1)}%`,fraction!=null&&h('span',{className:'pt-quota-pct-label'},text('剩余','remaining')))),h('div',{className:'pt-bar',role:'progressbar','aria-valuenow':fraction==null?undefined:Math.round(fraction*100),'aria-valuemin':0,'aria-valuemax':100,'aria-label':`${group.displayName} ${t(isWeekly?'周限额':'5 小时限额')} ${text('剩余','remaining')}`},h('div',{className:'pt-fill',style:{width:`${Math.max(0,Math.min(1,fraction||0))*100}%`,background:fraction!=null?barColor:undefined}})),h('div',{className:'pt-row'},h('span',{className:'pt-estimate'},hasEstimate?h(R.Fragment,null,estimate?.estimateTokens!=null&&h(Tip,{label:text(`按本周期消耗推算100%的额度：${n(estimate.estimateTokens)} Token`,`Estimated 100% quota from current cycle usage: ${n(estimate.estimateTokens)} tokens`)},h('span',{className:'inline-flex items-center gap-1'},icon('token',14),`${text('估算满额','Est. cap')} ${n(estimate.estimateTokens)}`)),estimate?.estimateUsd!=null&&h(Tip,{label:text(`按本周期消耗推算100%的额度：${money(estimate.estimateUsd)}`,`Estimated 100% quota from current cycle usage: ${money(estimate.estimateUsd)}`)},h('span',{className:'inline-flex items-center gap-1'},icon('payments',14),money(estimate.estimateUsd)))):h('span',{className:'pt-muted'},text('消耗满 1% 后估算总量','Est. available after 1% used'))),reset?h('span',{className:'pt-quota-reset'},icon('schedule',12,{'aria-hidden':true}),`${text('重置','Resets')} ${new Date(reset).toLocaleString(env.options().language,{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})}`):h('span',{className:'pt-quota-reset'},text('重置时间待同步','Reset time pending'))));})));}),
         renderOpenCodeGoSection(),
         H&&opts.multiAccount&&sshReadOnly&&h('div',{className:'pt-acct-warn-box',role:'status','data-testid':'agy-accounts-ssh-notice'},icon('info',15,{style:{flexShrink:0,marginTop:2,color:'var(--primary)'}}),h('span',null,store?.vaultReason||text('当前 SSH 远端主机不支持文件型凭据切换，上方仅展示当前远端登录账号的实时额度。','Remote multi-account switching is unavailable on this SSH host; only the active remote account quota is shown above.'))),
         H&&opts.multiAccount&&!sshReadOnly&&h('section',{className:'pt-stack',style:{gap:12},'data-testid':'agy-accounts-overview'},
@@ -5304,9 +5617,9 @@
                             return h('div',{key:b.bucketId,style:{display:'flex',flexDirection:'column',gap:4},'data-pt-tip':tip,'data-estimated':b.isReset?'true':undefined},
                               h('div',{className:'pt-row',style:{fontSize:12}},
                                 h('span',{className:'pt-muted'},t(b.window==='weekly'?'周限额':'5 小时限额')),
-                                h('span',{className:'tabular-nums font-medium'},pct??'-')),
+                                h('span',{className:'pt-quota-pct','data-tone':b.tone==='critical'?'critical':b.tone==='warning'?'warning':'healthy'},pct??'-',pct!=null&&h('span',{className:'pt-quota-pct-label'},text('剩余','remaining')))),
                               h('div',{className:'pt-bar',style:{height:5}},h('div',{className:'pt-fill',style:{width:`${Math.max(0,Math.min(1,b.effectiveFraction??0))*100}%`,background:bucketToneColor(b.tone)}})),
-                              resetLabel&&h('div',{className:'pt-muted'},resetLabel));
+                              resetLabel&&h('div',{className:'pt-quota-reset'},icon('schedule',11,{'aria-hidden':true}),`${text('重置','Resets')} ${resetLabel}`));
                           })))),
                         (!isActive||mismatch)&&acct.syncedAtMs&&h('div',{className:'pt-row pt-muted'},
                           h('span',null,`${text('更新于 ','Updated ')}${H.formatRelativeTime(acct.syncedAtMs,now,lang)}`))));
@@ -5396,17 +5709,25 @@
       };
       const switchMode=next=>{if(next===pricingMode)return;void env.change?.({pricingMode:next});};
       const gwNotice=pricingInfo.gateway?.error?text(`网关价格不可用: ${pricingInfo.gateway.error}`,`Gateway pricing unavailable: ${pricingInfo.gateway.error}`):'';
+      const sourceIcon=sourceKind=>{
+        if(sourceKind==='user')return 'edit';
+        if(sourceKind==='gateway'||sourceKind==='gateway-prefix-stripped'||sourceKind==='opencode-go'||sourceKind==='opencode-go-prefix-stripped')return 'bolt';
+        if(sourceKind==='official'||sourceKind==='official-prefix-stripped')return 'verified';
+        return 'info';
+      };
+      const naTip=text('未找到定价；点击编辑可手动设置本机参考价 (USD/1M tokens)','Unpriced; click edit to set a local USD/1M override');
+      const optTip=text('该模型未单独公布此项单价','Not published separately for this model');
       return h('div',{className:'pt-stack'},
         h('div',{className:'pt-row pt-muted'},
-          h('span',{'data-testid':'agy-price-unit-label'},text(`每百万 Token 单价 (${cur})`,`Price per 1M tokens (${cur})`)),
+          h('span',{className:'pt-state-badge','data-tone':'neutral','data-testid':'agy-price-unit-label'},text(`每百万 Token 单价 (${cur})`,`Price per 1M tokens (${cur})`)),
           h('div',{className:'pt-price-controls'},
             h('div',{className:'pt-price-mode',role:'group','aria-label':text('费用估算口径','Cost estimation basis'),'data-testid':'agy-pricing-mode'},
               h('button',{type:'button',className:'pt-price-mode-btn','aria-pressed':pricingMode==='standard','data-testid':'agy-pricing-mode-standard',onClick:()=>switchMode('standard')},text('正式标准价','Standard')),
               h('button',{type:'button',className:'pt-price-mode-btn','aria-pressed':pricingMode==='promo','data-testid':'agy-pricing-mode-promo',onClick:()=>switchMode('promo')},text('含 API 优惠','API promo'))),
             h(Uy,{variant:'secondary',size:'sm',onClick:()=>{void refresh();},disabled:busy,'data-testid':'agy-price-refresh'},text(busy?'正在拉取…':'重新拉取价格',busy?'Fetching…':'Fetch prices again')))),
-        gwNotice&&h('div',{role:'status',className:'pt-muted',style:{fontSize:12},'data-testid':'agy-price-gateway-status'},gwNotice),
-        error&&h('div',{role:'alert',style:{color:'var(--error)',fontSize:12},'data-testid':'agy-price-error'},error),
-        h('div',{className:'pt-card pt-table-wrap'},
+        gwNotice&&h(StateBanner,{tone:'warning',testId:'agy-price-gateway-status'},gwNotice),
+        error&&h('div',{role:'alert',style:{color:'var(--pt-error-text,var(--error))',fontSize:12},'data-testid':'agy-price-error'},error),
+        h('div',{className:'pt-card pt-table-wrap pt-table-sticky'},
           h('table',{className:'pt-table','data-testid':'agy-price-table'},
             h('thead',null,h('tr',null,...['模型','输入','输出','缓存读取',text('缓存写入','Cache write'),text('来源','Source'),text('操作','Actions')].map((label,index)=>h('th',{key:index,className:index?'numeric':''},t(label))))),
             h('tbody',null,...all.map(id=>{
@@ -5425,25 +5746,29 @@
               const promoTagTip=showPromoTag?text(`${rate.until} 起恢复正式标准价（输入 ${formatUnitRate(rate.next.input)} / 输出 ${formatUnitRate(rate.next.output)}）`,`Standard list pricing (${formatUnitRate(rate.next.input)} in / ${formatUnitRate(rate.next.output)} out) starts ${rate.until}`):undefined;
               const matchTip=(matchType==='prefix-stripped'||matchType==='override-prefix-stripped')?text(`匹配基础模型 ${rate.model}`,`Matched base model ${rate.model}`):undefined;
               const safeHref=rate?.source&&/^https?:\/\//i.test(rate.source)?rate.source:null;
-              return h('tr',{key:id,'data-model':id,'data-match-type':matchType||'missing','data-source':sourceKind},
+              return h('tr',{key:id,className:isOrchestrator?'pt-price-row-orch':undefined,'data-model':id,'data-match-type':matchType||'missing','data-source':sourceKind},
                 h('td',null,
                   h('div',{className:'pt-price-model','data-pt-tip':matchTip},id),
                   (efforts.length>0||showPromoTag)&&h('div',{className:'pt-efforts'},
                     ...efforts.map(effort=>h('span',{key:effort,className:'pt-effort','data-pt-tip':text('思考深度','Reasoning effort')},({low:'Low',medium:'Medium',high:'High',xhigh:'XHigh',max:'Max',minimal:'Minimal',thinking:'Thinking'})[effort]||effort)),
                     showPromoTag&&h('span',{className:'pt-price-promo-tag','data-active':'true','data-testid':'agy-price-promo-tag','data-pt-tip':promoTagTip},promoTagText))),
                 isOrchestrator
-                  ?h('td',{colSpan:6,className:'numeric pt-muted'},text('按实际规划 / 执行模型计价','Priced by underlying planner / execution model'))
+                  ?h(R.Fragment,null,
+                    h('td',{colSpan:4},h('span',{className:'pt-orch-note'},text('按实际规划 / 执行模型计价','Priced by underlying planner / execution model'))),
+                    h('td',{className:'numeric'},h(StatusBadge,{tone:'info',iconName:'compare_arrows'},text('动态路由','Delegated'))),
+                    h('td',{className:'numeric pt-cell-na'},'—'))
                   :h(R.Fragment,null,
                     h('td',{className:'numeric'},isEditing
                       ?h('input',{type:'number',min:'0',step:'any',className:'pt-price-input',value:draftInput,onChange:e=>setDraftInput(e.target.value),placeholder:'USD/1M','aria-label':text(`${id} 输入价格 (USD/1M tokens)`,`${id} input price (USD/1M tokens)`),'data-testid':`agy-price-input-${id}`})
-                      :formatUnitRate(active?.input)),
+                      :(active?.input!=null?formatUnitRate(active.input):h('span',{className:'pt-cell-na','data-pt-tip':naTip},'N/A'))),
                     h('td',{className:'numeric'},isEditing
                       ?h('input',{type:'number',min:'0',step:'any',className:'pt-price-input',value:draftOutput,onChange:e=>setDraftOutput(e.target.value),placeholder:'USD/1M','aria-label':text(`${id} 输出价格 (USD/1M tokens)`,`${id} output price (USD/1M tokens)`),'data-testid':`agy-price-output-${id}`})
-                      :formatUnitRate(active?.output)),
-                    h('td',{className:'numeric'},active?formatOptionalRate(active?.cache):'N/A'),
-                    h('td',{className:'numeric','data-pt-tip':active?.cacheWriteTtl?(active.cacheWriteTtl==='5m'?text('5 分钟缓存写入','5-minute cache write'):text(`${active.cacheWriteTtl} 缓存写入`,`${active.cacheWriteTtl} cache write`)):undefined},active?formatOptionalRate(active?.cacheWrite):'N/A'),
+                      :(active?.output!=null?formatUnitRate(active.output):h('span',{className:'pt-cell-na','data-pt-tip':naTip},'N/A'))),
+                    h('td',{className:'numeric'},active?(active.cache!=null?formatOptionalRate(active.cache):h('span',{className:'pt-cell-na','data-pt-tip':optTip},'—')):h('span',{className:'pt-cell-na','data-pt-tip':naTip},'N/A')),
+                    h('td',{className:'numeric','data-pt-tip':active?.cacheWriteTtl?(active.cacheWriteTtl==='5m'?text('5 分钟缓存写入','5-minute cache write'):text(`${active.cacheWriteTtl} 缓存写入`,`${active.cacheWriteTtl} cache write`)):undefined},active?(active.cacheWrite!=null?formatOptionalRate(active.cacheWrite):h('span',{className:'pt-cell-na','data-pt-tip':optTip},'—')):h('span',{className:'pt-cell-na','data-pt-tip':naTip},'N/A')),
                     h('td',{className:'numeric'},
-                      h('span',{className:'pt-price-source-tag','data-source':sourceKind,'data-testid':`agy-price-source-${id}`,'data-pt-tip':[matchTip,rate?.note,safeHref].filter(Boolean).join(' - ')||undefined},
+                      h('span',{className:'pt-price-source-tag','data-source':sourceKind,'data-testid':`agy-price-source-${id}`,'data-pt-tip':[matchTip,rate?.note,sourceKind==='missing'?naTip:null,safeHref].filter(Boolean).join(' - ')||undefined},
+                        icon(sourceIcon(sourceKind),11,{'aria-hidden':true}),
                         sourceLabel(sourceKind),
                         safeHref&&h('a',{href:safeHref,target:'_blank',rel:'noopener noreferrer','aria-label':t('官方价格'),className:'text-muted-foreground hover:text-foreground',style:{display:'inline-flex',alignItems:'center'}},icon('open_in_new',12)))),
                     h('td',{className:'numeric'},
@@ -5732,7 +6057,7 @@
         typeof env.change==='function'&&aboutToggle('autoCheckUpdates',text('启动时自动检查更新','Automatically check for updates'),text('每 12 小时检查一次 GitHub 新版本；检测到 Antigravity 客户端升级时会检查已适配的更新。','Checks GitHub Releases every 12 hours, and checks for compatible updates when Antigravity upgrades.')),
         typeof env.change==='function'&&opts.autoCheckUpdates!==false&&aboutToggle('autoInstallUpdates',text('空闲时自动热更新','Auto-install updates when idle'),text('默认关闭。开启后在所有会话空闲时自动校验并热安装同大版本更新，无需重启客户端。','Disabled by default. Verifies and installs same-major updates when all conversations are idle, without restarting the client.'))));
     }
-    function NetworkProxySection({options,toggle}){
+    function NetworkProxySection({options,toggle,searchBadge}){
       const status=env.proxyStatus?.()||null;
       const parseParts=raw=>{
         const trimmed=String(raw||'').trim();
@@ -5947,8 +6272,8 @@
         h('span',{style:{flex:1,minWidth:0}},feedback.text),
         feedback.allowForce&&h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:relaunching,'data-testid':'agy-proxy-force-relaunch-btn',onClick:()=>{void runRelaunch({force:true,saveFirst:false});}},text('仍要重启','Relaunch anyway')),
         feedback.confirmTurn&&h(Uy,{variant:'primary',size:'sm',type:'button',disabled:relaunching,'data-testid':'agy-proxy-confirm-turn-btn',onClick:()=>{void runRelaunch({force:false,saveFirst:false});}},text('仍要重启','Relaunch anyway')));
-      return section(text('网络代理','Network proxy'),h(TP,null,
-        h(UP,{label:text('启用独立代理（免 TUN）','Application proxy (no TUN)'),description:text('默认关闭。不修改客户端文件与快捷方式，通过重启为当前窗口注入代理参数与环境变量；下次冷启动若未启用会自动提示一键重启。','Disabled by default. Injects proxy args and env on relaunch without patching client files or shortcuts, and prompts to relaunch on cold start.'),descriptionId:'agy-setting-description-proxyEnabled','data-testid':'agy-setting-row-proxyEnabled',rightElement:h(XP,{checked:!!options.proxyEnabled,onCheckedChange:value=>{setFeedback(null);setConfirmRunning(false);if(!value)setDetectedCandidates([]);void env.change({proxyEnabled:value});},'aria-label':text('启用独立代理（免 TUN）','Application proxy (no TUN)'),'aria-describedby':'agy-setting-description-proxyEnabled','data-testid':'agy-setting-proxyEnabled'})}),
+      return section(searchBadge?h('span',{className:'pt-settings-sec-head'},text('网络代理','Network proxy'),searchBadge):text('网络代理','Network proxy'),h(TP,null,
+        h(UP,{label:text('启用独立代理（免 TUN）','Application proxy (no TUN)'),description:text('默认关闭。不修改客户端文件与快捷方式，通过重启为当前窗口注入代理参数与环境变量；下次冷启动若未启用会自动提示一键重启。','Disabled by default. Injects proxy args and env on relaunch without patching client files or shortcuts, and prompts to relaunch on cold start.'),descriptionId:'agy-setting-description-proxyEnabled','data-testid':'agy-setting-row-proxyEnabled',extraContent:h('div',{style:{paddingTop:6}},h(StateBanner,{tone:'info',testId:'agy-proxy-risk-note'},text('开启后仅通过重启为当前 Antigravity 窗口注入代理参数，不修改系统代理或客户端文件；代理端口不可达时可能影响连接。','Only injects proxy flags into this Antigravity window on relaunch without altering system proxy or client files. Unreachable proxies will block requests.'))),rightElement:h(XP,{checked:!!options.proxyEnabled,onCheckedChange:value=>{setFeedback(null);setConfirmRunning(false);if(!value)setDetectedCandidates([]);void env.change({proxyEnabled:value});},'aria-label':text('启用独立代理（免 TUN）','Application proxy (no TUN)'),'aria-describedby':'agy-setting-description-proxyEnabled','data-testid':'agy-setting-proxyEnabled'})}),
         showStatus&&h('div',{className:'pt-proxy-banner','data-state':statusState,'data-testid':'agy-proxy-status-bar'},
           h('div',{style:{display:'flex',alignItems:'center',gap:8,minWidth:0,flex:1}},
             h('span',{className:'pt-proxy-dot','data-state':statusState}),
@@ -6004,9 +6329,9 @@
           feedbackCard),
         !options.proxyEnabled&&feedbackCard&&h('div',{className:'pt-proxy-feedback-row'},feedbackCard),
         options.proxyEnabled&&toggle('proxyForceHttp1',text('强制 HTTP/1.1（缓解 EOF）','Force HTTP/1.1 (mitigate EOF)'),text('给后端注入 GODEBUG=http2client=0，禁用 Go HTTP/2 长连接复用，缓解停顿后的 Post: EOF 断连。','Inject GODEBUG=http2client=0 to disable Go HTTP/2 connection reuse and mitigate idle Post: EOF drops.')),
-        (env.platform?env.platform==='win32':(typeof navigator==='object'&&/Win/i.test(navigator.platform||navigator.userAgent||'')))&&!isSshRemote&&h(WindowsDirectLauncherSetting,{key:'windowsDirectLauncher'})));
+        (env.platform?env.platform==='win32':(typeof navigator==='object'&&/Win/i.test(navigator.platform||navigator.userAgent||'')))&&!isSshRemote&&h(WindowsDirectLauncherSetting,{key:'windowsDirectLauncher',proxyEnabled:Boolean(options.proxyEnabled)})));
     }
-    function MultiDeviceSyncSection({options,toggle}){
+    function MultiDeviceSyncSection({options,toggle,searchBadge}){
       const isWin=String(env.platform||'').toLowerCase()==='win32';
       const [status,setStatus]=R.useState(()=>options.syncEnabled?(env.dashboard?.()?.syncStatus||null):null);
       const [deviceNameDraft,setDeviceNameDraft]=R.useState(()=>options.syncDeviceName||'');
@@ -6099,7 +6424,7 @@
       const formatPeerAge=ms=>{if(!Number.isFinite(ms)||ms<=0)return '';const sec=Math.max(0,Math.floor((Date.now()-ms)/1000));if(sec<60)return `${sec}s`;if(sec<3600)return `${Math.floor(sec/60)}m`;if(sec<86400)return `${Math.floor(sec/3600)}h`;return `${Math.floor(sec/86400)}d`;};
       const formatPeer=p=>{const meta=[Number.isFinite(p?.requestCount)?n(p.requestCount):'',formatPeerAge(p?.updatedAtMs)].filter(Boolean).join(', ');return `${p.deviceName}${meta?` [${meta}]`:''}`;};
       const peerLine=status?`${text('已发现设备','Peers detected')}: ${peers.length}${peers.length?` (${peers.map(formatPeer).join(', ')})`:''}`:'';
-      return section(text('多设备用量同步','Multi-device usage sync'),h(TP,null,
+      return section(searchBadge?h('span',{className:'pt-settings-sec-head'},text('多设备用量同步','Multi-device usage sync'),searchBadge):text('多设备用量同步','Multi-device usage sync'),h(TP,null,
         h(UP,{label:text('启用多设备用量同步','Enable multi-device usage sync'),description:text('默认关闭。通过共享目录或 SSH 汇总多台设备的用量统计，不同步聊天内容。','Disabled by default. Merge usage stats across devices via a shared folder or SSH without syncing chat text.'),descriptionId:'agy-setting-description-syncEnabled','data-testid':'agy-setting-row-syncEnabled',rightElement:h(XP,{checked:!!options.syncEnabled,onCheckedChange:value=>{setFeedback(null);void env.change({syncEnabled:value});},'aria-label':text('启用多设备用量同步','Enable multi-device usage sync'),'aria-describedby':'agy-setting-description-syncEnabled','data-testid':'agy-setting-syncEnabled'})}),
         options.syncEnabled&&h('div',{className:'pt-proxy-fields'},
           h('label',{className:'pt-proxy-field'},
@@ -6187,17 +6512,21 @@
         const keepWeight=Boolean(name&&weight&&(!nextWeights||(nextWeights.filter(w=>ALL_WEIGHTS.some(([sw])=>sw===w)).length>1&&nextWeights.includes(weight))));
         void save(keepWeight?{customFont:name}:{customFont:name,customFontWeight:0});
       };
-      const feedbackEl=(env.customFontError?.()||env.customFontNotice?.())?h('div',{style:{display:'flex',flexDirection:'column',gap:4,paddingTop:4}},
+      const weightReason=!value
+        ?text('选择本地字体后可调整字重。','Select a local font to customize weight.')
+        :(availableWeights.length<=1?text('当前字体仅提供单一字重。','This font provides one weight only.'):'');
+      const feedbackEl=(env.customFontError?.()||env.customFontNotice?.()||(weightDisabled&&!saving&&weightReason))?h('div',{style:{display:'flex',flexDirection:'column',gap:4,paddingTop:4}},
+        weightDisabled&&!saving&&weightReason&&h('div',{className:'pt-dep-reason','data-testid':'agy-custom-font-weight-reason'},icon('info',12,{'aria-hidden':true}),h('span',null,weightReason)),
         env.customFontNotice?.()&&h('div',{role:'status',className:'pt-muted','data-testid':'agy-custom-font-notice'},env.customFontNotice()),
-        env.customFontError?.()&&h('div',{role:'alert',style:{color:'var(--error)',fontSize:12},'data-testid':'agy-custom-font-error'},env.customFontError())):null;
+        env.customFontError?.()&&h('div',{role:'alert',style:{color:'var(--pt-error-text)',fontSize:12},'data-testid':'agy-custom-font-error'},env.customFontError())):null;
       return h(UP,{
         label:text('本地字体','Local font'),
         description:text('替换界面、代码块与代码预览字体及字重。','Set the font family and weight for UI, code blocks, and previews.'),
         'data-testid':'agy-setting-row-customFont',
         extraContent:feedbackEl,
-        rightElement:h('div',{style:{display:'inline-flex',alignItems:'center',gap:8,flexWrap:'wrap',justifyContent:'flex-end'}},
+        rightElement:h('div',{className:'pt-font-controls'},
           h(HC,{open:fontMenuOpen,onOpenChange:openFonts,placement:'bottom-end',disableMobileSheet:true},
-            h(IC,{asChild:true},h('button',{type:'button',disabled:saving,className:'agy-field pt-field',style:{maxWidth:184},'aria-label':text('本地字体','Local font'),'data-testid':'agy-font-picker-trigger'},
+            h(IC,{asChild:true},h('button',{type:'button',disabled:saving,className:'agy-field pt-field',style:{maxWidth:184},'aria-label':`${text('本地字体','Local font')}: ${value?label(value):text('默认','Default')}`,'data-testid':'agy-font-picker-trigger'},
               h('span',{translate:value?'no':undefined},value?label(value):text('默认','Default')),
               icon('expand_more'))),
             h(JC,{className:'pt-font-popup pt-popover-card',role:'dialog','aria-label':text('选择本地字体','Choose local font'),'data-testid':'agy-font-picker'},h('div',{'data-agy-kit-root':'font-picker'},
@@ -6347,7 +6676,7 @@
           label:text('自定义样式 (CSS)','Custom CSS'),
           description:text('持久化保存为本地 custom.css，更新插件不会被覆盖，支持修改后自动热生效。','Saved locally in custom.css, preserved across plugin updates, and hot-reloaded automatically.'),
           'data-testid':'agy-setting-row-customCss',
-          rightElement:h('div',{style:{display:'inline-flex',alignItems:'center',gap:8,flexWrap:'wrap',justifyContent:'flex-end'}},
+          rightElement:h('div',{className:'pt-font-controls'},
             cssEnabled&&hasSaved&&h('span',{className:'pt-proxy-cand-tag','data-tone':'ok','data-testid':'agy-custom-css-badge'},fmtSize(byteLen)),
             cssEnabled&&h(Uy,{variant:'secondary',size:'sm',type:'button','data-testid':'agy-custom-css-toggle-editor',onClick:()=>{setExpanded(v=>!v);}},expanded?text('收起','Collapse'):text('编辑','Edit')),
             h(XP,{
@@ -6475,6 +6804,7 @@
                 },busy==='remove'?text('删除中…','Deleting…'):text('删除启动图标','Delete launcher app'))),
           h(Uy,{
             variant:'ghost',size:'sm',type:'button',
+            className:'pt-btn-outlined',
             'data-testid':'agy-mac-launcher-copy-cli',
             'data-pt-tip':cliCommand,
             'data-pt-tip-mono':'true',
@@ -6482,7 +6812,7 @@
           },copied?text('已复制命令','Command copied'):text('复制直启命令','Copy launch command')))
       });
     }
-    function WindowsDirectLauncherSetting(){
+    function WindowsDirectLauncherSetting({proxyEnabled=false}={}){
       useData();
       const status=env.windowsDirectLauncher?.()||null;
       const exists=Boolean(status?.exists);
@@ -6534,13 +6864,17 @@
           setFeedback({tone:'error',text:text('复制直启命令失败。','Failed to copy launch command.')});
         }
       };
-      const feedbackEl=feedback?h('div',{
-        className:'pt-about-sub',
-        'data-tone':feedback.tone==='error'?'error':'ok',
-        role:feedback.tone==='error'?'alert':'status',
-        'data-testid':'agy-win-launcher-feedback',
-        style:{paddingTop:4}
-      },feedback.text):null;
+      const depHint=!proxyEnabled&&!exists
+        ?h('div',{className:'pt-dep-reason','data-testid':'agy-win-launcher-dep-hint'},icon('info',12,{'aria-hidden':true}),h('span',null,text('独立代理当前未开启；仍可创建用于一键带调试参数直启。','Application proxy is off; you can still create a shortcut to launch with debug flags.')))
+        :null;
+      const feedbackEl=(feedback||depHint)?h('div',{style:{display:'flex',flexDirection:'column',gap:4,paddingTop:4}},
+        depHint,
+        feedback&&h('div',{
+          className:'pt-about-sub',
+          'data-tone':feedback.tone==='error'?'error':'ok',
+          role:feedback.tone==='error'?'alert':'status',
+          'data-testid':'agy-win-launcher-feedback'
+        },feedback.text)):null;
       return h(UP,{
         label:text('Windows 一次直启快捷方式','Windows direct-launch shortcut'),
         description:text('在桌面创建 Antigravity (Agy Kit).lnk，双击一次直启并直接带入独立代理与调试端口，避免无 TUN 冷启动后再重启。','Create Antigravity (Agy Kit).lnk on your Desktop to launch directly with application proxy and debug flags in one step, avoiding a cold-start relaunch without TUN.'),
@@ -6549,7 +6883,7 @@
         rightElement:h('div',{style:{display:'inline-flex',alignItems:'center',gap:6,flexWrap:'wrap',justifyContent:'flex-end'}},
           !exists
             ?h(Uy,{
-                variant:'primary',size:'sm',type:'button',disabled:Boolean(busy),
+                variant:proxyEnabled?'primary':'secondary',size:'sm',type:'button',disabled:Boolean(busy),
                 'data-testid':'agy-win-launcher-create',
                 onClick:()=>{void handleCreate();}
               },busy==='create'?text('创建中…','Creating…'):text('创建桌面快捷方式','Create desktop shortcut'))
@@ -6561,11 +6895,13 @@
                 },text('在资源管理器中显示','Show in Explorer')),
                 h(Uy,{
                   variant:'ghost',size:'sm',type:'button',disabled:Boolean(busy),
+                  className:'pt-btn-danger-ghost',
                   'data-testid':'agy-win-launcher-remove',
                   onClick:()=>{void handleRemove();}
                 },busy==='remove'?text('删除中…','Deleting…'):text('删除快捷方式','Delete shortcut'))),
           h(Uy,{
             variant:'ghost',size:'sm',type:'button',
+            className:'pt-btn-outlined',
             'data-testid':'agy-win-launcher-copy-cli',
             'data-pt-tip':cliCommand,
             'data-pt-tip-mono':'true',
@@ -6838,7 +7174,7 @@
                 h('input',{
                   className:'pt-acct-input',type:'text',maxLength:2000,
                   'aria-label':text('模型','Models'),
-                  placeholder:text('模型 ID，逗号分隔，例如 gpt-4o-mini, gemini-2.5-flash','Model IDs, comma-separated, e.g. gpt-4o-mini, gemini-2.5-flash'),
+                  placeholder:text('模型 ID，逗号分隔，例如 gpt-4o-mini, gemini-2.5-flash','e.g. gpt-4o-mini, gemini-2.5-flash'),
                   value:modelsText,
                   'data-testid':'agy-provider-models',
                   onChange:e=>setModelsText(e.target.value)
@@ -6875,33 +7211,38 @@
                 h(Uy,{variant:'primary',size:'sm',type:'submit',disabled:saving,'data-testid':'agy-provider-save'},saving?text('保存中…','Saving…'):isEdit?text('保存','Save'):text('添加','Add')))))));
       return typeof globalThis.ReactDOM?.createPortal==='function'&&document?.body?globalThis.ReactDOM.createPortal(modalNode,document.body):modalNode;
     }
-    function KitCustomModelsSection(){
+    function KitCustomModelsSection({searchBadge}={}){
       const [models,setModels]=R.useState([]);
       const [loading,setLoading]=R.useState(false);
+      const [loadedOnce,setLoadedOnce]=R.useState(false);
       const [busyId,setBusyId]=R.useState('');
       const [error,setError]=R.useState('');
       const [feedback,setFeedback]=R.useState(null);
       const loadModels=async()=>{
-        if(typeof env.request!=='function')return;
+        if(typeof env.request!=='function'){setLoadedOnce(true);return;}
         setLoading(true);setError('');
         try{
           const res=await env.request('models.list');
           if(res?.ok&&Array.isArray(res.models))setModels(res.models);
+          else if(res&&res.ok===false)setError(res.error||text('加载自定义模型失败','Failed to load custom models'));
         }catch(err){
           setError(err?.message||text('加载自定义模型失败','Failed to load custom models'));
-        }finally{setLoading(false);}
+        }finally{setLoading(false);setLoadedOnce(true);}
       };
       R.useEffect(()=>{
         let cancelled=false;
         const init=async()=>{
-          if(typeof env.request!=='function')return;
+          if(typeof env.request!=='function'){if(!cancelled)setLoadedOnce(true);return;}
           setLoading(true);setError('');
           try{
             const res=await env.request('models.list');
-            if(!cancelled&&res?.ok&&Array.isArray(res.models))setModels(res.models);
+            if(!cancelled){
+              if(res?.ok&&Array.isArray(res.models))setModels(res.models);
+              else if(res&&res.ok===false)setError(res.error||text('加载自定义模型失败','Failed to load custom models'));
+            }
           }catch(err){
             if(!cancelled)setError(err?.message||text('加载自定义模型失败','Failed to load custom models'));
-          }finally{if(!cancelled)setLoading(false);}
+          }finally{if(!cancelled){setLoading(false);setLoadedOnce(true);}}
         };
         void init();
         return()=>{cancelled=true;};
@@ -6930,19 +7271,33 @@
           setFeedback({tone:'error',text:err?.message||text('测试失败','Test failed')});
         }finally{setBusyId('');}
       };
-      return h(VP,{key:'kitCustomModels',title:text('自定义模型 (Agy Kit)','Custom Models (Agy Kit)')},
-        h('div',{className:'pt-stack',style:{gap:10},'data-testid':'agy-kit-models-section'},
-          h('div',{className:'pt-acct-warn-box',role:'status','data-testid':'agy-kit-models-hint'},
-            icon('info',15,{style:{flexShrink:0,marginTop:2,color:'var(--primary)'}}),
-            h('span',null,text('与 Sidecar 及 Gateway 共享；启用 app.asar 补丁后也可在 Settings -> Models 中管理。','Shared with Sidecar & Gateway. Also available in Settings -> Models when app.asar patch is active.')),
-            h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:loading,style:{marginLeft:'auto',flexShrink:0},'data-testid':'agy-kit-models-refresh',onClick:()=>{void loadModels();}},
-              icon('refresh',14,{className:loading?'animate-spin':''}),
-              h('span',null,text('刷新','Refresh')))),
-          error&&h('div',{role:'alert',className:'text-error',style:{fontSize:12},'data-testid':'agy-kit-models-error'},error),
-          feedback&&h('div',{className:'pt-proxy-feedback','data-tone':feedback.tone,role:feedback.tone==='error'?'alert':'status','data-testid':'agy-kit-models-feedback'},
-            h('span',{style:{flex:1,minWidth:0}},feedback.text)),
-          models.length===0
-            ?h('div',{className:'pt-card p-4 text-center pt-muted','data-testid':'agy-kit-models-empty'},text('尚未配置自定义模型。','No custom models configured yet.'))
+      const showSkeleton=loading&&models.length===0&&!loadedOnce;
+      const bar=(w,hPx=12)=>h('span',{className:'pt-skel',style:{width:w,height:hPx},'aria-hidden':true});
+      return h('section',{className:'pt-stack',style:{gap:10},'data-testid':'agy-kit-models-section'},
+        h('div',{className:'pt-settings-sec-row'},
+          h('h2',{className:'pt-section-title'},searchBadge?h('span',{className:'pt-settings-sec-head'},text('自定义模型 (Agy Kit)','Custom Models (Agy Kit)'),searchBadge):text('自定义模型 (Agy Kit)','Custom Models (Agy Kit)')),
+          h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:loading,'data-testid':'agy-kit-models-refresh',onClick:()=>{void loadModels();}},
+            icon('refresh',14,{className:loading?'animate-spin':undefined,'aria-hidden':true}),
+            h('span',null,loading?text('加载中…','Loading…'):text('刷新','Refresh')))),
+        h(StateBanner,{tone:'info',testId:'agy-kit-models-hint'},
+          h('span',null,text('与 Sidecar 及 Gateway 共享；启用 app.asar 补丁后也可在 Settings → Models 中管理。','Shared with Sidecar & Gateway. Also available in Settings → Models when the app.asar patch is active.'))),
+        error&&h(StateBanner,{
+          tone:'error',role:'alert',testId:'agy-kit-models-error',
+          action:h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:loading,'data-testid':'agy-kit-models-retry',onClick:()=>{void loadModels();}},text('重试','Retry'))
+        },h('span',null,error)),
+        feedback&&h('div',{className:'pt-proxy-feedback','data-tone':feedback.tone,role:feedback.tone==='error'?'alert':'status','data-testid':'agy-kit-models-feedback'},
+          h('span',{style:{flex:1,minWidth:0}},feedback.text)),
+        showSkeleton
+          ?h(TP,null,h('div',{className:'pt-settings-skel-card','aria-busy':'true','aria-label':text('正在加载自定义模型…','Loading custom models…'),'data-testid':'agy-kit-models-loading'},
+              ...[0,1].map(i=>h('div',{key:i,className:'pt-settings-skel-row'},
+                h('div',{className:'pt-settings-skel-copy'},bar('34%',13),bar('56%',11)),
+                bar(72,24)))))
+          :models.length===0
+            ?h(TP,null,h('div',{className:'pt-settings-empty-box','data-testid':'agy-kit-models-empty'},
+                h('span',{className:'pt-empty-icon','aria-hidden':true},h(ProviderCubeIcon)),
+                h('strong',null,text('尚未配置自定义模型。','No custom models configured yet.')),
+                h('span',{className:'pt-muted'},text('可在 Sidecar、Gateway 或下方「自定义供应商」中添加模型后点击刷新。','Add models in Sidecar, Gateway, or Custom providers below, then click Refresh.')),
+                h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:loading,'data-testid':'agy-kit-models-empty-refresh',onClick:()=>{void loadModels();}},text('刷新','Refresh'))))
             :h(TP,null,...models.map(m=>{
                 const isEnabled=m.enabled!==false;
                 const u=m.usage;
@@ -6951,24 +7306,28 @@
                 const costLabel=hasUsage&&(u.estimatedCostUsd>0||u.budgetUsd!=null)
                   ?(u.budgetUsd!=null?`$${Number(u.estimatedCostUsd||0).toFixed(2)}/$${Number(u.budgetUsd).toFixed(0)}`:`$${Number(u.estimatedCostUsd||0).toFixed(u.estimatedCostUsd<0.1?3:2)}`)
                   :'';
-                return h('div',{key:m.id,className:'pt-row',style:{padding:'10px 12px',gap:10,flexWrap:'wrap',opacity:isEnabled?1:0.68},'data-testid':`agy-kit-model-${m.id}`,'data-enabled':String(isEnabled)},
-                  h('div',{style:{minWidth:150,flex:'1 1 180px'}},
-                    h('div',{style:{fontWeight:'var(--agy-fw-medium,500)',fontSize:13}},m.name),
-                    h('div',{className:'pt-muted',style:{fontSize:11}},`${m.provider} / ${m.modelId}${m.hasApiKey?` (${m.apiKeyPreview})`:''}`),
+                return h('div',{key:m.id,className:'pt-provider-row',style:{opacity:isEnabled?1:0.72,flexWrap:'wrap'},'data-testid':`agy-kit-model-${m.id}`,'data-enabled':String(isEnabled)},
+                  h('div',{className:'pt-provider-info',style:{minWidth:150}},
+                    h('div',{className:'pt-provider-head'},
+                      h('span',{className:'pt-provider-name'},m.name),
+                      h(StatusBadge,{tone:isEnabled?'ok':'neutral'},isEnabled?text('已启用','Enabled'):text('已停用','Disabled'))),
+                    h('div',{className:'pt-provider-sub'},`${m.provider} / ${m.modelId}${m.hasApiKey?` (${m.apiKeyPreview})`:''}`),
                     hasUsage&&h('div',{style:{display:'flex',gap:6,flexWrap:'wrap',marginTop:4}},
-                      u.requests>0&&h('span',{className:'pt-acct-pill'},`${u.requests} req`),
-                      costLabel&&h('span',{className:'pt-acct-pill','data-tone':alertLevel==='exceeded'?'error':(alertLevel==='warning'?'warning':undefined)},costLabel),
-                      alertLevel==='warning'&&h('span',{className:'pt-acct-pill','data-tone':'warning'},text('接近上限 (80%)','Near cap (80%)')),
-                      alertLevel==='exceeded'&&h('span',{className:'pt-acct-pill','data-tone':'error'},text('已超额','Over cap')),
-                      u.budgetExceededCount>0&&h('span',{className:'pt-acct-pill','data-tone':'error'},`429 x${u.budgetExceededCount}`))),
-                  h('div',{style:{display:'flex',alignItems:'center',gap:8,flexShrink:0}},
+                      u.requests>0&&h(StatusBadge,{tone:'neutral'},`${u.requests} req`),
+                      costLabel&&h(StatusBadge,{tone:alertLevel==='exceeded'?'error':(alertLevel==='warning'?'warning':'neutral')},costLabel),
+                      alertLevel==='warning'&&h(StatusBadge,{tone:'warning'},text('接近上限 (80%)','Near cap (80%)')),
+                      alertLevel==='exceeded'&&h(StatusBadge,{tone:'error'},text('已超额','Over cap')),
+                      u.budgetExceededCount>0&&h(StatusBadge,{tone:'error'},`429 x${u.budgetExceededCount}`))),
+                  h('div',{className:'pt-provider-actions',style:{gap:8}},
                     h(XP,{checked:isEnabled,disabled:busyId===m.id,'aria-label':`${text('切换模型','Toggle model')}: ${m.name}`,'data-testid':`agy-kit-model-toggle-${m.id}`,onCheckedChange:()=>{void toggleModel(m);}}),
                     h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:busyId===m.id,'data-testid':`agy-kit-model-test-${m.id}`,onClick:()=>{void testModel(m);}},text('测试','Test'))));
-              }))));
+              })));
     }
-    function BetaCustomAiSection({options,onProvidersChanged}){
+    function BetaCustomAiSection({options,onProvidersChanged,searchBadge}){
       const protocols=aiProtocolOptions();
       const [providers,setProviders]=R.useState(()=>Array.isArray(env.betaProviders?.())?env.betaProviders():[]);
+      const [loadingProviders,setLoadingProviders]=R.useState(false);
+      const [loadError,setLoadError]=R.useState('');
       const [modalOpen,setModalOpen]=R.useState(false);
       const [editingProvider,setEditingProvider]=R.useState(null);
       const [deletingId,setDeletingId]=R.useState('');
@@ -6976,14 +7335,32 @@
       const [openPicker,setOpenPicker]=R.useState('');
       const [assignSearch,setAssignSearch]=R.useState('');
 
+      const loadProviders=async()=>{
+        if(typeof env.betaProvidersList!=='function')return;
+        setLoadingProviders(true);setLoadError('');
+        try{
+          const res=await env.betaProvidersList();
+          if(res?.ok&&Array.isArray(res.providers))setProviders(res.providers);
+          else if(res&&res.ok===false)setLoadError(res.error||text('加载供应商列表失败','Failed to load providers'));
+        }catch(err){
+          setLoadError(err?.message||text('加载供应商列表失败','Failed to load providers'));
+        }finally{setLoadingProviders(false);}
+      };
+
       R.useEffect(()=>{
         let cancelled=false;
         const load=async()=>{
           if(typeof env.betaProvidersList!=='function')return;
+          setLoadingProviders(true);setLoadError('');
           try{
             const res=await env.betaProvidersList();
-            if(!cancelled&&res?.ok&&Array.isArray(res.providers))setProviders(res.providers);
-          }catch{}
+            if(!cancelled){
+              if(res?.ok&&Array.isArray(res.providers))setProviders(res.providers);
+              else if(res&&res.ok===false)setLoadError(res.error||text('加载供应商列表失败','Failed to load providers'));
+            }
+          }catch(err){
+            if(!cancelled)setLoadError(err?.message||text('加载供应商列表失败','Failed to load providers'));
+          }finally{if(!cancelled)setLoadingProviders(false);}
         };
         void load();
         return()=>{cancelled=true;};
@@ -7117,35 +7494,51 @@
         return h(UP,{key:slot,label,description,'data-testid':`agy-setting-row-${settingKey}`,rightElement:rightEl});
       };
 
+      const skelBar=(w,hPx=12)=>h('span',{className:'pt-skel',style:{width:w,height:hPx},'aria-hidden':true});
       return h(R.Fragment,null,
         h('section',{className:'pt-stack',style:{gap:10},'data-testid':'agy-ai-providers-section'},
-          h('div',{className:'pt-row',style:{minHeight:28}},
-            h('h2',{className:'pt-section-title'},text('自定义供应商','Custom providers')),
+          h('div',{className:'pt-settings-sec-row'},
+            h('h2',{className:'pt-section-title'},searchBadge?h('span',{className:'pt-settings-sec-head'},text('自定义供应商','Custom providers'),searchBadge):text('自定义供应商','Custom providers')),
             h(Uy,{variant:'secondary',size:'sm',type:'button','data-testid':'agy-ai-provider-add',onClick:openAddModal},
               icon('add',14,{'aria-hidden':true}),
               h('span',null,text('添加供应商','Add provider')))),
+          loadError&&h(StateBanner,{
+            tone:'error',role:'alert',testId:'agy-ai-providers-load-error',
+            action:h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:loadingProviders,'data-testid':'agy-ai-providers-retry',onClick:()=>{void loadProviders();}},text('重试','Retry'))
+          },h('span',null,loadError)),
           h(TP,null,
-            providers.length===0
-              ?h('div',{className:'pt-provider-empty','data-testid':'agy-ai-providers-empty'},
-                  text('暂未添加供应商，点击右上角「添加供应商」配置 OpenAI、Anthropic 或 Gemini 接口。','No providers yet. Click "Add provider" above to configure an OpenAI, Anthropic, or Gemini endpoint.'))
-              :h('div',{className:'pt-provider-list','data-testid':'agy-ai-providers-list'},
-                  ...providers.map(p=>{
-                    const protoMeta=protocols.find(([k])=>k===p.protocol)||protocols[0];
-                    const host=providerHostOf(p.baseUrl||protoMeta[2]);
-                    const modelList=Array.isArray(p.models)?p.models:[];
-                    return h('div',{key:p.id,className:'pt-provider-row','data-testid':`agy-ai-provider-row-${p.id}`},
-                      h('div',{className:'pt-provider-info'},
-                        h('div',{className:'pt-provider-head'},
-                          h('span',{className:'pt-provider-name',translate:'no'},p.name||host||p.id),
-                          h('span',{className:'pt-provider-proto-tag'},protoMeta[1])),
-                        h('div',{className:'pt-provider-sub'},
-                          host&&h('span',{className:'pt-provider-host',translate:'no'},host),
-                          h('span',{className:'pt-provider-count-badge'},modelCountLabel(modelList.length)))),
-                      h('div',{className:'pt-provider-actions'},
-                        h(Uy,{variant:'ghost',size:'sm',type:'button',disabled:deletingId===p.id,'data-testid':`agy-ai-provider-edit-${p.id}`,onClick:()=>openEditModal(p)},text('编辑','Edit')),
-                        h(Uy,{variant:'ghost',size:'sm',type:'button',disabled:deletingId===p.id,'data-testid':`agy-ai-provider-delete-${p.id}`,onClick:()=>{void handleDelete(p.id);}},deletingId===p.id?text('删除中…','Deleting…'):text('删除','Delete'))));
-                  }))),
-          listError&&h('div',{className:'pt-about-sub','data-tone':'error',role:'alert','data-testid':'agy-ai-provider-list-error'},listError)),
+            loadingProviders&&providers.length===0
+              ?h('div',{className:'pt-settings-skel-card','aria-busy':'true','aria-label':text('正在加载供应商…','Loading providers…'),'data-testid':'agy-ai-providers-loading'},
+                  ...[0,1].map(i=>h('div',{key:i,className:'pt-settings-skel-row'},
+                    h('div',{className:'pt-settings-skel-copy'},skelBar('32%',13),skelBar('48%',11)),
+                    skelBar(84,26))))
+              :providers.length===0
+                ?h('div',{className:'pt-settings-empty-box pt-provider-empty','data-testid':'agy-ai-providers-empty'},
+                    h('span',{className:'pt-empty-icon','aria-hidden':true},h(ProviderCubeIcon)),
+                    h('strong',null,text('暂未添加供应商','No providers configured yet')),
+                    h('span',{className:'pt-muted'},text('暂未添加供应商，点击右上角「添加供应商」配置 OpenAI、Anthropic 或 Gemini 接口。','No providers yet. Click "Add provider" above to configure an OpenAI, Anthropic, or Gemini endpoint.')),
+                    h(Uy,{variant:'secondary',size:'sm',type:'button','data-testid':'agy-ai-provider-empty-add',onClick:openAddModal},
+                      icon('add',14,{'aria-hidden':true}),
+                      h('span',null,text('添加供应商','Add provider'))))
+                :h('div',{className:'pt-provider-list','data-testid':'agy-ai-providers-list'},
+                    ...providers.map(p=>{
+                      const protoMeta=protocols.find(([k])=>k===p.protocol)||protocols[0];
+                      const host=providerHostOf(p.baseUrl||protoMeta[2]);
+                      const modelList=Array.isArray(p.models)?p.models:[];
+                      const pTitle=p.name||host||p.id;
+                      return h('div',{key:p.id,className:'pt-provider-row','data-testid':`agy-ai-provider-row-${p.id}`},
+                        h('div',{className:'pt-provider-info'},
+                          h('div',{className:'pt-provider-head'},
+                            h('span',{className:'pt-provider-name',translate:'no'},pTitle),
+                            h('span',{className:'pt-provider-proto-tag'},protoMeta[1])),
+                          h('div',{className:'pt-provider-sub'},
+                            host&&h('span',{className:'pt-provider-host',translate:'no'},host),
+                            h('span',{className:'pt-provider-count-badge'},modelCountLabel(modelList.length)))),
+                        h('div',{className:'pt-provider-actions'},
+                          h(Uy,{variant:'ghost',size:'sm',type:'button',disabled:deletingId===p.id,'aria-label':`${text('编辑','Edit')}: ${pTitle}`,'data-testid':`agy-ai-provider-edit-${p.id}`,onClick:()=>openEditModal(p)},text('编辑','Edit')),
+                          h(Uy,{variant:'ghost',size:'sm',type:'button',disabled:deletingId===p.id,className:'pt-btn-danger-ghost','aria-label':`${text('删除','Delete')}: ${pTitle}`,'data-testid':`agy-ai-provider-delete-${p.id}`,onClick:()=>{void handleDelete(p.id);}},deletingId===p.id?text('删除中…','Deleting…'):text('删除','Delete'))));
+                    }))),
+          listError&&h(StateBanner,{tone:'error',role:'alert',testId:'agy-ai-provider-list-error'},h('span',null,listError))),
         section(text('模型分配','Model selection'),h(TP,null,
           renderAssignRow({
             slot:'default',
@@ -7646,6 +8039,8 @@
       useData();
       useQuickBadgePrefs();
       const options=env.options(),[riskOpen,setRiskOpen]=R.useState(false);
+      const [resetConfirmOpen,setResetConfirmOpen]=R.useState(false);
+      const [pendingImport,setPendingImport]=R.useState(null);
       const [configBusy,setConfigBusy]=R.useState(false),[configStatus,setConfigStatus]=R.useState(null);
       const [clearCacheBusy,setClearCacheBusy]=R.useState(false),[clearCacheFeedback,setClearCacheFeedback]=R.useState(null);
       const [providersRev,setProvidersRev]=R.useState(0);
@@ -7654,12 +8049,31 @@
       const selectCat=nextCat=>{setActiveCatState(nextCat);writeSavedUiKey('agy_kit_settings_cat',nextCat);};
       const searchRef=R.useRef?.(null);
       const settingsPane=R.useRef?.(null);
+      const settingsNavRef=R.useRef?.(null);
       const settingsId=R.useId?.()||'agy-settings';
+      R.useEffect(()=>{
+        const pane=settingsPane?.current,nav=settingsNavRef?.current;
+        if(!pane||!nav||typeof pane.addEventListener!=='function')return;
+        const sync=()=>nav.toggleAttribute?.('data-scrolled',pane.scrollTop>4);
+        sync();
+        pane.addEventListener('scroll',sync,{passive:true});
+        return()=>pane.removeEventListener('scroll',sync);
+      },[options.enabled,activeCat,searchQuery]);
+      R.useEffect(()=>{
+        if(!env.consumeScrollToAbout?.())return;
+        selectCat('system');
+        setSearchQuery('');
+        const timer=setTimeout(()=>{
+          const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+          document.querySelector?.('[data-testid="agy-setting-row-project"]')?.scrollIntoView?.({behavior:reduced?'instant':'smooth',block:'center'});
+        },80);
+        return()=>clearTimeout(timer);
+      },[]);
       const changeSearch=query=>{
         setSearchQuery(query);
         const pane=settingsPane?.current;
         if(pane)pane.scrollTop=0;
-        const outerPane=pane?.closest('.pt-content,.pt-qp-scroll');
+        const outerPane=pane?.closest?.('.pt-content,.pt-qp-scroll');
         if(outerPane)outerPane.scrollTop=0;
       };
       const clearSearch=()=>{changeSearch('');searchRef?.current?.focus?.();};
@@ -7684,11 +8098,11 @@
         const file=input?.files?.[0];
         if(input&&'value'in input)try{input.value='';}catch{}
         if(!file||configBusy||typeof env.importSettings!=='function')return;
+        setConfigStatus(null);
         if(typeof file.size==='number'&&file.size>128*1024){
           setConfigStatus({kind:'error',action:'import',detailCode:'too-large'});
           return;
         }
-        setConfigBusy(true);
         try{
           const rawText=typeof file.text==='function'
             ?await file.text()
@@ -7698,7 +8112,39 @@
               reader.onerror=()=>reject(reader.error||new Error('Read failed'));
               reader.readAsText(file);
             });
+          if(!rawText||!rawText.trim()){
+            setConfigStatus({kind:'error',action:'import',detailCode:'empty-file'});
+            return;
+          }
+          let parsed;
+          try{parsed=JSON.parse(rawText);}catch{
+            setConfigStatus({kind:'error',action:'import',detailCode:'invalid-json'});
+            return;
+          }
+          if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)){
+            setConfigStatus({kind:'error',action:'import',detailCode:'invalid-data'});
+            return;
+          }
+          const keyCount=parsed.settings&&typeof parsed.settings==='object'&&!Array.isArray(parsed.settings)
+            ?Object.keys(parsed.settings).length
+            :null;
+          setPendingImport({
+            rawText,
+            fileName:typeof file.name==='string'&&file.name?file.name:'settings.json',
+            sizeBytes:typeof file.size==='number'?file.size:rawText.length,
+            keyCount
+          });
+        }catch(error){
+          setConfigStatus({kind:'error',action:'import',detailCode:typeof error?.code==='string'?error.code:'',detail:error?.message||''});
+        }
+      };
+      const confirmImport=async()=>{
+        if(!pendingImport||configBusy||typeof env.importSettings!=='function')return;
+        const {rawText}=pendingImport;
+        setConfigBusy(true);
+        try{
           const res=await env.importSettings(rawText);
+          setPendingImport(null);
           setConfigStatus({
             kind:'imported',
             appliedCount:Number(res?.appliedCount)||0,
@@ -7706,7 +8152,19 @@
             missingFont:typeof res?.missingFont==='string'?res.missingFont:''
           });
         }catch(error){
+          setPendingImport(null);
           setConfigStatus({kind:'error',action:'import',detailCode:typeof error?.code==='string'?error.code:'',detail:error?.message||''});
+        }finally{
+          setConfigBusy(false);
+        }
+      };
+      const confirmReset=async()=>{
+        if(configBusy)return;
+        setConfigBusy(true);
+        setConfigStatus(null);
+        try{
+          await (env.resetSettings ? env.resetSettings() : env.change(env.defaults));
+          setResetConfirmOpen(false);
         }finally{
           setConfigBusy(false);
         }
@@ -7744,13 +8202,13 @@
         }
         if(!message)return null;
         const isErr=configStatus.kind==='error';
-        return h('div',{
-          className:isErr?'pt-about-sub':'pt-muted',
-          'data-tone':isErr?'error':undefined,
-          role:isErr?'alert':'status',
-          'data-testid':'agy-settings-transfer-status',
-          style:{paddingTop:4}
-        },message);
+        return h('div',{style:{paddingTop:6}},
+          h(StateBanner,{
+            tone:isErr?'error':'ok',
+            iconName:isErr?'warning':'check_circle',
+            role:isErr?'alert':'status',
+            testId:'agy-settings-transfer-status'
+          },message));
       };
       const qTone=env.quotaTone?.()||'ok';
       const expandStops=colors=>{
@@ -7806,10 +8264,22 @@
             h('span',{className:'pt-beam-sample-label'},sampleText),
             h('span',{className:'pt-beam-sample-tag'},badgeText)));
       };
-      const withBetaBadge=titleText=>h('span',{className:'pt-title-with-beta'},titleText,h('span',{className:'pt-inline-beta','data-testid':'agy-inline-beta-tag'},'(Beta)'));
+      const trimmedQuery=searchQuery.trim();
+      const queryTokens=trimmedQuery?trimmedQuery.toLowerCase().split(/\s+/).filter(Boolean):[];
+      const highlightMatch=(raw)=>{
+        if(typeof raw!=='string'||!raw||!queryTokens.length)return raw;
+        const escaped=queryTokens.map(tok=>tok.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).filter(Boolean);
+        if(!escaped.length)return raw;
+        const re=new RegExp(`(${escaped.join('|')})`,'gi');
+        const parts=raw.split(re);
+        if(parts.length<=1)return raw;
+        return parts.map((part,i)=>i%2===1?h('mark',{key:`m${i}`,className:'pt-search-hit'},part):part);
+      };
+      const withBetaBadge=titleText=>h('span',{className:'pt-title-with-beta'},highlightMatch(titleText),h('span',{className:'pt-inline-beta','data-testid':'agy-inline-beta-tag'},'Beta'));
       const toggle=(key,label,description,labelNode)=>{
         const lbl=t(label);
-        return h(UP,{key,label:labelNode||lbl,description,descriptionId:description?`agy-setting-description-${key}`:undefined,'data-testid':`agy-setting-row-${key}`,rightElement:h(XP,{checked:options[key],onCheckedChange:value=>{void env.change({[key]:value});},'aria-label':lbl,'aria-describedby':description?`agy-setting-description-${key}`:undefined,'data-testid':`agy-setting-${key}`})});
+        const renderedDesc=typeof description==='string'?highlightMatch(description):description;
+        return h(UP,{key,label:labelNode||highlightMatch(lbl),description:renderedDesc,descriptionId:description?`agy-setting-description-${key}`:undefined,'data-testid':`agy-setting-row-${key}`,rightElement:h(XP,{checked:options[key],onCheckedChange:value=>{void env.change({[key]:value});},'aria-label':lbl,'aria-describedby':description?`agy-setting-description-${key}`:undefined,'data-testid':`agy-setting-${key}`})});
       };
       const subToggle=(key,label,description,divided=false)=>{
         const lbl=t(label),descId=description?`agy-setting-description-${key}`:undefined;
@@ -8047,7 +8517,6 @@
           id:'general-main',
           category:'general',
           title:text('常规与外观','General'),
-          bareInTab:true,
           items:[
             {
               id:'enabled',
@@ -8084,9 +8553,9 @@
             },
             {
               id:'titlebarQuickPanel',
-              search:[text('标题栏快捷概览','Titlebar quick overview'),text('在右上角标题栏显示 Agy Kit 快捷入口，无需离开当前会话即可查看与管理。','Show a Agy Kit quick-overview button in the top-right titlebar without leaving your chat.'),text('快捷入口状态圆点提醒','Titlebar status dot alerts'),text('恢复提醒','Restore alerts'),'Titlebar quick overview','titlebar','quick','popover','alert','标题栏','快捷概览','浮窗','提醒'],
+              search:[text('标题栏快捷概览','Titlebar quick overview'),text('在右上角标题栏显示 Agy Kit 快捷入口，无需离开当前会话即可查看与管理。','Show an Agy Kit quick-overview button in the top-right titlebar without leaving your chat.'),text('快捷入口状态圆点提醒','Titlebar status dot alerts'),text('恢复提醒','Restore alerts'),'Titlebar quick overview','titlebar','quick','popover','alert','标题栏','快捷概览','浮窗','提醒'],
               render:()=>[
-                toggle('titlebarQuickPanel',text('标题栏快捷概览','Titlebar quick overview'),text('在右上角标题栏显示 Agy Kit 快捷入口，无需离开当前会话即可查看与管理。','Show a Agy Kit quick-overview button in the top-right titlebar without leaving your chat.')),
+                toggle('titlebarQuickPanel',text('标题栏快捷概览','Titlebar quick overview'),text('在右上角标题栏显示 Agy Kit 快捷入口，无需离开当前会话即可查看与管理。','Show an Agy Kit quick-overview button in the top-right titlebar without leaving your chat.')),
                 options.titlebarQuickPanel&&quickBadgeMuted&&subDrawer('quickBadgeMuted','agy-setting-row-quickBadgeMuted',text('快捷入口状态圆点提醒','Titlebar status dot alerts'),text('已设为不再提醒，低额度或代理待重启时不再显示圆点与浮卡提示。','Muted. Status dot and first-time alert callout are hidden for low quota or pending proxy.'),h(Uy,{variant:'secondary',size:'sm',type:'button','data-testid':'agy-quick-badge-unmute',onClick:()=>{setQuickBadgeMuted(false);setQuickBadgeAck('');}},text('恢复提醒','Restore alerts')))
               ]
             }
@@ -8107,11 +8576,11 @@
             },
             {
               id:'composerQuotaHalo',
-              search:[text('输入框额度光环','Composer quota halo'),text('沿输入框外框显示当前模型剩余额度光环（>=50% 青绿、20%-49% 琥珀、<20% 红色）。','Show a perimeter quota halo around the composer (emerald >=50%, amber 20-49%, red <20%).'),text('光环额度周期','Quota halo window'),text('光环配色','Halo tone'),text('语义彩色','Semantic'),text('静谧单色','Monochrome'),'Composer quota halo','halo','quota','ring','monochrome','muted','gray','光环','额度','输入框','周期','配色','单色','静谧','灰色'],
+              search:[text('输入框额度光环','Composer quota halo'),text('沿输入框外框显示当前模型剩余额度光环（≥50% 青绿、20%–49% 琥珀、<20% 红色）。','Show a perimeter quota halo around the composer (emerald ≥50%, amber 20–49%, red <20%).'),'>=50%','20-49%',text('光环额度周期','Quota halo window'),text('光环配色','Halo tone'),text('语义彩色','Semantic'),text('静谧单色','Monochrome'),'Composer quota halo','halo','quota','ring','monochrome','muted','gray','光环','额度','输入框','周期','配色','单色','静谧','灰色'],
               render:()=>{
                 const curHaloTone=options.composerQuotaHaloTone==='monochrome'?'monochrome':'semantic';
                 return [
-                  toggle('composerQuotaHalo',text('输入框额度光环','Composer quota halo'),text('沿输入框外框显示当前模型剩余额度光环（>=50% 青绿、20%-49% 琥珀、<20% 红色）。','Show a perimeter quota halo around the composer (emerald >=50%, amber 20-49%, red <20%).')),
+                  toggle('composerQuotaHalo',text('输入框额度光环','Composer quota halo'),text('沿输入框外框显示当前模型剩余额度光环（≥50% 青绿、20%–49% 琥珀、<20% 红色）。','Show a perimeter quota halo around the composer (emerald ≥50%, amber 20–49%, red <20%).')),
                   options.composerQuotaHalo&&h('div',{key:'composerQuotaHaloWindow',className:'pt-bubble-panel','data-testid':'agy-setting-row-composerQuotaHaloWindow'},
                     h('div',{className:'pt-bubble-head pt-sub-toggle-row'},
                       h('div',{className:'pt-bubble-meta'},
@@ -8148,7 +8617,7 @@
         {
           id:'beams-sidebar',
           category:'beams',
-          title:text('侧栏与布局','Sidebar & layout'),
+          title:text('侧栏','Sidebar'),
           items:[
             {
               id:'sidebarRunningGroup',
@@ -8162,8 +8631,15 @@
             {
               id:'sidebarProjectLimit',
               search:[text('项目默认显示会话数','Conversations per project'),text('控制侧栏每个项目默认展示的会话数量，超出部分收起至“查看全部”。','Number of conversations shown per project in the sidebar before collapsing into "See all".'),'Conversations per project','sidebar','project','limit','侧栏','项目','会话数'],
-              render:()=>[h(UP,{key:'sidebarProjectLimit',label:text('项目默认显示会话数','Conversations per project'),description:text('控制侧栏每个项目默认展示的会话数量，超出部分收起至“查看全部”。','Number of conversations shown per project in the sidebar before collapsing into "See all".'),'data-testid':'agy-setting-row-sidebarProjectLimit',rightElement:h(Select,{value:options.sidebarProjectLimit,onChange:limit=>{void env.change({sidebarProjectLimit:Number(limit)});},label:text('项目默认显示会话数','Conversations per project'),testId:'agy-sidebar-project-limit',items:[[0,text('默认 (6)','Default (6)')],[1,text('1 条','1')],[2,text('2 条','2')],[3,text('3 条','3')],[4,text('4 条','4')],[5,text('5 条','5')],[10,text('10 条','10')],[-1,text('全部展开','Show all')]]})})]
-            },
+              render:()=>[h(UP,{key:'sidebarProjectLimit',label:highlightMatch(text('项目默认显示会话数','Conversations per project')),description:highlightMatch(text('控制侧栏每个项目默认展示的会话数量，超出部分收起至“查看全部”。','Number of conversations shown per project in the sidebar before collapsing into "See all".')),'data-testid':'agy-setting-row-sidebarProjectLimit',rightElement:h(Select,{value:options.sidebarProjectLimit,onChange:limit=>{void env.change({sidebarProjectLimit:Number(limit)});},label:text('项目默认显示会话数','Conversations per project'),testId:'agy-sidebar-project-limit',items:[[0,text('默认 (6)','Default (6)')],[1,text('1 条','1')],[2,text('2 条','2')],[3,text('3 条','3')],[4,text('4 条','4')],[5,text('5 条','5')],[10,text('10 条','10')],[-1,text('全部展开','Show all')]]})})]
+            }
+          ]
+        },
+        {
+          id:'beams-layout',
+          category:'beams',
+          title:text('工作区布局','Workspace layout'),
+          items:[
             {
               id:'taskbarBadge',
               search:[text('任务栏未读提醒','Taskbar unread badge'),text('后台对话完成时在窗口与任务栏标题前显示未读数字，切回查看后自动消除。','Show unread count in the window and taskbar title when background chats finish.'),'Taskbar unread badge','taskbar','badge','unread','任务栏','未读','提醒'],
@@ -8187,27 +8663,34 @@
           ]
         },
         {
-          id:'features-telemetry',
+          id:'features-billing',
           category:'features',
-          title:text('统计与进度','Telemetry & progress'),
+          title:text('计费与单位','Billing & units'),
           items:[
             {
               id:'pricingMode',
               search:[text('费用估算口径','Cost estimation basis'),text('Google One 订阅推荐按正式标准价估算，API 首发优惠仅适用于 API / Cloud 付费账单。','Standard list rates are recommended for Google One subscriptions; API promos apply to paid API/Cloud billing only.'),'Cost estimation basis','pricing','cost','promo','standard','费用','价格','口径','标准价'],
-              render:()=>[h(UP,{key:'pricingMode',label:text('费用估算口径','Cost estimation basis'),description:text('Google One 订阅推荐按正式标准价估算，API 首发优惠仅适用于 API / Cloud 付费账单。','Standard list rates are recommended for Google One subscriptions; API promos apply to paid API/Cloud billing only.'),'data-testid':'agy-setting-row-pricingMode',rightElement:h(Select,{value:options.pricingMode||'standard',onChange:pricingMode=>{void env.change({pricingMode});},label:text('费用估算口径','Cost estimation basis'),testId:'agy-pricing-mode-select',items:[['standard',text('正式标准价（推荐）','Standard list (recommended)')],['promo',text('含 API 首发优惠','Include API promos')]]})})]
+              render:()=>[h(UP,{key:'pricingMode',label:highlightMatch(text('费用估算口径','Cost estimation basis')),description:highlightMatch(text('Google One 订阅推荐按正式标准价估算，API 首发优惠仅适用于 API / Cloud 付费账单。','Standard list rates are recommended for Google One subscriptions; API promos apply to paid API/Cloud billing only.')),'data-testid':'agy-setting-row-pricingMode',rightElement:h(Select,{value:options.pricingMode||'standard',onChange:pricingMode=>{void env.change({pricingMode});},label:text('费用估算口径','Cost estimation basis'),testId:'agy-pricing-mode-select',items:[['standard',text('正式标准价（推荐）','Standard list (recommended)')],['promo',text('含 API 首发优惠','Include API promos')]]})})]
             },
             {
               id:'tokenUnit',
               search:[text('Token 计数单位','Token unit'),text('切换 Token 与请求计数的缩写单位，支持国际 K / M / B 或中文万 / 亿。','Choose abbreviated units for token and request counts: international K / M / B or Chinese Wan / Yi.'),text('K / M / B（国际通用）','K / M / B (International)'),text('万 / 亿（中文计数）','Wan / Yi (Chinese)'),'Token unit','token','unit','compact','wan','yi','单位','计数','万','亿'],
-              render:()=>[h(UP,{key:'tokenUnit',label:text('Token 计数单位','Token unit'),description:text('切换 Token 与请求计数的缩写单位，支持国际 K / M / B 或中文万 / 亿。','Choose abbreviated units for token and request counts: international K / M / B or Chinese Wan / Yi.'),'data-testid':'agy-setting-row-tokenUnit',rightElement:h(Select,{value:options.tokenUnit==='zh'?'zh':'compact',onChange:tokenUnit=>{void env.change({tokenUnit});},label:text('Token 计数单位','Token unit'),testId:'agy-token-unit-select',items:[['compact',text('K / M / B（国际通用）','K / M / B (International)')],['zh',text('万 / 亿（中文计数）','Wan / Yi (Chinese)')]]})})]
+              render:()=>[h(UP,{key:'tokenUnit',label:highlightMatch(text('Token 计数单位','Token unit')),description:highlightMatch(text('切换 Token 与请求计数的缩写单位，支持国际 K / M / B 或中文万 / 亿。','Choose abbreviated units for token and request counts: international K / M / B or Chinese Wan / Yi.')),'data-testid':'agy-setting-row-tokenUnit',rightElement:h(Select,{value:options.tokenUnit==='zh'?'zh':'compact',onChange:tokenUnit=>{void env.change({tokenUnit});},label:text('Token 计数单位','Token unit'),testId:'agy-token-unit-select',items:[['compact',text('K / M / B（国际通用）','K / M / B (International)')],['zh',text('万 / 亿（中文计数）','Wan / Yi (Chinese)')]]})})]
             },
             {
               id:'currency',
               search:[text('费用显示币种','Display currency'),text('切换概览、价格表与会话统计中参考费用的显示币种。','Choose the display currency for estimated costs across Overview, Pricing, and session stats.'),...currencyCodes.map(code=>currencyMeta[code].label),'Display currency','currency','usd','cny','rmb','hkd','twd','eur','euro','gbp','pound','jpy','yen','krw','won','thb','baht','sgd','cad','aud','brl','real','try','lira','vnd','dong','rub','ruble','币种','货币','美元','人民币','港币','港元','新台币','欧元','英镑','日元','韩元','泰铢','新加坡元','加元','澳元','雷亚尔','里拉','越南盾','卢布','费用'],
               render:()=>[
-                h(UP,{key:'currency',label:text('费用显示币种','Display currency'),description:text('切换概览、价格表与会话统计中参考费用的显示币种。','Choose the display currency for estimated costs across Overview, Pricing, and session stats.'),'data-testid':'agy-setting-row-currency',rightElement:h(Select,{value:activeCurrency(),onChange:currency=>{void env.change({currency});},label:text('费用显示币种','Display currency'),testId:'agy-currency-select',preserveValueText:true,items:currencyCodes.map(code=>[code,currencyMeta[code].label])})})
+                h(UP,{key:'currency',label:highlightMatch(text('费用显示币种','Display currency')),description:highlightMatch(text('切换概览、价格表与会话统计中参考费用的显示币种。','Choose the display currency for estimated costs across Overview, Pricing, and session stats.')),'data-testid':'agy-setting-row-currency',rightElement:h(Select,{value:activeCurrency(),onChange:currency=>{void env.change({currency});},label:text('费用显示币种','Display currency'),testId:'agy-currency-select',preserveValueText:true,items:currencyCodes.map(code=>[code,currencyMeta[code].label])})})
               ]
-            },
+            }
+          ]
+        },
+        {
+          id:'features-telemetry',
+          category:'features',
+          title:text('统计与进度','Telemetry & progress'),
+          items:[
             {
               id:'contextRing',
               search:[t('上下文圆环'),text('在输入框模型选择器旁显示上下文占用圆环与拆解浮窗。','Show the context usage ring and breakdown popover in the composer.'),'Context ring','context','ring','token','上下文','圆环'],
@@ -8243,10 +8726,10 @@
             }]:[]),
             {
               id:'progress',
-              search:[t('任务进度'),text('在右侧概览面板展示任务清单、实时阶段与执行轨迹。','Show checklist progress, live phase, and activity trail in Overview.'),text('显示 3D 状态球','Show 3D status orb'),text('开启后在任务进度卡片标题旁显示 3D 粒子状态球；关闭可进一步节省图形资源。','Show the 3D particle status orb next to the Task Progress header; turn off to save GPU/CPU resources.'),'Task progress','Show 3D status orb','progress','orb','3d','particle','canvas','gpu','checklist','trail','任务','进度','轨迹','状态球','粒子'],
+              search:[t('任务进度'),text('在右侧概览面板展示任务清单、实时阶段与执行轨迹。','Show checklist progress, live phase, and activity trail in Overview.'),text('显示 3D 状态球','Show 3D status orb'),text('开启后在任务进度卡片标题旁显示 3D 粒子状态球；关闭可进一步节省图形资源。','Show the 3D particle status orb next to the Task progress header; turn off to save GPU/CPU resources.'),'Task progress','Show 3D status orb','progress','orb','3d','particle','canvas','gpu','checklist','trail','任务','进度','轨迹','状态球','粒子'],
               render:()=>[
                 toggle('progress','任务进度',text('在右侧概览面板展示任务清单、实时阶段与执行轨迹。','Show checklist progress, live phase, and activity trail in Overview.')),
-                options.progress&&h('div',{key:'progressOrb-drawer',className:'pt-bubble-panel'},subToggle('progressOrb',text('显示 3D 状态球','Show 3D status orb'),text('开启后在任务进度卡片标题旁显示 3D 粒子状态球；关闭可进一步节省图形资源。','Show the 3D particle status orb next to the Task Progress header; turn off to save GPU/CPU resources.')))
+                options.progress&&h('div',{key:'progressOrb-drawer',className:'pt-bubble-panel'},subToggle('progressOrb',text('显示 3D 状态球','Show 3D status orb'),text('开启后在任务进度卡片标题旁显示 3D 粒子状态球；关闭可进一步节省图形资源。','Show the 3D particle status orb next to the Task progress header; turn off to save GPU/CPU resources.')))
               ]
             },
             {
@@ -8417,7 +8900,7 @@
             {
               id:'multiAccount',
               search:[text('启用多账号切换','Enable multi-account switching'),text('默认关闭。开启后支持在侧栏与管理页保存、查看额度并切换多个 Google 账号（可能涉及 Google 风控或服务条款风险）。','Disabled by default. Allows managing and switching multiple Google accounts via local OS keyring (may carry Google ToS/risk-control risks).'),'Enable multi-account switching','account','multi','switch','quota','账号','多账号','切换','额度','切号'],
-              render:()=>[h(UP,{key:'multiAccount',label:text('启用多账号切换','Enable multi-account switching'),description:text('默认关闭。开启后支持在侧栏与管理页保存、查看额度并切换多个 Google 账号（可能涉及 Google 风控或服务条款风险）。','Disabled by default. Allows managing and switching multiple Google accounts via local OS keyring (may carry Google ToS/risk-control risks).'),descriptionId:'agy-setting-description-multiAccount','data-testid':'agy-setting-row-multiAccount',rightElement:h(XP,{checked:!!options.multiAccount,onCheckedChange:value=>{if(value){setRiskOpen(true);}else{void env.change({multiAccount:false});}},'aria-label':text('启用多账号切换','Enable multi-account switching'),'aria-describedby':'agy-setting-description-multiAccount','data-testid':'agy-setting-multiAccount'})})]
+              render:()=>[h(UP,{key:'multiAccount',label:highlightMatch(text('启用多账号切换','Enable multi-account switching')),description:highlightMatch(text('默认关闭。开启后支持在侧栏与管理页保存、查看额度并切换多个 Google 账号（可能涉及 Google 风控或服务条款风险）。','Disabled by default. Allows managing and switching multiple Google accounts via local OS keyring (may carry Google ToS/risk-control risks).')),descriptionId:'agy-setting-description-multiAccount','data-testid':'agy-setting-row-multiAccount',extraContent:h('div',{style:{paddingTop:6}},h(StateBanner,{tone:'warning',testId:'agy-multi-account-risk-note'},text('提示：凭据仅保存在本机系统凭据库，不会上传；切换账号会重启客户端，且轮换多账号可能触发 Google 风控。','Note: Credentials stay in your local OS keyring and are never uploaded. Switching relaunches the client and rotating accounts may trigger Google risk controls.'))),rightElement:h(XP,{checked:!!options.multiAccount,onCheckedChange:value=>{if(value){setRiskOpen(true);}else{void env.change({multiAccount:false});}},'aria-label':text('启用多账号切换','Enable multi-account switching'),'aria-describedby':'agy-setting-description-multiAccount','data-testid':'agy-setting-multiAccount'})})]
             },
             ...(options.multiAccount?[
               {
@@ -8472,7 +8955,7 @@
           category:'accounts',
           custom:true,
           search:[text('网络代理','Network proxy'),text('启用独立代理（免 TUN）','Application proxy (no TUN)'),text('自动检测','Auto-detect'),text('强制 HTTP/1.1（缓解 EOF）','Force HTTP/1.1 (mitigate EOF)'),text('不走代理的地址（NO_PROXY）','Bypass list (NO_PROXY)'),text('Windows 一次直启快捷方式','Windows direct-launch shortcut'),'Network proxy','proxy','network','detect','auto-detect','socks','socks5','http','https','tun','eof','no_proxy','windows','shortcut','launcher','lnk','direct','代理','网络','自动检测','免 tun','免TUN','直启','桌面快捷方式','快捷方式','启动器'],
-          render:()=>h(NetworkProxySection,{key:'networkProxy',options,toggle})
+          render:searchBadge=>h(NetworkProxySection,{key:'networkProxy',options,toggle,searchBadge})
         },
         ...(isMac?[{
           id:'system-macos',
@@ -8494,17 +8977,18 @@
         {
           id:'system-context',
           category:'system',
-          title:text('上下文（实验性）','Context (Experimental)'),
+          title:text('上下文','Context'),
+          badge:h(StatusBadge,{tone:'info'},text('实验性','Experimental')),
           items:[
             {
               id:'contextLimit',
               search:[text('上下文目标','Context target'),text('选择“默认”时不改动客户端原生配置；其余档位从下次请求起生效。','Default leaves native client settings untouched; other targets apply on the next request.'),'Context target','context','limit','256k','400k','500k','1m','experimental','上下文','目标','上限'],
-              render:()=>[h(UP,{key:'contextLimit',label:text('上下文目标','Context target'),description:text('选择“默认”时不改动客户端原生配置；其余档位从下次请求起生效。','Default leaves native client settings untouched; other targets apply on the next request.'),'data-testid':'agy-setting-row-contextLimit',rightElement:h(Select,{value:options.contextLimit,onChange:limit=>{void env.change({contextLimit:Number(limit)});},label:text('上下文目标','Context target'),testId:'agy-context-limit',items:[[0,text('默认','Default')],[256000,'256K'],[400000,'400K'],[500000,'500K'],[1000000,'1M']]})})]
+              render:()=>[h(UP,{key:'contextLimit',label:highlightMatch(text('上下文目标','Context target')),description:highlightMatch(text('选择“默认”时不改动客户端原生配置；其余档位从下次请求起生效。','Default leaves native client settings untouched; other targets apply on the next request.')),'data-testid':'agy-setting-row-contextLimit',rightElement:h(Select,{value:options.contextLimit,onChange:limit=>{void env.change({contextLimit:Number(limit)});},label:text('上下文目标','Context target'),testId:'agy-context-limit',items:[[0,text('默认','Default')],[256000,'256K'],[400000,'400K'],[500000,'500K'],[1000000,'1M']]})})]
             },
             {
               id:'actualMaxTokens',
               search:[t('实际记录上限'),'Observed limit','context','max','tokens','实际记录上限','上下文'],
-              render:()=>[h(UP,{key:'actualMaxTokens',label:t('实际记录上限'),'data-testid':'agy-setting-row-actualMaxTokens',rightElement:h('span',{className:'tabular-nums'},n(env.state()?.contextWindow.maxTokens))})]
+              render:()=>[h(UP,{key:'actualMaxTokens',label:highlightMatch(t('实际记录上限')),description:highlightMatch(text('客户端当前实际报告的上下文窗口上限。','Maximum context window currently reported by Antigravity.')),'data-testid':'agy-setting-row-actualMaxTokens',rightElement:h('span',{className:'tabular-nums'},n(env.state()?.contextWindow.maxTokens))})]
             }
           ]
         },
@@ -8513,7 +8997,7 @@
           category:'system',
           custom:true,
           search:[text('多设备用量同步','Multi-device usage sync'),text('启用多设备用量同步','Enable multi-device usage sync'),text('共享同步目录','Shared sync folder'),text('远端 SSH 主机（可选）','Remote SSH hosts (optional)'),text('隐私脱敏导出','Privacy-safe export'),text('共享同一额度池（家庭组）','Shared quota pool (Family Group)'),text('默认关闭。多设备同步的不同账号共用同一家庭组额度时开启，将同步请求合并计入当前 5h 与周额度估算及概览默认视图。','Off by default. Enable when synced devices use different accounts sharing one family quota pool, merging synced requests into 5h/weekly quota estimates and Overview.'),'Shared quota pool (Family Group)','family','quota','pool','shared','sync','multi-device','nas','ssh','tailscale','同步','多设备','家庭组','共享额度','额度池'],
-          render:()=>h(MultiDeviceSyncSection,{key:'multiDeviceSync',options,toggle})
+          render:searchBadge=>h(MultiDeviceSyncSection,{key:'multiDeviceSync',options,toggle,searchBadge})
         },
         {
           id:'system-config',
@@ -8554,7 +9038,7 @@
                     'data-testid':'agy-import-settings-btn',
                     onClick:()=>{importInputRef.current?.click?.();}
                   },text('导入配置','Import settings')),
-                  button('恢复默认设置',()=>{setConfigStatus(null);void (env.resetSettings ? env.resetSettings() : env.change(env.defaults));}))
+                  button('恢复默认设置',()=>{setResetConfirmOpen(true);},{disabled:configBusy,className:'pt-btn-danger','data-testid':'agy-reset-settings-btn'}))
               })]
             }
           ]
@@ -8662,7 +9146,22 @@
             {
               id:'betaComposerPredict',
               search:[text('高级功能','Advanced'),text('辅助与代理','Assistance & agents'),text('输入框意图预测','Composer intent prediction'),'Advanced','高级功能','高级','beta','Beta','实验','辅助','预测','补全','续写','意图','ghost','tab','predict','intent','composer','assistance'],
-              render:()=>[toggle('betaComposerPredict',text('输入框意图预测','Composer intent prediction'),text('默认关闭。空闲且输入框为空时在行内显示续写建议，按 Tab 采纳；需在下方配置自定义 AI 模型。','Disabled by default. Shows an inline continuation suggestion when idle and the composer is empty, accepted via Tab; requires a custom AI model below.'),withBetaBadge(text('输入框意图预测','Composer intent prediction')))]
+              render:()=>{
+                const configuredModelCount=(Array.isArray(env.betaProviders?.())?env.betaProviders():[]).reduce((sum,p)=>sum+(Array.isArray(p?.models)?p.models.filter(Boolean).length:0),0);
+                const hasCustomAiModel=configuredModelCount>0||Boolean(String(options.betaAiModel||options.betaAiPredictModel||'').trim());
+                const jumpToProviders=()=>{
+                  const target=document?.querySelector?.('[data-testid="agy-ai-providers-section"]');
+                  const reduced=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+                  target?.scrollIntoView?.({behavior:reduced?'instant':'smooth',block:'start'});
+                };
+                return [
+                  toggle('betaComposerPredict',text('输入框意图预测','Composer intent prediction'),text('默认关闭。空闲且输入框为空时在行内显示续写建议，按 Tab 采纳；需在下方配置自定义 AI 模型。','Disabled by default. Shows an inline continuation suggestion when idle and the composer is empty, accepted via Tab; requires a custom AI model below.'),withBetaBadge(text('输入框意图预测','Composer intent prediction'))),
+                  !hasCustomAiModel&&h('div',{key:'betaComposerPredict-dep',className:'pt-bubble-panel','data-testid':'agy-beta-predict-dep'},
+                    h('div',{className:'pt-dep-reason','data-tone':'warning'},
+                      icon('info',12,{'aria-hidden':true}),
+                      h('span',null,text('尚未配置自定义 AI 模型，开启后需先在下方添加供应商与模型。','No custom AI model configured yet. Add a provider and model below to enable predictions.'),' ',h('button',{type:'button',className:'pt-dep-link-btn','data-testid':'agy-beta-predict-jump-providers',onClick:jumpToProviders},text('前往自定义供应商','Go to Custom providers')))))
+                ];
+              }
             },
             {
               id:'externalSubagents',
@@ -8676,18 +9175,17 @@
           category:'beta',
           custom:true,
           search:[text('高级功能','Advanced'),text('自定义模型 (Agy Kit)','Custom Models (Agy Kit)'),'custom','models','gateway','sidecar','budget','ledger','model'],
-          render:()=>h(KitCustomModelsSection,{key:'kitCustomModels'})
+          render:searchBadge=>h(KitCustomModelsSection,{key:'kitCustomModels',searchBadge})
         },
         {
           id:'beta-ai-model',
           category:'beta',
           custom:true,
           search:[text('高级功能','Advanced'),text('自定义供应商','Custom providers'),text('添加供应商','Add provider'),text('模型分配','Model selection'),text('默认模型','Default model'),text('思维过程翻译模型','Thinking translation model'),text('意图预测模型','Intent prediction model'),text('获取模型','Fetch models'),text('测试连通性','Test connection'),'Advanced','高级功能','高级','beta','Beta','实验','模型','供应商','provider','providers','openai','openai-responses','anthropic','gemini','api','key','密钥','base url','endpoint','model','models'],
-          render:()=>h(BetaCustomAiSection,{key:'betaCustomAi',options,onProvidersChanged:()=>setProvidersRev(n=>n+1)})
+          render:searchBadge=>h(BetaCustomAiSection,{key:'betaCustomAi',options,onProvidersChanged:()=>setProvidersRev(n=>n+1),searchBadge})
         }
       ];
-      const trimmedQuery=searchQuery.trim();
-      const queryTokens=trimmedQuery?trimmedQuery.toLowerCase().split(/\s+/).filter(Boolean):[];
+      const catLabelById=Object.fromEntries(settingsCategories);
       const matchesSearch=terms=>{
         const hay=terms.filter(Boolean).map(v=>{
           const s=String(v);
@@ -8695,25 +9193,53 @@
         }).join(' ').toLowerCase();
         return queryTokens.every(tok=>hay.includes(tok));
       };
+      const aboutSearchTerms=[
+        text('关于','About'),
+        text('更新渠道','Update channel'),
+        text('稳定版 (Stable)','Stable'),
+        text('测试版 (Beta)','Beta'),
+        text('稳定版仅推送正式发布版本；测试版 (Beta) 可提前体验预发布版本，切回稳定版不会强制降级。','Stable receives official releases only; Beta receives pre-releases early. Switching back to Stable will not downgrade.'),
+        text('启动时自动检查更新','Automatically check for updates'),
+        text('空闲时自动热更新','Auto-install updates when idle'),
+        text('检查更新','Check for updates'),
+        'About','Update channel','Stable','Beta','channel','prerelease','pre-release','update','updates','更新','渠道','更新渠道','稳定版','测试版','预发布','自动检查更新','自动热更新'
+      ];
+      const aboutMatchesSearch=Boolean(trimmedQuery&&matchesSearch(aboutSearchTerms));
       const renderedSections=[];
+      let matchedItemCount=0;
       for(const sec of sections){
         if(!trimmedQuery&&sec.category!==activeCat)continue;
         if(sec.custom){
-          if(!trimmedQuery||matchesSearch(sec.search))renderedSections.push(sec.render());
+          if(!trimmedQuery||matchesSearch(sec.search)){
+            matchedItemCount+=1;
+            const catPill=trimmedQuery&&catLabelById[sec.category]
+              ?h(StatusBadge,{tone:'neutral',testId:`agy-settings-search-cat-${sec.id}`},catLabelById[sec.category])
+              :null;
+            renderedSections.push(sec.render(catPill));
+          }
           continue;
         }
         const matched=trimmedQuery?sec.items.filter(it=>matchesSearch(it.search)):sec.items;
         if(!matched.length)continue;
         const rows=matched.flatMap(it=>it.render()).filter(Boolean);
         if(!rows.length)continue;
-        if(!trimmedQuery&&sec.bareInTab)renderedSections.push(h(TP,{key:sec.id},...rows));
-        else renderedSections.push(h(VP,{key:sec.id,title:t(sec.title)},h(TP,null,...rows)));
+        matchedItemCount+=matched.length;
+        const catPill=trimmedQuery&&catLabelById[sec.category]
+          ?h(StatusBadge,{tone:'neutral',testId:`agy-settings-search-cat-${sec.id}`},catLabelById[sec.category])
+          :null;
+        const secHeading=(sec.badge||catPill)
+          ?h('span',{className:'pt-settings-sec-head'},highlightMatch(t(sec.title)),sec.badge,catPill)
+          :highlightMatch(t(sec.title));
+        renderedSections.push(h(VP,{key:sec.id,title:secHeading},h(TP,null,...rows)));
       }
-      const navBar=h('div',{className:'pt-settings-nav','data-testid':'agy-settings-nav'},
+      if(aboutMatchesSearch)matchedItemCount+=1;
+      const showAbout=(!trimmedQuery&&activeCat==='system')||aboutMatchesSearch;
+      const navBar=h('div',{ref:settingsNavRef,className:'pt-settings-nav','data-testid':'agy-settings-nav'},
         h('nav',{
           ref:categoryIndicator,
           className:'agy-pill pt-tabs pt-settings-tabs',
           role:'tablist',
+          'data-searching':trimmedQuery?'':undefined,
           'aria-label':text('设置分类','Settings categories'),
           'data-testid':'agy-settings-categories'
         },...settingsCategories.map(([id,label],idx)=>h('button',{
@@ -8749,32 +9275,63 @@
             'data-testid':'agy-settings-search-clear',
             onClick:clearSearch
           },icon('close',14,{'aria-hidden':true}))));
-      const aboutSearchTerms=[
-        text('关于','About'),
-        text('更新渠道','Update channel'),
-        text('稳定版 (Stable)','Stable'),
-        text('测试版 (Beta)','Beta'),
-        text('稳定版仅推送正式发布版本；测试版 (Beta) 可提前体验预发布版本，切回稳定版不会强制降级。','Stable receives official releases only; Beta receives pre-releases early. Switching back to Stable will not downgrade.'),
-        text('启动时自动检查更新','Automatically check for updates'),
-        text('空闲时自动热更新','Auto-install updates when idle'),
-        text('检查更新','Check for updates'),
-        'About','Update channel','Stable','Beta','channel','prerelease','pre-release','update','updates','更新','渠道','更新渠道','稳定版','测试版','预发布','自动检查更新','自动热更新'
-      ];
-      const aboutMatchesSearch=Boolean(trimmedQuery&&matchesSearch(aboutSearchTerms));
+      const fmtImportSize=b=>b>=1024?`${(b/1024).toFixed(1)} KB`:`${b} B`;
       return h('div',{className:'pt-stack pt-settings'},
         env.settingsError()&&h('div',{role:'alert'},env.settingsError()),
         navBar,
         h('div',{
           ref:settingsPane,id:`${settingsId}-panel`,className:'pt-stack pt-settings-panel',
-          role:trimmedQuery?undefined:'tabpanel','aria-labelledby':trimmedQuery?undefined:`${settingsId}-${activeCat}`
-        },renderedSections.length?renderedSections:(aboutMatchesSearch?null:h('div',{className:'pt-card pt-empty-state','data-testid':'agy-settings-search-empty'},
+          role:trimmedQuery?undefined:'tabpanel','aria-labelledby':trimmedQuery?undefined:`${settingsId}-${activeCat}`,
+          onScroll:e=>settingsNavRef?.current?.toggleAttribute?.('data-scrolled',(e?.currentTarget?.scrollTop||0)>4)
+        },
+        trimmedQuery&&matchedItemCount>0&&h('div',{className:'pt-settings-search-meta',role:'status','data-testid':'agy-settings-search-meta'},
+          h('span',null,text(`已找到 ${matchedItemCount} 组匹配结果（跨全部分类）`,`${matchedItemCount} matching ${matchedItemCount===1?'result':'results'} across sections`)),
+          h(Uy,{variant:'ghost',size:'sm',type:'button','data-testid':'agy-settings-search-meta-clear',onClick:clearSearch},text('清除搜索','Clear search'))),
+        renderedSections.length?renderedSections:(aboutMatchesSearch?null:h('div',{className:'pt-card pt-empty-state','data-testid':'agy-settings-search-empty'},
           h('span',{className:'pt-empty-icon','aria-hidden':true},icon('search',18)),
           h('strong',{role:'status'},text('未找到匹配的设置项','No matching settings')),
+          h('span',{className:'pt-muted'},text(`未找到与「${trimmedQuery}」相关的设置。可尝试更短的关键词或英文名称。`,`Nothing matched "${trimmedQuery}". Try shorter keywords or an English setting name.`)),
           h(Uy,{variant:'secondary',size:'sm',type:'button',
             'data-testid':'agy-settings-search-empty-clear',onClick:clearSearch
           },text('清除搜索','Clear search')))),
-        h(About)),
-        h(MultiAccountRiskModal,{open:riskOpen,onConfirm:()=>{setRiskOpen(false);void env.change({multiAccount:true});},onCancel:()=>setRiskOpen(false)}));
+        showAbout&&h(About)),
+        h(MultiAccountRiskModal,{open:riskOpen,onConfirm:()=>{setRiskOpen(false);void env.change({multiAccount:true});},onCancel:()=>setRiskOpen(false)}),
+        h(ConfirmActionModal,{
+          open:resetConfirmOpen,
+          tone:'danger',
+          title:text('恢复默认设置？','Restore default settings?'),
+          description:text('此操作会将所有 Agy Kit 设置重置为默认值，并覆盖当前偏好配置。','This will reset all Agy Kit settings to their defaults and overwrite your current preferences.'),
+          details:[
+            text('建议先使用「导出配置」保存当前设置备份。','Consider exporting your current settings first as a backup.'),
+            text('已保存的账号凭据与自定义供应商不会被删除。','Saved account credentials and custom providers are not deleted.')
+          ],
+          confirmLabel:configBusy?text('正在重置…','Restoring…'):text('确认恢复默认','Restore defaults'),
+          busy:configBusy,
+          testId:'agy-reset-confirm-dialog',
+          confirmTestId:'agy-reset-confirm-btn',
+          cancelTestId:'agy-reset-cancel-btn',
+          onConfirm:()=>{void confirmReset();},
+          onCancel:()=>{if(!configBusy)setResetConfirmOpen(false);}
+        }),
+        h(ConfirmActionModal,{
+          open:Boolean(pendingImport),
+          tone:'warning',
+          title:text('确认导入并覆盖设置？','Import and overwrite settings?'),
+          description:pendingImport
+            ?text(`将使用文件「${pendingImport.fileName}」覆盖对应的现有设置。`,`Settings from "${pendingImport.fileName}" will overwrite matching existing preferences.`)
+            :'',
+          details:pendingImport?[
+            `${text('文件大小','File size')}: ${fmtImportSize(pendingImport.sizeBytes)}${pendingImport.keyCount!=null?` (${text('包含设置项','Keys')}: ${pendingImport.keyCount})`:''}`,
+            text('代理账号密码与本机专属选项会被自动忽略或跳过。','Proxy credentials and non-portable device settings are automatically omitted.')
+          ]:[],
+          confirmLabel:configBusy?text('正在导入…','Importing…'):text('确认导入并覆盖','Import & overwrite'),
+          busy:configBusy,
+          testId:'agy-import-confirm-dialog',
+          confirmTestId:'agy-import-confirm-btn',
+          cancelTestId:'agy-import-cancel-btn',
+          onConfirm:()=>{void confirmImport();},
+          onCancel:()=>{if(!configBusy)setPendingImport(null);}
+        }));
     }
     function Page(){
       const rev=useData();const opts=env.options(),enabled=opts.enabled;
@@ -8884,7 +9441,7 @@
       const dashboard=env.dashboard();
       return h('div',{ref:pageRef,className:'pt-page','data-agy-management-page':'','data-testid':'agy-management-page','data-page-tab':enabled?tab:'settings','data-sticky-filter':hasStickyFilter?'true':undefined},
         h('div',{ref:headerWrapRef,className:'pt-header-wrap','data-testid':'agy-management-header'},
-          h('header',{className:'pt-header'},h('h1',null,h('span',{className:'pt-heading-icon','aria-hidden':true},icon('tune',18)),'Agy Kit'),enabled&&h('div',{className:'pt-toolbar'},
+          h('header',{className:'pt-header'},h('h1',null,h('span',{className:'pt-heading-icon','aria-hidden':true},icon('tune',18)),h('span',null,'Agy Kit'),env.version&&env.version!=='0.0.0'&&h('span',{className:'pt-hdr-ver','data-testid':'agy-header-version'},`v${env.version}`)),enabled&&h('div',{className:'pt-toolbar'},
             h(Tabs,{value:tab,onChange:handleTabChange,testId:'agy-page-tabs',items:pageTabs}),
             h(Refresh,{onClick:()=>{void load(true);},busy,testId:'agy-refresh-dashboard'})))),
         h('div',{ref:contentRef,className:'pt-content'},

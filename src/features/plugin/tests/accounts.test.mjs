@@ -1801,7 +1801,7 @@ test('QuickPopover reuses full panels across all 6 tabs with lazy loading, badge
     ['errors', 'agy-errors-table'],
     ['quota', 'agy-accounts-overview'],
     ['pricing', 'agy-price-table'],
-    ['settings', 'agy-about-version']
+    ['settings', 'agy-settings-categories']
   ]) {
     ui.find(ui.renderQuickPopover(), `agy-quick-tab-${tabKey}`).props.onClick();
     const pop = ui.find(ui.renderQuickPopover(), 'agy-quick-popover');
@@ -1821,7 +1821,7 @@ test('QuickPopover reuses full panels across all 6 tabs with lazy loading, badge
 
   // Reopen restores last tab ('settings')
   ui.find(ui.renderQuickPopover(), 'agy-titlebar-quick-trigger').props.onClick();
-  assert.ok(ui.find(ui.renderQuickPopover(), 'agy-about-version'));
+  assert.ok(ui.find(ui.renderQuickPopover(), 'agy-settings-categories'));
 
   // Disabled toggle renders null
   const offUi = createPanelHarness(accountsData, { enabled: true, titlebarQuickPanel: false });
@@ -2809,7 +2809,7 @@ test('Settings renders 5 category tabs, live cross-category search, nested subor
   assert.ok(ui.find(tree, 'agy-setting-row-customFont'));
   assert.ok(ui.find(tree, 'agy-setting-row-titlebarQuickPanel'));
   assert.equal(ui.find(tree, 'agy-setting-row-composerWorkingBeam'), null);
-  assert.ok(ui.find(tree, 'agy-about-version'));
+  assert.equal(ui.find(tree, 'agy-about-version'), null, 'About must not repeat on General tab');
 
   for (const [id, , markerTestId] of expectedCats) {
     ui.find(tree, `agy-settings-cat-${id}`).props.onClick();
@@ -2817,7 +2817,8 @@ test('Settings renders 5 category tabs, live cross-category search, nested subor
     assert.equal(ui.find(tree, `agy-settings-cat-${id}`).props['aria-selected'], true);
     assert.equal(ui.find(tree, `agy-settings-cat-${id}`).props['aria-current'], 'page');
     assert.ok(ui.find(tree, markerTestId), `Expected ${markerTestId} on category ${id}`);
-    assert.ok(ui.find(tree, 'agy-about-version'), `Expected About visible on category ${id}`);
+    if (id === 'system') assert.ok(ui.find(tree, 'agy-about-version'), 'Expected About in System tab');
+    else assert.equal(ui.find(tree, 'agy-about-version'), null, `About must not repeat on category ${id}`);
     // The 3 redundant page-level view preferences never render on any Settings category
     assert.equal(ui.find(tree, 'agy-setting-row-overviewRange'), null);
     assert.equal(ui.find(tree, 'agy-setting-row-accountViewMode'), null);
@@ -2839,7 +2840,10 @@ test('Settings renders 5 category tabs, live cross-category search, nested subor
   assert.ok(ui.find(tree, 'agy-settings-search-clear'));
   assert.ok(ui.find(tree, 'agy-setting-proxyEnabled'));
   assert.equal(ui.find(tree, 'agy-setting-row-compact'), null);
-  assert.ok(ui.find(tree, 'agy-about-version'));
+  assert.equal(ui.find(tree, 'agy-about-version'), null, 'About should only appear in search when matching About/update terms');
+  ui.find(tree, 'agy-settings-search').props.onChange({ target: { value: 'update' } });
+  tree = ui.renderSettings();
+  assert.ok(ui.find(tree, 'agy-about-version'), 'About must appear in search when query matches update');
 
   // Search English 'proxy' also finds NetworkProxySection
   ui.find(tree, 'agy-settings-search').props.onChange({ target: { value: 'proxy' } });
@@ -3246,8 +3250,8 @@ test('Advanced tab, inline (Beta) tags, uniform Select dropdowns, Custom Provide
   const thinkRow = ui.find(tree, 'agy-setting-row-betaThinkingTranslate');
   const predictRow = ui.find(tree, 'agy-setting-row-betaComposerPredict');
   assert.ok(thinkRow && predictRow);
-  assert.equal(ui.collectText(ui.find(thinkRow, 'agy-inline-beta-tag')).trim(), '(Beta)');
-  assert.equal(ui.collectText(ui.find(predictRow, 'agy-inline-beta-tag')).trim(), '(Beta)');
+  assert.equal(ui.collectText(ui.find(thinkRow, 'agy-inline-beta-tag')).trim(), 'Beta');
+  assert.equal(ui.collectText(ui.find(predictRow, 'agy-inline-beta-tag')).trim(), 'Beta');
   assert.equal(predictRow.props.description, '默认关闭。空闲且输入框为空时在行内显示续写建议，按 Tab 采纳；需在下方配置自定义 AI 模型。');
 
   // Verify English copy for composer intent prediction too
@@ -4233,7 +4237,7 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   const subRow = ui.find(tree, 'agy-setting-row-externalSubagents');
   assert.ok(subRow, 'Main externalSubagents toggle row must exist');
   assert.ok(ui.collectText(subRow).includes('子智能体 (Agy Kit)'));
-  assert.equal(ui.collectText(ui.find(subRow, 'agy-inline-beta-tag')).trim(), '(Beta)');
+  assert.equal(ui.collectText(ui.find(subRow, 'agy-inline-beta-tag')).trim(), 'Beta');
   assert.equal(ui.find(tree, 'agy-setting-row-externalSubagentsOptions'), null, 'Drawer hidden when externalSubagents is false');
 
   // Toggle ON -> reveals drawer with ONLY Execution model searchable picker + Workspace permission Select
@@ -4501,7 +4505,7 @@ test('v2.18.0 UI: 4-protocol Providers, minimal 3-control Subagents Settings, na
   assert.equal(/font-weight\s*:\s*(?:100|200|300|400|500|600|700|800|900)(?=[;}!])/.test(panelsSrc), false);
   assert.equal(panelsSrc.includes('.pt-siwc-'), false);
   assert.equal(panelsSrc.includes('chatgpt-siwc'), false);
-  assert.match(panelsSrc, /\.pt-provider-modal\{max-width:520px/);
+  assert.match(panelsSrc, /\.pt-provider-modal\{max-width:560px/);
 });
 
 test('Agy Kit Subagents Context Ring, Context/Speed popovers, Codex terminal resume copy, and dynamic Codex catalog + per-model effort UI', async () => {

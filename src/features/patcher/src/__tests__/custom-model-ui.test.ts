@@ -1797,4 +1797,95 @@ describe('Google fleet and native picker search', () => {
     f.document.body.append(submenu); await new Promise(done=>setTimeout(done,250));
     expect(submenu.querySelector('.agy-model-search-input')).toBeNull();
   });
+  it('groups custom models, tracks active selection, supports clear/live-status, syncs light theme, and cleans up', async () => {
+    const f = await fixture();
+    f.document.documentElement.classList.add('light');
+    const menu = f.document.createElement('div');
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('data-state', 'open');
+    menu.innerHTML = [
+      '<div style="display:flex"><span>Model</span><button type="button" aria-label="Refresh"></button></div>',
+      '<button role="menuitem"><svg class="lucide-sparkles"></svg><span>Gemini Neon Medium</span></button>',
+      '<button role="menuitem" aria-checked="true"><svg class="lucide-sparkles"></svg><span>Gemini Helium Extra High</span><svg class="lucide-check"></svg></button>',
+      '<button role="menuitem"><span>DeepSeek V4.1 Flash 1214</span></button>',
+      '<button role="menuitem"><span>GPT-6 Luna</span></button>',
+      '<button role="menuitem"><span>Claude Haiku 5.5</span></button>',
+      '<button role="menuitem"><span>Hy4 flash</span></button>',
+      '<button role="menuitem"><span>SubQ Savant 1.4 Free</span></button>',
+      '<button role="menuitem"><span>gpt-6.3-astra</span></button>',
+      '<button role="menuitem">View Usage</button>',
+      '<div><button type="button">Google AI Pro</button><button type="button">Upgrade to AI Ultra</button></div>',
+    ].join('');
+    f.document.body.append(menu);
+    await vi.waitFor(() => expect(menu.hasAttribute('data-agy-model-picker')).toBe(true));
+    expect(menu.getAttribute('data-agy-theme')).toBe('light');
+    expect(menu.querySelector('[data-agy-picker-header]')).toBeTruthy();
+    expect(menu.querySelector('.agy-picker-logo')).toBeTruthy();
+    expect(menu.querySelector('[data-agy-picker-usage]')).toBeTruthy();
+    expect(menu.querySelector('[data-agy-picker-footer]')).toBeTruthy();
+    expect(menu.querySelector('[data-agy-picker-cta]')).toBeTruthy();
+    expect(menu.querySelectorAll('[data-agy-model-row="native"]')).toHaveLength(2);
+    expect(menu.querySelectorAll('[data-agy-model-row="custom"]')).toHaveLength(6);
+    expect([...menu.querySelectorAll('[data-agy-model-row="custom"]')].map((n) => n.getAttribute('data-agy-model-brand'))).toEqual([
+      'deepseek',
+      'openai',
+      'claude',
+      'hunyuan',
+      'subq',
+      'openai',
+    ]);
+    expect(menu.querySelector('[data-agy-model-selected="true"]')?.textContent).toContain('Gemini Helium');
+    expect(menu.querySelector('[data-agy-check-icon]')).toBeTruthy();
+    const groupHeader = menu.querySelector<HTMLElement>('.agy-model-group-header')!;
+    expect(groupHeader.hidden).toBe(false);
+    expect(groupHeader.querySelector('.agy-model-group-count')?.textContent).toBe('6');
+
+    const input = menu.querySelector<HTMLInputElement>('.agy-model-search-input')!;
+    const clear = menu.querySelector<HTMLButtonElement>('.agy-model-search-clear')!;
+    const live = menu.querySelector<HTMLElement>('.agy-sr-only[aria-live="polite"]')!;
+    expect(clear.hidden).toBe(true);
+    input.value = 'gemini';
+    input.dispatchEvent(new f.dom.window.Event('input'));
+    expect(clear.hidden).toBe(false);
+    expect(groupHeader.hidden).toBe(true);
+    expect(live.textContent).toBe('2 matching models');
+
+    clear.click();
+    expect(input.value).toBe('');
+    expect(clear.hidden).toBe(true);
+    expect(groupHeader.hidden).toBe(false);
+    expect(groupHeader.querySelector('.agy-model-group-count')?.textContent).toBe('6');
+
+    menu.setAttribute('data-state', 'closed');
+    await vi.waitFor(() => expect(menu.hasAttribute('data-agy-model-picker')).toBe(false));
+    expect(menu.querySelector('.agy-picker-logo')).toBeNull();
+    expect(menu.querySelector('.agy-model-group-header')).toBeNull();
+    expect(menu.querySelector('[data-agy-model-row]')).toBeNull();
+    expect(menu.querySelector('[data-agy-model-brand]')).toBeNull();
+    expect(menu.querySelector('[data-agy-check-icon]')).toBeNull();
+    expect(menu.querySelector('[data-agy-picker-footer]')).toBeNull();
+  });
+  it('excludes nested Thinking effort submenu items from Custom Models grouping and icons', async () => {
+    const f = await fixture();
+    const menu = f.document.createElement('div');
+    menu.setAttribute('role', 'menu');
+    menu.setAttribute('data-state', 'open');
+    menu.innerHTML = [
+      '<div style="display:flex"><span>Model</span><div><button type="button" aria-label="Refresh"></button></div></div>',
+      '<button role="menuitem"><svg class="lucide-sparkles"></svg><span>Gemini Helium Extra High</span></button>',
+      '<div id="effort-sub"><div><span>Thinking effort</span></div><button role="menuitem">Low</button><button role="menuitem">Medium</button><button role="menuitem">High</button><button role="menuitem" aria-checked="true">Extra High</button></div>',
+      '<button role="menuitem"><span>DeepSeek V4.1 Flash 1214</span></button>',
+      '<button role="menuitem"><span>GPT-6 Luna</span></button>',
+      '<button role="menuitem">View Usage</button>',
+    ].join('');
+    f.document.body.append(menu);
+    await vi.waitFor(() => expect(menu.hasAttribute('data-agy-model-picker')).toBe(true));
+    const sub = menu.querySelector('#effort-sub')!;
+    expect(sub.querySelector('.agy-model-group-header')).toBeNull();
+    expect(sub.querySelector('[data-agy-model-row]')).toBeNull();
+    expect(sub.querySelector('[data-agy-model-selected]')).toBeNull();
+    expect(menu.querySelectorAll('[data-agy-model-row="custom"]')).toHaveLength(2);
+    expect(menu.querySelector('.agy-model-group-count')?.textContent).toBe('2');
+    expect(menu.querySelector('.agy-model-group-header')?.nextElementSibling?.textContent).toContain('DeepSeek');
+  });
 });
