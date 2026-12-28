@@ -2,6 +2,12 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.8.1] - 2026-12-28
+
+### Fixed
+- **Plugin i18n parity (`src/features/plugin/lib/locales/*.mjs`)**: added missing `"Latest request"`, `"Session"`, and `"Scope: cumulative across all requests in this session"` translations across all 10 non-zh/en locale packs (`de`, `es`, `fr`, `ja`, `ko`, `pt-BR`, `ru`, `th`, `tr`, `vi`), restoring `tests/i18n.test.mjs` parity.
+- **Patcher Vitest Windows drive-letter casing (`package.json`)**: canonicalized `test:patcher` `cwd` and Vitest binary path with `realpathSync.native` so lowercase `d:` shells match Vitest 4's uppercase `D:` suite root instead of failing all 71 suites in `src/__tests__/setup-state-home.ts`.
+
 ## [2.8.0] - 2026-12-27
 
 ### Changed

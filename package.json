@@ -1,6 +1,6 @@
 {
   "name": "agy-kit",
-  "version": "2.8.0",
+  "version": "2.8.1",
   "private": true,
   "description": "Unified Antigravity toolkit: native plugin UI, sidecar, patcher, local proxy, and model gateway",
   "type": "module",
@@ -17,7 +17,7 @@
     "test:shared": "node tests/run.mjs --suite shared",
     "test:cli": "node tests/run.mjs --suite cli",
     "test:plugin": "node --input-type=module -e \"import { spawnSync } from 'node:child_process'; import { readdirSync } from 'node:fs'; const files = readdirSync('src/features/plugin/tests').filter((f) => f.endsWith('.test.mjs')).sort().map((f) => 'tests/' + f); process.exit(spawnSync(process.execPath, ['--test', ...files], { cwd: 'src/features/plugin', stdio: 'inherit' }).status ?? 1);\"",
-    "test:patcher": "node --input-type=module -e \"import { spawnSync } from 'node:child_process'; import { resolve } from 'node:path'; const bin = resolve('node_modules/vitest/vitest.mjs'); process.exit(spawnSync(process.execPath, [bin, 'run'], { cwd: 'src/features/patcher', stdio: 'inherit' }).status ?? 1);\"",
+    "test:patcher": "node --input-type=module -e \"import { spawnSync } from 'node:child_process'; import { realpathSync } from 'node:fs'; import { resolve } from 'node:path'; const bin = realpathSync.native(resolve('node_modules/vitest/vitest.mjs')); const cwd = realpathSync.native(resolve('src/features/patcher')); process.exit(spawnSync(process.execPath, [bin, 'run'], { cwd, stdio: 'inherit' }).status ?? 1);\"",
     "test:gateway": "node --import tsx src/features/gateway/test/run-gateway.ts",
     "test:ui": "node tests/run.mjs --suite ui",
     "test:a11y": "node tests/run.mjs --suite a11y",
