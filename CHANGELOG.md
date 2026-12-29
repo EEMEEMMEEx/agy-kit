@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.20.2] - 2026-12-29
+
+### Changed
+- **CI (`.github/workflows/ci.yml`):** restored the `Build & Test` macOS matrix runner from `macos-15-intel` back to `macos-latest` to match the `Protect main` ruleset required status check `Build & Test (macos-latest)`.
+
 ## [2.20.1] - 2026-12-29
 
 ### Fixed
