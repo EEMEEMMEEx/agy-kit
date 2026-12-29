@@ -1,0 +1,238 @@
+namespace agy_patcher
+
+test "compatibility table resolves verified, recognized, untested, unknown" {
+    assert compatibility_for("2.42.0", .None, .None).status == "verified"
+    assert compatibility_for("2.42.5", .None, .None).status == "recognized"
+    assert compatibility_for("2.43.1", .None, .None).status == "verified"
+    assert compatibility_for("2.43.5", .None, .None).status == "recognized"
+    assert compatibility_for("2.44.0", .None, .None).status == "untested"
+    assert compatibility_for("invalid", .None, .None).status == "unknown"
+}
+
+test "ledger records, looks up, and flags hash drift as stale" {
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.with_prefix("agy-ledger-bl-")?
+        defer std.r#test.TempDir.close(move tmp)?
+
+        let _ = record_verdict(RecordVerdictInput {
+            stateRoot: tmp.path(),
+            version: "2.44.0",
+            verdict: "verified-local",
+            archiveSha256: .Some("abc123"),
+        })?
+        let rr = read_ledger(tmp.path())
+        assert rr.warning is .None
+        if lookup_verdict(rr.ledger, "2.44.0", .Some("ABC123")) is .Some(lk) {
+            assert !lk.stale
+            assert lk.entry.verdict == "verified-local"
+        } else {
+            assert false
+        }
+        if lookup_verdict(rr.ledger, "2.44.0", .Some("def456")) is .Some(lk2) {
+            assert lk2.stale
+        } else {
+            assert false
+        }
+    }
+}
+
+test "preflight matches antigravity and language server process names" {
+    assert is_antigravity_process_name("Antigravity.exe")
+    assert is_antigravity_process_name("language_server_windows_x64.exe")
+    assert is_antigravity_process_name("/opt/antigravity/antigravity")
+    assert !is_antigravity_process_name("node.exe")
+}
+
+test "backup and restore enforce S2/S5 and verify SHA-256 on isolated copy" {
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.with_prefix("agy-flows-bl-")?
+        defer std.r#test.TempDir.close(move tmp)?
+
+        let resources = tmp.join("app/resources")?
+        let src = tmp.join("fixture_src")?
+        let state_home = tmp.join("state")?
+        std.sys.Fs.make_dir_all(resources)?
+        std.sys.Fs.make_dir_all(src)?
+        std.sys.write_text(agy_shared.join_native(src, "package.json"), "{\"version\":\"2.42.0\"}")?
+        let asar_path = agy_shared.join_native(resources, "app.asar")
+        agy_asar.pack_preserving_unpacked(src, asar_path, [])?
+
+        // S5: state home inside app dir must fail
+        let bad_s5 = try {
+            let _ = backup_original_verified(BackupRequest {
+                resources: resources.clone(),
+                stateHome: agy_shared.join_native(resources, "bad_state"),
+                skipProcessCheck: true,
+            })?
+            false
+        } catch {
+            agy_core.CoreError { code, .. } => code == "UNSAFE_STATE_DIR"
+            std.sys.IoError { .. } => false
+        }
+        assert bad_s5
+
+        let b1 = backup_original_verified(BackupRequest {
+            resources: resources.clone(),
+            stateHome: state_home.clone(),
+            skipProcessCheck: true,
+        })?
+        assert b1.0 == 0u8
+        assert b1.1.action == .Some("created-backup")
+        let orig_sha = b1.1.sha256 ?? ""
+
+        let b2 = backup_original_verified(BackupRequest {
+            resources: resources.clone(),
+            stateHome: state_home.clone(),
+            skipProcessCheck: true,
+        })?
+        assert b2.0 == 0u8
+        assert b2.1.action == .Some("preserved-existing-backup")
+
+        std.sys.write_text(asar_path, "tampered")?
+        let r1 = restore_original_verified(RestoreRequest {
+            resources: resources.clone(),
+            stateHome: state_home,
+            versionOverride: .Some("2.42.0"),
+            skipProcessCheck: true,
+        })?
+        assert r1.0 == 0u8
+        assert r1.1.sha256 == .Some(orig_sha.clone())
+        assert agy_asar.sha256_file(asar_path)? == orig_sha
+
+        let clone_refused = try {
+            let _ = macos_clone_plan("/Applications/Antigravity.app", "/Applications/Antigravity.app")?
+            false
+        } catch {
+            agy_core.CoreError { code, .. } => code == "MACOS_CLONE_REFUSED"
+        }
+        assert clone_refused
+        assert macos_clone_plan("/Applications/Antigravity.app", "/Applications/Antigravity Patched.app")?.ok
+    }
+}
+
+test "patch transaction classification and marker verification" {
+    let orig = std.bytes.of_str("console.log('clean');")
+    let c0 = classify_target_state(ClassifyInput { liveBytes: orig.clone() })
+    assert c0.status == "original"
+
+    let patched_txt = "$CANONICAL_RUNTIME_MARKER\nconsole.log('ok');"
+    let patched = std.bytes.of_str(patched_txt)
+    let patched_hash = agy_core.sha256_bytes_hex(patched.view_of())
+    let c1 = classify_target_state(ClassifyInput {
+        liveBytes: patched,
+        stateSchema: .Some(PATCH_STATE_SCHEMA_VERSION),
+        stateOriginalHash: .Some(c0.liveHash),
+        statePatchedHash: .Some(patched_hash),
+    })
+    assert c1.status == "new-patched"
+    assert verify_patched_text(patched_txt, ["__legacy_marker__"]).ok
+    assert !verify_patched_text("$patched_txt __legacy_marker__", ["__legacy_marker__"]).ok
+}
+
+test "parse_version requires single dot separators" {
+    if parse_version("2.42.0") is .Some(v) {
+        assert v.major == 2u64
+        assert v.minor == 42u64
+        assert v.patch == 0u64
+    } else {
+        assert false
+    }
+    assert parse_version("2.42.0-beta.1") is .Some(_)
+    assert parse_version("2..42..0") is .None
+    assert parse_version("2.42..0") is .None
+    assert parse_version("2-42-0") is .None
+    assert parse_version("invalid") is .None
+}
+
+test "ASAR self-test and sidebar require recorded patch state and verified backup" {
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.with_prefix("agy-state-bl-")?
+        defer std.r#test.TempDir.close(move tmp)?
+
+        let work = tmp.path()
+        let orig_resources = agy_shared.join_native(work, "orig/resources")
+        let orig_src = agy_shared.join_native(work, "orig/src")
+        std.sys.Fs.make_dir_all(agy_shared.join_native(orig_src, "dist"))?
+        std.sys.write_text(agy_shared.join_native(orig_src, "package.json"), "{\"version\":\"2.42.0\"}")?
+        std.sys.write_text(agy_shared.join_native(orig_src, "dist/main.js"), "console.log('clean');")?
+        std.sys.Fs.make_dir_all(orig_resources)?
+        let orig_asar = agy_shared.join_native(orig_resources, "app.asar")
+        agy_asar.pack_preserving_unpacked(orig_src, orig_asar, [])?
+        let orig_snap = fingerprint_snapshot(orig_resources)?
+        assert orig_snap.unpacked is .None
+
+        let resources = agy_shared.join_native(work, "app/resources")
+        let src = agy_shared.join_native(work, "app/src")
+        std.sys.Fs.make_dir_all(agy_shared.join_native(src, "dist"))?
+        std.sys.write_text(agy_shared.join_native(src, "package.json"), "{\"version\":\"2.42.0\"}")?
+        std.sys.write_text(agy_shared.join_native(src, "dist/main.js"), "/* agy-kit: vendor-runtime-v2 */\nconsole.log('patched');")?
+        std.sys.write_text(agy_shared.join_native(src, "dist/preload.js"), "// __agyKitMendelFlagRetry GetMendelFlags enable-plugins enable-sidebar-redesign enable-sidecars\n")?
+        std.sys.Fs.make_dir_all(resources)?
+        agy_asar.pack_preserving_unpacked(src, agy_shared.join_native(resources, "app.asar"), [])?
+        let patched_snap = fingerprint_snapshot(resources)?
+
+        let state_home = agy_shared.join_native(work, "state")
+        let empty_home = agy_shared.join_native(work, "empty-home")
+        let canonical = std.sys.Fs.resolve(resources)?
+        let digest = agy_core.sha256_bytes_hex(std.bytes.of_str(canonical).view_of())
+        let key = digest[0u64..16u64].clone()
+        let state_dir = agy_shared.join_native(agy_shared.join_native(state_home, "deployments"), key)
+        std.sys.Fs.make_dir_all(state_dir)?
+
+        let orig_json = "{\"archive\":\"${orig_snap.archive}\",\"unpacked\":null,\"binary\":null}"
+        let bid_digest = agy_core.sha256_bytes_hex(std.bytes.of_str(orig_json).view_of())
+        let bid_short = bid_digest[0u64..16u64].clone()
+        let bid = "v-2.42.0-$bid_short"
+        let backup_dir = agy_shared.join_native(agy_shared.join_native(state_dir, "backups"), bid)
+        std.sys.Fs.make_dir_all(backup_dir)?
+        let backup_asar = agy_shared.join_native(backup_dir, "app.asar")
+        let _ = std.sys.Fs.copy_file(orig_asar, backup_asar)?
+        let orig_archive = orig_snap.archive.clone()
+        let patched_archive = patched_snap.archive.clone()
+        let state_json = "{\"schema\":2,\"version\":\"2.42.0\",\"backupId\":\"$bid\",\"original\":{\"archive\":\"$orig_archive\",\"unpacked\":null,\"binary\":null},\"patched\":{\"archive\":\"$patched_archive\",\"unpacked\":null,\"binary\":null}}\n"
+        std.sys.write_text(agy_shared.join_native(state_dir, "state.json"), state_json)?
+
+        let valid = verify_asar_patch_state(resources, state_home)
+        assert valid.status == "patched"
+        assert valid.ok
+        assert valid.backupOk
+        assert valid.problems.is_empty()
+        let sb = static_sidebar_report(resources, empty_home, state_home)
+        assert sb.archiveOk
+        assert !sb.pluginOk
+        assert !sb.ok
+        assert sb.passed == 3u64
+        assert sb.results.len() == 4u64
+
+        let no_state = agy_shared.join_native(work, "no-state")
+        let unmanaged = verify_asar_patch_state(resources, no_state)
+        assert unmanaged.status == "unmanaged"
+        assert !unmanaged.ok
+        let sb_bad = static_sidebar_report(resources, empty_home, no_state)
+        assert !sb_bad.archiveOk
+        assert sb_bad.passed == 0u64
+        assert sb_bad.results.is_empty()
+        assert sb_bad.missing.len() == 4u64
+
+        let plan = plan_repair(RepairRequest {
+            resources: resources.clone(),
+            stateHome: no_state,
+            home: empty_home,
+            enableAutostart: false,
+        })
+        let saw_reapply = false
+        for i in 0u64..plan.steps.len() {
+            if plan.steps[i].id == "reapply" {
+                saw_reapply = true
+            }
+        }
+        assert saw_reapply
+
+        std.sys.write_text(backup_asar, "corrupt-backup")?
+        let bad_backup = verify_asar_patch_state(resources, state_home)
+        assert bad_backup.status == "patched"
+        assert !bad_backup.ok
+        assert !bad_backup.backupOk
+        assert !bad_backup.problems.is_empty()
+    }
+}

@@ -1,0 +1,140 @@
+namespace agy_gateway
+
+@derive(Copy, Eq, Show, std.Json)
+pub struct RateLimitConfig {
+    pub globalMax: u64 = 60u64
+    pub providerMax: u64 = 30u64
+    pub windowMs: u64 = 60_000u64
+}
+
+@derive(Copy, Eq, Show, std.Json)
+pub struct RateLimitDecision {
+    pub allowed: bool
+    pub retryAfter: u64
+}
+
+@derive(Eq, Show)
+pub struct RateBucket {
+    pub key: str
+    pub timestamps: Vec<u64>
+}
+
+@derive(Eq, Show)
+pub struct RateLimiter {
+    pub config: RateLimitConfig
+    pub buckets: Vec<RateBucket>
+}
+
+pub fn new_rate_limiter(config: RateLimitConfig) -> RateLimiter {
+    RateLimiter { config, buckets: [] }
+}
+
+pub fn RateLimiter.set_config(mut rl: RateLimiter, global_max: Option<u64>, provider_max: Option<u64>, window_ms: Option<u64>) fails { agy_core.CoreError } {
+    if window_ms is .Some(w) {
+        if w == 0u64 {
+            fail agy_core.core_err("INVALID_RATE_LIMIT", "Invalid rate limit: windowMs")
+        }
+        rl.config.windowMs = w
+    }
+    if global_max is .Some(g) {
+        rl.config.globalMax = g
+    }
+    if provider_max is .Some(p) {
+        rl.config.providerMax = p
+    }
+}
+
+priv fn find_bucket_idx(rl: RateLimiter, key: str) -> Option<u64> {
+    for i in 0u64..rl.buckets.len() {
+        if rl.buckets[i].key == key {
+            return .Some(i)
+        }
+    }
+    .None
+}
+
+priv fn prune_bucket(mut rl: RateLimiter, key: str, now_ms: u64) {
+    let cutoff = if now_ms > rl.config.windowMs { now_ms - rl.config.windowMs } else { 0u64 }
+    if find_bucket_idx(rl, key) is .Some(idx) {
+        let kept: Vec<u64> = []
+        let ts = rl.buckets[idx].timestamps
+        for i in 0u64..ts.len() {
+            if ts[i] >= cutoff {
+                kept.push(ts[i])
+            }
+        }
+        rl.buckets[idx].timestamps = kept
+    }
+}
+
+priv fn compute_retry_after(oldest: u64, window_ms: u64, now_ms: u64) -> u64 {
+    let end = oldest + window_ms
+    let rem = if end > now_ms { end - now_ms } else { 0u64 }
+    let secs = (rem + 999u64) / 1000u64
+    if secs == 0u64 { 1u64 } else { secs }
+}
+
+pub fn RateLimiter.check_rate_limit(mut rl: RateLimiter, provider: Option<str>, now_ms: u64) -> RateLimitDecision {
+    if rl.config.globalMax > 0u64 {
+        prune_bucket(mut rl, "__global__", now_ms)
+        if find_bucket_idx(rl, "__global__") is .Some(gi) {
+            if rl.buckets[gi].timestamps.len() >= rl.config.globalMax {
+                let oldest = rl.buckets[gi].timestamps[0u64]
+                return RateLimitDecision {
+                    allowed: false,
+                    retryAfter: compute_retry_after(oldest, rl.config.windowMs, now_ms),
+                }
+            }
+        }
+    }
+    if provider is .Some(prov) {
+        if !prov.is_empty() && rl.config.providerMax > 0u64 {
+            prune_bucket(mut rl, prov, now_ms)
+            if find_bucket_idx(rl, prov) is .Some(pi) {
+                if rl.buckets[pi].timestamps.len() >= rl.config.providerMax {
+                    let oldest = rl.buckets[pi].timestamps[0u64]
+                    return RateLimitDecision {
+                        allowed: false,
+                        retryAfter: compute_retry_after(oldest, rl.config.windowMs, now_ms),
+                    }
+                }
+            }
+        }
+    }
+    RateLimitDecision { allowed: true, retryAfter: 0u64 }
+}
+
+priv fn push_timestamp(mut rl: RateLimiter, key: str, now_ms: u64) {
+    prune_bucket(mut rl, key, now_ms)
+    if find_bucket_idx(rl, key) is .Some(idx) {
+        rl.buckets[idx].timestamps.push(now_ms)
+    } else {
+        rl.buckets.push(RateBucket { key: key.clone(), timestamps: [now_ms] })
+    }
+}
+
+pub fn RateLimiter.record_request(mut rl: RateLimiter, provider: Option<str>, now_ms: u64) {
+    push_timestamp(mut rl, "__global__", now_ms)
+    if provider is .Some(prov) {
+        if !prov.is_empty() {
+            push_timestamp(mut rl, prov, now_ms)
+        }
+    }
+}
+
+pub fn RateLimiter.global_count(rl: RateLimiter, now_ms: u64) -> u64 {
+    let cutoff = if now_ms > rl.config.windowMs { now_ms - rl.config.windowMs } else { 0u64 }
+    if find_bucket_idx(rl, "__global__") is .Some(gi) {
+        let c: u64 = 0u64
+        let ts = rl.buckets[gi].timestamps
+        for i in 0u64..ts.len() {
+            if ts[i] >= cutoff { c += 1u64 }
+        }
+        return c
+    }
+    0u64
+}
+
+pub fn RateLimiter.reset(mut rl: RateLimiter) {
+    rl.buckets = []
+}

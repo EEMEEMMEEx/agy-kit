@@ -6,6 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import {
+  bloodPlatformTag,
   buildReleaseManifest,
   checkVersionSync,
   packageReleaseArchives,
@@ -48,6 +49,22 @@ test('release version sync passes across owned workspace manifests', () => {
   const res = checkVersionSync();
   assert.equal(res.ok, true);
   assert.deepEqual(res.mismatches, []);
+
+  const rootDir = getRootDir();
+  const version = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8')).version;
+  const bloodManifests = fs
+    .readdirSync(path.join(rootDir, 'blood'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => `blood/${entry.name}/package.blood`)
+    .filter((rel) => fs.existsSync(path.join(rootDir, rel)));
+  assert.equal(bloodManifests.length, 7);
+  for (const rel of bloodManifests) {
+    const raw = fs.readFileSync(path.join(rootDir, rel), 'utf8');
+    const match = raw.match(/^\s*version:\s*"([^"]+)"/m);
+    assert.equal(match?.[1], version, `${rel} must match root package.json version`);
+  }
+  const sharedLib = fs.readFileSync(path.join(rootDir, 'blood/agy_shared/src/lib.blood'), 'utf8');
+  assert.equal(sharedLib.match(/KIT_VERSION_FALLBACK: str = "([^"]+)"/)?.[1], version);
 });
 
 test('plugin About version and update endpoint resolve from the agy-kit repository', () => {
@@ -82,6 +99,11 @@ test('buildReleaseManifest writes valid checksums for installers and CLI', () =>
       assert.match(asset.sha256, /^[a-f0-9]{64}$/);
       assert.ok(asset.bytes > 0);
     }
+    assert.ok(Array.isArray(manifest.nativeBlood?.binaries));
+    for (const bin of manifest.nativeBlood.binaries) {
+      assert.match(bin.sha256, /^[a-f0-9]{64}$/);
+      assert.ok(bin.bytes > 0);
+    }
     assert.equal(fs.existsSync(outPath), true);
   } finally {
     fs.rmSync(outPath, { force: true });
@@ -113,10 +135,24 @@ test('packageReleaseArchives creates .tar.gz, .zip, and matching SHA256SUMS.txt 
     assert.match(tarEntries, /agy-kit\/native\/load-native\.cjs/);
     assert.match(tarEntries, /agy-kit\/native\/utils-rs\/index\.cjs/);
     assert.match(tarEntries, /agy-kit\/native\/workspace-context-rs\/index\.cjs/);
+    assert.match(tarEntries, /agy-kit\/workspace\.blood/);
+    assert.match(tarEntries, /agy-kit\/blood\/agy_plugin\/package\.blood/);
+    assert.match(tarEntries, /agy-kit\/blood\/agy_plugin\/src\/progress\.blood/);
     assert.doesNotMatch(tarEntries, /(^|\/)node_modules\//);
     assert.doesNotMatch(tarEntries, /(^|\/)(scratch|backups)\//);
     assert.doesNotMatch(tarEntries, /agy-kit\/native\/[^/]+\/(src|target)\//);
     assert.equal(res.nativePrebuilds.crates.length, 10);
+    const bloodTag = bloodPlatformTag();
+    assert.equal(res.nativeBlood.tag, bloodTag);
+    const expectedBloodBins = ['agy-kit', 'agy-patcher', 'agy-gateway', 'agy-plugin'].map(
+      (base) => `agy-kit/bin/blood/${bloodTag}/${base}${process.platform === 'win32' ? '.exe' : ''}`,
+    );
+    if (expectedBloodBins.every((rel) => fs.existsSync(path.join(getRootDir(), 'target', 'blood', path.basename(rel))))) {
+      assert.equal(res.nativeBlood.binaries.length, 4);
+      for (const rel of expectedBloodBins) {
+        assert.ok(tarEntries.includes(rel), `release archive must stage ${rel}`);
+      }
+    }
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

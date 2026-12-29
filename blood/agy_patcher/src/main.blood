@@ -1,0 +1,440 @@
+namespace agy_patcher
+
+priv fn write_out(text: str) needs { std.sys.Stdio } {
+    let _ = try { std.sys.Stdio.write_out(text)?; true } catch { std.sys.IoError { .. } => false }
+}
+
+priv fn emit_json(raw: str) needs { std.sys.Stdio } {
+    let pretty = std.json.format_pretty(raw) catch { std.json.Bad { .. } => raw.clone() }
+    write_out("$pretty\n")
+}
+
+priv fn flag_value(args: [str], name: str) -> Option<str> {
+    let prefix = "$name="
+    let i: u64 = 0u64
+    while i < args.len() {
+        let a = args[i]
+        if a == name {
+            if i + 1u64 >= args.len() {
+                return .None
+            }
+            let next = args[i + 1u64]
+            if next.starts_with("-") {
+                return .None
+            }
+            return .Some(next.clone())
+        }
+        if a.starts_with(prefix) {
+            return .Some(a[prefix.len()..a.len()].clone())
+        }
+        i += 1u64
+    }
+    .None
+}
+
+priv fn has_flag(args: [str], name: str) -> bool {
+    for i in 0u64..args.len() {
+        if args[i] == name {
+            return true
+        }
+    }
+    false
+}
+
+priv fn first_positional(args: [str]) -> Option<str> {
+    for i in 0u64..args.len() {
+        if !args[i].starts_with("-") {
+            return .Some(args[i].clone())
+        }
+    }
+    .None
+}
+
+priv fn find_reapply_script() -> Option<str> needs { std.sys.Fs } {
+    let candidates = [
+        "src/features/patcher/scripts/reapply.mjs",
+        "../patcher/scripts/reapply.mjs",
+        "packages/patcher/scripts/reapply.mjs",
+    ]
+    for i in 0u64..candidates.len() {
+        let c = candidates[i]
+        if std.sys.Fs.exists(c) ?? false {
+            return .Some(c.clone())
+        }
+    }
+    .None
+}
+
+priv fn encode_compat_response(path: str, warning: Option<str>, compat: Option<CompatResult>, ledger: Ledger) -> str {
+    let w_json = match warning {
+        .Some(w) => std.json.encode(w)
+        .None => "null"
+    }
+    let c_json = match compat {
+        .Some(c) => std.json.encode(c)
+        .None => "null"
+    }
+    let e_json = encode_ledger_entries_json(ledger)
+    "{\"path\":${std.json.encode(path)},\"warning\":$w_json,\"compatibility\":$c_json,\"entries\":$e_json}"
+}
+
+pub fn run_patcher_args(argv: [str]) -> u8 needs { std.sys.Fs, std.sys.Clock, std.sys.Process, std.sys.Env, std.sys.Stdio } {
+    if argv.len() == 0u64 || argv[0u64] == "-h" || argv[0u64] == "--help" || argv[0u64] == "help" {
+        write_out("agy-patcher (Blood) — read-only diagnostics, ASAR inspector, compatibility ledger, verified backup/restore\n")
+        write_out("Usage: agy-patcher [--version] <compat|compat-record|ast-check|self-test|sidebar-check|asar-info|fingerprint|preflight|backup-original|restore|reapply|repair|macos-clone> [options]\n")
+        return 0u8
+    }
+    if argv[0u64] == "--version" || argv[0u64] == "-V" || argv[0u64] == "-v" || argv[0u64] == "version" {
+        write_out("agy-patcher ${agy_shared.kit_version()}\n")
+        return 0u8
+    }
+    let cmd = argv[0u64]
+    let rest: Vec<str> = []
+    for i in 1u64..argv.len() {
+        rest.push(argv[i].clone())
+    }
+    let args = rest.view_of()
+
+    if cmd == "compat" {
+        let state_home = match flag_value(args, "--state-home") {
+            .Some(s) => s
+            .None => {
+                std.sys.Stdio.eprintln("compat requires --state-home PATH")
+                return 1u8
+            }
+        }
+        let version = flag_value(args, "--version")
+        let archive_hash = flag_value(args, "--archive-hash")
+        let rr = read_ledger(state_home)
+        let compat: Option<CompatResult> = match version {
+            .Some(v) => .Some(compatibility_for(v, .Some(rr.ledger.clone()), archive_hash))
+            .None => .None
+        }
+        emit_json(encode_compat_response(rr.path, rr.warning, compat, rr.ledger))
+        return 0u8
+    }
+
+    if cmd == "compat-record" {
+        let version = match flag_value(args, "--version") {
+            .Some(v) => v
+            .None => { std.sys.Stdio.eprintln("compat-record requires --version"); return 1u8 }
+        }
+        let verdict = match flag_value(args, "--verdict") {
+            .Some(v) => v
+            .None => { std.sys.Stdio.eprintln("compat-record requires --verdict"); return 1u8 }
+        }
+        let state_home = match flag_value(args, "--state-home") {
+            .Some(v) => v
+            .None => { std.sys.Stdio.eprintln("compat-record requires --state-home"); return 1u8 }
+        }
+        let archive_hash = flag_value(args, "--archive-hash")
+        let saved = try {
+            record_verdict(RecordVerdictInput {
+                stateRoot: state_home,
+                version,
+                verdict,
+                archiveSha256: archive_hash,
+            })?
+        } catch {
+            std.sys.IoError { path, .. } => {
+                std.sys.Stdio.eprintln("Failed to record compatibility verdict at $path")
+                return 1u8
+            }
+        }
+        emit_json("{\"ok\":true,\"path\":${std.json.encode(saved)}}")
+        return 0u8
+    }
+
+    if cmd == "self-test" {
+        let target_flag = flag_value(args, "--target")
+        let resources_flag = flag_value(args, "--resources")
+        let has_target = target_flag is .Some(_)
+        let has_resources = resources_flag is .Some(_)
+        let resources = if has_target {
+            match target_flag { .Some(t) => agy_shared.parent_native(t), .None => "" }
+        } else {
+            match resources_flag { .Some(r) => r.clone(), .None => "" }
+        }
+        let target = if has_target {
+            match target_flag { .Some(t) => t.clone(), .None => "" }
+        } else if has_resources {
+            agy_shared.join_native(resources, "app.asar")
+        } else {
+            std.sys.Stdio.eprintln("self-test requires --target FILE or --resources PATH")
+            return 1u8
+        }
+        if !(std.sys.Fs.exists(target) ?? false) {
+            std.sys.Stdio.eprintln("Failed reading $target")
+            return 1u8
+        }
+        let treat_as_asar = if has_target { target.ends_with(".asar") } else { true }
+        if treat_as_asar {
+            let home = agy_shared.resolve_home_dir()
+            let state_override = flag_value(args, "--state-home")
+            let state_home = resolve_state_home(home, state_override)
+            let state_check = verify_asar_patch_state(resources, state_home)
+            let text_opt: Option<str> = try {
+                .Some(agy_asar.read_file_text(target, "dist/main.js")?)
+            } catch {
+                agy_core.CoreError { .. } | std.sys.IoError { .. } => .None
+            }
+            let text = text_opt ?? ""
+            let verify = verify_patched_text(text, ["__legacy_model_patch__"])
+            let problems: Vec<str> = []
+            for i in 0u64..state_check.problems.len() {
+                problems.push(state_check.problems[i].clone())
+            }
+            for i in 0u64..verify.problems.len() {
+                problems.push(verify.problems[i].clone())
+            }
+            let ok = state_check.ok && verify.ok
+            let ok_str = if ok { "true" } else { "false" }
+            let count = count_marker_occurrences(text, CANONICAL_RUNTIME_MARKER)
+            let probs_json = std.json.encode(problems)
+            emit_json("{\"ok\":$ok_str,\"status\":${std.json.encode(state_check.status)},\"sha256\":${std.json.encode(state_check.archiveHash)},\"canonicalCount\":$count,\"problems\":$probs_json}")
+            return if ok { 0u8 } else { 1u8 }
+        }
+        let raw_bytes = try {
+            std.sys.Fs.read(target)?
+        } catch {
+            std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("Failed reading $path"); return 1u8 }
+        }
+        let text = std.text.from_utf8_lossy(raw_bytes.view_of())
+        let cls = classify_target_state(ClassifyInput { liveBytes: raw_bytes })
+        let verify = verify_patched_text(text, ["__legacy_model_patch__"])
+        let ok_str = if verify.ok { "true" } else { "false" }
+        let probs = std.json.encode(verify.problems)
+        emit_json("{\"ok\":$ok_str,\"status\":${std.json.encode(cls.status)},\"sha256\":${std.json.encode(cls.liveHash)},\"canonicalCount\":${cls.canonicalCount},\"problems\":$probs}")
+        return if verify.ok { 0u8 } else { 1u8 }
+    }
+
+    if cmd == "ast-check" {
+        let target = match first_positional(args) {
+            .Some(p) => p
+            .None => { std.sys.Stdio.eprintln("ast-check requires PATH"); return 1u8 }
+        }
+        let report = try {
+            check_path(target)?
+        } catch {
+            agy_core.CoreError { message, .. } => {
+                std.sys.Stdio.eprintln(message)
+                return 1u8
+            }
+        }
+        emit_json(std.json.encode(report))
+        return if report.ok { 0u8 } else { 1u8 }
+    }
+
+    if cmd == "sidebar-check" {
+        let resources = match flag_value(args, "--resources") {
+            .Some(r) => r
+            .None => { std.sys.Stdio.eprintln("sidebar-check requires --resources PATH"); return 1u8 }
+        }
+        let home = match flag_value(args, "--home") {
+            .Some(h) => h
+            .None => agy_shared.resolve_home_dir()
+        }
+        let state_override = flag_value(args, "--state-home")
+        let state_home = resolve_state_home(home, state_override)
+        let report = static_sidebar_report(resources, home, state_home)
+        emit_json(std.json.encode(report))
+        return if report.ok { 0u8 } else { 1u8 }
+    }
+
+    if cmd == "asar-info" {
+        let target = match first_positional(args) {
+            .Some(p) => p
+            .None => { std.sys.Stdio.eprintln("asar-info requires PATH"); return 1u8 }
+        }
+        let entries = try {
+            agy_asar.list_entries(target)?
+        } catch {
+            agy_core.CoreError { message, .. } => { std.sys.Stdio.eprintln(message); return 1u8 }
+            std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("Failed reading $path"); return 1u8 }
+        }
+        let out = std.bytes.Bytes.new()
+        out.push_byte('[')
+        for i in 0u64..entries.len() {
+            if i > 0u64 { out.push_byte(',') }
+            let e = entries[i]
+            let unp = if e.unpacked { "true" } else { "false" }
+            out.push_str("{\"path\":${std.json.encode(e.path)},\"size\":${e.size},\"unpacked\":$unp}")
+        }
+        out.push_byte(']')
+        emit_json(std.text.from_utf8_lossy(out.view_of()))
+        return 0u8
+    }
+
+    if cmd == "fingerprint" {
+        let resources = match first_positional(args) {
+            .Some(p) => p
+            .None => { std.sys.Stdio.eprintln("fingerprint requires RESOURCES_DIR"); return 1u8 }
+        }
+        let asar_path = agy_shared.join_native(resources, "app.asar")
+        let hash = try {
+            agy_asar.sha256_file(asar_path)?
+        } catch {
+            std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("Failed hashing $path"); return 1u8 }
+        }
+        emit_json("{\"asar\":${std.json.encode(asar_path)},\"sha256\":${std.json.encode(hash)}}")
+        return 0u8
+    }
+
+    if cmd == "preflight" {
+        let resources = match flag_value(args, "--resources") {
+            .Some(r) => r
+            .None => { std.sys.Stdio.eprintln("preflight requires --resources PATH"); return 1u8 }
+        }
+        let report = check_running_processes(resources)
+        emit_json(std.json.encode(report))
+        return if report.blocked { 3u8 } else { 0u8 }
+    }
+
+    if cmd == "backup-original" {
+        let resources = match flag_value(args, "--resources") {
+            .Some(r) => r
+            .None => { std.sys.Stdio.eprintln("backup-original requires --resources PATH"); return 1u8 }
+        }
+        let state_home = match flag_value(args, "--state-home") {
+            .Some(s) => s
+            .None => { std.sys.Stdio.eprintln("backup-original requires --state-home PATH"); return 1u8 }
+        }
+        let res = try {
+            backup_original_verified(BackupRequest {
+                resources,
+                stateHome: state_home,
+                skipProcessCheck: has_flag(args, "--skip-process-check"),
+            })?
+        } catch {
+            agy_core.CoreError { message, .. } => { std.sys.Stdio.eprintln(message); return 1u8 }
+            std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("IO error accessing $path"); return 1u8 }
+        }
+        emit_json(std.json.encode(res.1))
+        return res.0
+    }
+
+    if cmd == "restore" {
+        let resources = match flag_value(args, "--resources") {
+            .Some(r) => r
+            .None => { std.sys.Stdio.eprintln("restore requires --resources PATH"); return 1u8 }
+        }
+        let state_home = match flag_value(args, "--state-home") {
+            .Some(s) => s
+            .None => { std.sys.Stdio.eprintln("restore requires --state-home PATH"); return 1u8 }
+        }
+        let ver_override = flag_value(args, "--version")
+        let res = try {
+            restore_original_verified(RestoreRequest {
+                resources,
+                stateHome: state_home,
+                versionOverride: ver_override,
+                skipProcessCheck: has_flag(args, "--skip-process-check"),
+            })?
+        } catch {
+            agy_core.CoreError { message, .. } => { std.sys.Stdio.eprintln(message); return 1u8 }
+            std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("IO error accessing $path"); return 1u8 }
+        }
+        emit_json(std.json.encode(res.1))
+        return res.0
+    }
+
+    if cmd == "reapply" {
+        let resources = match flag_value(args, "--resources") {
+            .Some(r) => r
+            .None => { std.sys.Stdio.eprintln("reapply requires --resources PATH"); return 1u8 }
+        }
+        let state_home = match flag_value(args, "--state-home") {
+            .Some(s) => s
+            .None => { std.sys.Stdio.eprintln("reapply requires --state-home PATH"); return 1u8 }
+        }
+        let home = agy_shared.resolve_home_dir()
+        let plan = plan_repair(RepairRequest {
+            resources: resources.clone(),
+            stateHome: state_home.clone(),
+            home,
+            enableAutostart: false,
+        })
+        if has_flag(args, "--dry-run") || !has_flag(args, "--yes") {
+            emit_json("{\"mode\":\"dry-run\",\"hint\":\"Pass --yes to execute reapply via Node AST validator (ADR-006).\",\"plan\":${std.json.encode(plan)}}")
+            return 0u8
+        }
+        let guard = check_running_processes(resources)
+        if guard.blocked {
+            std.sys.Stdio.eprintln("APP_RUNNING_OR_LOCKED: close Antigravity before reapply (safeguard S1).")
+            return 3u8
+        }
+        let script = match find_reapply_script() {
+            .Some(s) => s
+            .None => {
+                std.sys.Stdio.eprintln("Could not locate src/features/patcher/scripts/reapply.mjs")
+                return 1u8
+            }
+        }
+        let child = std.sys.command("node")
+        std.sys.arg(mut child, script)
+        std.sys.arg(mut child, "--resources")
+        std.sys.arg(mut child, resources)
+        std.sys.arg(mut child, "--state-home")
+        std.sys.arg(mut child, state_home)
+        child.stdout = std.sys.Stream.Inherit
+        child.stderr = std.sys.Stream.Inherit
+        let out = try { std.sys.Process.run_status(child)? } catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("Failed to invoke Node AST reapply script")
+                return 1u8
+            }
+        }
+        return match out.status {
+            .Code { code } => code
+            .Signal { .. } | .Unknown => 1u8
+        }
+    }
+
+    if cmd == "repair" {
+        let resources = match flag_value(args, "--resources") {
+            .Some(r) => r
+            .None => { std.sys.Stdio.eprintln("repair requires --resources PATH"); return 1u8 }
+        }
+        let state_home = match flag_value(args, "--state-home") {
+            .Some(s) => s
+            .None => { std.sys.Stdio.eprintln("repair requires --state-home PATH"); return 1u8 }
+        }
+        let home = agy_shared.resolve_home_dir()
+        let plan = plan_repair(RepairRequest {
+            resources,
+            stateHome: state_home,
+            home,
+            enableAutostart: has_flag(args, "--enable-autostart"),
+        })
+        emit_json(std.json.encode(plan))
+        return 0u8
+    }
+
+    if cmd == "macos-clone" {
+        let src = match flag_value(args, "--source") {
+            .Some(s) => s
+            .None => { std.sys.Stdio.eprintln("macos-clone requires --source PATH"); return 1u8 }
+        }
+        let dst = match flag_value(args, "--dest") {
+            .Some(d) => d
+            .None => { std.sys.Stdio.eprintln("macos-clone requires --dest PATH"); return 1u8 }
+        }
+        let plan = try {
+            macos_clone_plan(src, dst)?
+        } catch {
+            agy_core.CoreError { message, .. } => { std.sys.Stdio.eprintln(message); return 1u8 }
+        }
+        emit_json(std.json.encode(plan))
+        return 0u8
+    }
+
+    std.sys.Stdio.eprintln("Unknown agy-patcher subcommand: $cmd")
+    1u8
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        run_patcher_args(args.view_of())
+    }
+}

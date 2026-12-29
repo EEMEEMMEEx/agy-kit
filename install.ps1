@@ -92,6 +92,25 @@ function Resolve-NodeRuntime {
   return $null
 }
 
+function Get-BloodPlatformTag {
+  $osName = 'linux'
+  try {
+    if ($env:OS -eq 'Windows_NT' -or [System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT) {
+      $osName = 'win32'
+    } elseif ([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform([System.Runtime.InteropServices.OSPlatform]::OSX)) {
+      $osName = 'darwin'
+    }
+  } catch {
+    if ($env:OS -eq 'Windows_NT') { $osName = 'win32' }
+  }
+  $archName = 'x64'
+  $rawArch = if ($env:PROCESSOR_ARCHITECTURE) { $env:PROCESSOR_ARCHITECTURE.ToLowerInvariant() } else { '' }
+  if ($rawArch -eq 'arm64' -or $rawArch -eq 'aarch64') { $archName = 'arm64' }
+  elseif ($rawArch -eq 'x86' -or $rawArch -eq 'i386') { $archName = 'ia32' }
+  elseif ($rawArch -eq 'arm') { $archName = 'arm' }
+  return "$osName-$archName"
+}
+
 # Collapses trailing separators without corrupting filesystem roots such as
 # "/" or "C:\".
 function Normalize-InstallPath {
@@ -337,21 +356,35 @@ if ($reapplyRequested) {
 }
 
 $subcommand = if ($Mode -eq 'Uninstall') { 'uninstall' } else { 'install' }
+$useNodeCli = ($env:AGY_USE_NODE_CLI -eq '1')
+$bloodTag = Get-BloodPlatformTag
+$bloodFileName = if ($bloodTag.StartsWith('win32-')) { 'agy-kit.exe' } else { 'agy-kit' }
+$localBloodCli = ''
 $localCli = ''
 if (-not [string]::IsNullOrWhiteSpace($resolvedPayloadDir)) {
+  if (-not $useNodeCli) {
+    $payloadBloodQualified = Join-Path $resolvedPayloadDir "bin\blood\$bloodTag\$bloodFileName"
+    if (Test-Path -LiteralPath $payloadBloodQualified -PathType Leaf) { $localBloodCli = $payloadBloodQualified }
+  }
   $payloadV2 = Join-Path $resolvedPayloadDir 'bin\agy-kit.mjs'
   $payloadV1 = Join-Path $resolvedPayloadDir 'packages\cli\bin\agy-kit.mjs'
   if (Test-Path -LiteralPath $payloadV2 -PathType Leaf) { $localCli = $payloadV2 }
   elseif (Test-Path -LiteralPath $payloadV1 -PathType Leaf) { $localCli = $payloadV1 }
-  else { Fail-Installer "PayloadDir ($resolvedPayloadDir) does not contain bin\agy-kit.mjs or packages\cli\bin\agy-kit.mjs." }
+  elseif (-not $localBloodCli) { Fail-Installer "PayloadDir ($resolvedPayloadDir) does not contain bin\blood\$bloodTag\$bloodFileName, bin\agy-kit.mjs or packages\cli\bin\agy-kit.mjs." }
 } elseif (-not $isPiped) {
+  if (-not $useNodeCli) {
+    $checkoutBloodQualified = Join-Path $PSScriptRoot "bin\blood\$bloodTag\$bloodFileName"
+    $checkoutBloodTarget = Join-Path $PSScriptRoot "target\blood\$bloodFileName"
+    if (Test-Path -LiteralPath $checkoutBloodQualified -PathType Leaf) { $localBloodCli = $checkoutBloodQualified }
+    elseif (Test-Path -LiteralPath $checkoutBloodTarget -PathType Leaf) { $localBloodCli = $checkoutBloodTarget }
+  }
   $checkoutV2 = Join-Path $PSScriptRoot 'bin\agy-kit.mjs'
   $checkoutV1 = Join-Path $PSScriptRoot 'packages\cli\bin\agy-kit.mjs'
   if (Test-Path -LiteralPath $checkoutV1 -PathType Leaf) { $localCli = $checkoutV1 }
   elseif (Test-Path -LiteralPath $checkoutV2 -PathType Leaf) { $localCli = $checkoutV2 }
 }
 
-if ($dryRunRequested -and -not $localCli -and -not $allowTempDownloadRequested) {
+if ($dryRunRequested -and -not $localCli -and -not $localBloodCli -and -not $allowTempDownloadRequested) {
   $repo = if ($env:AGY_KIT_REPO) { $env:AGY_KIT_REPO.Trim() } else { 'EEMEEMMEEx/agy-kit' }
   $tag = if ($env:AGY_KIT_VERSION) {
     $t = $env:AGY_KIT_VERSION.Trim()
@@ -391,13 +424,15 @@ if ($dryRunRequested -and -not $localCli -and -not $allowTempDownloadRequested) 
 }
 
 $runtime = Resolve-NodeRuntime
-if (-not $runtime) {
+if (-not $localBloodCli -and -not $runtime) {
   Fail-Installer 'Node.js (>= 22.13) was not found in PATH and no bundled Antigravity Node runtime was detected.'
 }
 
 $cli = $null
 
-if ($localCli -and (Test-Path -LiteralPath $localCli -PathType Leaf)) {
+if ($localBloodCli -and (Test-Path -LiteralPath $localBloodCli -PathType Leaf)) {
+  $cli = $localBloodCli
+} elseif ($localCli -and (Test-Path -LiteralPath $localCli -PathType Leaf)) {
   $cli = $localCli
 } else {
   try {
@@ -505,9 +540,23 @@ foreach ($a in $Arguments) { $forwardArgs.Add($a) }
 if ($dryRunRequested -and $allowTempDownloadRequested -and -not $localCli) {
   Write-Host '[agy-kit] Mode: staged-temp-dry-run (ephemeral temp staging only; target Home/StateDir/AGY_KIT_HOME untouched)'
 }
-& $runtime $cli $subcommand @($forwardArgs.ToArray())
+if ($localBloodCli -and $cli -eq $localBloodCli) {
+  $previousNodeBin = $env:AGY_NODE_BIN
+  if ($runtime -and -not $env:AGY_NODE_BIN) { $env:AGY_NODE_BIN = $runtime }
+  try {
+    & $localBloodCli $subcommand @($forwardArgs.ToArray())
+  } finally {
+    if ($null -eq $previousNodeBin) {
+      Remove-Item Env:\AGY_NODE_BIN -ErrorAction SilentlyContinue
+    } else {
+      $env:AGY_NODE_BIN = $previousNodeBin
+    }
+  }
+} else {
+  & $runtime $cli $subcommand @($forwardArgs.ToArray())
+}
 $exitCode = $LASTEXITCODE
-if (-not $dryRunRequested -and $Mode -eq 'Install' -and $exitCode -eq 0) {
+if (-not $dryRunRequested -and $Mode -eq 'Install' -and $exitCode -eq 0 -and $runtime) {
   $overviewRoot = if ($isPiped -or -not $PSScriptRoot) { $installDir } else { $PSScriptRoot }
   if ($overviewRoot) {
     Update-PluginOverview -RepoRoot $overviewRoot -Runtime $runtime -HomeDir $HOME

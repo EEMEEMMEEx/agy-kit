@@ -2,6 +2,82 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.20.3] - 2026-12-29
+
+### Changed
+- **CI (`.github/workflows/ci.yml`):** switched the `Build & Test` macOS matrix runner back to `macos-15-intel` after `macos-latest` arm64 runners were cancelled for capacity exhaustion, and aligned the `Protect main` ruleset required check name to `Build & Test (macos-15-intel)`.
+
+## [2.20.2] - 2026-12-29
+
+### Changed
+- **CI (`.github/workflows/ci.yml`):** restored the `Build & Test` macOS matrix runner from `macos-15-intel` back to `macos-latest` to match the `Protect main` ruleset required status check `Build & Test (macos-latest)`.
+
+## [2.20.1] - 2026-12-29
+
+### Fixed
+- **Blood `0.0.26` review hardening (all 7 packages):** resolved 78 CodeRabbit findings across `agy_shared`, `agy_core`, `agy_cli`, `agy_asar`, `agy_patcher`, `agy_gateway`, `agy_plugin`, installers, release tooling, and parity tests.
+- **`agy_gateway` dashboard & data integrity:** generation requires bearer/token auth; unauthenticated dashboard visits redirect to `/login.html?next=...`; restored provider/status/cost/session/search/replay contracts; persisted incoming/outgoing requests, snapshots, usage, and session lifecycle; added SSE `streamGenerateContent` and `EventSource` `/api/events`; honored `PROXY_PORT`/`API_PORT`, `AG_GATEWAY_HOST`, IPv6, and `AG_GATEWAY_REMOTE` guard; preserved dotenv trailing comments and masked `SECRET` keys.
+- **`agy_gateway` forwarding & mapping:** provider routing/fallback candidates, provider authorization headers, IPv6 Host bracketing, UTF-8 chunk dechunking, truncated/incomplete HTTP rejection, tool/thought/image/function-call mapping, and loopback-only Decision 1 boundary enforcement.
+- **Release & docs:** removed stale `migrate.blood` version sync entry, synced single authoritative version `2.20.1` across manifests/binaries, and added gateway contract/integration parity coverage.
+
+## [2.20.0] - 2026-12-29
+
+### Added
+- **Post-Compaction Memory Rehydration (`src/features/plugin/lib/rehydrate.mjs`)**: pure Node.js ESM bounded transcript tail scanner (`≤2 MB`), secret/PII redactor, git workspace summary collector, `≤45 KB` handoff snapshot builder, livelock guard, opt-in hook integration (`telemetry-hook.mjs`), and a **Copy Handoff** action in the Context popover (`rehydrate.snapshot`).
+- **Context Treemap Inspector (`src/features/plugin/lib/treemap.mjs`, `native-ui.js`)**: squarified 2D treemap layout with **Rows / Treemap** view toggle, click-to-drill-down breadcrumb into category children, tiny-item tail aggregation, and synchronized hover state.
+- **LS Watchdog & Sleep/Wake CDP Bridge Recovery (`src/features/plugin/lib/ls-watchdog.mjs`, `native-host.mjs`)**: Language Server console freeze signature detection, two-phase zero-growth streaming stall tracker with async tool and `/swarm` subtree exemptions, wall-clock suspend/resume wake detector for automatic stale CDP socket & WSL bridge recovery, and a non-intrusive watchdog banner with one-click diagnostics copy.
+
+## [2.19.0] - 2026-12-29
+
+### Added
+- **`blood/agy_plugin` progress engine (`progress.blood`)**: ported `parseChecklist`, `isStreamStallError`, `classifyRetryReason`, `friendlyToolLabel`, `parseUpdateSteps` (array and JSON-string `args.steps` plus ISO-8601 `created_at` parsing) into pure Blood with CLI subcommands `checklist` (stdin), `retry-classify RAW`, and `update-steps JSON`, `self-test` checks, native Blood tests, and Node parity assertions in `tests/unit/cli/blood-plugin-parity.test.mjs`.
+- **Release packaging of Blood artifacts (`scripts/release.mjs`)**: release archives now include `workspace.blood` and `blood/` sources, stage prebuilt `target/blood/{agy-kit,agy-patcher,agy-gateway,agy-plugin}` binaries into `bin/` (0755 on POSIX, `.exe` on Windows) with SHA-256 in a `nativeBlood` manifest block, support `--require-blood`, and `release:check`/`release:sync-version` now cover all 7 `blood/*/package.blood` manifests.
+
+### Changed
+- **CI `blood-verify` hardening (`.github/workflows/ci.yml`)**: sets `BLOOD_TOOLCHAIN: local` (no toolchain auto-dispatch), `chmod +x` + `test -x` after extracting the SHA-256-verified toolchain archive, asserts all 4 built binaries are executable, and caps the job at 30 minutes.
+
+## [2.18.0] - 2026-12-29
+
+### Fixed
+- **`blood/agy_gateway` live UTC SQL clock (`db.blood`)**: called `bsqlite.Database.set_clock_wall_ns(std.sys.Clock.wall().ns)` on open and before `get_stats`/`get_cost_aggregation` (previously `bsqlite` froze `date('now')` at `2026-12-15 16:00:00 UTC`), and set a 5s `set_busy_timeout` on file DBs.
+
+### Added
+- **`blood/agy_gateway` mapper, local HTTP forwarding, and extra control-plane routes (`mapper.blood`, `local_forward.blood`, `server.blood`)**: ported Gemini↔OpenAI request/response mapping, native plain-HTTP loopback forwarding for local providers (`ollama`/`vllm`/`lmstudio` over `std.sys.Net` with zero TLS; `https://` and non-loopback hosts continue returning `HTTP 501` per Decision 1), and `/api/auth/configure`, `/api/auth/disable`, `/api/failover/clear`, `/api/search`, `/api/events`.
+- **`blood/agy_plugin` pure engines (`model_context.blood`, `subagents.blood`)**: ported `parseContextWindowInput`, `estimateModelContextWindow`, `resolveEffectiveContextWindow`, `shortSubagentModel`, and `aggregateSubagentTotals` with CLI subcommands (`context-window`, `short-model`, `subagent-totals`), `self-test` checks, and Node parity assertions.
+- **`install.sh` & CI hardening**: unified `install.sh` with `install.ps1` to prefer `bin/agy-kit` or `target/blood/agy-kit` (`AGY_USE_NODE_CLI=1` fallback), added Clang 16+/lld setup to `.github/workflows/ci.yml` `blood-verify`, and wired `blood-verify` into `release-dry-run.needs`.
+
+## [2.17.1] - 2026-12-29
+
+### Added
+- **Blood Phase 6 (CI & final docs)**: added `npm run test:blood-parity` in `package.json` and a SHA-256-verified `blood-verify` job in `.github/workflows/ci.yml` pinned to Blood `0.0.26` (`blood check`, `blood lint`, `blood test --engine native`, 4 release builds, and all 4 parity suites). Documented the complete ported-vs-retained/blocked boundary and remaining limitations in `README.md`.
+
+## [2.17.0] - 2026-12-29
+
+### Added
+- **Blood Phase 5 (`blood/agy_plugin`)**: ported standalone plugin backend engines and hook/MCP helpers into `target/blood/agy-plugin.exe` (zero external package deps): Antigravity local `protobuf` wire reader, `cache` observation window, `pricing` promo/standard/custom-prefix estimator, `settings` validator/flags loader (`syncSshHosts`, `externalWorkerTarget`, `externalPermission`, Codex effort/tier), drop-in `telemetry-hook` JSONL emitter, stdio JSON-RPC 2.0 `external-mcp` server (`initialize`, `ping`, `tools/list`, `tools/call` honoring `externalSubagents` disabled state and returning explicit `NODE_BOUNDARY_REQUIRED` per Decision 1), and `self-test`.
+- **Phase 5 Blood-vs-Node parity suite (`tests/unit/cli/blood-plugin-parity.test.mjs`)**: verifies exact parity against Node `protobuf.mjs`, `cache.mjs`, `pricing.mjs`, `settings.mjs`, `telemetry-hook.mjs` JSONL output, and `external-mcp` JSON-RPC flows on isolated temporary directories.
+
+## [2.16.0] - 2026-12-29
+
+### Added
+- **Blood Phase 4 (`blood/agy_gateway`)**: ported the local gateway control plane, dashboard APIs, and pure-Blood SQLite 3 storage (`bsqlite` with zero C dependencies and WAL mode) into `target/blood/agy-gateway.exe` (`error_response`, UTF-16 `token_estimator`, `pricing`, ReDoS-guarded `blocklist`, `rate_limiter`, `router`, constant-time `security`, `auth_sessions`, `data_paths`, BOM-tolerant `settings`, `models`, `db`, `server`, `cli` with `setup`, `config`, `status`, `health`, `stop`, `logs`, detached `start`, `serve`, and `self-test`). Upstream HTTPS provider forwarding explicitly stays at the audited Rust/Node boundary (`HTTP 501` Decision 1 notice) instead of Blood's pre-alpha TLS.
+- **Phase 4 Blood-vs-Node parity suite (`tests/unit/cli/blood-gateway-parity.test.mjs`)**: verifies CLI flows, secret masking, `self-test`, loopback HTTP auth/origin enforcement (`403` spoofed Origin, `401`/`200` Bearer & `HttpOnly` session cookies), static dashboard MIME serving, `501` Decision 1 boundary, cross-runtime SQLite compatibility (`node:sqlite` ↔ Blood `bsqlite`), graceful `/admin/shutdown` (`runtime.json` cleanup), and detached `start`/`stop` on Windows.
+
+## [2.15.0] - 2026-12-29
+
+### Added
+- **Blood Phase 3 (`blood/agy_asar`, `blood/agy_patcher`)**: ported native Electron ASAR reader/writer (`pack_preserving_unpacked`, SHA-256, path-traversal guard, symlink refusal) and full patcher lifecycle CLI (`target/blood/agy-patcher.exe`: `compat`, `compat-record`, `ast-check`, `self-test`, `sidebar-check`, `asar-info`, `fingerprint`, `preflight`, `backup-original`, `restore`, `reapply`, `repair`, `macos-clone`), including a pure-Blood JS lexer and anchor verifier (`engine = "blood-anchor-preflight"`) and `patch_tx` state classification/verification helpers. Safeguard S3's full TS AST write path (`runtime-patch.mjs`) remains intentionally isolated on `reapply --yes`.
+- **Phase 3 Blood-vs-Node parity suite (`tests/unit/cli/blood-patcher-parity.test.mjs`)**: verifies fingerprint, ASAR listing, compatibility table & ledger drift roundtrips, sidebar guard & `self-test` checks, S2/S5 backup/restore (incl. corrupt-archive refusal without `--version`), `repair`, `macos-clone`, **45/45 ADR-006 golden AST fixtures**, and read-only parity on a temporary copy of the installed `app.asar` (live installation never touched).
+
+## [2.14.0] - 2026-12-29
+
+### Added
+- **Blood native workspace (`workspace.blood`, `blood/agy_shared`, `blood/agy_core`, `blood/agy_cli`)**: pinned to Blood `0.0.26` via `blood toolchain use 0.0.26` and ported Phases 0–2 (version/semver, schema/URL validation, unified 15-provider catalog & pricing, cross-platform paths, state layout, durable atomic writes, SHA-256 tree manifests, lockfiles, secret-redacting logging, schema-v2 config validation, verified backup snapshots, transactional installer planner/journal/rollback, legacy migration, update planner, and unified CLI binary `target/blood/agy-kit.exe`).
+- **Blood-vs-Node parity & rollback tests (`tests/unit/cli/blood-parity.test.mjs`)**: verifies exact CLI output parity (`--version`, `--help`, `install`/`uninstall --dry-run --all --json`, `config`, `migrate`, `update apply --dry-run`), `install.ps1 --all --dry-run` Blood execution, and transactional plugin rollback (no-change-on-failure) on isolated temporary directories.
+
+### Changed
+- **`install.ps1`**: prefers a locally built Blood binary (`bin/agy-kit.exe` or `target/blood/agy-kit.exe`) while preserving all flags, SHA-256 verification, atomic swap, rollback, and Node fallback (`AGY_USE_NODE_CLI=1` or `-PayloadDir` with JS-only CLI).
+
 ## [2.13.0] - 2026-12-28
 
 ### Added

@@ -1,0 +1,25 @@
+namespace agy_gateway
+
+@derive(Eq, Show, std.Json)
+pub struct ErrorDetail {
+    pub message: str
+    pub code: str
+}
+
+@derive(Eq, Show, std.Json)
+pub struct ErrorResponse {
+    pub error: ErrorDetail
+}
+
+pub fn format_error_response(message: str, code: Option<str>) -> ErrorResponse {
+    let resolved_code = match code {
+        .Some(c) => if c.is_empty() { "INTERNAL_ERROR" } else { c.clone() }
+        .None => "INTERNAL_ERROR"
+    }
+    ErrorResponse {
+        error: ErrorDetail {
+            message: message.clone(),
+            code: resolved_code,
+        },
+    }
+}

@@ -1,0 +1,350 @@
+namespace agy_core
+
+pub const DEFAULT_LOCK_STALE_MS: i64 = 900_000i64
+pub const DEFAULT_UNREADABLE_GRACE_MS: i64 = 5_000i64
+
+@derive(Eq, Show, std.Json)
+pub struct LockRecord {
+    pub pid: u64
+    pub purpose: str
+    pub createdAt: i64
+    pub nonce: str
+}
+
+@derive(Eq, Show)
+pub struct LockHandle {
+    pub lockPath: str
+    pub payload: str
+}
+
+@derive(Copy, Eq)
+priv enum LockState {
+    Missing
+    Active
+    Stale
+}
+
+@derive(Copy, Eq)
+priv enum PublishResult {
+    Created
+    Exists
+}
+
+@derive(Copy, Eq)
+priv enum LinkOutcome {
+    Linked
+    Exists
+    Unsupported
+}
+
+@derive(Copy, Eq)
+priv enum BreakResult {
+    Broken
+    Raced
+    Busy
+}
+
+@derive(Eq, Show)
+priv struct RecoveryGuard {
+    path: str
+    payload: str
+}
+
+priv fn now_ms() -> i64 needs { std.sys.Clock } {
+    std.sys.Clock.wall().ns / 1_000_000i64
+}
+
+priv fn grace_for(stale_ms: i64) -> i64 {
+    let g = if stale_ms < DEFAULT_UNREADABLE_GRACE_MS { stale_ms } else { DEFAULT_UNREADABLE_GRACE_MS }
+    if g < 0i64 { 0i64 } else { g }
+}
+
+priv fn basename_native(raw: str) -> str {
+    let trimmed = raw.trim()
+    let i = trimmed.len()
+    while i > 0u64 {
+        let b = trimmed.byte(i - 1u64)
+        if b == '\\' || b == '/' {
+            return trimmed[i..trimmed.len()].clone()
+        }
+        i -= 1u64
+    }
+    trimmed.clone()
+}
+
+priv fn process_alive(pid: u64) -> bool needs { std.sys.Process } {
+    if pid == 0u64 {
+        return false
+    }
+    try {
+        std.sys.Process.kill(pid, 0)?
+        true
+    } catch {
+        std.os.Errno { code } => code == std.os.EPERM
+    }
+}
+
+pub fn is_lock_active(lock_path: str, stale_ms: i64) -> bool needs { std.sys.Fs, std.sys.Clock, std.sys.Process } {
+    let st = try { std.sys.Fs.lstat(lock_path)? } catch {
+        std.sys.IoError { .. } => return false
+    }
+    if st.kind is .Symlink {
+        return false
+    }
+    let raw = try { std.sys.Fs.read_text(lock_path)? } catch {
+        std.sys.IoError { .. } | std.Malformed { .. } => return false
+    }
+    let rec = try { std.json.decode<LockRecord>(raw)? } catch {
+        std.json.Bad { .. } => return false
+    }
+    if rec.pid == 0u64 || rec.createdAt <= 0i64 {
+        return false
+    }
+    let age = now_ms() - rec.createdAt
+    if age > stale_ms {
+        return false
+    }
+    process_alive(rec.pid)
+}
+
+priv fn inspect_lock_state(lock_path: str, stale_ms: i64, grace_ms: i64) -> LockState needs { std.sys.Fs, std.sys.Clock, std.sys.Process } fails { CoreError } {
+    let st = try {
+        std.sys.Fs.lstat(lock_path)?
+    } catch {
+        std.sys.IoError { kind, .. } => {
+            if kind == .NotFound {
+                return .Missing
+            }
+            fail core_err("LOCK_IO", "LOCK_IO: Failed to inspect lock $lock_path")
+        }
+    }
+    if st.kind is .Symlink {
+        fail core_err("LOCK_SYMLINK", "LOCK_SYMLINK: Refusing symbolic link lock $lock_path")
+    }
+    let now_ns = std.sys.Clock.wall().ns
+    let age_from_mtime = now_ns - st.modified.ns
+    let grace_ns = grace_ms * 1_000_000i64
+    let raw: Option<str> = try {
+        .Some(std.sys.Fs.read_text(lock_path)?)
+    } catch {
+        std.sys.IoError { kind, .. } => {
+            if kind == .NotFound {
+                return .Missing
+            }
+            .None
+        }
+        std.Malformed { .. } => .None
+    }
+    if raw is .Some(text) {
+        let rec_opt: Option<LockRecord> = try {
+            .Some(std.json.decode<LockRecord>(text)?)
+        } catch {
+            std.json.Bad { .. } => .None
+        }
+        if rec_opt is .Some(rec) {
+            if rec.pid > 0u64 && rec.createdAt > 0i64 {
+                let age = now_ms() - rec.createdAt
+                if age <= stale_ms && process_alive(rec.pid) {
+                    return .Active
+                }
+                return .Stale
+            }
+        }
+    }
+    if age_from_mtime < grace_ns {
+        return .Active
+    }
+    .Stale
+}
+
+priv fn publish_lock_exclusively(lock_path: str, payload: str) -> PublishResult needs { std.sys.Fs, std.sys.Clock, std.sys.Process } fails { CoreError } {
+    let dir = agy_shared.parent_native(lock_path)
+    let base = basename_native(lock_path)
+    let pid = std.sys.Process.pid()
+    let ts_ns = std.sys.Clock.wall().ns
+    let tmp_name = ".${base}-${pid}-${ts_ns}.tmp"
+    let tmp_path = if dir.is_empty() { tmp_name } else { agy_shared.join_native(dir, tmp_name) }
+    let tmp_fd = try {
+        std.sys.Fs.open(tmp_path, std.sys.OpenHow.CreateNew)?
+    } catch {
+        std.sys.IoError { .. } => fail core_err("LOCK_IO", "LOCK_IO: Failed to create lock temp $tmp_path")
+    }
+    let tmp_ok = try {
+        std.sys.Fs.write_all(tmp_fd, std.bytes.of_str(payload))?
+        true
+    } catch {
+        std.sys.IoError { .. } => false
+    }
+    std.sys.Fs.close_quiet(move tmp_fd)
+    if !tmp_ok {
+        let _ = try { std.sys.Fs.remove(tmp_path)?; true } catch { std.sys.IoError { .. } => false }
+        fail core_err("LOCK_IO", "LOCK_IO: Failed to write lock temp $tmp_path")
+    }
+    let link_outcome = try {
+        let _ = std.sys.Fs.link_os(std.path.OsPath.from_str(tmp_path), std.path.OsPath.from_str(lock_path))?
+        LinkOutcome.Linked
+    } catch {
+        std.sys.IoError { kind, .. } => {
+            if kind == .Exists { LinkOutcome.Exists } else { LinkOutcome.Unsupported }
+        }
+    }
+    let _ = try { std.sys.Fs.remove(tmp_path)?; true } catch { std.sys.IoError { .. } => false }
+    if link_outcome is .Linked {
+        return .Created
+    }
+    if link_outcome is .Exists {
+        return .Exists
+    }
+    // Fallback when hard links are unavailable: exclusive create then write payload.
+    let fd = try {
+        std.sys.Fs.open(lock_path, std.sys.OpenHow.CreateNew)?
+    } catch {
+        std.sys.IoError { kind, .. } => {
+            if kind == .Exists {
+                return .Exists
+            }
+            fail core_err("LOCK_IO", "LOCK_IO: Failed to create lock $lock_path")
+        }
+    }
+    let wrote = try {
+        std.sys.Fs.write_all(fd, std.bytes.of_str(payload))?
+        true
+    } catch {
+        std.sys.IoError { .. } => false
+    }
+    std.sys.Fs.close_quiet(move fd)
+    if !wrote {
+        let _ = try { std.sys.Fs.remove(lock_path)?; true } catch { std.sys.IoError { .. } => false }
+        fail core_err("LOCK_IO", "LOCK_IO: Failed to write lock $lock_path")
+    }
+    .Created
+}
+
+priv fn break_stale_lock_atomically(lock_path: str) -> BreakResult needs { std.sys.Fs, std.sys.Clock, std.sys.Process } fails { CoreError } {
+    let pid = std.sys.Process.pid()
+    let ts_ns = std.sys.Clock.wall().ns
+    let tomb_path = "${lock_path}.${pid}.${ts_ns}.stale"
+    let rename_res = try {
+        std.sys.Fs.rename(lock_path, tomb_path)?
+        BreakResult.Broken
+    } catch {
+        std.sys.IoError { kind, .. } => {
+            if kind == .NotFound {
+                BreakResult.Raced
+            } else if kind == .NotPermitted || kind == .Denied || kind == .WouldBlock {
+                BreakResult.Busy
+            } else {
+                fail core_err("LOCK_IO", "LOCK_IO: Failed to break stale lock $lock_path")
+            }
+        }
+    }
+    if rename_res is .Broken {
+        let _ = try { std.sys.Fs.remove(tomb_path)?; true } catch { std.sys.IoError { .. } => false }
+    }
+    rename_res
+}
+
+priv fn release_recovery_mutex(guard: RecoveryGuard) needs { std.sys.Fs } {
+    let current: Option<str> = try {
+        .Some(std.sys.Fs.read_text(guard.path)?)
+    } catch {
+        std.sys.IoError { .. } | std.Malformed { .. } => .None
+    }
+    if current is .Some(text) {
+        if text == guard.payload {
+            let _ = try {
+                std.sys.Fs.remove(guard.path)?;
+                true
+            } catch {
+                std.sys.IoError { .. } => false
+            }
+        }
+    }
+}
+
+priv fn acquire_recovery_mutex(lock_path: str, stale_ms: i64) -> Option<RecoveryGuard> needs { std.sys.Fs, std.sys.Clock, std.sys.Process } fails { CoreError } {
+    let recover_path = "${lock_path}.recover"
+    let pid = std.sys.Process.pid().to_u64()
+    let ts = now_ms()
+    let ns = std.sys.Clock.wall().ns
+    let payload = std.json.encode(LockRecord { pid, purpose: "lock-recover", createdAt: ts, nonce: "$pid-$ts-$ns" })
+    let recover_stale_ms = if stale_ms < DEFAULT_UNREADABLE_GRACE_MS { stale_ms } else { DEFAULT_UNREADABLE_GRACE_MS }
+    let grace_ms = if recover_stale_ms < 0i64 { 0i64 } else { recover_stale_ms }
+    let attempt: u64 = 0u64
+    while attempt < 2u64 {
+        let pub_res = publish_lock_exclusively(recover_path, payload)?
+        if pub_res is .Created {
+            return .Some(RecoveryGuard { path: recover_path.clone(), payload: payload.clone() })
+        }
+        let state = inspect_lock_state(recover_path, recover_stale_ms, grace_ms)?
+        if state is .Missing {
+            attempt += 1u64
+            continue
+        }
+        if state is .Stale && attempt == 0u64 {
+            let brk = break_stale_lock_atomically(recover_path)?
+            if !(brk is .Busy) {
+                attempt += 1u64
+                continue
+            }
+            return .None
+        }
+        return .None
+    }
+    .None
+}
+
+pub fn acquire_lock(lock_path: str, purpose: str, stale_ms: i64) -> LockHandle needs { std.sys.Fs, std.sys.Clock, std.sys.Process } fails { CoreError, std.sys.IoError } {
+    let dir = agy_shared.parent_native(lock_path)
+    if !dir.is_empty() {
+        std.sys.Fs.make_dir_all(dir)?
+    }
+    let pid = std.sys.Process.pid().to_u64()
+    let ts = now_ms()
+    let ns = std.sys.Clock.wall().ns
+    let nonce = "$pid-$ts-$ns"
+    let rec = LockRecord { pid, purpose: purpose.clone(), createdAt: ts, nonce }
+    let payload = std.json.encode(rec)
+    let first_res = publish_lock_exclusively(lock_path, payload)?
+    if first_res is .Created {
+        return LockHandle { lockPath: lock_path.clone(), payload }
+    }
+    match acquire_recovery_mutex(lock_path, stale_ms)? {
+        .Some(guard) => {
+            defer release_recovery_mutex(guard)
+            let grace_ms = grace_for(stale_ms)
+            let state = inspect_lock_state(lock_path, stale_ms, grace_ms)?
+            if state is .Active {
+                fail core_err("LOCK_BUSY", "LOCK_BUSY: Another agy-kit operation holds $lock_path")
+            }
+            if state is .Stale {
+                let brk = break_stale_lock_atomically(lock_path)?
+                if brk is .Busy {
+                    fail core_err("LOCK_BUSY", "LOCK_BUSY: Another agy-kit operation holds $lock_path")
+                }
+            }
+            let retry_res = publish_lock_exclusively(lock_path, payload)?
+            if retry_res is .Exists {
+                fail core_err("LOCK_BUSY", "LOCK_BUSY: Another agy-kit operation holds $lock_path")
+            }
+            LockHandle { lockPath: lock_path.clone(), payload }
+        }
+        .None => fail core_err("LOCK_BUSY", "LOCK_BUSY: Another agy-kit operation holds $lock_path"),
+    }
+}
+
+pub fn release_lock(handle: LockHandle) needs { std.sys.Fs } {
+    let current: Option<str> = try { .Some(std.sys.Fs.read_text(handle.lockPath)?) } catch {
+        std.sys.IoError { .. } | std.Malformed { .. } => .None
+    }
+    if current is .Some(text) {
+        if text == handle.payload {
+            let _ = try {
+                std.sys.Fs.remove(handle.lockPath)?;
+                true
+            } catch {
+                std.sys.IoError { .. } => false
+            }
+        }
+    }
+}

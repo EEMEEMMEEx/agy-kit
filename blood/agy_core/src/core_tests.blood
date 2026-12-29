@@ -1,0 +1,140 @@
+namespace agy_core
+
+test "state layout and safe id validation" {
+    assert assert_safe_id("install", "scope")? == "install"
+    let bad = try {
+        let _ = assert_safe_id("../escape", "scope")?
+        false
+    } catch {
+        CoreError { code, .. } => code == "INVALID_PATH_SEGMENT"
+    }
+    assert bad
+
+    let layout = resolve_state_layout(LayoutOptions {
+        platform: .Win32,
+        home: "C:\\Users\\Alice",
+    })
+    assert layout.stateRoot == "C:\\Users\\Alice\\AppData\\Local\\agy-kit"
+    assert layout.configFile == "C:\\Users\\Alice\\AppData\\Local\\agy-kit\\config.json"
+    assert layout.lock_path("install")? == "C:\\Users\\Alice\\AppData\\Local\\agy-kit\\run\\install.lock"
+}
+
+test "atomic fs, tree hash, and snapshot roundtrip + tamper detection" {
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.with_prefix("agy-core-test-")?
+        defer std.r#test.TempDir.close(move tmp)?
+
+        let src = tmp.join("src")?
+        let backups = tmp.join("backups")?
+        atomic_write_text(agy_shared.join_native(src, "a.txt"), "hello blood")?
+        atomic_write_text(agy_shared.join_native(src, "sub/b.txt"), "nested content")?
+
+        let manifest = walk_tree_manifest(src, true)?
+        assert manifest.fileCount == 2u64
+        assert manifest.treeHash.len() == 64u64
+
+        // Snapshot create, verify, deduplicate
+        let s1 = create_snapshot(SnapshotRequest { sourceDir: src.clone(), backupRoot: backups.clone(), id: "snap-1", kind: "test" })?
+        assert s1.ok
+        assert !s1.deduplicated
+        assert s1.manifest.treeHash == manifest.treeHash
+
+        let v1 = verify_snapshot(s1.snapshotDir)
+        assert v1.ok
+
+        let s2 = create_snapshot(SnapshotRequest { sourceDir: src, backupRoot: backups, id: "snap-1", kind: "test" })?
+        assert s2.deduplicated
+
+        // Tamper detection
+        atomic_write_text(agy_shared.join_native(s1.snapshotDir, "files/a.txt"), "tampered!")?
+        let v_bad = verify_snapshot(s1.snapshotDir)
+        assert !v_bad.ok
+        assert v_bad.code == .Some("CHECKSUM_MISMATCH")
+    }
+}
+
+test "locks acquire, busy rejection, and release" {
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.with_prefix("agy-lock-test-")?
+        defer std.r#test.TempDir.close(move tmp)?
+
+        let lock_file = tmp.join("run/install.lock")?
+        let h = acquire_lock(lock_file, "test-op", DEFAULT_LOCK_STALE_MS)?
+        assert is_lock_active(lock_file, DEFAULT_LOCK_STALE_MS)
+
+        let busy = try {
+            let _ = acquire_lock(lock_file, "other-op", DEFAULT_LOCK_STALE_MS)?
+            false
+        } catch {
+            CoreError { code, .. } => code == "LOCK_BUSY"
+            std.sys.IoError { .. } => false
+        }
+        assert busy
+
+        release_lock(h)
+        assert !is_lock_active(lock_file, DEFAULT_LOCK_STALE_MS)
+
+        // A fresh lock with a dead PID is recoverable immediately.
+        let dead_rec = LockRecord { pid: 4_000_000_000u64, purpose: "dead-op", createdAt: std.sys.Clock.wall().ns / 1_000_000i64, nonce: "dead" }
+        atomic_write_text(lock_file, std.json.encode(dead_rec))?
+        assert !is_lock_active(lock_file, DEFAULT_LOCK_STALE_MS)
+        let h2 = acquire_lock(lock_file, "recover-dead", DEFAULT_LOCK_STALE_MS)?
+        assert is_lock_active(lock_file, DEFAULT_LOCK_STALE_MS)
+        release_lock(h2)
+
+        // A fresh incomplete/unreadable lock is treated as active (grace period).
+        atomic_write_text(lock_file, "{")?
+        assert is_lock_active(lock_file, DEFAULT_LOCK_STALE_MS) == false
+        let busy_partial = try {
+            let _ = acquire_lock(lock_file, "partial-op", DEFAULT_LOCK_STALE_MS)?
+            false
+        } catch {
+            CoreError { code, .. } => code == "LOCK_BUSY"
+            std.sys.IoError { .. } => false
+        }
+        assert busy_partial
+
+        // A stale lock (old record and dead PID) is recovered.
+        let stale_rec = LockRecord { pid: 4_000_000_000u64, purpose: "stale", createdAt: 1i64, nonce: "stale" }
+        atomic_write_text(lock_file, std.json.encode(stale_rec))?
+        let h3 = acquire_lock(lock_file, "recover-stale", DEFAULT_LOCK_STALE_MS)?
+        assert is_lock_active(lock_file, DEFAULT_LOCK_STALE_MS)
+        release_lock(h3)
+
+        // An active recovery mutex blocks acquisition; a stale recovery mutex is broken.
+        atomic_write_text(lock_file, std.json.encode(dead_rec))?
+        let active_recover = LockRecord { pid: std.sys.Process.pid().to_u64(), purpose: "lock-recover", createdAt: std.sys.Clock.wall().ns / 1_000_000i64, nonce: "r" }
+        atomic_write_text("${lock_file}.recover", std.json.encode(active_recover))?
+        let busy_recover = try {
+            let _ = acquire_lock(lock_file, "blocked-recover", DEFAULT_LOCK_STALE_MS)?
+            false
+        } catch {
+            CoreError { code, .. } => code == "LOCK_BUSY"
+            std.sys.IoError { .. } => false
+        }
+        assert busy_recover
+        let stale_recover = LockRecord { pid: std.sys.Process.pid().to_u64(), purpose: "lock-recover", createdAt: 1i64, nonce: "r-stale" }
+        atomic_write_text("${lock_file}.recover", std.json.encode(stale_recover))?
+        let h4 = acquire_lock(lock_file, "recover-mutex", DEFAULT_LOCK_STALE_MS)?
+        release_lock(h4)
+    }
+}
+
+test "config validation rejects plaintext secrets and unsafe keys" {
+    let ok_val = std.json.Value.parse(default_config_json())?
+    assert validate_config_value(ok_val).ok
+
+    let secret_val = std.json.Value.parse("{\"schema\":2,\"plugin\":{\"api_key\":\"sk-live-secret123456\"}}")?
+    assert !validate_config_value(secret_val).ok
+
+    let redacted_val = std.json.Value.parse("{\"schema\":2,\"plugin\":{\"api_key\":\"[REDACTED]\"}}")?
+    assert validate_config_value(redacted_val).ok
+
+    assert redact_secret_str("key=sk-abcdefghijklmnop Bearer tok_1234567890abcd") == "key=[REDACTED] Bearer [REDACTED]"
+    assert redact_secret_str("ghp_abcdefghijklmnopqrst") == "[REDACTED]"
+    assert redact_secret_str("token=gho_ABCDEFGHIJKLMNOPQRST") == "token=[REDACTED]"
+    assert redact_secret_str("Bearer\tabcdef123456") == "Bearer [REDACTED]"
+    assert redact_secret_str("Bearer\nabcdefghijklmnop") == "Bearer [REDACTED]"
+    assert redact_secret_str("xghp_abcdefghijklmnopqrst") == "xghp_abcdefghijklmnopqrst"
+    assert redact_secret_str("Bearer short") == "Bearer short"
+}

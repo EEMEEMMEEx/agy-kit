@@ -1,0 +1,116 @@
+namespace agy_plugin
+
+@derive(Eq, Show, std.Json)
+struct TelemetryEntry {
+    pub pluginId: str
+    pub event: str
+    pub ts: i64
+    pub iso: str
+    pub conversationId: str
+    pub invocationNum: Option<i64>
+    pub initialNumSteps: Option<i64>
+    pub modelName: str
+}
+
+pub fn resolve_telemetry_log_path(payload: std.json.Value) -> Option<str> {
+    if payload.get_view("transcriptPath") is .Some(tp_v) {
+        if tp_v.as_str() is .Some(tp) {
+            let clean = tp.trim()
+            if !clean.is_empty() {
+                let dir = agy_shared.parent_native(clean)
+                return .Some(agy_shared.join_native(dir, "powertools-telemetry.jsonl"))
+            }
+        }
+    }
+    if payload.get_view("artifactDirectoryPath") is .Some(ad_v) {
+        if ad_v.as_str() is .Some(ad) {
+            let clean = ad.trim()
+            if !clean.is_empty() {
+                let p1 = agy_shared.join_native(clean, ".system_generated")
+                let p2 = agy_shared.join_native(p1, "logs")
+                return .Some(agy_shared.join_native(p2, "powertools-telemetry.jsonl"))
+            }
+        }
+    }
+    .None
+}
+
+pub fn process_telemetry_hook(event_name: str, stdin_json: str, data_dir: str) -> str needs { std.sys.Fs, std.sys.Clock, std.sys.Stdio } {
+    let raw = if stdin_json.trim().is_empty() { "{}" } else { stdin_json }
+    let ok: bool = try {
+        let payload = std.json.Value.parse(raw)?
+        let log_opt = resolve_telemetry_log_path(payload)
+        if log_opt is .Some(log_path) {
+            let flags = load_plugin_settings_flags(data_dir)
+            if flags.enabled {
+                let parent = agy_shared.parent_native(log_path)
+                if !parent.is_empty() {
+                    std.sys.Fs.make_dir_all(parent)?
+                }
+                let wall = std.sys.Clock.wall()
+                let ts_ms = if wall.ns > 0i64 { wall.ns / 1_000_000i64 } else { 0i64 }
+                let iso = std.time.format_rfc3339(wall)
+                let conv = match payload.get_view("conversationId") {
+                    .Some(v) => v.as_str() ?? ""
+                    .None => ""
+                }
+                let inv_num: Option<i64> = match payload.get_view("invocationNum") {
+                    .Some(v) => match v.as_f64() { .Some(n) => .Some(n.to_i64()), .None => .None }
+                    .None => .None
+                }
+                let init_steps: Option<i64> = match payload.get_view("initialNumSteps") {
+                    .Some(v) => match v.as_f64() { .Some(n) => .Some(n.to_i64()), .None => .None }
+                    .None => .None
+                }
+                let model = match payload.get_view("modelName") {
+                    .Some(v) => v.as_str() ?? ""
+                    .None => ""
+                }
+                let ev = if event_name.trim().is_empty() { "Unknown" } else { event_name.trim() }
+                let entry = TelemetryEntry {
+                    pluginId: "agy-kit",
+                    event: ev,
+                    ts: ts_ms,
+                    iso: iso,
+                    conversationId: conv,
+                    invocationNum: inv_num,
+                    initialNumSteps: init_steps,
+                    modelName: model,
+                }
+                let line = "${std.json.encode(entry)}\n"
+                let fd = std.sys.Fs.open(log_path, std.sys.OpenHow.Append)?
+                defer std.sys.Fs.close_quiet(move fd)
+                std.sys.Fs.write_all(fd, std.bytes.of_str(line))?
+            }
+        }
+        true
+    } catch {
+        std.json.Bad { .. } => {
+            std.sys.Stdio.eprintln("Telemetry: invalid JSON payload")
+            false
+        }
+        std.sys.IoError { path, .. } => {
+            std.sys.Stdio.eprintln("Telemetry: I/O error on $path")
+            false
+        }
+    }
+    let _used = ok
+    "{}\n"
+}
+
+pub fn run_telemetry_hook_cmd(event_name: str, data_dir: str) -> u8 needs { std.sys.Fs, std.sys.Clock, std.sys.Stdio } {
+    let input = try {
+        std.sys.Stdio.read_all_bytes(1_048_576u64)?.to_str()?
+    } catch {
+        std.sys.IoError { .. } => "{}"
+        Malformed => "{}"
+    }
+    let out = process_telemetry_hook(event_name, input, data_dir)
+    let _w: bool = try {
+        std.sys.Stdio.write_out(std.bytes.of_str(out).view_of())?
+        true
+    } catch {
+        std.sys.IoError { .. } => false
+    }
+    0u8
+}

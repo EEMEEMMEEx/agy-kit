@@ -702,6 +702,30 @@ const parentAgentTranslations = {
   tr: ['Üst ajandan mesaj', 'Üst ajandan'],
   th: ['ข้อความจากเอเจนต์หลัก', 'จากเอเจนต์หลัก']
 };
+const wave1ContextMessages = [
+  'Context view mode',
+  'Rows',
+  'Treemap',
+  'All categories',
+  'Copy Handoff',
+  'Copied handoff',
+  'Rehydrate snapshot',
+  'No handoff context available',
+  'Possible stream stall',
+  'Copy diagnostics'
+];
+const wave1ContextTranslations = {
+  fr: ['Mode d’affichage du contexte', 'Liste', 'Treemap', 'Toutes les catégories', 'Copier le relais', 'Relais copié', 'Instantané de réhydratation', 'Aucun contexte de relais disponible', 'Blocage de flux possible', 'Copier le diagnostic'],
+  ja: ['コンテキスト表示モード', 'リスト', 'ツリーマップ', '全カテゴリ', '引き継ぎをコピー', '引き継ぎをコピーしました', 'コンテキスト復元スナップショット', '引き継ぎコンテキストがありません', 'ストリーム停止の可能性', '診断情報をコピー'],
+  ko: ['컨텍스트 보기 모드', '목록', '트리맵', '전체 항목', '인수인계 복사', '인수인계 복사됨', '컨텍스트 복원 스냅샷', '인수인계 컨텍스트가 없습니다', '스트림 지연 가능성', '진단 정보 복사'],
+  de: ['Kontext-Ansichtsmodus', 'Liste', 'Treemap', 'Alle Kategorien', 'Übergabe kopieren', 'Übergabe kopiert', 'Rehydrierungs-Snapshot', 'Kein Übergabekontext verfügbar', 'Möglicher Stream-Stillstand', 'Diagnose kopieren'],
+  es: ['Modo de vista de contexto', 'Lista', 'Mapa de árbol', 'Todas las categorías', 'Copiar relevo', 'Relevo copiado', 'Instantánea de rehidratación', 'Sin contexto de relevo disponible', 'Posible bloqueo de transmisión', 'Copiar diagnóstico'],
+  ru: ['Режим просмотра контекста', 'Список', 'Карта блоков', 'Все категории', 'Копировать сводку', 'Сводка скопирована', 'Снимок восстановления', 'Нет контекста для передачи', 'Возможна остановка потока', 'Копировать диагностику'],
+  vi: ['Chế độ xem ngữ cảnh', 'Danh sách', 'Biểu đồ ô', 'Tất cả mục', 'Sao chép bàn giao', 'Đã sao chép bàn giao', 'Ảnh chụp khôi phục', 'Chưa có ngữ cảnh bàn giao', 'Có thể luồng bị treo', 'Sao chép chẩn đoán'],
+  'pt-BR': ['Modo de visualização de contexto', 'Lista', 'Mapa em árvore', 'Todas as categorias', 'Copiar resumo', 'Resumo copiado', 'Instantâneo de reidratação', 'Sem contexto de resumo disponível', 'Possível travamento do fluxo', 'Copiar diagnóstico'],
+  tr: ['Bağlam görünüm modu', 'Liste', 'Ağaç haritası', 'Tüm kategoriler', 'Devir özetini kopyala', 'Devir özeti kopyalandı', 'Yeniden yükleme anlık görüntüsü', 'Devir bağlamı yok', 'Olası akış takılması', 'Tanılamayı kopyala'],
+  th: ['โหมดแสดงผลบริบท', 'รายการ', 'แผนผังสัดส่วน', 'ทุกหมวดหมู่', 'คัดลอกสรุปส่งต่อ', 'คัดลอกสรุปส่งต่อแล้ว', 'ภาพรวมกู้คืนบริบท', 'ยังไม่มีข้อมูลบริบทสำหรับส่งต่อ', 'อาจเกิดอาการสตรีมค้าง', 'คัดลอกข้อมูลวินิจฉัย']
+};
 const packs = Object.fromEntries(Object.entries({ fr, ja, ko, de, es, ru, vi, 'pt-BR': ptBR, tr, th }).map(([language, pack]) => [language, {
   ...pack,
   entries: {
@@ -725,7 +749,8 @@ const packs = Object.fromEntries(Object.entries({ fr, ja, ko, de, es, ru, vi, 'p
     ...Object.fromEntries(accountSwitchMessages.map((key, index) => [key, accountSwitchTranslations[language][index]])),
     ...Object.fromEntries(accountVerifyMessages.map((key, index) => [key, accountVerifyTranslations[language][index]])),
     ...Object.fromEntries(streamStallMessages.map((key, index) => [key, streamStallTranslations[language][index]])),
-    ...Object.fromEntries(convContextMenuMessages.map((key, index) => [key, convContextMenuTranslations[language][index]]))
+    ...Object.fromEntries(convContextMenuMessages.map((key, index) => [key, convContextMenuTranslations[language][index]])),
+    ...Object.fromEntries(wave1ContextMessages.map((key, index) => [key, wave1ContextTranslations[language][index]]))
   }
 }]));
 

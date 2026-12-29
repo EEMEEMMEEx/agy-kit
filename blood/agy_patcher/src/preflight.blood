@@ -1,0 +1,144 @@
+namespace agy_patcher
+
+priv fn base_filename(raw: str) -> str {
+    let i = raw.len()
+    while i > 0u64 {
+        let b = raw.byte(i - 1u64)
+        if b == '\\' || b == '/' {
+            return raw[i..raw.len()].clone()
+        }
+        i -= 1u64
+    }
+    raw.clone()
+}
+
+pub fn is_antigravity_process_name(name: str) -> bool {
+    let base = std.text.ascii_lower_str(base_filename(name.trim()))
+    let stem = if base.ends_with(".exe") {
+        base[0u64..(base.len() - 4u64)].clone()
+    } else {
+        base
+    }
+    if stem == "antigravity" || stem == "antigravity ide" || stem == "language_server" {
+        return true
+    }
+    if stem.starts_with("language_server_") && stem.len() > 16u64 {
+        for i in 16u64..stem.len() {
+            let b = stem.byte(i)
+            let ok = (b >= 'a' && b <= 'z') || (b >= '0' && b <= '9') || b == '_'
+            if !ok {
+                return false
+            }
+        }
+        return true
+    }
+    false
+}
+
+@derive(Eq, Show, std.Json)
+pub struct PreflightReport {
+    pub blocked: bool
+    pub reason: Option<str>
+    pub matches: Vec<str>
+}
+
+priv fn trim_quotes(s: str) -> str {
+    let t = s.trim()
+    if t.len() >= 2u64 && t.byte(0u64) == '"' && t.byte(t.len() - 1u64) == '"' {
+        t[1u64..(t.len() - 1u64)].clone()
+    } else {
+        t
+    }
+}
+
+priv fn first_csv_field(line: str) -> str {
+    let parts = line.split(",")
+    if parts.len() > 0u64 {
+        trim_quotes(parts[0u64])
+    } else {
+        ""
+    }
+}
+
+priv fn second_ws_token(line: str) -> str {
+    let i: u64 = 0u64
+    let n = line.len()
+    // skip leading ws
+    while i < n && (line.byte(i) == ' ' || line.byte(i) == '\t') { i += 1u64 }
+    // skip first token (pid)
+    while i < n && line.byte(i) != ' ' && line.byte(i) != '\t' { i += 1u64 }
+    // skip ws
+    while i < n && (line.byte(i) == ' ' || line.byte(i) == '\t') { i += 1u64 }
+    let start = i
+    while i < n && line.byte(i) != ' ' && line.byte(i) != '\t' { i += 1u64 }
+    line[start..i].clone()
+}
+
+pub fn check_running_processes(resources: str) -> PreflightReport needs { std.sys.Process } {
+    let install_root = std.text.ascii_lower_str(agy_shared.parent_native(resources))
+    let is_win = agy_shared.host_platform() is .Win32
+
+    let cmd = if is_win {
+        let c = std.sys.command("tasklist")
+        std.sys.arg(mut c, "/FO")
+        std.sys.arg(mut c, "CSV")
+        std.sys.arg(mut c, "/NH")
+        c
+    } else {
+        let c = std.sys.command("ps")
+        std.sys.arg(mut c, "-axo")
+        std.sys.arg(mut c, "pid=,comm=,args=")
+        c
+    }
+
+    let out = try {
+        std.sys.Process.run_status(cmd)?
+    } catch {
+        std.sys.IoError { .. } => {
+            return PreflightReport {
+                blocked: true,
+                reason: .Some("PROCESS_INSPECTION_FAILED"),
+                matches: [],
+            }
+        }
+    }
+
+    let ok_exit = match out.status {
+        .Code { code } => code == 0u8
+        .Signal { .. } | .Unknown => false
+    }
+    if !ok_exit {
+        return PreflightReport {
+            blocked: true,
+            reason: .Some("PROCESS_INSPECTION_FAILED"),
+            matches: [],
+        }
+    }
+
+    let matches: Vec<str> = []
+    let lines = out.stdout.lines()
+    for line in lines {
+        let trimmed = line.trim()
+        if trimmed.is_empty() {
+            continue
+        }
+        let lower = std.text.ascii_lower_str(trimmed)
+        let name_tok = if is_win {
+            first_csv_field(trimmed)
+        } else {
+            second_ws_token(trimmed)
+        }
+        let match_name = is_antigravity_process_name(name_tok)
+        let match_root = !install_root.is_empty() && lower.contains(install_root)
+        if match_name || match_root {
+            matches.push(trimmed)
+        }
+    }
+
+    let blocked = !matches.is_empty()
+    PreflightReport {
+        blocked,
+        reason: if blocked { .Some("APP_RUNNING_OR_LOCKED") } else { .None },
+        matches,
+    }
+}

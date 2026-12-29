@@ -1,0 +1,149 @@
+namespace agy_gateway
+
+@derive(Eq, Show, std.Json)
+pub struct BlocklistData {
+    pub blockedProviders: Vec<str> = []
+    pub blockedModels: Vec<str> = []
+    pub contentPatterns: Vec<str> = []
+}
+
+@derive(Eq, Show, std.Json)
+pub struct BlockResult {
+    pub blocked: bool
+    @std.Json(omit_empty)
+    pub reason: Option<str> = .None
+}
+
+pub fn is_safe_pattern(pattern: str) -> bool {
+    if pattern.is_empty() || utf16_len(pattern) > 256u64 {
+        return false
+    }
+    // Reject obvious backreferences (\1..\9) and nested quantifiers ((...)+*, (...)*+, etc.)
+    let group_depth: u64 = 0u64
+    let group_had_quant: Vec<bool> = []
+    let i: u64 = 0u64
+    let n = pattern.len()
+    while i < n {
+        let b = pattern.byte(i)
+        if b == 92u8 && i + 1u64 < n {
+            let nxt = pattern.byte(i + 1u64)
+            if nxt >= '1' && nxt <= '9' {
+                return false
+            }
+            i += 2u64
+            continue
+        }
+        if b == '(' {
+            group_depth += 1u64
+            group_had_quant.push(false)
+        } else if b == ')' && group_depth > 0u64 {
+            let had_q = group_had_quant[group_had_quant.len() - 1u64]
+            group_had_quant.truncate(group_had_quant.len() - 1u64)
+            group_depth -= 1u64
+            if had_q && i + 1u64 < n {
+                let nb = pattern.byte(i + 1u64)
+                if nb == '+' || nb == '*' || nb == '?' || nb == '{' {
+                    return false
+                }
+            }
+        } else if (b == '+' || b == '*' || b == '{') && !group_had_quant.is_empty() {
+            let top = group_had_quant.len() - 1u64
+            group_had_quant[top] = true
+        }
+        i += 1u64
+    }
+    true
+}
+
+priv fn wildcard_match(pattern: str, text: str) -> bool {
+    let pi: u64 = 0u64
+    let ti: u64 = 0u64
+    let star_pi: Option<u64> = .None
+    let star_ti: u64 = 0u64
+    while ti < text.len() {
+        if pi < pattern.len() && pattern.byte(pi) == '*' {
+            star_pi = .Some(pi)
+            pi += 1u64
+            star_ti = ti
+        } else if pi < pattern.len() && pattern.byte(pi) == text.byte(ti) {
+            pi += 1u64
+            ti += 1u64
+        } else if star_pi is .Some(sp) {
+            pi = sp + 1u64
+            star_ti += 1u64
+            ti = star_ti
+        } else {
+            return false
+        }
+    }
+    while pi < pattern.len() && pattern.byte(pi) == '*' {
+        pi += 1u64
+    }
+    pi == pattern.len()
+}
+
+priv fn strip_stars(s: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(s.len())
+    for i in 0u64..s.len() {
+        let b = s.byte(i)
+        if b != '*' {
+            out.push_byte(b)
+        }
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+pub fn check_blocked(data: BlocklistData, providers: [str], model: str, content: Option<str>) -> BlockResult {
+    for pi in 0u64..providers.len() {
+        let p = providers[pi]
+        for bi in 0u64..data.blockedProviders.len() {
+            if data.blockedProviders[bi] == p {
+                return BlockResult {
+                    blocked: true,
+                    reason: .Some("Provider \"$p\" is blocked"),
+                }
+            }
+        }
+    }
+
+    for mi in 0u64..data.blockedModels.len() {
+        let pat = data.blockedModels[mi]
+        let lit_prefix = strip_stars(pat)
+        let matched = model == pat
+            || model.contains(pat)
+            || (!lit_prefix.is_empty() && model.starts_with(lit_prefix))
+            || (pat.contains("*") && wildcard_match(pat, model))
+        if matched {
+            return BlockResult {
+                blocked: true,
+                reason: .Some("Model \"$model\" matches a blocked pattern"),
+            }
+        }
+    }
+
+    if content is .Some(text) {
+        let hay = std.bytes.of_str(text)
+        for ci in 0u64..data.contentPatterns.len() {
+            let pat = data.contentPatterns[ci]
+            if !is_safe_pattern(pat) {
+                continue
+            }
+            let pattern = "(?i)$pat"
+            let compiled: Option<regex.Matcher> = try {
+                .Some(regex.Matcher.compile(pattern, regex.CompileOptions {})?)
+            } catch {
+                regex.Refused { .. } => .None
+            }
+            if compiled is .Some(m) {
+                if m.is_match_bytes_at(hay.view_of(), 0u64) {
+                    return BlockResult {
+                        blocked: true,
+                        reason: .Some("Content matches blocked pattern: $pat"),
+                    }
+                }
+            }
+        }
+    }
+
+    BlockResult { blocked: false, reason: .None }
+}

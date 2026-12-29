@@ -69,12 +69,35 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GIT_DEFAULT_HASH: sha256
+      BLOOD_VERSION: '0.0.26'
+      BLOOD_TOOLCHAIN: local
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '22.x'
           cache: 'npm'
+      - name: Ensure Clang 16+ and lld
+        run: |
+          if ! command -v clang >/dev/null 2>&1 || ! command -v ld.lld >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y clang lld
+          fi
+          clang --version
+      - name: Install pinned Blood toolchain (SHA-256 verified)
+        run: |
+          set -eu
+          archive="blood-${BLOOD_VERSION}-linux-x86_64.tar.gz"
+          base="https://github.com/anomalyco/blood/releases/download/v${BLOOD_VERSION}"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          curl -fsSL "${base}/${archive}" -o "${tmp}/${archive}"
+          echo "48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6  ${tmp}/${archive}" | sha256sum -c -
+          mkdir -p "${HOME}/.local/blood"
+          tar -xzf "${tmp}/${archive}" -C "${HOME}/.local/blood"
+          chmod +x "${HOME}/.local/blood/blood"
+          test -x "${HOME}/.local/blood/blood"
+          echo "${HOME}/.local/blood" >> "$GITHUB_PATH"
       - name: Download Rust prebuilt binaries
         uses: actions/download-artifact@v8
         with:
@@ -113,9 +136,20 @@ jobs:
           npm run test:gateway
           npm run test:patcher
           npm run test:plugin
+      - name: Build Blood release binaries
+        run: |
+          blood --version
+          blood build agy_cli.main --release -o target/blood/agy-kit
+          blood build agy_patcher.main --release -o target/blood/agy-patcher
+          blood build agy_gateway.main --release -o target/blood/agy-gateway
+          blood build agy_plugin.main --release -o target/blood/agy-plugin
+          test -x target/blood/agy-kit
+          test -x target/blood/agy-patcher
+          test -x target/blood/agy-gateway
+          test -x target/blood/agy-plugin
       - name: Package release archives and SHA-256 checksums
         run: |
-          node scripts/release.mjs --package --require-prebuilds
+          node scripts/release.mjs --package --require-prebuilds --require-blood
           node -e "
             const fs = require('node:fs');
             const m = JSON.parse(fs.readFileSync('dist/release/release-manifest.json', 'utf8'));
@@ -129,7 +163,8 @@ jobs:
                 if (!bins.has(key)) throw new Error('Missing expected release prebuild: ' + key);
               }
             }
-            console.log('Verified all ' + bins.size + ' prebuilt binaries across ' + expectedCrates.length + ' crates and ' + expectedTags.length + ' platforms');
+            if (!Array.isArray(m.nativeBlood?.binaries) || m.nativeBlood.binaries.length !== 4) throw new Error('Missing expected Blood release binaries');
+            console.log('Verified all ' + bins.size + ' prebuilt binaries across ' + expectedCrates.length + ' crates and ' + expectedTags.length + ' platforms plus 4 Blood binaries');
           "
           (cd dist/release && sha256sum -c SHA256SUMS.txt)
       - name: Publish GitHub Release

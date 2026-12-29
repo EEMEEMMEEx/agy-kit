@@ -1,0 +1,65 @@
+namespace agy_gateway
+
+@derive(Copy, Eq, Show)
+pub enum ProviderErrorClass {
+    Retry
+    Failover
+}
+
+priv fn contains_api_error_5xx(msg: str) -> bool {
+    let needle = "API error 5"
+    let pos: u64 = 0u64
+    while pos + needle.len() <= msg.len() {
+        let idx = try {
+            msg.find_from(needle, pos)?
+        } catch {
+            NotFound => return false
+        }
+        if idx + needle.len() + 2u64 <= msg.len() {
+            let d1 = msg.byte(idx + needle.len())
+            let d2 = msg.byte(idx + needle.len() + 1u64)
+            if d1 >= '0' && d1 <= '9' && d2 >= '0' && d2 <= '9' {
+                return true
+            }
+        }
+        pos = idx + 1u64
+    }
+    false
+}
+
+pub fn classify_provider_error(message: str) -> ProviderErrorClass {
+    let lower = std.text.ascii_lower_str(message)
+    if message.contains("429")
+        || lower.contains("rate_limit")
+        || message.contains("413")
+        || lower.contains("request too large")
+        || contains_api_error_5xx(message)
+        || lower.contains("timeout")
+        || lower.contains("timed out")
+        || lower.contains("fetch failed")
+        || lower.contains("econn")
+        || lower.contains("socket hang up")
+        || lower.contains("too many requests") {
+        return .Retry
+    }
+    if message.contains("API error 400")
+        || message.contains("API error 401")
+        || message.contains("API error 403")
+        || message.contains("API error 404")
+        || message.contains("API error 410")
+        || message.contains("which this proxy does not support")
+        || message.contains("FreeUsageLimitError") {
+        return .Failover
+    }
+    .Retry
+}
+
+pub fn is_account_failure(message: str) -> bool {
+    let lower = std.text.ascii_lower_str(message)
+    lower.contains("creditserror")
+        || lower.contains("insufficient balance")
+        || lower.contains("billing")
+        || lower.contains("regionerror")
+        || lower.contains("datapolicyerror")
+        || lower.contains("opt in")
+}

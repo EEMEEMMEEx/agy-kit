@@ -1,0 +1,125 @@
+namespace agy_patcher
+
+pub const CANONICAL_RUNTIME_MARKER: str = "/* agy-kit: vendor-runtime-v2 */"
+pub const PATCH_STATE_SCHEMA_VERSION: u64 = 3u64
+
+@derive(Copy, Eq, Show)
+pub struct ByteRange {
+    pub start: u64
+    pub end: u64
+}
+
+pub fn ranges_overlap(a: ByteRange, b: ByteRange) -> bool {
+    a.start < b.end && b.start < a.end
+}
+
+pub fn count_marker_occurrences(text: str, marker: str) -> u64 {
+    if marker.is_empty() {
+        return 0u64
+    }
+    let count: u64 = 0u64
+    let pos: u64 = 0u64
+    while pos + marker.len() <= text.len() {
+        let found = try {
+            text.find_from(marker, pos)?
+        } catch {
+            NotFound => break
+        }
+        count += 1u64
+        pos = found + marker.len()
+    }
+    count
+}
+
+@derive(Eq, Show)
+pub struct TargetClassification {
+    pub status: str
+    pub liveHash: str
+    pub canonicalCount: u64
+    pub hasLegacyMarker: bool
+}
+
+@derive(Eq, Show)
+pub struct ClassifyInput {
+    pub liveBytes: Vec<u8>
+    pub stateSchema: Option<u64> = .None
+    pub stateOriginalHash: Option<str> = .None
+    pub statePatchedHash: Option<str> = .None
+    pub hasLegacyMarker: bool = false
+}
+
+pub fn classify_target_state(input: ClassifyInput) -> TargetClassification {
+    let live_hash = agy_core.sha256_bytes_hex(input.liveBytes.view_of())
+    let text = std.text.from_utf8_lossy(input.liveBytes.view_of())
+    let canonical_count = count_marker_occurrences(text, CANONICAL_RUNTIME_MARKER)
+
+    let schema_ok = match input.stateSchema {
+        .Some(s) => s == PATCH_STATE_SCHEMA_VERSION
+        .None => false
+    }
+    let patched_match = match input.statePatchedHash {
+        .Some(h) => h == live_hash
+        .None => false
+    }
+    if schema_ok && patched_match && canonical_count == 1u64 {
+        return TargetClassification {
+            status: "new-patched",
+            liveHash: live_hash,
+            canonicalCount: canonical_count,
+            hasLegacyMarker: input.hasLegacyMarker,
+        }
+    }
+    if input.hasLegacyMarker {
+        return TargetClassification {
+            status: "legacy-patched",
+            liveHash: live_hash,
+            canonicalCount: canonical_count,
+            hasLegacyMarker: true,
+        }
+    }
+    if canonical_count > 0u64 {
+        return TargetClassification {
+            status: "drifted",
+            liveHash: live_hash,
+            canonicalCount: canonical_count,
+            hasLegacyMarker: false,
+        }
+    }
+    if input.stateOriginalHash is .Some(orig) {
+        if orig != live_hash {
+            return TargetClassification {
+                status: "drifted",
+                liveHash: live_hash,
+                canonicalCount: canonical_count,
+                hasLegacyMarker: false,
+            }
+        }
+    }
+    TargetClassification {
+        status: "original",
+        liveHash: live_hash,
+        canonicalCount: canonical_count,
+        hasLegacyMarker: false,
+    }
+}
+
+@derive(Eq, Show)
+pub struct SelfTestReport {
+    pub ok: bool
+    pub problems: Vec<str>
+}
+
+pub fn verify_patched_text(text: str, forbidden_markers: [str]) -> SelfTestReport {
+    let problems: Vec<str> = []
+    let count = count_marker_occurrences(text, CANONICAL_RUNTIME_MARKER)
+    if count != 1u64 {
+        problems.push("Expected exactly 1 canonical runtime marker, found $count")
+    }
+    for i in 0u64..forbidden_markers.len() {
+        let m = forbidden_markers[i]
+        if !m.is_empty() && text.contains(m) {
+            problems.push("Forbidden legacy marker present: $m")
+        }
+    }
+    SelfTestReport { ok: problems.is_empty(), problems }
+}

@@ -268,6 +268,32 @@ npm test
 
 Every push and pull request to `main` runs tests, lint, typecheck, and headless Chromium **WCAG 2.1 Level A/AA** accessibility audits.
 
+### Blood Native Migration (Phases 0–6, Blood `0.0.26`)
+
+`workspace.blood` (pinned with `blood toolchain use 0.0.26`) contains the complete native Blood port of Phases 0–5 (`blood/agy_shared`, `blood/agy_core`, `blood/agy_cli`, `blood/agy_asar`, `blood/agy_patcher`, `blood/agy_gateway`, `blood/agy_plugin`) and Phase 6 CI verification (`.github/workflows/ci.yml` `blood-verify` job, SHA-256 verified):
+
+```bash
+blood check
+blood lint
+blood test --engine native
+# Linux / macOS
+blood build agy_cli.main --release -o target/blood/agy-kit
+blood build agy_patcher.main --release -o target/blood/agy-patcher
+blood build agy_gateway.main --release -o target/blood/agy-gateway
+blood build agy_plugin.main --release -o target/blood/agy-plugin
+# Windows (PowerShell)
+blood build agy_cli.main --release -o target/blood/agy-kit.exe
+blood build agy_patcher.main --release -o target/blood/agy-patcher.exe
+blood build agy_gateway.main --release -o target/blood/agy-gateway.exe
+blood build agy_plugin.main --release -o target/blood/agy-plugin.exe
+npm run test:blood-parity
+node --test tests/integration/installer-bootstrap.test.mjs
+```
+
+- **Ported to Blood (7 packages, 4 release binaries):** shared version/semver/schema/providers/paths (`agy_shared`), core state layout/durable atomic-fs/locks/logging/config/snapshot backup store (`agy_core`), installer registry/journal/planner/rollback/migrate/updater/CLI (`agy_cli` → `agy-kit.exe`), Electron ASAR archive library (`agy_asar`), patcher lifecycle CLI + pure-Blood JS anchor verifier (`agy_patcher` → `agy-patcher.exe`, **45/45** ADR-006 golden fixtures), local gateway control plane + dashboard APIs + Gemini↔OpenAI mapper + plain loopback HTTP forwarding (`ollama`/`vllm`/`lmstudio`, zero TLS) + pure-Blood SQLite 3 WAL storage (`agy_gateway` → `agy-gateway.exe`, `bsqlite` zero-C-dep with live UTC `set_clock_wall_ns`, cross-runtime `node:sqlite` parity; dashboard `/api/status`, `/api/cost`, `/api/sessions`, `/api/search`, `/api/replay`, `/api/providers`, SSE `/api/events`, authenticated generation, persisted request/replay records, `streamGenerateContent` SSE, separate `PROXY_PORT`/`API_PORT` listeners, and `AG_GATEWAY_HOST`/IPv6/`AG_GATEWAY_REMOTE` loopback guard), and plugin backend helpers (`agy_plugin` → `agy-plugin.exe`: `protobuf`, `cache`, `pricing`, `settings` validators, `model_context`, `subagents`, `progress` checklist/retry/update_steps engines, `telemetry-hook` drop-in, stdio JSON-RPC `external-mcp` boundary). Both `install.ps1` and `install.sh` automatically prefer a platform-and-architecture-matched `bin/blood/<os>-<arch>/agy-kit` (or a checkout's `target/blood/agy-kit`) and fall back to the Node CLI (`AGY_USE_NODE_CLI=1` forces Node fallback). `scripts/release.mjs` ships `workspace.blood` + `blood/` sources and, when `target/blood/` is built, stages all 4 prebuilt binaries into `bin/blood/<os>-<arch>/` with SHA-256 entries in the release manifest (`--require-blood` fails closed if they are missing).
+- **Retained in JS/TS/Rust/PowerShell (must remain / Decision 1):** Antigravity Electron `app.asar` hooks (`src/features/patcher/src`), Electron CDP sidecar (`sidecars/inspector/main.mjs`, `native-host.mjs`), Chromium DOM/JSX/locales (`src/features/plugin/lib/native-*.js`, `locales/`), static dashboard UI, thin `install.ps1`/`install.sh` bootstraps, S3 JS/TS AST writer (`runtime-patch.mjs`, delegated on `reapply --yes`), audited TLS/crypto/DPAPI credential vault, upstream HTTPS/non-loopback provider forwarding (`native/gateway/src/engine.rs` / `http-pool.ts`; Blood `agy-gateway` returns `501` on `https://`/non-loopback targets), and outbound Direct-API/Codex MCP execution (`external-agent-mcp.mjs`; Blood `agy-plugin external-mcp` returns `NODE_BOUNDARY_REQUIRED`).
+- **Remaining limitations:** Blood is pre-alpha `0.0.26` (`blood toolchain install`/`default`/`blood rewrite` unavailable on Windows); `bsqlite` on Windows holds an exclusive `LockFileEx` main lock until writer close by design (documented in `bsqlite/README.md`, single-writer while open), so `agy-gateway` is the only writer process — `open_gateway_db` sets a 5s `busy_timeout` and WAL + `synchronous=NORMAL` so concurrent readers (e.g. `node:sqlite`) still work and a second writer waits/times out instead of corrupting; switching to `DELETE` journal mode to allow multi-process writers was rejected because it drops WAL reader/writer concurrency and crash-safety without a safe gain, so the lock is not bypassed; `hooks.json`/`mcp_config.json`/`sidecar.json` still point to Node entrypoints until distribution packaging ships prebuilt Blood binaries; `blood-verify` is wired into `release-dry-run.needs` and runs on `ubuntu-latest`; original JS/TS/Rust code is retained intact alongside Blood parity suites.
+
 <details>
   <summary><strong>All Development Scripts &amp; Accessibility Audit</strong></summary>
 

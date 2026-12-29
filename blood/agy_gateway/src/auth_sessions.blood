@@ -1,0 +1,122 @@
+namespace agy_gateway
+
+@derive(Eq, Show)
+pub struct Session {
+    pub token: str
+    pub username: str
+    pub created_at: u64
+    pub expires_at: u64
+}
+
+pub struct SessionStore {
+    pub sessions: Map<str, Session>
+}
+
+pub fn new_session_store() -> SessionStore {
+    SessionStore { sessions: Map.new() }
+}
+
+pub fn now_secs() -> u64 needs { std.sys.Clock } {
+    let ts = std.sys.Clock.wall()
+    if ts.ns <= 0i64 {
+        return 0u64
+    }
+    (ts.ns / 1_000_000_000i64).to_u64()
+}
+
+pub fn now_ms() -> u64 needs { std.sys.Clock } {
+    let ts = std.sys.Clock.wall()
+    if ts.ns <= 0i64 {
+        return 0u64
+    }
+    (ts.ns / 1_000_000i64).to_u64()
+}
+
+pub fn now_rfc3339() -> str needs { std.sys.Clock } {
+    std.time.format_rfc3339(std.sys.Clock.wall())
+}
+
+pub fn random_hex(num_bytes: u64) -> str needs { std.sys.Random } fails { std.os.Errno } {
+    let raw = std.sys.Random.bytes(num_bytes)?
+    let out = ""
+    std.enc.push_hex(mut out, raw.view_of(), raw.len())
+    out
+}
+
+pub fn verify_basic_auth(auth_header: Option<str>, expected: Credentials) -> bool {
+    let raw = match auth_header {
+        .Some(v) => v
+        .None => return false
+    }
+    if !raw.starts_with("Basic ") {
+        return false
+    }
+    let b64 = raw[6u64..raw.len()].trim()
+    let decoded = try {
+        std.enc.base64_decode_vec(std.bytes.of_str(b64).view_of(), .Standard)?
+    } catch {
+        Malformed => return false
+    }
+    let text = try {
+        std.text.from_utf8(decoded)?
+    } catch {
+        Malformed => return false
+    }
+    let colon = try {
+        text.find(":")?
+    } catch {
+        NotFound => return false
+    }
+    let given = Credentials {
+        username: text[0u64..colon].clone(),
+        password: text[(colon + 1u64)..text.len()].clone(),
+    }
+    verify_credentials(given, expected)
+}
+
+pub fn SessionStore.purge_expired(mut store: SessionStore) needs { std.sys.Clock } {
+    let now = now_secs()
+    let expired: Vec<str> = []
+    let keys = store.sessions.keys_view()
+    for i in 0u64..keys.len() {
+        let k = keys[i]
+        if store.sessions.get_view(k) is .Some(sess) {
+            if now > sess.expires_at {
+                expired.push(k.clone())
+            }
+        }
+    }
+    for i in 0u64..expired.len() {
+        let _removed = store.sessions.remove(expired[i])
+    }
+}
+
+pub fn SessionStore.create(mut store: SessionStore, username: str) -> Session needs { std.sys.Clock, std.sys.Random } fails { std.os.Errno } {
+    store.purge_expired()
+    let now = now_secs()
+    let token = random_hex(32u64)?
+    let sess = Session {
+        token: token.clone(),
+        username: username.clone(),
+        created_at: now,
+        expires_at: now + SESSION_TTL_SECS,
+    }
+    store.sessions.insert(token, sess.clone())
+    sess
+}
+
+pub fn SessionStore.get(mut store: SessionStore, token: str) -> Option<Session> needs { std.sys.Clock } {
+    let sess = match store.sessions.get_view(token) {
+        .Some(v) => v.to_owned()
+        .None => return .None
+    }
+    if now_secs() > sess.expires_at {
+        let _removed = store.sessions.remove(token)
+        return .None
+    }
+    .Some(sess)
+}
+
+pub fn SessionStore.destroy(mut store: SessionStore, token: str) {
+    let _removed = store.sessions.remove(token)
+}

@@ -1,0 +1,280 @@
+namespace agy_shared
+
+@derive(Copy, Eq, Show, std.Json)
+pub struct PricingRate {
+    pub input: f64
+    pub output: f64
+}
+
+@derive(Eq, Show, std.Json)
+pub struct UnifiedProvider {
+    pub id: str
+    pub label: str
+    pub apiFormat: str
+    pub defaultUrl: str
+    pub keyRequired: bool
+    pub defaultPricing: PricingRate
+}
+
+@derive(Eq, Show, std.Json)
+pub struct BaselineRate {
+    pub model: str
+    pub input: f64
+    pub output: f64
+    pub cache: f64
+}
+
+@derive(Eq, Show, std.Json)
+pub struct ResolvedPricing {
+    pub source: str
+    pub model: str
+    pub provider: Option<str>
+    pub input: f64
+    pub output: f64
+    @std.Json(omit_empty)
+    pub cache: Option<f64>
+}
+
+pub fn unified_providers() -> Vec<UnifiedProvider> {
+    [
+        UnifiedProvider { id: "openai", label: "OpenAI", apiFormat: "openai", defaultUrl: "https://api.openai.com/v1/chat/completions", keyRequired: true, defaultPricing: PricingRate { input: 2.5, output: 10.0 } },
+        UnifiedProvider { id: "anthropic", label: "Anthropic", apiFormat: "anthropic", defaultUrl: "https://api.anthropic.com/v1/messages", keyRequired: true, defaultPricing: PricingRate { input: 3.0, output: 15.0 } },
+        UnifiedProvider { id: "google", label: "Google Gemini", apiFormat: "google", defaultUrl: "https://generativelanguage.googleapis.com/v1beta", keyRequired: true, defaultPricing: PricingRate { input: 1.25, output: 5.0 } },
+        UnifiedProvider { id: "openrouter", label: "OpenRouter", apiFormat: "openai", defaultUrl: "https://openrouter.ai/api/v1/chat/completions", keyRequired: true, defaultPricing: PricingRate { input: 0.5, output: 1.5 } },
+        UnifiedProvider { id: "together", label: "Together AI", apiFormat: "openai", defaultUrl: "https://api.together.ai/v1/chat/completions", keyRequired: true, defaultPricing: PricingRate { input: 0.6, output: 1.8 } },
+        UnifiedProvider { id: "deepseek", label: "DeepSeek", apiFormat: "openai", defaultUrl: "https://api.deepseek.com/v1/chat/completions", keyRequired: true, defaultPricing: PricingRate { input: 0.27, output: 1.1 } },
+        UnifiedProvider { id: "fireworks", label: "Fireworks AI", apiFormat: "openai", defaultUrl: "https://api.fireworks.ai/inference/v1/chat/completions", keyRequired: true, defaultPricing: PricingRate { input: 0.6, output: 1.8 } },
+        UnifiedProvider { id: "groq", label: "Groq", apiFormat: "openai", defaultUrl: "https://api.groq.com/openai/v1/chat/completions", keyRequired: true, defaultPricing: PricingRate { input: 0.2, output: 0.2 } },
+        UnifiedProvider { id: "mistral", label: "Mistral AI", apiFormat: "openai", defaultUrl: "https://api.mistral.ai/v1/chat/completions", keyRequired: true, defaultPricing: PricingRate { input: 2.0, output: 6.0 } },
+        UnifiedProvider { id: "nvidia", label: "NVIDIA NIM", apiFormat: "openai", defaultUrl: "https://integrate.api.nvidia.com/v1/chat/completions", keyRequired: true, defaultPricing: PricingRate { input: 2.5, output: 20.0 } },
+        UnifiedProvider { id: "zen", label: "Zen (OpenCode)", apiFormat: "openai", defaultUrl: "https://opencode.ai/zen/v1/chat/completions", keyRequired: false, defaultPricing: PricingRate { input: 3.0, output: 15.0 } },
+        UnifiedProvider { id: "opencode-go", label: "OpenCode Go", apiFormat: "openai", defaultUrl: "https://opencode.ai/inference/go/openai/v1/chat/completions", keyRequired: true, defaultPricing: PricingRate { input: 0.0, output: 0.0 } },
+        UnifiedProvider { id: "xai", label: "xAI", apiFormat: "openai", defaultUrl: "https://api.x.ai/v1/chat/completions", keyRequired: true, defaultPricing: PricingRate { input: 3.0, output: 15.0 } },
+        UnifiedProvider { id: "ollama", label: "Ollama (Local)", apiFormat: "openai", defaultUrl: "http://127.0.0.1:11434/v1/chat/completions", keyRequired: false, defaultPricing: PricingRate { input: 0.0, output: 0.0 } },
+        UnifiedProvider { id: "vllm", label: "vLLM (Local)", apiFormat: "openai", defaultUrl: "http://127.0.0.1:8000/v1/chat/completions", keyRequired: false, defaultPricing: PricingRate { input: 0.0, output: 0.0 } },
+    ]
+}
+
+pub fn model_pricing_baseline() -> Vec<BaselineRate> {
+    [
+        BaselineRate { model: "claude-sonnet-5-5", input: 2.0, output: 10.0, cache: 0.1 },
+        BaselineRate { model: "gemini-4-hydrogen", input: 1.5, output: 7.5, cache: 0.075 },
+        BaselineRate { model: "claude-opus-5-5", input: 4.0, output: 20.0, cache: 0.2 },
+        BaselineRate { model: "gemini-4-carbon", input: 2.0, output: 10.0, cache: 0.1 },
+        BaselineRate { model: "gemini-4-argon", input: 2.0, output: 10.0, cache: 0.1 },
+        BaselineRate { model: "gemini-4-neon", input: 3.0, output: 15.0, cache: 0.15 },
+    ]
+}
+
+priv fn strip_parenthesized(text: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(text.len())
+    let depth: u64 = 0u64
+    for i in 0u64..text.len() {
+        let ch = text.byte(i)
+        if ch == '(' {
+            depth += 1u64
+        } else if ch == ')' && depth > 0u64 {
+            depth -= 1u64
+        } else if depth == 0u64 {
+            out.push_byte(ch)
+        }
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+priv fn js_is_ws_cp(cp: u32) -> bool {
+    cp == 0x09u32 || cp == 0x0Au32 || cp == 0x0Bu32 || cp == 0x0Cu32 || cp == 0x0Du32
+        || cp == 0x20u32 || cp == 0xA0u32 || cp == 0x1680u32
+        || (cp >= 0x2000u32 && cp <= 0x200Au32)
+        || cp == 0x2028u32 || cp == 0x2029u32 || cp == 0x202Fu32
+        || cp == 0x205Fu32 || cp == 0x3000u32 || cp == 0xFEFFu32
+}
+
+priv fn utf8_cp_at(s: str, i: u64) -> (u32, u64) {
+    let n = s.len()
+    let b0 = s.byte(i)
+    if b0 < 0x80u8 {
+        return (b0.to_u32(), 1u64)
+    }
+    if (b0 & 0xE0u8) == 0xC0u8 && i + 1u64 < n {
+        let b1 = s.byte(i + 1u64)
+        let cp = ((b0 & 0x1Fu8).to_u32() << 6u32) | ((b1 & 0x3Fu8).to_u32())
+        return (cp, 2u64)
+    }
+    if (b0 & 0xF0u8) == 0xE0u8 && i + 2u64 < n {
+        let b1 = s.byte(i + 1u64)
+        let b2 = s.byte(i + 2u64)
+        let cp = ((b0 & 0x0Fu8).to_u32() << 12u32)
+            | ((b1 & 0x3Fu8).to_u32() << 6u32)
+            | ((b2 & 0x3Fu8).to_u32())
+        return (cp, 3u64)
+    }
+    if (b0 & 0xF8u8) == 0xF0u8 && i + 3u64 < n {
+        let b1 = s.byte(i + 1u64)
+        let b2 = s.byte(i + 2u64)
+        let b3 = s.byte(i + 3u64)
+        let cp = ((b0 & 0x07u8).to_u32() << 18u32)
+            | ((b1 & 0x3Fu8).to_u32() << 12u32)
+            | ((b2 & 0x3Fu8).to_u32() << 6u32)
+            | ((b3 & 0x3Fu8).to_u32())
+        return (cp, 4u64)
+    }
+    (0xFFFDu32, 1u64)
+}
+
+priv fn collapse_ws_to_dash(text: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(text.len())
+    let pending_dash = false
+    let i: u64 = 0u64
+    let n = text.len()
+    while i < n {
+        let (cp, step) = utf8_cp_at(text, i)
+        if js_is_ws_cp(cp) {
+            if out.len() > 0u64 {
+                pending_dash = true
+            }
+        } else {
+            if pending_dash {
+                out.push_byte('-')
+                pending_dash = false
+            }
+            out.push_str(text[i..(i + step)])
+        }
+        i += step
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+priv fn normalize_claude_dot(key: str) -> str {
+    let prefixes = ["claude-opus-", "claude-sonnet-", "claude-haiku-"]
+    for p_idx in 0u64..prefixes.len() {
+        let pref = prefixes[p_idx]
+        if key.starts_with(pref) {
+            let i = pref.len()
+            let start_digits = i
+            while i < key.len() && key.byte(i) >= '0' && key.byte(i) <= '9' {
+                i += 1u64
+            }
+            if i > start_digits && i + 1u64 < key.len() && key.byte(i) == '.' {
+                let d2 = key.byte(i + 1u64)
+                if d2 >= '0' && d2 <= '9' {
+                    let out = std.bytes.Bytes.with_capacity(key.len())
+                    out.push_str(key[0u64..i])
+                    out.push_byte('-')
+                    out.push_str(key[(i + 1u64)..key.len()])
+                    return std.text.from_utf8_lossy(out.view_of())
+                }
+            }
+        }
+    }
+    key.clone()
+}
+
+pub fn normalize_model_key(label: str) -> str {
+    let lower = std.text.ascii_lower_str(label)
+    let stripped = strip_parenthesized(lower)
+    let dashed = collapse_ws_to_dash(stripped)
+    normalize_claude_dot(dashed)
+}
+
+pub fn get_unified_provider(id: str) -> Option<UnifiedProvider> {
+    let key = std.text.ascii_lower_str(id.trim())
+    let list = unified_providers()
+    for p in move list {
+        if p.id == key {
+            return .Some(p)
+        }
+    }
+    .None
+}
+
+pub fn resolve_unified_pricing_with_overrides(model: str, provider: str, overrides_json: str) -> Option<ResolvedPricing> {
+    let model_key = normalize_model_key(model)
+    let provider_key = std.text.ascii_lower_str(provider.trim())
+    if !model_key.is_empty() && !overrides_json.trim().is_empty() {
+        let parsed: Option<std.json.Value> = try {
+            .Some(std.json.Value.parse(overrides_json)?)
+        } catch {
+            std.json.Bad { .. } => .None
+        }
+        if parsed is .Some(root) {
+            if root.get_view("pricingOverrides") is .Some(ov) {
+                if ov.get_view(model_key) is .Some(entry) {
+                    let inp: f64 = 0.0
+                    let outp: f64 = 0.0
+                    let cache_opt: Option<f64> = .None
+                    let prov_opt: Option<str> = if provider_key.is_empty() { .None } else { .Some(provider_key.clone()) }
+                    if entry.get_view("input") is .Some(v) {
+                        if v.as_f64() is .Some(n) { inp = n }
+                    }
+                    if entry.get_view("output") is .Some(v) {
+                        if v.as_f64() is .Some(n) { outp = n }
+                    }
+                    if entry.get_view("cache") is .Some(v) {
+                        if v.as_f64() is .Some(n) { cache_opt = .Some(n) }
+                    }
+                    if entry.get_view("provider") is .Some(v) {
+                        if v.as_str() is .Some(s) { prov_opt = .Some(s.clone()) }
+                    }
+                    return .Some(ResolvedPricing {
+                        source: "user-override",
+                        model: model_key,
+                        provider: prov_opt,
+                        input: inp,
+                        output: outp,
+                        cache: cache_opt,
+                    })
+                }
+            }
+        }
+    }
+    resolve_unified_pricing(model, provider)
+}
+
+pub fn resolve_unified_pricing(model: str, provider: str) -> Option<ResolvedPricing> {
+    let model_key = normalize_model_key(model)
+    let provider_key = std.text.ascii_lower_str(provider.trim())
+    let baselines = model_pricing_baseline()
+    if !model_key.is_empty() {
+        for b in baselines {
+            if b.model == model_key {
+                let prov = if provider_key.is_empty() { "google" } else { provider_key }
+                return .Some(ResolvedPricing {
+                    source: "model-baseline",
+                    model: model_key,
+                    provider: .Some(prov),
+                    input: b.input,
+                    output: b.output,
+                    cache: .Some(b.cache),
+                })
+            }
+        }
+        // Prefix match (baselines ordered longest-first)
+        for b in baselines {
+            let pref = "${b.model}-"
+            if model_key.starts_with(pref) {
+                let prov = if provider_key.is_empty() { "google" } else { provider_key }
+                return .Some(ResolvedPricing {
+                    source: "model-baseline",
+                    model: b.model.clone(),
+                    provider: .Some(prov),
+                    input: b.input,
+                    output: b.output,
+                    cache: .Some(b.cache),
+                })
+            }
+        }
+    }
+    if get_unified_provider(provider_key) is .Some(preset) {
+        let m = if model_key.is_empty() { "default" } else { model_key }
+        return .Some(ResolvedPricing {
+            source: "provider-default",
+            model: m,
+            provider: .Some(preset.id),
+            input: preset.defaultPricing.input,
+            output: preset.defaultPricing.output,
+            cache: .None,
+        })
+    }
+    .None
+}

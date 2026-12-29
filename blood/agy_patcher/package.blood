@@ -1,0 +1,10 @@
+Package {
+    name: "agy_patcher"
+    version: "2.20.3"
+    entry: "agy_patcher.main"
+    deps: [
+        Dep { name: "agy_shared" }
+        Dep { name: "agy_core" }
+        Dep { name: "agy_asar" }
+    ]
+}

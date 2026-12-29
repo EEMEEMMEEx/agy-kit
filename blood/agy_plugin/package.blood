@@ -1,0 +1,9 @@
+Package {
+    name: "agy_plugin"
+    version: "2.20.3"
+    entry: "agy_plugin.main"
+    deps: [
+        Dep { name: "agy_shared" }
+        Dep { name: "agy_core" }
+    ]
+}

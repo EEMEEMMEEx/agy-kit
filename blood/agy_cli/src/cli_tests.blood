@@ -1,0 +1,116 @@
+namespace agy_cli
+
+test "installer resolves forward dependencies and exact reverse teardown order" {
+    let order = resolve_install_order(["autostart", "gateway"])?
+    assert order.len() == 4u64
+    // patch before autostart, plugin before gateway
+    assert order[0u64] == "patch"
+    assert order[1u64] == "autostart"
+    assert order[2u64] == "plugin"
+    assert order[3u64] == "gateway"
+
+    let un = resolve_uninstall_order(component_order().view_of())?
+    assert un.len() == 6u64
+    // autostart before patch, gateway before plugin, ide before proxy
+    assert un[0u64] == "autostart"
+    assert un[1u64] == "ide"
+    assert un[2u64] == "proxy"
+    assert un[3u64] == "gateway"
+    assert un[4u64] == "patch"
+    assert un[5u64] == "plugin"
+
+    let unknown_failed = try {
+        let _ = resolve_install_order(["unknown-comp"])?
+        false
+    } catch {
+        agy_core.CoreError { code, .. } => code == "UNKNOWN_COMPONENT"
+    }
+    assert unknown_failed
+}
+
+test "install and uninstall dry-runs perform zero filesystem writes" {
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.with_prefix("agy-cli-dry-")?
+        defer std.r#test.TempDir.close(move tmp)?
+
+        let home = tmp.join("home")?
+        let state_dir = tmp.join("state")?
+        std.sys.Fs.make_dir_all(home)?
+        let before = agy_core.walk_tree_manifest(home, true)?
+
+        let layout = agy_core.resolve_state_layout(agy_core.LayoutOptions {
+            platform: agy_shared.host_platform(),
+            home: home.clone(),
+            stateDirOverride: state_dir.clone(),
+        })
+
+        let ins = plan_install(PlanRequest {
+            components: component_order(),
+            layout: layout.clone(),
+        })?
+        assert ins.ok
+        assert ins.dryRun
+        assert ins.mode == "install"
+        assert ins.order.len() == 6u64
+        assert !(std.sys.Fs.exists(state_dir) ?? false)
+        assert agy_core.walk_tree_manifest(home, true)?.treeHash == before.treeHash
+
+        let un = plan_uninstall(PlanRequest {
+            components: component_order(),
+            layout,
+            keepSettings: true,
+            purgeData: false,
+        })?
+        assert un.ok
+        assert un.dryRun
+        assert un.keepSettings
+        assert !un.purgeData
+        assert un.preservesNativeChatHistory
+        assert !(std.sys.Fs.exists(state_dir) ?? false)
+        assert agy_core.walk_tree_manifest(home, true)?.treeHash == before.treeHash
+    }
+}
+
+test "installer journal persists and reloads rolled-back state atomically" {
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.with_prefix("agy-cli-journal-")?
+        defer std.r#test.TempDir.close(move tmp)?
+
+        let layout = agy_core.resolve_state_layout(agy_core.LayoutOptions {
+            platform: agy_shared.host_platform(),
+            home: tmp.join("home")?,
+            stateDirOverride: tmp.join("state")?,
+        })
+
+        let j = create_installer_journal("2.18.0", "install", ["plugin", "patch", "gateway"])
+        j.steps.push(JournalStep { component: "plugin", status: "verified", ts: "2026-12-29T00:00:00Z" })
+        j.phase = "rolled-back"
+        j.error = .Some("FAIL_gateway")
+        let _ = save_installer_journal(layout, mut j)?
+
+        if load_installer_journal(layout) is .Some(loaded) {
+            assert loaded.phase == "rolled-back"
+            assert loaded.steps.len() == 1u64
+            assert loaded.error == .Some("FAIL_gateway")
+        } else {
+            assert false
+        }
+    }
+}
+
+test "update planner produces expected ordered steps" {
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.with_prefix("agy-cli-upd-")?
+        defer std.r#test.TempDir.close(move tmp)?
+
+        let opts = parse_update_apply_args(["--dry-run", "--skip-build"])
+        assert opts.dryRun
+        assert opts.skipBuild
+        let plan = plan_kit_update(opts, tmp.path(), "2.18.0")
+        assert plan.ok
+        assert plan.steps.len() == 3u64
+        assert plan.steps[0u64].id == "patch-restore"
+        assert plan.steps[1u64].id == "plugin-install"
+        assert plan.steps[2u64].id == "patch-apply"
+    }
+}

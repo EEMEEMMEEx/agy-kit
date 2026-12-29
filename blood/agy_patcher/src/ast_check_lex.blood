@@ -1,0 +1,629 @@
+namespace agy_patcher
+
+@derive(Eq, Show)
+pub enum TokKind {
+    Ident { val: str }
+    Str { val: str }
+    Num { val: str }
+    Punct { val: str }
+    Regex
+    Template
+}
+
+@derive(Eq, Show)
+pub struct Tok {
+    pub kind: TokKind
+    pub offset: u64
+    pub newlineBefore: bool
+}
+
+pub fn Tok.is_ident(t: Tok, s: str) -> bool {
+    match t.kind {
+        .Ident { val } => val == s
+        _ => false
+    }
+}
+
+pub fn Tok.as_ident(t: Tok) -> Option<str> {
+    match t.kind {
+        .Ident { val } => .Some(val.clone())
+        _ => .None
+    }
+}
+
+pub fn Tok.as_str_lit(t: Tok) -> Option<str> {
+    match t.kind {
+        .Str { val } => .Some(val.clone())
+        _ => .None
+    }
+}
+
+pub fn Tok.is_punct(t: Tok, s: str) -> bool {
+    match t.kind {
+        .Punct { val } => val == s
+        _ => false
+    }
+}
+
+pub fn Tok.is_zero_num(t: Tok) -> bool {
+    match t.kind {
+        .Num { val } => is_js_zero_num(val)
+        _ => false
+    }
+}
+
+priv fn hex_val(b: u8) -> Option<u32> {
+    if b >= '0' && b <= '9' { return .Some((b - '0').to_u32()) }
+    if b >= 'a' && b <= 'f' { return .Some((b - 'a' + 10u8).to_u32()) }
+    if b >= 'A' && b <= 'F' { return .Some((b - 'A' + 10u8).to_u32()) }
+    .None
+}
+
+priv fn parse_hex_range(src: str, start: u64, count: u64) -> Option<u32> {
+    if start + count > src.len() || count == 0u64 {
+        return .None
+    }
+    let acc: u32 = 0u32
+    for i in 0u64..count {
+        if hex_val(src.byte(start + i)) is .Some(d) {
+            if acc > 0x0FFFFFFFu32 {
+                return .None
+            }
+            acc = acc * 16u32 + d
+        } else {
+            return .None
+        }
+    }
+    .Some(acc)
+}
+
+priv fn push_utf8(mut out: std.bytes.Bytes, code: u32) {
+    if code <= 0x7Fu32 {
+        out.push_byte(code.to_u8())
+    } else if code <= 0x7FFu32 {
+        out.push_byte((0xC0u32 | (code >> 6u32)).to_u8())
+        out.push_byte((0x80u32 | (code & 0x3Fu32)).to_u8())
+    } else if code <= 0xFFFFu32 {
+        let cp = if code >= 0xD800u32 && code <= 0xDFFFu32 { 0xFFFDu32 } else { code }
+        out.push_byte((0xE0u32 | (cp >> 12u32)).to_u8())
+        out.push_byte((0x80u32 | ((cp >> 6u32) & 0x3Fu32)).to_u8())
+        out.push_byte((0x80u32 | (cp & 0x3Fu32)).to_u8())
+    } else if code <= 0x10FFFFu32 {
+        out.push_byte((0xF0u32 | (code >> 18u32)).to_u8())
+        out.push_byte((0x80u32 | ((code >> 12u32) & 0x3Fu32)).to_u8())
+        out.push_byte((0x80u32 | ((code >> 6u32) & 0x3Fu32)).to_u8())
+        out.push_byte((0x80u32 | (code & 0x3Fu32)).to_u8())
+    } else {
+        out.push_byte(0xEFu8)
+        out.push_byte(0xBFu8)
+        out.push_byte(0xBDu8)
+    }
+}
+
+pub fn is_js_zero_num(raw: str) -> bool {
+    if raw.is_empty() || raw.ends_with("n") {
+        return false
+    }
+    let clean_b = std.bytes.Bytes.with_capacity(raw.len())
+    for i in 0u64..raw.len() {
+        let b = raw.byte(i)
+        if b != '_' {
+            clean_b.push_byte(b)
+        }
+    }
+    let clean = std.text.from_utf8_lossy(clean_b.view_of())
+    if clean.starts_with("0x") || clean.starts_with("0X") || clean.starts_with("0b") || clean.starts_with("0B") || clean.starts_with("0o") || clean.starts_with("0O") {
+        if clean.len() <= 2u64 {
+            return false
+        }
+        for i in 2u64..clean.len() {
+            if clean.byte(i) != '0' {
+                return false
+            }
+        }
+        return true
+    }
+    let val = std.num.parse_f64(clean) catch { std.Malformed { .. } => return false }
+    val == 0.0
+}
+
+priv fn is_ascii_ws(b: u8) -> bool {
+    b == ' ' || b == '\t' || b == '\n' || b == '\r' || b == 11u8 || b == 12u8
+}
+
+priv fn is_ident_start(b: u8) -> bool {
+    (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z') || b == '_' || b == '$'
+}
+
+priv fn is_ident_cont(b: u8) -> bool {
+    is_ident_start(b) || (b >= '0' && b <= '9')
+}
+
+priv fn is_ascii_alpha(b: u8) -> bool {
+    (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z')
+}
+
+priv fn is_ascii_alnum(b: u8) -> bool {
+    is_ascii_alpha(b) || (b >= '0' && b <= '9')
+}
+
+pub fn is_assign_op(s: str) -> bool {
+    s == "=" || s == "+=" || s == "-=" || s == "*=" || s == "/=" || s == "%="
+        || s == "**=" || s == "&=" || s == "|=" || s == "^="
+        || s == "<<=" || s == ">>=" || s == ">>>=" || s == "&&=" || s == "||=" || s == "??="
+}
+
+pub fn is_line_cont_prev(tok: Tok) -> bool {
+    match tok.kind {
+        .Punct { val } => {
+            is_assign_op(val)
+                || val == "," || val == "." || val == "?." || val == "+" || val == "-"
+                || val == "*" || val == "/" || val == "%" || val == "**" || val == "?" || val == ":"
+                || val == "&&" || val == "||" || val == "??" || val == "&" || val == "|" || val == "^"
+                || val == "<<" || val == ">>" || val == ">>>"
+                || val == "==" || val == "!=" || val == "===" || val == "!=="
+                || val == "<" || val == ">" || val == "<=" || val == ">="
+                || val == "=>" || val == "(" || val == "[" || val == "{" || val == "$${"
+                || val == "!" || val == "~" || val == "..."
+        }
+        .Ident { val } => {
+            val == "new" || val == "typeof" || val == "void" || val == "delete" || val == "await"
+                || val == "in" || val == "instanceof" || val == "else" || val == "do" || val == "case"
+                || val == "const" || val == "let" || val == "var" || val == "function"
+                || val == "class" || val == "async" || val == "throw"
+        }
+        _ => false
+    }
+}
+
+pub fn is_line_cont_curr(tok: Tok) -> bool {
+    match tok.kind {
+        .Punct { val } => {
+            val == "." || val == "?." || val == "?" || val == ":" || val == "&&" || val == "||"
+                || val == "??" || val == "=" || val == "," || val == ")" || val == "]" || val == "}"
+                || val == "}`" || val == "+" || val == "-" || val == "*" || val == "/" || val == "%"
+                || val == "**" || val == "==" || val == "!=" || val == "===" || val == "!=="
+                || val == "<" || val == ">" || val == "<=" || val == ">=" || val == "(" || val == "["
+        }
+        .Ident { val } => val == "in" || val == "instanceof"
+        _ => false
+    }
+}
+
+pub fn is_prop_after_dot(tokens: [Tok], idx: u64) -> bool {
+    if idx == 0u64 {
+        return false
+    }
+    let prev = tokens[idx - 1u64]
+    prev.is_punct(".") || prev.is_punct("?.")
+}
+
+priv fn can_start_regex(tokens: [Tok], prev_is_prop: bool, after_ctrl_paren: bool) -> bool {
+    if after_ctrl_paren {
+        return true
+    }
+    if tokens.len() == 0u64 {
+        return true
+    }
+    let prev = tokens[tokens.len() - 1u64]
+    match prev.kind {
+        .Punct { val } => {
+            is_assign_op(val)
+                || val == "(" || val == "[" || val == "{" || val == "$${" || val == ","
+                || val == ";" || val == ":" || val == "?" || val == "==" || val == "==="
+                || val == "!=" || val == "!==" || val == "<" || val == ">" || val == "<="
+                || val == ">=" || val == "+" || val == "-" || val == "*" || val == "/"
+                || val == "%" || val == "**" || val == "!" || val == "~" || val == "&"
+                || val == "&&" || val == "|" || val == "||" || val == "??" || val == "^"
+                || val == "=>" || val == "..." || val == "<<" || val == ">>" || val == ">>>"
+        }
+        .Ident { val } => {
+            if prev_is_prop {
+                return false
+            }
+            val == "return" || val == "throw" || val == "case" || val == "default"
+                || val == "typeof" || val == "void" || val == "delete" || val == "in"
+                || val == "instanceof" || val == "new" || val == "of" || val == "yield"
+                || val == "await" || val == "else" || val == "do"
+        }
+        _ => false
+    }
+}
+
+@derive(Eq, Show)
+pub struct LexError {
+    pub file: str
+    pub reason: str
+}
+
+priv fn lex_err(file: str, reason: str) -> LexError {
+    LexError { file: file.clone(), reason: reason.clone() }
+}
+
+priv fn scan_template_chunk(file: str, src: str, start: u64) -> (u64, bool) fails { LexError } {
+    let i = start
+    let n = src.len()
+    while i < n {
+        let c = src.byte(i)
+        if c == '\\' {
+            i = if i + 2u64 < n { i + 2u64 } else { n }
+            continue
+        }
+        if c == '$' && i + 1u64 < n && src.byte(i + 1u64) == '{' {
+            return (i + 2u64, true)
+        }
+        if c == '`' {
+            return (i + 1u64, false)
+        }
+        if c < 128u8 {
+            i += 1u64
+        } else {
+            let dec = std.text.decode_char_bounded(src, i, n)
+            i += if dec.len > 0u64 { dec.len } else { 1u64 }
+        }
+    }
+    fail lex_err(file, "invalid JavaScript (unterminated template literal)")
+}
+
+priv fn scan_string(file: str, src: str, start: u64) -> (str, u64) fails { LexError } {
+    let quote = src.byte(start)
+    let i = start + 1u64
+    let n = src.len()
+    let out = std.bytes.Bytes.new()
+    while i < n {
+        let c = src.byte(i)
+        if c == '\\' {
+            if i + 1u64 >= n {
+                break
+            }
+            let esc = src.byte(i + 1u64)
+            if esc == '\n' { i += 2u64 }
+            else if esc == '\r' {
+                i += 2u64
+                if i < n && src.byte(i) == '\n' { i += 1u64 }
+            }
+            else if esc == 'n' { out.push_byte('\n'); i += 2u64 }
+            else if esc == 'r' { out.push_byte('\r'); i += 2u64 }
+            else if esc == 't' { out.push_byte('\t'); i += 2u64 }
+            else if esc == 'b' { out.push_byte(8u8); i += 2u64 }
+            else if esc == 'f' { out.push_byte(12u8); i += 2u64 }
+            else if esc == 'v' { out.push_byte(11u8); i += 2u64 }
+            else if esc == '0' { out.push_byte(0u8); i += 2u64 }
+            else if esc == 'x' {
+                match parse_hex_range(src, i + 2u64, 2u64) {
+                    .Some(code) => { push_utf8(mut out, code); i += 4u64 }
+                    .None => fail lex_err(file, "invalid JavaScript (invalid hex escape)")
+                }
+            }
+            else if esc == 'u' {
+                if i + 2u64 < n && src.byte(i + 2u64) == '{' {
+                    let end = i + 3u64
+                    while end < n && src.byte(end) != '}' { end += 1u64 }
+                    if end >= n || end == i + 3u64 {
+                        fail lex_err(file, "invalid JavaScript (invalid unicode escape)")
+                    }
+                    match parse_hex_range(src, i + 3u64, end - (i + 3u64)) {
+                        .Some(code) => {
+                            if code > 0x10FFFFu32 {
+                                fail lex_err(file, "invalid JavaScript (invalid unicode escape)")
+                            }
+                            push_utf8(mut out, code)
+                            i = end + 1u64
+                        }
+                        .None => fail lex_err(file, "invalid JavaScript (invalid unicode escape)")
+                    }
+                } else {
+                    match parse_hex_range(src, i + 2u64, 4u64) {
+                        .Some(code) => { push_utf8(mut out, code); i += 6u64 }
+                        .None => fail lex_err(file, "invalid JavaScript (invalid unicode escape)")
+                    }
+                }
+            }
+            else {
+                out.push_byte(esc)
+                i += 2u64
+            }
+            continue
+        }
+        if c == quote {
+            return (std.text.from_utf8_lossy(out.view_of()), i + 1u64)
+        }
+        if c == '\n' || c == '\r' {
+            break
+        }
+        if c < 128u8 {
+            out.push_byte(c)
+            i += 1u64
+        } else {
+            let dec = std.text.decode_char_bounded(src, i, n)
+            let step = if dec.len > 0u64 { dec.len } else { 1u64 }
+            out.push_str(src[i..(i + step)])
+            i += step
+        }
+    }
+    fail lex_err(file, "invalid JavaScript (unterminated string literal)")
+}
+
+priv fn scan_punct(src: str, i: u64) -> u64 {
+    let rest = src[i..src.len()]
+    if rest.starts_with(">>>=") { return 4u64 }
+    if rest.starts_with("===") || rest.starts_with("!==") || rest.starts_with("...")
+        || rest.starts_with(">>>") || rest.starts_with("<<=") || rest.starts_with(">>=")
+        || rest.starts_with("&&=") || rest.starts_with("||=") || rest.starts_with("??=")
+        || rest.starts_with("**=") {
+        return 3u64
+    }
+    if rest.starts_with("==") || rest.starts_with("!=") || rest.starts_with("<=")
+        || rest.starts_with(">=") || rest.starts_with("&&") || rest.starts_with("||")
+        || rest.starts_with("=>") || rest.starts_with("?.") || rest.starts_with("??")
+        || rest.starts_with("++") || rest.starts_with("--") || rest.starts_with("**")
+        || rest.starts_with("+=") || rest.starts_with("-=") || rest.starts_with("*=")
+        || rest.starts_with("/=") || rest.starts_with("%=") || rest.starts_with("&=")
+        || rest.starts_with("|=") || rest.starts_with("^=") || rest.starts_with("<<")
+        || rest.starts_with(">>") {
+        return 2u64
+    }
+    1u64
+}
+
+pub fn tokenize_js(file: str, src: str) -> Vec<Tok> fails { LexError } {
+    let n = src.len()
+    let i: u64 = 0u64
+    let tokens: Vec<Tok> = []
+    let stack: Vec<u8> = []
+    let paren_ctrl: Vec<bool> = []
+    let saw_nl = false
+    let prev_is_prop = false
+    let after_ctrl_paren = false
+
+    while i < n {
+        let b = src.byte(i)
+        if is_ascii_ws(b) {
+            if b == '\n' || b == '\r' { saw_nl = true }
+            i += 1u64
+            continue
+        }
+        if b == '/' && i + 1u64 < n && src.byte(i + 1u64) == '/' {
+            i += 2u64
+            while i < n && src.byte(i) != '\n' && src.byte(i) != '\r' { i += 1u64 }
+            continue
+        }
+        if b == '/' && i + 1u64 < n && src.byte(i + 1u64) == '*' {
+            i += 2u64
+            let closed = false
+            while i + 1u64 < n {
+                if src.byte(i) == '\n' || src.byte(i) == '\r' { saw_nl = true }
+                if src.byte(i) == '*' && src.byte(i + 1u64) == '/' {
+                    i += 2u64
+                    closed = true
+                    break
+                }
+                i += 1u64
+            }
+            if !closed {
+                fail lex_err(file, "invalid JavaScript (unterminated block comment)")
+            }
+            continue
+        }
+        if b == 39u8 || b == 34u8 {
+            let start = i
+            let pair = scan_string(file, src, start)?
+            i = pair.1
+            tokens.push(Tok { kind: .Str { val: pair.0 }, offset: start, newlineBefore: saw_nl })
+            saw_nl = false
+            prev_is_prop = false
+            after_ctrl_paren = false
+            continue
+        }
+        if b == '`' {
+            let start = i
+            let res = scan_template_chunk(file, src, i + 1u64)?
+            i = res.0
+            tokens.push(Tok { kind: .Template, offset: start, newlineBefore: saw_nl })
+            saw_nl = false
+            prev_is_prop = false
+            after_ctrl_paren = false
+            if res.1 {
+                stack.push('$')
+                tokens.push(Tok { kind: .Punct { val: "$${" }, offset: i - 2u64, newlineBefore: false })
+            }
+            continue
+        }
+        if b == '}' && !stack.is_empty() && stack[stack.len() - 1u64] == '$' {
+            let start = i
+            stack.truncate(stack.len() - 1u64)
+            tokens.push(Tok { kind: .Punct { val: "}`" }, offset: start, newlineBefore: saw_nl })
+            saw_nl = false
+            prev_is_prop = false
+            after_ctrl_paren = false
+            let res = scan_template_chunk(file, src, i + 1u64)?
+            i = res.0
+            tokens.push(Tok { kind: .Template, offset: start + 1u64, newlineBefore: false })
+            if res.1 {
+                stack.push('$')
+                tokens.push(Tok { kind: .Punct { val: "$${" }, offset: i - 2u64, newlineBefore: false })
+            }
+            continue
+        }
+        if b == '/' && can_start_regex(tokens.view_of(), prev_is_prop, after_ctrl_paren) {
+            let start = i
+            i += 1u64
+            let in_class = false
+            let closed = false
+            while i < n {
+                let c = src.byte(i)
+                if c == '\\' {
+                    i = if i + 2u64 < n { i + 2u64 } else { n }
+                    continue
+                }
+                if c == '[' { in_class = true }
+                else if c == ']' { in_class = false }
+                else if c == '/' && !in_class {
+                    i += 1u64
+                    while i < n && is_ascii_alpha(src.byte(i)) { i += 1u64 }
+                    closed = true
+                    break
+                } else if c == '\n' || c == '\r' {
+                    break
+                }
+                i += 1u64
+            }
+            if !closed {
+                fail lex_err(file, "invalid JavaScript (unterminated regex literal)")
+            }
+            tokens.push(Tok { kind: .Regex, offset: start, newlineBefore: saw_nl })
+            saw_nl = false
+            prev_is_prop = false
+            after_ctrl_paren = false
+            continue
+        }
+        if is_ident_start(b) {
+            let start = i
+            i += 1u64
+            while i < n && is_ident_cont(src.byte(i)) { i += 1u64 }
+            let is_prop = tokens.len() > 0u64 && (tokens[tokens.len() - 1u64].is_punct(".") || tokens[tokens.len() - 1u64].is_punct("?."))
+            tokens.push(Tok { kind: .Ident { val: src[start..i].clone() }, offset: start, newlineBefore: saw_nl })
+            saw_nl = false
+            prev_is_prop = is_prop
+            after_ctrl_paren = false
+            continue
+        }
+        if b >= '0' && b <= '9' {
+            let start = i
+            i += 1u64
+            while i < n && (is_ascii_alnum(src.byte(i)) || src.byte(i) == '.' || src.byte(i) == '_') { i += 1u64 }
+            tokens.push(Tok { kind: .Num { val: src[start..i].clone() }, offset: start, newlineBefore: saw_nl })
+            saw_nl = false
+            prev_is_prop = false
+            after_ctrl_paren = false
+            continue
+        }
+        if b >= 128u8 {
+            let dec = std.text.decode_char_bounded(src, i, n)
+            let cp: u32 = dec.c
+            let step = if dec.len > 0u64 { dec.len } else { 1u64 }
+            if cp == 0xFEFFu32 || cp == 0x00A0u32 {
+                i += step
+                continue
+            }
+            if cp == 0x2028u32 || cp == 0x2029u32 {
+                saw_nl = true
+                i += step
+                continue
+            }
+            // Treat non-ASCII BMP/SMP letters conservatively as identifier characters
+            let start = i
+            i += step
+            while i < n {
+                let bcur = src.byte(i)
+                if bcur >= 128u8 {
+                    let d2 = std.text.decode_char_bounded(src, i, n)
+                    i += if d2.len > 0u64 { d2.len } else { 1u64 }
+                } else if is_ident_cont(bcur) {
+                    i += 1u64
+                } else {
+                    break
+                }
+            }
+            let is_prop = tokens.len() > 0u64 && (tokens[tokens.len() - 1u64].is_punct(".") || tokens[tokens.len() - 1u64].is_punct("?."))
+            tokens.push(Tok { kind: .Ident { val: src[start..i].clone() }, offset: start, newlineBefore: saw_nl })
+            saw_nl = false
+            prev_is_prop = is_prop
+            after_ctrl_paren = false
+            continue
+        }
+
+        let start = i
+        let plen = scan_punct(src, i)
+        i += plen
+        let punct = src[start..i].clone()
+        let set_after_ctrl = false
+        if punct == "(" {
+            let is_ctrl = !prev_is_prop && tokens.len() > 0u64 && (
+                tokens[tokens.len() - 1u64].is_ident("if")
+                || tokens[tokens.len() - 1u64].is_ident("while")
+                || tokens[tokens.len() - 1u64].is_ident("for")
+                || tokens[tokens.len() - 1u64].is_ident("with")
+            )
+            paren_ctrl.push(is_ctrl)
+            stack.push('(')
+        } else if punct == "[" {
+            stack.push('[')
+        } else if punct == "{" {
+            stack.push('{')
+        } else if punct == ")" || punct == "]" || punct == "}" {
+            let expected: u8 = if punct == ")" { '(' } else if punct == "]" { '[' } else { '{' }
+            if stack.is_empty() || stack[stack.len() - 1u64] != expected {
+                fail lex_err(file, "invalid JavaScript (unexpected '$punct')")
+            }
+            stack.truncate(stack.len() - 1u64)
+            if punct == ")" && !paren_ctrl.is_empty() {
+                set_after_ctrl = paren_ctrl[paren_ctrl.len() - 1u64]
+                paren_ctrl.truncate(paren_ctrl.len() - 1u64)
+            }
+        }
+        tokens.push(Tok { kind: .Punct { val: punct }, offset: start, newlineBefore: saw_nl })
+        saw_nl = false
+        prev_is_prop = false
+        after_ctrl_paren = set_after_ctrl
+    }
+
+    if !stack.is_empty() {
+        let open = stack[stack.len() - 1u64]
+        if open == '$' {
+            fail lex_err(file, "invalid JavaScript (unterminated template literal)")
+        }
+        let ch = if open == '(' { "(" } else if open == '[' { "[" } else { "{" }
+        fail lex_err(file, "invalid JavaScript (unclosed '$ch')")
+    }
+
+    // Targeted early syntax checks
+    let depth: u64 = 0u64
+    let tlen = tokens.len()
+    for idx in 0u64..tlen {
+        let prev_is_dot = is_prop_after_dot(tokens.view_of(), idx)
+        let t = tokens[idx]
+        if t.is_punct("{") || t.is_punct("(") || t.is_punct("[") {
+            depth += 1u64
+        } else if (t.is_punct("}") || t.is_punct(")") || t.is_punct("]")) && depth > 0u64 {
+            depth -= 1u64
+        }
+        if !prev_is_dot && (t.is_ident("const") || t.is_ident("let") || t.is_ident("var")) {
+            if idx + 1u64 < tlen && tokens[idx + 1u64].is_punct("=") {
+                fail lex_err(file, "invalid JavaScript (missing binding identifier in declaration)")
+            }
+            if t.is_ident("const") && idx + 1u64 < tlen && (tokens[idx + 1u64].as_ident() is .Some(_)) {
+                let missing_init = if idx + 2u64 >= tlen {
+                    true
+                } else {
+                    let nxt = tokens[idx + 2u64]
+                    nxt.is_punct(";") || nxt.is_punct("}") || (nxt.newlineBefore && !is_line_cont_curr(nxt))
+                }
+                if missing_init {
+                    fail lex_err(file, "invalid JavaScript (missing initializer in const declaration)")
+                }
+            }
+        }
+        if !prev_is_dot && (t.is_ident("if") || t.is_ident("while"))
+            && idx + 2u64 < tlen && tokens[idx + 1u64].is_punct("(") && tokens[idx + 2u64].is_punct(")") {
+            fail lex_err(file, "invalid JavaScript (unexpected token ')')")
+        }
+        if t.is_punct("=") && idx > 0u64 && !prev_is_dot && idx + 1u64 < tlen && tokens[idx + 1u64].is_punct(";") {
+            fail lex_err(file, "invalid JavaScript (unexpected token ';')")
+        }
+        if depth == 0u64 && !prev_is_dot {
+            if t.is_ident("export") && !(idx + 1u64 < tlen && tokens[idx + 1u64].is_punct(":")) {
+                fail lex_err(file, "invalid JavaScript (unexpected token 'export')")
+            }
+            if t.is_ident("import") {
+                let allowed = idx + 1u64 < tlen && (
+                    tokens[idx + 1u64].is_punct("(") || tokens[idx + 1u64].is_punct(".") || tokens[idx + 1u64].is_punct(":")
+                )
+                if !allowed {
+                    fail lex_err(file, "invalid JavaScript (cannot use import statement outside a module)")
+                }
+            }
+        }
+    }
+    tokens
+}

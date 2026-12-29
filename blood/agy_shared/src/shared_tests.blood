@@ -1,0 +1,117 @@
+namespace agy_shared
+
+test "semver validation and comparison" {
+    assert is_valid_semver("2.13.0")
+    assert is_valid_semver("2.14.0-rc.1")
+    assert !is_valid_semver("2.13")
+    assert !is_valid_semver("")
+    assert compare_semver("2.14.0", "2.13.0") == 1i32
+    assert compare_semver("v2.13.0", "2.13.0") == 0i32
+    assert compare_semver("1.9.9", "2.0.0") == -1i32
+    assert format_user_agent("", "2.13.0") == "agy-kit/2.13.0"
+    assert format_user_agent("agy-cli", "2.13.0") == "agy-cli/2.13.0"
+}
+
+test "schema unsafe keys and url validation" {
+    assert is_safe_key("openai")
+    assert !is_safe_key("__proto__")
+    assert !is_safe_key("constructor")
+    assert !is_safe_key("prototype")
+    assert !is_safe_key("")
+
+    let ok_https = validate_http_url("https://api.openai.com/v1/chat/completions", HttpUrlOptions { allow_local: false, allow_embedded_credentials: false })
+    assert ok_https.ok
+    let bad_local = validate_http_url("http://127.0.0.1:8080/v1", HttpUrlOptions { allow_local: false, allow_embedded_credentials: false })
+    assert !bad_local.ok
+    assert bad_local.code == .Some("local-disallowed")
+    let ok_local = validate_http_url("http://127.0.0.1:8080/v1", HttpUrlOptions { allow_local: true, allow_embedded_credentials: false })
+    assert ok_local.ok
+    let bad_creds = validate_http_url("https://user:pass@example.com/v1", HttpUrlOptions { allow_local: true, allow_embedded_credentials: false })
+    assert !bad_creds.ok
+    assert bad_creds.code == .Some("embedded-credentials")
+    let bad_proto = validate_http_url("file:///etc/passwd", HttpUrlOptions { allow_local: true, allow_embedded_credentials: false })
+    assert !bad_proto.ok
+    assert bad_proto.code == .Some("protocol")
+}
+
+test "providers catalog and unified pricing parity" {
+    let provs = unified_providers()
+    assert provs.len() == 15u64
+    assert normalize_model_key("Claude Opus 5.5 (Thinking)") == "claude-opus-5-5"
+    assert normalize_model_key("Gemini 4 Neon (High)") == "gemini-4-neon"
+    assert normalize_model_key("Claude\u{a0}Opus\u{a0}5.5") == "claude-opus-5-5"
+    assert normalize_model_key("\u{a0}Gemini\u{2003}4\u{3000}Neon\u{a0}(High)\u{a0}") == "gemini-4-neon"
+
+    if resolve_unified_pricing("Gemini 4 Neon (High)", "") is .Some(r) {
+        assert r.source == "model-baseline"
+        assert r.model == "gemini-4-neon"
+        assert r.input == 3.0
+        assert r.output == 15.0
+    } else {
+        assert false
+    }
+
+    if resolve_unified_pricing("custom-model", "groq") is .Some(r) {
+        assert r.source == "provider-default"
+        assert r.provider == .Some("groq")
+        assert r.input == 0.2
+    } else {
+        assert false
+    }
+
+    let cfg_override = "{\"schema\":1,\"providers\":[],\"pricingOverrides\":{\"custom-fast\":{\"provider\":\"openrouter\",\"input\":0.1,\"output\":0.4}}}"
+    if resolve_unified_pricing_with_overrides("custom-fast", "openrouter", cfg_override) is .Some(ro) {
+        assert ro.source == "user-override"
+        assert ro.model == "custom-fast"
+        assert ro.provider == .Some("openrouter")
+        assert ro.input == 0.1
+        assert ro.output == 0.4
+        assert ro.cache == .None
+    } else {
+        assert false
+    }
+    let cfg_override2 = "{\"pricingOverrides\":{\"claude-opus-5-5\":{\"input\":1.0,\"output\":2.0,\"cache\":0.5}}}"
+    if resolve_unified_pricing_with_overrides("Claude Opus 5.5", "", cfg_override2) is .Some(ro2) {
+        assert ro2.source == "user-override"
+        assert ro2.model == "claude-opus-5-5"
+        assert ro2.provider == .None
+        assert ro2.input == 1.0
+        assert ro2.output == 2.0
+        assert ro2.cache == .Some(0.5)
+    } else {
+        assert false
+    }
+}
+
+test "cross-platform path resolution parity" {
+    let win_kit = kit_paths(.Win32, "C:\\Users\\Alice", .None)
+    assert win_kit.pluginDir == "C:\\Users\\Alice\\.gemini\\config\\plugins\\agy-kit"
+    assert win_kit.patchLockFile == "C:\\Users\\Alice\\.gemini\\antigravity\\agy-kit-patch.lock"
+
+    let linux_state = patcher_state_home(.Linux, "/home/alice", "", .None, .None, .None)
+    assert linux_state == "/home/alice/.local/state/agy-kit"
+
+    let mac_state = patcher_state_home(.Darwin, "/Users/alice", "", .None, .None, .None)
+    assert mac_state == "/Users/alice/Library/Application Support/agy-kit"
+
+    // Bare drive prefix is not absolute; drive root with separator is.
+    assert !is_absolute_for(.Win32, "C:")
+    assert is_absolute_for(.Win32, "C:\\")
+    assert is_absolute_for(.Win32, "C:/")
+    assert resolve_absolute_env_path(.Some("C:"), "fallback", .Win32) == "fallback"
+
+    // UNC root is preserved by normalization.
+    assert normalize_for(.Win32, "\\\\server\\share\\agy") == "\\\\server\\share\\agy"
+    assert normalize_for(.Win32, "//server/share//agy//..//x") == "\\\\server\\share\\x"
+    assert resolve_absolute_env_path(.Some("\\\\server\\share\\agy"), "fallback", .Win32) == "\\\\server\\share\\agy"
+
+    // Native join follows host separator, preserving literal backslash on POSIX.
+    if host_platform() is .Win32 {
+        assert join_native("C:\\tmp\\agy", "state") == "C:\\tmp\\agy\\state"
+        assert join_native("C:\\tmp\\agy\\", "state") == "C:\\tmp\\agy\\state"
+    } else {
+        assert join_native("/tmp/agy\\state", "data") == "/tmp/agy\\state/data"
+        assert join_native("/tmp/agy", "state") == "/tmp/agy/state"
+        assert host_platform() != .Win32
+    }
+}

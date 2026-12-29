@@ -1,0 +1,466 @@
+namespace agy_gateway
+
+test "error_response formats default and custom codes" {
+    let e1 = format_error_response("boom", .None)
+    assert e1.error.code == "INTERNAL_ERROR"
+    assert e1.error.message == "boom"
+    let e2 = format_error_response("bad", .Some("BAD_INPUT"))
+    assert e2.error.code == "BAD_INPUT"
+}
+
+test "token_estimator counts UTF-16 code units accurately" {
+    assert estimate_tokens("") == 0u64
+    assert estimate_tokens("abcd") == 1u64
+    assert estimate_tokens("abcde") == 2u64
+    // Rocket emoji is 2 UTF-16 code units
+    assert utf16_len("🚀") == 2u64
+    assert estimate_tokens("🚀a") == 1u64
+    assert estimate_tokens("🚀🚀a") == 2u64
+    assert estimate_system_tokens(.Some("12345678")) == 2u64
+    assert estimate_tool_tokens_json(.Some("null")) == 0u64
+}
+
+test "pricing resolves exact, prefix, default, and autoFree providers" {
+    let t = parse_pricing_table(DEFAULT_PRICING_JSON)?
+    let p_openai = t.get_price("openai", "gpt-4o")
+    assert p_openai.input == 2.5
+    assert p_openai.output == 10.0
+    let cost = t.calculate_cost("openai", "gpt-4o", 1_000_000u64, 500_000u64)
+    assert cost == 7.5
+    assert t.calculate_cost("nvidia", "unknown-model", 10_000u64, 10_000u64) == 0.225
+    assert t.calculate_cost("ollama", "llama3", 10_000u64, 10_000u64) == 0.0
+    assert t.calculate_cost("", "gpt-4o", 1000u64, 1000u64) == 0.0
+}
+
+test "blocklist blocks providers, wildcards, and guards ReDoS patterns" {
+    let bl = BlocklistData {
+        blockedProviders: ["badprov"],
+        blockedModels: ["claude-opus-*"],
+        contentPatterns: ["secret-token"],
+    }
+    assert check_blocked(bl, ["badprov"], "gpt-4o", .None).blocked
+    assert check_blocked(bl, ["openai"], "claude-opus-4", .None).blocked
+    assert check_blocked(bl, ["openai"], "gpt-4o", .Some("leaked SECRET-TOKEN here")).blocked
+    assert !check_blocked(bl, ["openai"], "gpt-4o", .Some("hello world")).blocked
+    assert !is_safe_pattern("(a+)+")
+    assert !is_safe_pattern("(a)\\1")
+    assert is_safe_pattern("simple-text")
+}
+
+test "rate_limiter enforces global and provider windows and resets" {
+    let rl = new_rate_limiter(RateLimitConfig { globalMax: 2u64, providerMax: 1u64, windowMs: 10_000u64 })
+    assert rl.check_rate_limit(.Some("openai"), 1000u64).allowed
+    rl.record_request(.Some("openai"), 1000u64)
+    assert !rl.check_rate_limit(.Some("openai"), 1500u64).allowed
+    assert rl.check_rate_limit(.Some("groq"), 1500u64).allowed
+    rl.record_request(.Some("groq"), 1500u64)
+    assert !rl.check_rate_limit(.Some("nvidia"), 2000u64).allowed
+    assert rl.check_rate_limit(.Some("openai"), 12_000u64).allowed
+    rl.reset()
+    assert rl.global_count(12_000u64) == 0u64
+}
+
+test "router classifies retry, failover, and account errors" {
+    assert classify_provider_error("HTTP 429 rate_limit") == .Retry
+    assert classify_provider_error("API error 503 unavailable") == .Retry
+    assert classify_provider_error("API error 401 unauthorized") == .Failover
+    assert is_account_failure("Insufficient Balance on account")
+    assert !is_account_failure("temporary socket hang up")
+}
+
+test "security and auth_sessions verify origin, tokens, basic auth, and cookies" {
+    provide { std.sys.Host } {
+        assert secure_origin(.Some("127.0.0.1:51000"), .Some("http://127.0.0.1:51000"), "127.0.0.1")
+        assert !secure_origin(.Some("evil.example:51000"), .None, "127.0.0.1")
+        assert !secure_origin(.Some("127.0.0.1:51000"), .Some("http://evil.example"), "127.0.0.1")
+        let tok = "abcdef0123456789abcdef0123456789"
+        assert authorized(.Some("Bearer $tok"), .None, tok)
+        assert authorized(.None, .Some(tok.clone()), tok)
+        assert !authorized(.Some("Bearer wrong"), .None, tok)
+        let expected = Credentials { username: "admin", password: "super-secret-password-123" }
+        assert verify_credentials(expected, expected)
+        assert !verify_credentials(Credentials { username: "admin", password: "short" }, Credentials { username: "admin", password: "short" })
+        // base64("admin:super-secret-password-123")
+        assert verify_basic_auth(.Some("Basic YWRtaW46c3VwZXItc2VjcmV0LXBhc3N3b3JkLTEyMw=="), expected)
+        assert !verify_basic_auth(.Some("Basic bad==="), expected)
+        let store = new_session_store()
+        let sess = store.create("admin")?
+        let cookie = build_session_cookie(sess.token, false)
+        assert cookie.contains("HttpOnly")
+        assert get_cookie_value(.Some("foo=bar; ag_session=${sess.token}"), "ag_session") == .Some(sess.token.clone())
+        assert store.get(sess.token) is .Some(_)
+        store.destroy(sess.token)
+        assert store.get(sess.token) is .None
+    }
+}
+
+test "settings validates URLs, env round-trip, and secret masking" {
+    provide { std.sys.Host } {
+        let ep = openai_endpoint("https://api.openai.com", "chat/completions")?
+        assert ep == "https://api.openai.com/v1/chat/completions"
+        let ep2 = openai_endpoint("https://api.openai.com/v1/models", "chat/completions")?
+        assert ep2 == "https://api.openai.com/v1/chat/completions"
+        let w_ok = workers_ai_base_url("https://api.cloudflare.com/client/v4/accounts/0123456789abcdef0123456789abcdef/ai/v1")?
+        assert w_ok.ends_with("/ai/v1")
+        let bad_w = try {
+            let _x = workers_ai_base_url("https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/ai/v1")?
+            false
+        } catch {
+            agy_core.CoreError { .. } => true
+        }
+        assert bad_w
+        assert builtin_provider_env_keys("zen") == .Some(ProviderEnvKeys { api_key_env: "OPENCODE_API_KEY", base_url_env: "OPENCODE_BASE_URL" })
+        assert default_base_url_for_provider("ollama") == "http://127.0.0.1:11434/v1"
+        let parsed_env = parse_env_text("AG_GATEWAY_TOKEN=abcdefghijklmnop # local token\nQUOTED=\"abcdefghijklmnop\" # note\nSINGLE='values # keep' # trailing\nBACK=`abc#def` # trailing\nexport EXPORTED=efghijklmnopqrst # comment\n")
+        assert parsed_env.get_cloned("AG_GATEWAY_TOKEN") == .Some("abcdefghijklmnop")
+        assert parsed_env.get_cloned("QUOTED") == .Some("abcdefghijklmnop")
+        assert parsed_env.get_cloned("SINGLE") == .Some("values # keep")
+        assert parsed_env.get_cloned("BACK") == .Some("abc#def")
+        assert parsed_env.get_cloned("EXPORTED") == .Some("efghijklmnopqrst")
+
+        let td = std.r#test.TempDir.with_prefix("agy-gw-settings-")?
+        defer { let _c: bool = try { td.close()?; true } catch { std.sys.IoError { .. } => false } }
+        let paths = data_paths_from_root(td.path())
+        let init_s = read_settings(paths)?
+        assert (init_s.get_cloned("AG_GATEWAY_TOKEN") ?? "").len() >= 16u64
+        let updates: Map<str, str> = Map.new()
+        updates.insert("LOG_LEVEL", "debug")
+        updates.insert("OPENAI_API_KEY", "sk-secret-test")
+        updates.insert("OAUTH_CLIENT_SECRET", "secret-value-test")
+        write_settings(paths, updates)?
+        let loaded = read_settings(paths)?
+        assert loaded.get_cloned("LOG_LEVEL") == .Some("debug")
+        let masked = mask_settings_json(loaded)
+        assert masked.contains("\"OPENAI_API_KEY\":\"********\"")
+        assert masked.contains("\"OAUTH_CLIENT_SECRET\":\"********\"")
+        assert !masked.contains("sk-secret-test")
+        assert !masked.contains("secret-value-test")
+        let clear_workers: Map<str, str> = Map.new()
+        clear_workers.insert("WORKERS_AI_BASE_URL", "")
+        write_settings(paths, clear_workers)?
+        assert (read_settings(paths)?.get_cloned("WORKERS_AI_BASE_URL") ?? "default").is_empty()
+        let bad_workers: Map<str, str> = Map.new()
+        bad_workers.insert("WORKERS_AI_BASE_URL", "not-a-url")
+        let bad_unselected = try {
+            write_settings(paths, bad_workers)?
+            false
+        } catch {
+            agy_core.CoreError { .. } => true
+            _ => ?
+        }
+        assert bad_unselected
+        let select_empty: Map<str, str> = Map.new()
+        select_empty.insert("PROVIDER_PRIORITY", "openai,workers-ai")
+        select_empty.insert("WORKERS_AI_BASE_URL", "")
+        let bad_selected = try {
+            write_settings(paths, select_empty)?
+            false
+        } catch {
+            agy_core.CoreError { .. } => true
+            _ => ?
+        }
+        assert bad_selected
+    }
+}
+
+test "models resolves aliases, fallbacks, capabilities, and listing JSON" {
+    let raw = "{\"_routing_mode\":\"priority-chain\",\"_provider_models\":{\"demo\":{\"openai\":[\"model-primary\",\"model-alt\"],\"nvidia\":\"model-secondary\"}},\"_context_windows\":{\"demo\":200000},\"_model_capabilities\":{\"demo\":{\"supportsVision\":true,\"supportsThinking\":false}}}"
+    let r = model_resolver_from_json_str(raw)
+    assert r.alias_count() == 1u64
+    assert r.get_fallback_models("models/demo", "openai").len() == 2u64
+    assert r.get_fallback_models("demo", "nvidia")[0u64] == "model-secondary"
+    let listed = r.list_gateway_models_json("http://127.0.0.1:51000")
+    assert listed.contains("\"externalModelName\":\"demo\"")
+    assert listed.contains("\"contextWindow\":200000")
+}
+
+test "db supports in-memory and WAL temp-file SQLite round-trip on Windows" {
+    provide { std.sys.Host } {
+        {
+            let mem = open_gateway_db_memory()?
+            defer mem.close()
+            mem.upsert_session("s1", .Some("2026-12-21T01:00:00Z"), .None, .Some(1i64))?
+            mem.insert_request(RequestRecord {
+                id: "r1:in",
+                session_id: .Some("s1"),
+                timestamp: "2026-12-21T01:00:00Z",
+                model: "demo",
+                resolved_model: "",
+                provider: "",
+                direction: "incoming",
+                kind: "text",
+                content: "hi",
+                prompt_tokens: 0i64,
+                output_tokens: 0i64,
+                tool_calls: .None,
+                error: .None,
+                duration_ms: .None,
+                attempts: 1i64,
+                cost: 0.0,
+                failover_events: .None,
+            })?
+            mem.save_request_snapshot("r1:in", "{\"contents\":[]}")?
+            mem.insert_request(RequestRecord {
+                id: "r1:out",
+                session_id: .Some("s1"),
+                timestamp: "2026-12-21T01:00:01Z",
+                model: "demo",
+                resolved_model: "gpt-4o",
+                provider: "openai",
+                direction: "outgoing",
+                kind: "text",
+                content: "hello",
+                prompt_tokens: 10i64,
+                output_tokens: 5i64,
+                tool_calls: .None,
+                error: .None,
+                duration_ms: .Some(120i64),
+                attempts: 1i64,
+                cost: 0.02,
+                failover_events: .Some("[]"),
+            })?
+            assert mem.get_replay_request("r1:out")? is .Some(_)
+            let found = mem.search_requests("hello", 10i64, 0i64)?
+            assert found.total == 1i64
+            let stats = mem.get_stats(false)?
+            assert stats.totalRequests == 1i64
+            assert stats.totalTokens == 15i64
+            assert mem.get_cost_by_day(10i64)?.len() == 1u64
+            let cfd = mem.get_cost_for_date("2026-12-21")?
+            assert cfd.requests == 1i64
+            assert cfd.totalTokens == 15i64
+            let cbm = mem.get_cost_by_model_for_date("2026-12-21")?
+            assert cbm.len() == 1u64
+            assert cbm[0u64].key == "demo"
+            let cbp = mem.get_cost_by_provider_for_date("2026-12-21")?
+            assert cbp.len() == 1u64
+            assert cbp[0u64].key == "openai"
+            let log_id = mem.insert_log("2026-12-21T01:00:00Z", "info", "started", .None)?
+            assert log_id > 0i64
+            mem.clear_logs()?
+            mem.delete_session("s1")?
+            assert mem.get_all_requests(10i64, 0i64)?.is_empty()
+        }
+
+        let td = std.r#test.TempDir.with_prefix("agy-gw-db-")?
+        defer { let _c: bool = try { td.close()?; true } catch { std.sys.IoError { .. } => false } }
+        let db_path = agy_shared.join_native(td.path(), "gateway.db")
+        {
+            let fdb = open_gateway_db(db_path)?
+            defer fdb.close()
+            let _lid = fdb.insert_log("2026-12-29T00:00:00Z", "info", "wal-check", .None)?
+        }
+        {
+            let reopened = open_gateway_db(db_path)?
+            defer reopened.close()
+            let logs = reopened.get_recent_logs(10i64)?
+            assert logs.len() == 1u64
+            assert logs[0u64].msg == "wal-check"
+        }
+    }
+}
+
+test "mapper converts Gemini requests to OpenAI format and back" {
+    let gem = "{\"systemInstruction\":{\"parts\":[{\"text\":\"Be terse\"}]},\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"hi\"}]},{\"role\":\"model\",\"parts\":[{\"text\":\"hello\"}]}],\"generationConfig\":{\"maxOutputTokens\":128,\"temperature\":0.2,\"stopSequences\":[\"END\"]},\"tools\":[{\"functionDeclarations\":[{\"name\":\"ping\",\"description\":\"Ping\",\"parameters\":{\"type\":\"object\"}}]}]}"
+    let oai = map_gemini_to_openai_request_json("llama3", gem)?
+    assert oai.contains("\"model\":\"llama3\"")
+    assert oai.contains("\"role\":\"system\"")
+    assert oai.contains("\"role\":\"assistant\"")
+    assert oai.contains("\"max_tokens\":128")
+    assert oai.contains("\"stop\":[\"END\"]")
+    assert oai.contains("\"name\":\"ping\"")
+    let resp = map_openai_to_gemini_response_json("{\"choices\":[{\"message\":{\"content\":\"pong\"}}],\"usage\":{\"prompt_tokens\":10,\"completion_tokens\":5}}")?
+    assert resp.contains("\"text\":\"pong\"")
+    assert resp.contains("\"totalTokenCount\":15")
+}
+
+test "local_forward rejects https upstream providers with RequiresTlsBoundary" {
+    provide { std.sys.Host } {
+        let settings: Map<str, str> = Map.new()
+        settings.insert("PROVIDER_PRIORITY", "openai")
+        let res = forward_local_http_generate(settings, default_model_resolver(), "demo:generateContent", "{\"contents\":[]}")
+        assert res is .RequiresTlsBoundary(_)
+    }
+}
+
+test "db today_only stats uses live UTC clock instead of frozen 2026-12-15" {
+    provide { std.sys.Host } {
+        let mem = open_gateway_db_memory()?
+        defer mem.close()
+        let today = now_rfc3339()
+        mem.insert_request(RequestRecord {
+            id: "today:out",
+            session_id: .None,
+            timestamp: today,
+            model: "demo",
+            resolved_model: "demo",
+            provider: "ollama",
+            direction: "outgoing",
+            kind: "text",
+            content: "ok",
+            prompt_tokens: 7i64,
+            output_tokens: 3i64,
+            tool_calls: .None,
+            error: .None,
+            duration_ms: .Some(10i64),
+            attempts: 1i64,
+            cost: 0.0,
+            failover_events: .None,
+        })?
+        let st = mem.get_stats(true)?
+        assert st.totalRequests == 1i64
+        assert st.totalTokens == 10i64
+    }
+}
+
+test "blocklist matches contentPatterns with case-insensitive regex and skips unsafe patterns" {
+    let bl = BlocklistData {
+        blockedProviders: [],
+        blockedModels: [],
+        contentPatterns: ["secret[-_ ]?token", "(a+)+", "[unclosed"],
+    }
+    assert check_blocked(bl, ["openai"], "gpt-4o", .Some("leaked SECRET_TOKEN value")).blocked
+    assert check_blocked(bl, ["openai"], "gpt-4o", .Some("secret token")).blocked
+    assert check_blocked(bl, ["openai"], "gpt-4o", .Some("my-secret_token")).blocked
+    assert !check_blocked(bl, ["openai"], "gpt-4o", .Some("normal text only")).blocked
+}
+
+test "router handles truncated API error status without trapping" {
+    assert classify_provider_error("API error 502 upstream") == .Retry
+    assert classify_provider_error("x API error 5") == .Retry
+    assert classify_provider_error("API error 404 missing model") == .Failover
+}
+
+test "model resolver validates configuration before saving and resolves variant aliases" {
+    provide { std.sys.Host } {
+        let raw = "{\"_provider_models\":{\"claude-sonnet-4-6-thinking\":{\"openai\":[\"gpt-primary\",\"gpt-fallback\"]}}}"
+        let r = model_resolver_from_json_str(raw)
+        let provs = r.get_providers_for_model("claude-sonnet-4-6")
+        assert provs.len() == 1u64
+        assert provs[0u64] == "openai"
+        let fbs = r.get_fallback_models("claude-sonnet-4-6", "openai")
+        assert fbs.len() == 2u64
+        assert fbs[0u64] == "gpt-primary"
+        assert fbs[1u64] == "gpt-fallback"
+
+        let td = std.r#test.TempDir.with_prefix("agy-gw-models-")?
+        defer { let _c: bool = try { td.close()?; true } catch { std.sys.IoError { .. } => false } }
+        let path = agy_shared.join_native(td.path(), "models.json")
+        r.save_to_path(path, raw)?
+        let invalid = "{\"_provider_models\":{\"demo\":{\"ollama\":42}}}"
+        let rejected = try {
+            r.save_to_path(path, invalid)?
+            false
+        } catch {
+            agy_core.CoreError { code, .. } => code == "INVALID_MODELS_JSON"
+            std.sys.IoError { .. } => false
+        }
+        assert rejected
+        let saved = std.sys.Fs.read_text(path)?
+        assert saved.contains("gpt-primary")
+        assert !saved.contains("42")
+    }
+}
+
+test "mapper preserves thoughts, concatenates text, unwraps envelopes, and maps images" {
+    let thought = map_gemini_to_openai_request_json("m", "{\"contents\":[{\"role\":\"model\",\"parts\":[{\"thought\":true,\"text\":\"internal\"},{\"text\":\"hel\"},{\"text\":\"lo\"}]}]}")?
+    assert thought.contains("\"reasoning_content\":\"internal\"")
+    assert thought.contains("\"content\":\"hello\"")
+    assert !thought.contains("hel\\nlo")
+
+    let env = map_gemini_to_openai_request_json("m", "{\"request\":{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"hello\"}]}]}}")?
+    assert env.contains("\"content\":\"hello\"")
+
+    let img = map_gemini_to_openai_request_json("m", "{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"look\"},{\"inlineData\":{\"mimeType\":\"image/png\",\"data\":\"QUJD\"}},{\"fileData\":{\"mimeType\":\"image/jpeg\",\"fileUri\":\"https://example.com/a.jpg\"}},{\"fileData\":{\"mimeType\":\"image/jpeg\",\"fileUri\":\"ftp://bad/a.jpg\"}},{\"type\":\"image_url\",\"image_url\":{\"url\":\"https://example.com/b.png\"}}]}]}")?
+    assert img.contains("\"type\":\"image_url\"")
+    assert img.contains("data:image/png;base64,QUJD")
+    assert img.contains("https://example.com/a.jpg")
+    assert img.contains("https://example.com/b.png")
+    assert !img.contains("ftp://bad/a.jpg")
+}
+
+test "mapper preserves function call relationships and defers sibling feedback" {
+    let gem = "{\"contents\":[{\"role\":\"model\",\"parts\":[{\"functionCall\":{\"name\":\"write_to_file\",\"args\":{\"TargetFile\":\"a\"}}},{\"functionCall\":{\"name\":\"view_file\",\"args\":{}}}]},{\"role\":\"user\",\"parts\":[{\"functionResponse\":{\"name\":\"write_to_file\",\"response\":{\"ok\":true}}},{\"text\":\"Write failed: retry\"}]},{\"role\":\"user\",\"parts\":[{\"functionResponse\":{\"name\":\"view_file\",\"response\":{\"content\":\"abc\"}}},{\"text\":\"Read done\"}]},{\"role\":\"user\",\"parts\":[{\"text\":\"Try again\"}]}]}"
+    let out = map_gemini_to_openai_request_json("m", gem)?
+    assert out.contains("\"tool_calls\":")
+    assert out.contains("\"id\":\"call_write_to_file_0\"")
+    assert out.contains("\"id\":\"call_view_file_1\"")
+    assert out.contains("\"role\":\"tool\",\"tool_call_id\":\"call_write_to_file_0\"")
+    assert out.contains("\"role\":\"tool\",\"tool_call_id\":\"call_view_file_1\"")
+    let tool_pos = try { out.find("call_view_file_1")? } catch { NotFound => 999999u64 }
+    let feedback_pos = try { out.find("Write failed: retry")? } catch { NotFound => 0u64 }
+    assert tool_pos < feedback_pos
+    assert out.contains("\"content\":\"Try again\"")
+}
+
+test "mapper normalizes tool schemas and prefers parametersJsonSchema" {
+    let gem = "{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"hi\"}]}],\"tools\":[{\"functionDeclarations\":[{\"name\":\"write_to_file\",\"description\":\"Write\",\"parameters\":{\"type\":\"object\",\"properties\":{\"Legacy\":{\"type\":\"string\"}}},\"parametersJsonSchema\":{\"type\":\"OBJECT\",\"minProperties\":\"0\",\"properties\":{\"TargetFile\":{\"type\":\"STRING\",\"minLength\":\"1\"},\"Mode\":{\"type\":[\"STRING\",\"NULL\"]}},\"default\":{\"type\":\"STRING\",\"minLength\":\"1\"}}}]}]}"
+    let out = map_gemini_to_openai_request_json("m", gem)?
+    assert out.contains("\"name\":\"write_to_file\"")
+    assert out.contains("\"type\":\"object\"")
+    assert out.contains("\"minProperties\":0")
+    assert !out.contains("\"minProperties\":\"0\"")
+    assert out.contains("\"type\":\"string\",\"minLength\":1")
+    assert out.contains("\"type\":[\"string\",\"null\"]")
+    assert out.contains("\"minLength\":\"1\"")
+    assert !out.contains("Legacy")
+
+    let gem2 = "{\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"hi\"}]}],\"tools\":[{\"functionDeclarations\":[{\"name\":\"t\",\"parameters\":{\"type\":\"STRING\",\"minLength\":\"01\"}}]}]}"
+    let out2 = map_gemini_to_openai_request_json("m", gem2)?
+    assert out2.contains("\"type\":\"string\"")
+    assert out2.contains("\"minLength\":\"01\"")
+}
+
+test "mapper returns functionCall, thought, and rejects invalid completions" {
+    let tool_resp = map_openai_to_gemini_response_json("{\"choices\":[{\"message\":{\"content\":null,\"tool_calls\":[{\"id\":\"c1\",\"type\":\"function\",\"function\":{\"name\":\"view_file\",\"arguments\":\"{\\\"path\\\":\\\"a.txt\\\"}\"}}]}}]}")?
+    assert tool_resp.contains("\"functionCall\":{\"name\":\"view_file\",\"args\":{\"path\":\"a.txt\"}}")
+    let reason_resp = map_openai_to_gemini_response_json("{\"choices\":[{\"message\":{\"content\":\"answer\",\"reasoning_content\":\"thinking\"}}]}")?
+    assert reason_resp.contains("\"thought\":true,\"text\":\"thinking\"")
+    assert reason_resp.contains("\"text\":\"answer\"")
+    let empty_rejected = try {
+        let _ = map_openai_to_gemini_response_json("{}")?
+        false
+    } catch {
+        std.json.Bad { expected, .. } => expected == "openai completion"
+    }
+    assert empty_rejected
+    let err_rejected = try {
+        let _ = map_openai_to_gemini_response_json("{\"error\":{\"message\":\"unavailable\"}}")?
+        false
+    } catch {
+        std.json.Bad { .. } => true
+    }
+    assert err_rejected
+    let blank_rejected = try {
+        let _ = map_openai_to_gemini_response_json("{\"choices\":[{\"message\":{\"content\":null}}]}")?
+        false
+    } catch {
+        std.json.Bad { .. } => true
+    }
+    assert blank_rejected
+}
+
+test "local_forward parses provider priority and validates chunked framing" {
+    let settings: Map<str, str> = Map.new()
+    settings.insert("PROVIDER_PRIORITY", " Ollama , LMStudio ,, OpenAI ")
+    let prio = parse_priority_providers(settings)
+    assert prio.len() == 3u64
+    assert prio[0u64] == "ollama"
+    assert prio[1u64] == "lmstudio"
+    assert prio[2u64] == "openai"
+
+    let valid = std.bytes.of_str("4\r\nWiki\r\n5\r\npedia\r\n0\r\n\r\n")
+    match dechunk_http_body_bytes(valid.view_of()) {
+        .Some(v) => {
+            let decoded = std.text.from_utf8_slice(v.view_of())?
+            assert decoded == "Wikipedia"
+        }
+        .None => assert false
+    }
+    let missing_term = std.bytes.of_str("4\r\nWiki\r\n")
+    assert dechunk_http_body_bytes(missing_term.view_of()) is .None
+    let bad_hex = std.bytes.of_str("ZZ\r\nWiki\r\n0\r\n\r\n")
+    assert dechunk_http_body_bytes(bad_hex.view_of()) is .None
+    let bad_len = std.bytes.of_str("5\r\nWiki\r\n0\r\n\r\n")
+    assert dechunk_http_body_bytes(bad_len.view_of()) is .None
+}

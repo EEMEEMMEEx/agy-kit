@@ -1,0 +1,17 @@
+Workspace {
+    members: [
+        "blood/agy_shared"
+        "blood/agy_core"
+        "blood/agy_cli"
+        "blood/agy_asar"
+        "blood/agy_patcher"
+        "blood/agy_gateway"
+        "blood/agy_plugin"
+    ]
+    grants: [
+        Grant { via: ["http", "schedule"], caps: [.Clock] }
+        Grant { via: ["http", "tls"], caps: [.Fs] }
+        Grant { via: ["http", "tls.io"], caps: [.Fs, .Net] }
+    ]
+    toolchain: "0.0.26"
+}

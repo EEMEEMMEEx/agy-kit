@@ -1,0 +1,664 @@
+namespace agy_gateway
+
+@derive(Eq, Show, std.Json)
+pub struct RequestRecord {
+    pub id: str
+    pub session_id: Option<str>
+    pub timestamp: str
+    pub model: str
+    pub resolved_model: str
+    pub provider: str
+    pub direction: str
+    pub kind: str
+    pub content: str
+    pub prompt_tokens: i64
+    pub output_tokens: i64
+    pub tool_calls: Option<str>
+    pub error: Option<str>
+    pub duration_ms: Option<i64>
+    pub attempts: i64
+    pub cost: f64
+    pub failover_events: Option<str>
+}
+
+@derive(Eq, Show)
+pub struct ReplayRequest {
+    pub model: str
+    pub input_json: str
+}
+
+@derive(Eq, Show, std.Json)
+pub struct DateCount {
+    pub date: str
+    pub count: i64
+}
+
+@derive(Eq, Show, std.Json)
+pub struct CostRow {
+    pub key: str
+    pub requests: i64
+    pub prompt_tokens: i64
+    pub output_tokens: i64
+    pub total_cost: f64
+}
+
+@derive(Eq, Show, std.Json)
+pub struct StatsSummary {
+    pub totalRequests: i64
+    pub requests: i64
+    pub totalTokens: i64
+    pub promptTokens: i64
+    pub outputTokens: i64
+    pub totalToolCalls: i64
+    pub errors: i64
+    pub totalCost: f64
+    pub prompt_tokens: i64
+    pub output_tokens: i64
+    pub total_cost: f64
+}
+
+@derive(Copy, Eq, Show, std.Json)
+pub struct CostDateTotal {
+    pub requests: i64
+    pub totalTokens: i64
+    pub prompt_tokens: i64
+    pub output_tokens: i64
+    pub total_cost: f64
+    pub errors: i64
+}
+
+@derive(Eq, Show, std.Json)
+pub struct LogRow {
+    pub id: i64
+    pub timestamp: str
+    pub level: str
+    pub msg: str
+    pub meta: Option<str>
+}
+
+@derive(Eq, Show, std.Json)
+pub struct SessionRow {
+    pub id: str
+    pub started_at: str
+    pub ended_at: Option<str>
+    pub request_count: i64
+}
+
+pub struct PagedRequests {
+    pub items: Vec<RequestRecord>
+    pub total: i64
+}
+
+pub struct PagedSessions {
+    pub items: Vec<SessionRow>
+    pub total: i64
+}
+
+pub struct PagedLogs {
+    pub items: Vec<LogRow>
+    pub total: i64
+}
+
+pub struct GatewayDb {
+    pub conn: bsqlite.Database
+}
+
+priv fn ov_text(s: str) -> bsqlite.OwnedVal {
+    .Text(std.bytes.of_str(s))
+}
+
+priv fn ov_opt_text(o: Option<str>) -> bsqlite.OwnedVal {
+    match o {
+        .Some(s) => ov_text(s)
+        .None => .Null
+    }
+}
+
+priv fn ov_opt_i64(o: Option<i64>) -> bsqlite.OwnedVal {
+    match o {
+        .Some(n) => .Int(n)
+        .None => .Null
+    }
+}
+
+priv fn row_i64(row: bsqlite.OutRow, idx: u64) -> i64 {
+    if row.vals.get_view(idx) is .Some(v) {
+        return match v {
+            .Int(n) => n
+            .Real(f) => f.to_i64()
+            _ => 0i64
+        }
+    }
+    0i64
+}
+
+priv fn row_f64(row: bsqlite.OutRow, idx: u64) -> f64 {
+    if row.vals.get_view(idx) is .Some(v) {
+        return match v {
+            .Real(f) => f
+            .Int(n) => n.to_f64()
+            _ => 0.0
+        }
+    }
+    0.0
+}
+
+priv fn row_str(row: bsqlite.OutRow, idx: u64) -> str {
+    if row.vals.get_view(idx) is .Some(v) {
+        return match v {
+            .Text(b) => std.text.from_utf8_lossy(b.view_of())
+            .Int(n) => std.text.show(n)
+            .Real(f) => std.text.show(f)
+            _ => ""
+        }
+    }
+    ""
+}
+
+priv fn row_opt_str(row: bsqlite.OutRow, idx: u64) -> Option<str> {
+    if row.vals.get_view(idx) is .Some(v) {
+        return match v {
+            .Null => .None
+            .Text(b) => .Some(std.text.from_utf8_lossy(b.view_of()))
+            _ => .None
+        }
+    }
+    .None
+}
+
+priv fn row_opt_i64(row: bsqlite.OutRow, idx: u64) -> Option<i64> {
+    if row.vals.get_view(idx) is .Some(v) {
+        return match v {
+            .Null => .None
+            .Int(n) => .Some(n)
+            .Real(f) => .Some(f.to_i64())
+            _ => .None
+        }
+    }
+    .None
+}
+
+priv fn map_request_row(row: bsqlite.OutRow) -> RequestRecord {
+    RequestRecord {
+        id: row_str(row, 0u64),
+        session_id: row_opt_str(row, 1u64),
+        timestamp: row_str(row, 2u64),
+        model: row_str(row, 3u64),
+        resolved_model: row_str(row, 4u64),
+        provider: row_str(row, 5u64),
+        direction: row_str(row, 6u64),
+        kind: row_str(row, 7u64),
+        content: row_str(row, 8u64),
+        prompt_tokens: row_i64(row, 9u64),
+        output_tokens: row_i64(row, 10u64),
+        tool_calls: row_opt_str(row, 11u64),
+        error: row_opt_str(row, 12u64),
+        duration_ms: row_opt_i64(row, 13u64),
+        attempts: row_i64(row, 14u64),
+        cost: row_f64(row, 15u64),
+        failover_events: row_opt_str(row, 16u64),
+    }
+}
+
+priv fn map_session_row(row: bsqlite.OutRow) -> SessionRow {
+    SessionRow {
+        id: row_str(row, 0u64),
+        started_at: row_str(row, 1u64),
+        ended_at: row_opt_str(row, 2u64),
+        request_count: row_i64(row, 3u64),
+    }
+}
+
+priv fn map_log_row(row: bsqlite.OutRow) -> LogRow {
+    LogRow {
+        id: row_i64(row, 0u64),
+        timestamp: row_str(row, 1u64),
+        level: row_str(row, 2u64),
+        msg: row_str(row, 3u64),
+        meta: row_opt_str(row, 4u64),
+    }
+}
+
+pub fn GatewayDb.init(mut db: GatewayDb) needs { std.sys.Fs } fails { bsqlite.Error } {
+    let _o1 = db.conn.exec("CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, started_at TEXT NOT NULL, ended_at TEXT, request_count INTEGER DEFAULT 0)")?
+    let _o2 = db.conn.exec("CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, session_id TEXT, timestamp TEXT NOT NULL, model TEXT, resolved_model TEXT, provider TEXT, direction TEXT, type TEXT, content TEXT, prompt_tokens INTEGER DEFAULT 0, output_tokens INTEGER DEFAULT 0, tool_calls TEXT, error TEXT, duration_ms INTEGER, attempts INTEGER DEFAULT 1, cost REAL DEFAULT 0)")?
+    let _o3 = db.conn.exec("CREATE INDEX IF NOT EXISTS idx_requests_timestamp ON requests(timestamp)")?
+    let _o4 = db.conn.exec("CREATE INDEX IF NOT EXISTS idx_requests_session ON requests(session_id)")?
+    let _o5 = db.conn.exec("CREATE INDEX IF NOT EXISTS idx_sessions_started ON sessions(started_at)")?
+    let _o6 = db.conn.exec("CREATE TABLE IF NOT EXISTS request_snapshots (request_id TEXT PRIMARY KEY, input_json TEXT NOT NULL)")?
+    let _o7 = db.conn.exec("CREATE TABLE IF NOT EXISTS logs (id INTEGER PRIMARY KEY AUTOINCREMENT, timestamp TEXT NOT NULL, level TEXT NOT NULL, msg TEXT NOT NULL, meta TEXT)")?
+    let _o8 = db.conn.exec("CREATE INDEX IF NOT EXISTS idx_logs_timestamp ON logs(timestamp)")?
+    let info = db.conn.query("PRAGMA table_info(requests)")?
+    let has_failover = for i in 0u64..info.rows.len() {
+        if row_str(info.rows[i], 1u64) == "failover_events" {
+            break true
+        }
+    } else {
+        false
+    }
+    if !has_failover {
+        let _oa = db.conn.exec("ALTER TABLE requests ADD COLUMN failover_events TEXT")?
+    }
+}
+
+pub fn GatewayDb.close(move db: GatewayDb) needs { std.sys.Fs } {
+    bsqlite.Database.close(move db.conn)
+}
+
+pub fn open_gateway_db(path: str) -> GatewayDb needs { std.sys.Fs, std.sys.Clock } fails { bsqlite.Error } {
+    let conn = bsqlite.Database.open_rw(path)?
+    let db = GatewayDb { conn: conn }
+    errdefer db.close()
+    db.conn.set_busy_timeout(std.time.millis(5000i64))
+    db.conn.set_clock_wall_ns(std.sys.Clock.wall().ns)
+    let _w1 = db.conn.exec("PRAGMA journal_mode = WAL")?
+    let _w2 = db.conn.exec("PRAGMA synchronous = NORMAL")?
+    db.init()?
+    db
+}
+
+pub fn open_gateway_db_memory() -> GatewayDb needs { std.sys.Fs, std.sys.Clock } fails { bsqlite.Error } {
+    let conn = bsqlite.Database.open_memory_rw()?
+    let db = GatewayDb { conn: conn }
+    errdefer db.close()
+    db.conn.set_clock_wall_ns(std.sys.Clock.wall().ns)
+    db.init()?
+    db
+}
+
+pub fn GatewayDb.insert_request(mut db: GatewayDb, r: RequestRecord) needs { std.sys.Fs } fails { bsqlite.Error } {
+    let att = if r.attempts == 0i64 { 1i64 } else { r.attempts }
+    let params: Vec<bsqlite.OwnedVal> = [
+        ov_text(r.id),
+        ov_opt_text(r.session_id),
+        ov_text(r.timestamp),
+        ov_text(r.model),
+        ov_text(r.resolved_model),
+        ov_text(r.provider),
+        ov_text(r.direction),
+        ov_text(r.kind),
+        ov_text(r.content),
+        .Int(r.prompt_tokens),
+        .Int(r.output_tokens),
+        ov_opt_text(r.tool_calls),
+        ov_opt_text(r.error),
+        ov_opt_i64(r.duration_ms),
+        .Int(att),
+        .Real(r.cost),
+        ov_opt_text(r.failover_events),
+    ]
+    let _n = db.conn.exec_params(
+        "INSERT OR REPLACE INTO requests (id, session_id, timestamp, model, resolved_model, provider, direction, type, content, prompt_tokens, output_tokens, tool_calls, error, duration_ms, attempts, cost, failover_events) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)",
+        params.view_of(),
+    )?
+}
+
+pub fn GatewayDb.save_request_snapshot(mut db: GatewayDb, request_id: str, input_json: str) needs { std.sys.Fs } fails { bsqlite.Error } {
+    let params: Vec<bsqlite.OwnedVal> = [ov_text(request_id), ov_text(input_json)]
+    let _n = db.conn.exec_params(
+        "INSERT OR REPLACE INTO request_snapshots (request_id, input_json) VALUES (?1, ?2)",
+        params.view_of(),
+    )?
+}
+
+pub fn GatewayDb.get_replay_request(mut db: GatewayDb, request_id: str) -> Option<ReplayRequest> needs { std.sys.Fs } fails { bsqlite.Error } {
+    let sel_params: Vec<bsqlite.OwnedVal> = [ov_text(request_id)]
+    let sel = db.conn.query_params("SELECT id FROM requests WHERE id = ?1", sel_params.view_of())?
+    if sel.rows.is_empty() {
+        return .None
+    }
+    let base = if request_id.ends_with(":in") {
+        request_id[0u64..(request_id.len() - 3u64)].clone()
+    } else if request_id.ends_with(":out") {
+        request_id[0u64..(request_id.len() - 4u64)].clone()
+    } else {
+        request_id.clone()
+    }
+    let incoming_id = "$base:in"
+    let snap_params: Vec<bsqlite.OwnedVal> = [ov_text(incoming_id)]
+    let rs = db.conn.query_params(
+        "SELECT r.model, s.input_json FROM request_snapshots s JOIN requests r ON r.id = s.request_id WHERE r.id = ?1",
+        snap_params.view_of(),
+    )?
+    if rs.rows.is_empty() {
+        return .None
+    }
+    let row = rs.rows[0u64]
+    .Some(ReplayRequest {
+        model: row_str(row, 0u64),
+        input_json: row_str(row, 1u64),
+    })
+}
+
+pub fn GatewayDb.get_all_requests(mut db: GatewayDb, limit: i64, offset: i64) -> Vec<RequestRecord> needs { std.sys.Fs } fails { bsqlite.Error } {
+    let params: Vec<bsqlite.OwnedVal> = [.Int(limit), .Int(offset)]
+    let rs = db.conn.query_params(
+        "SELECT id, session_id, timestamp, COALESCE(model,''), COALESCE(resolved_model,''), COALESCE(provider,''), COALESCE(direction,''), COALESCE(type,''), COALESCE(content,''), COALESCE(prompt_tokens,0), COALESCE(output_tokens,0), tool_calls, error, duration_ms, COALESCE(attempts,1), COALESCE(cost,0), failover_events FROM requests ORDER BY timestamp DESC LIMIT ?1 OFFSET ?2",
+        params.view_of(),
+    )?
+    let out: Vec<RequestRecord> = []
+    for i in 0u64..rs.rows.len() {
+        out.push(map_request_row(rs.rows[i]))
+    }
+    out
+}
+
+pub fn GatewayDb.get_requests_by_date(mut db: GatewayDb, date: str) -> Vec<RequestRecord> needs { std.sys.Fs } fails { bsqlite.Error } {
+    let params: Vec<bsqlite.OwnedVal> = [ov_text("${date}T00:00:00"), ov_text("${date}T23:59:59")]
+    let rs = db.conn.query_params(
+        "SELECT id, session_id, timestamp, COALESCE(model,''), COALESCE(resolved_model,''), COALESCE(provider,''), COALESCE(direction,''), COALESCE(type,''), COALESCE(content,''), COALESCE(prompt_tokens,0), COALESCE(output_tokens,0), tool_calls, error, duration_ms, COALESCE(attempts,1), COALESCE(cost,0), failover_events FROM requests WHERE timestamp >= ?1 AND timestamp < ?2 ORDER BY timestamp DESC",
+        params.view_of(),
+    )?
+    let out: Vec<RequestRecord> = []
+    for i in 0u64..rs.rows.len() {
+        out.push(map_request_row(rs.rows[i]))
+    }
+    out
+}
+
+pub fn GatewayDb.search_requests(mut db: GatewayDb, query: str, limit: i64, offset: i64) -> PagedRequests needs { std.sys.Fs } fails { bsqlite.Error } {
+    let pattern = "%$query%"
+    let cnt_params: Vec<bsqlite.OwnedVal> = [ov_text(pattern)]
+    let cnt = db.conn.query_params(
+        "SELECT COUNT(*) FROM requests WHERE model LIKE ?1 OR resolved_model LIKE ?1 OR provider LIKE ?1 OR type LIKE ?1 OR content LIKE ?1",
+        cnt_params.view_of(),
+    )?
+    let total = if cnt.rows.is_empty() { 0i64 } else { row_i64(cnt.rows[0u64], 0u64) }
+    let q_params: Vec<bsqlite.OwnedVal> = [ov_text(pattern), .Int(limit), .Int(offset)]
+    let rs = db.conn.query_params(
+        "SELECT id, session_id, timestamp, COALESCE(model,''), COALESCE(resolved_model,''), COALESCE(provider,''), COALESCE(direction,''), COALESCE(type,''), COALESCE(content,''), COALESCE(prompt_tokens,0), COALESCE(output_tokens,0), tool_calls, error, duration_ms, COALESCE(attempts,1), COALESCE(cost,0), failover_events FROM requests WHERE model LIKE ?1 OR resolved_model LIKE ?1 OR provider LIKE ?1 OR type LIKE ?1 OR content LIKE ?1 ORDER BY timestamp DESC LIMIT ?2 OFFSET ?3",
+        q_params.view_of(),
+    )?
+    let out: Vec<RequestRecord> = []
+    for i in 0u64..rs.rows.len() {
+        out.push(map_request_row(rs.rows[i]))
+    }
+    PagedRequests { items: out, total: total }
+}
+
+pub fn GatewayDb.clear_requests(mut db: GatewayDb) needs { std.sys.Fs } fails { bsqlite.Error } {
+    let _o1 = db.conn.exec("DELETE FROM request_snapshots")?
+    let _o2 = db.conn.exec("DELETE FROM requests")?
+}
+
+pub fn GatewayDb.get_request_dates(mut db: GatewayDb) -> Vec<DateCount> needs { std.sys.Fs } fails { bsqlite.Error } {
+    let rs = db.conn.query("SELECT substr(timestamp,1,10) as date, COUNT(*) as count FROM requests GROUP BY date ORDER BY date DESC")?
+    let out: Vec<DateCount> = []
+    for i in 0u64..rs.rows.len() {
+        let r = rs.rows[i]
+        out.push(DateCount { date: row_str(r, 0u64), count: row_i64(r, 1u64) })
+    }
+    out
+}
+
+pub fn GatewayDb.insert_log(mut db: GatewayDb, timestamp: str, level: str, msg: str, meta: Option<str>) -> i64 needs { std.sys.Fs } fails { bsqlite.Error } {
+    let params: Vec<bsqlite.OwnedVal> = [ov_text(timestamp), ov_text(level), ov_text(msg), ov_opt_text(meta)]
+    let _n = db.conn.exec_params("INSERT INTO logs (timestamp, level, msg, meta) VALUES (?1, ?2, ?3, ?4)", params.view_of())?
+    db.conn.last_insert_rowid()
+}
+
+pub fn GatewayDb.clear_logs(mut db: GatewayDb) needs { std.sys.Fs } fails { bsqlite.Error } {
+    let _o = db.conn.exec("DELETE FROM logs")?
+}
+
+pub fn GatewayDb.get_recent_logs(mut db: GatewayDb, count: i64) -> Vec<LogRow> needs { std.sys.Fs } fails { bsqlite.Error } {
+    let params: Vec<bsqlite.OwnedVal> = [.Int(count)]
+    let rs = db.conn.query_params("SELECT id, timestamp, level, msg, meta FROM logs ORDER BY id DESC LIMIT ?1", params.view_of())?
+    let out: Vec<LogRow> = []
+    for i in 0u64..rs.rows.len() {
+        out.push(map_log_row(rs.rows[i]))
+    }
+    out
+}
+
+pub fn GatewayDb.get_session_dates(mut db: GatewayDb) -> Vec<DateCount> needs { std.sys.Fs } fails { bsqlite.Error } {
+    let rs = db.conn.query("SELECT substr(started_at,1,10) as date, COUNT(*) as count FROM sessions GROUP BY date ORDER BY date DESC")?
+    let out: Vec<DateCount> = []
+    for i in 0u64..rs.rows.len() {
+        let r = rs.rows[i]
+        out.push(DateCount { date: row_str(r, 0u64), count: row_i64(r, 1u64) })
+    }
+    out
+}
+
+pub fn GatewayDb.get_sessions_for_date(mut db: GatewayDb, date: str) -> Vec<SessionRow> needs { std.sys.Fs } fails { bsqlite.Error } {
+    let params: Vec<bsqlite.OwnedVal> = [ov_text("${date}T00:00:00"), ov_text("${date}T23:59:59")]
+    let rs = db.conn.query_params(
+        "SELECT id, started_at, ended_at, request_count FROM sessions WHERE started_at >= ?1 AND started_at < ?2 ORDER BY started_at DESC",
+        params.view_of(),
+    )?
+    let out: Vec<SessionRow> = []
+    for i in 0u64..rs.rows.len() {
+        out.push(map_session_row(rs.rows[i]))
+    }
+    out
+}
+
+pub fn GatewayDb.get_session_content(mut db: GatewayDb, session_id: str) -> Vec<RequestRecord> needs { std.sys.Fs } fails { bsqlite.Error } {
+    let params: Vec<bsqlite.OwnedVal> = [ov_text(session_id)]
+    let rs = db.conn.query_params(
+        "SELECT id, session_id, timestamp, COALESCE(model,''), COALESCE(resolved_model,''), COALESCE(provider,''), COALESCE(direction,''), COALESCE(type,''), COALESCE(content,''), COALESCE(prompt_tokens,0), COALESCE(output_tokens,0), tool_calls, error, duration_ms, COALESCE(attempts,1), COALESCE(cost,0), failover_events FROM requests WHERE session_id = ?1 ORDER BY timestamp ASC",
+        params.view_of(),
+    )?
+    let out: Vec<RequestRecord> = []
+    for i in 0u64..rs.rows.len() {
+        out.push(map_request_row(rs.rows[i]))
+    }
+    out
+}
+
+pub fn GatewayDb.search_sessions(mut db: GatewayDb, query: str, limit: i64, offset: i64) -> PagedSessions needs { std.sys.Fs } fails { bsqlite.Error } {
+    let pattern = "%$query%"
+    let cnt_params: Vec<bsqlite.OwnedVal> = [ov_text(pattern)]
+    let cnt = db.conn.query_params("SELECT COUNT(*) FROM sessions WHERE id LIKE ?1", cnt_params.view_of())?
+    let total = if cnt.rows.is_empty() { 0i64 } else { row_i64(cnt.rows[0u64], 0u64) }
+    let q_params: Vec<bsqlite.OwnedVal> = [ov_text(pattern), .Int(limit), .Int(offset)]
+    let rs = db.conn.query_params(
+        "SELECT id, started_at, ended_at, request_count FROM sessions WHERE id LIKE ?1 ORDER BY started_at DESC LIMIT ?2 OFFSET ?3",
+        q_params.view_of(),
+    )?
+    let out: Vec<SessionRow> = []
+    for i in 0u64..rs.rows.len() {
+        out.push(map_session_row(rs.rows[i]))
+    }
+    PagedSessions { items: out, total: total }
+}
+
+pub fn GatewayDb.search_logs(mut db: GatewayDb, query: str, limit: i64, offset: i64) -> PagedLogs needs { std.sys.Fs } fails { bsqlite.Error } {
+    let pattern = "%$query%"
+    let cnt_params: Vec<bsqlite.OwnedVal> = [ov_text(pattern)]
+    let cnt = db.conn.query_params("SELECT COUNT(*) FROM logs WHERE msg LIKE ?1 OR meta LIKE ?1", cnt_params.view_of())?
+    let total = if cnt.rows.is_empty() { 0i64 } else { row_i64(cnt.rows[0u64], 0u64) }
+    let q_params: Vec<bsqlite.OwnedVal> = [ov_text(pattern), .Int(limit), .Int(offset)]
+    let rs = db.conn.query_params(
+        "SELECT id, timestamp, level, msg, meta FROM logs WHERE msg LIKE ?1 OR meta LIKE ?1 ORDER BY timestamp DESC LIMIT ?2 OFFSET ?3",
+        q_params.view_of(),
+    )?
+    let out: Vec<LogRow> = []
+    for i in 0u64..rs.rows.len() {
+        out.push(map_log_row(rs.rows[i]))
+    }
+    PagedLogs { items: out, total: total }
+}
+
+pub fn GatewayDb.upsert_session(mut db: GatewayDb, id: str, started_at: Option<str>, ended_at: Option<str>, request_count: Option<i64>) needs { std.sys.Fs, std.sys.Clock } fails { bsqlite.Error } {
+    let sel_params: Vec<bsqlite.OwnedVal> = [ov_text(id)]
+    let sel = db.conn.query_params("SELECT id FROM sessions WHERE id = ?1", sel_params.view_of())?
+    if !sel.rows.is_empty() {
+        if ended_at is .Some(ended) {
+            let p: Vec<bsqlite.OwnedVal> = [ov_text(ended), ov_text(id)]
+            let _n = db.conn.exec_params("UPDATE sessions SET ended_at = ?1 WHERE id = ?2", p.view_of())?
+        }
+        if request_count is .Some(count) {
+            let p: Vec<bsqlite.OwnedVal> = [.Int(count), ov_text(id)]
+            let _n = db.conn.exec_params("UPDATE sessions SET request_count = ?1 WHERE id = ?2", p.view_of())?
+        }
+    } else {
+        let started = match started_at {
+            .Some(s) => s.clone()
+            .None => now_rfc3339()
+        }
+        let rc = match request_count {
+            .Some(n) => n
+            .None => 0i64
+        }
+        let p: Vec<bsqlite.OwnedVal> = [ov_text(id), ov_text(started), ov_opt_text(ended_at), .Int(rc)]
+        let _n = db.conn.exec_params(
+            "INSERT OR IGNORE INTO sessions (id, started_at, ended_at, request_count) VALUES (?1, ?2, ?3, ?4)",
+            p.view_of(),
+        )?
+    }
+}
+
+pub fn GatewayDb.delete_session(mut db: GatewayDb, session_id: str) needs { std.sys.Fs } fails { bsqlite.Error } {
+    let p: Vec<bsqlite.OwnedVal> = [ov_text(session_id)]
+    let _n1 = db.conn.exec_params("DELETE FROM request_snapshots WHERE request_id IN (SELECT id FROM requests WHERE session_id = ?1)", p.view_of())?
+    let _n2 = db.conn.exec_params("DELETE FROM requests WHERE session_id = ?1", p.view_of())?
+    let _n3 = db.conn.exec_params("DELETE FROM sessions WHERE id = ?1", p.view_of())?
+}
+
+pub fn GatewayDb.get_cost_aggregation(mut db: GatewayDb, period: str, today_only: bool) -> Vec<CostRow> needs { std.sys.Fs, std.sys.Clock } fails { bsqlite.Error } {
+    db.conn.set_clock_wall_ns(std.sys.Clock.wall().ns)
+    let group_by = if period == "model" {
+        "model"
+    } else if period == "provider" {
+        "provider"
+    } else {
+        "substr(timestamp,1,10)"
+    }
+    let filter = if today_only { " AND date(timestamp) = date('now')" } else { "" }
+    let sql = "SELECT COALESCE($group_by,'') as key, COUNT(*) as requests, COALESCE(SUM(prompt_tokens),0) as prompt_tokens, COALESCE(SUM(output_tokens),0) as output_tokens, COALESCE(SUM(cost),0) as total_cost FROM requests WHERE direction = 'outgoing' AND cost IS NOT NULL$filter GROUP BY $group_by ORDER BY total_cost DESC"
+    let rs = db.conn.query(sql)?
+    let out: Vec<CostRow> = []
+    for i in 0u64..rs.rows.len() {
+        let r = rs.rows[i]
+        out.push(CostRow {
+            key: row_str(r, 0u64),
+            requests: row_i64(r, 1u64),
+            prompt_tokens: row_i64(r, 2u64),
+            output_tokens: row_i64(r, 3u64),
+            total_cost: row_f64(r, 4u64),
+        })
+    }
+    out
+}
+
+pub fn GatewayDb.get_cost_by_day(mut db: GatewayDb, limit: i64) -> Vec<CostRow> needs { std.sys.Fs } fails { bsqlite.Error } {
+    let params: Vec<bsqlite.OwnedVal> = [.Int(limit)]
+    let rs = db.conn.query_params(
+        "SELECT substr(timestamp,1,10) as key, COUNT(*) as requests, COALESCE(SUM(prompt_tokens),0) as prompt_tokens, COALESCE(SUM(output_tokens),0) as output_tokens, COALESCE(SUM(cost),0) as total_cost FROM requests WHERE direction = 'outgoing' GROUP BY key ORDER BY key DESC LIMIT ?1",
+        params.view_of(),
+    )?
+    let out: Vec<CostRow> = []
+    for i in 0u64..rs.rows.len() {
+        let r = rs.rows[i]
+        out.push(CostRow {
+            key: row_str(r, 0u64),
+            requests: row_i64(r, 1u64),
+            prompt_tokens: row_i64(r, 2u64),
+            output_tokens: row_i64(r, 3u64),
+            total_cost: row_f64(r, 4u64),
+        })
+    }
+    out
+}
+
+pub fn GatewayDb.get_stats(mut db: GatewayDb, today_only: bool) -> StatsSummary needs { std.sys.Fs, std.sys.Clock } fails { bsqlite.Error } {
+    db.conn.set_clock_wall_ns(std.sys.Clock.wall().ns)
+    let sql = if today_only {
+        "SELECT COUNT(*), COALESCE(SUM(prompt_tokens + output_tokens),0), COALESCE(SUM(prompt_tokens),0), COALESCE(SUM(output_tokens),0), COALESCE(SUM(CASE WHEN tool_calls IS NOT NULL AND tool_calls != '' THEN 1 ELSE 0 END),0), COALESCE(SUM(CASE WHEN type = 'error' THEN 1 ELSE 0 END),0), COALESCE(SUM(cost),0) FROM requests WHERE direction = 'outgoing' AND date(timestamp) = date('now')"
+    } else {
+        "SELECT COUNT(*), COALESCE(SUM(prompt_tokens + output_tokens),0), COALESCE(SUM(prompt_tokens),0), COALESCE(SUM(output_tokens),0), COALESCE(SUM(CASE WHEN tool_calls IS NOT NULL AND tool_calls != '' THEN 1 ELSE 0 END),0), COALESCE(SUM(CASE WHEN type = 'error' THEN 1 ELSE 0 END),0), COALESCE(SUM(cost),0) FROM requests WHERE direction = 'outgoing'"
+    }
+    let rs = db.conn.query(sql)?
+    if rs.rows.is_empty() {
+        return StatsSummary {
+            totalRequests: 0i64,
+            requests: 0i64,
+            totalTokens: 0i64,
+            promptTokens: 0i64,
+            outputTokens: 0i64,
+            totalToolCalls: 0i64,
+            errors: 0i64,
+            totalCost: 0.0,
+            prompt_tokens: 0i64,
+            output_tokens: 0i64,
+            total_cost: 0.0,
+        }
+    }
+    let r = rs.rows[0u64]
+    let total_req = row_i64(r, 0u64)
+    let prompt_tok = row_i64(r, 2u64)
+    let output_tok = row_i64(r, 3u64)
+    let total_cost = row_f64(r, 6u64)
+    StatsSummary {
+        totalRequests: total_req,
+        requests: total_req,
+        totalTokens: row_i64(r, 1u64),
+        promptTokens: prompt_tok,
+        outputTokens: output_tok,
+        totalToolCalls: row_i64(r, 4u64),
+        errors: row_i64(r, 5u64),
+        totalCost: total_cost,
+        prompt_tokens: prompt_tok,
+        output_tokens: output_tok,
+        total_cost: total_cost,
+    }
+}
+
+pub fn GatewayDb.get_cost_for_date(mut db: GatewayDb, date: str) -> CostDateTotal needs { std.sys.Fs } fails { bsqlite.Error } {
+    let start = "${date}T00:00:00"
+    let end = "${date}T23:59:59.999"
+    let params: Vec<bsqlite.OwnedVal> = [ov_text(start), ov_text(end)]
+    let rs = db.conn.query_params(
+        "SELECT COUNT(*), COALESCE(SUM(prompt_tokens + output_tokens),0), COALESCE(SUM(prompt_tokens),0), COALESCE(SUM(output_tokens),0), COALESCE(SUM(CASE WHEN type = 'error' THEN 1 ELSE 0 END),0), COALESCE(SUM(cost),0) FROM requests WHERE direction = 'outgoing' AND timestamp >= ?1 AND timestamp <= ?2",
+        params.view_of(),
+    )?
+    if rs.rows.is_empty() {
+        return CostDateTotal {
+            requests: 0i64,
+            totalTokens: 0i64,
+            prompt_tokens: 0i64,
+            output_tokens: 0i64,
+            total_cost: 0.0,
+            errors: 0i64,
+        }
+    }
+    let r = rs.rows[0u64]
+    CostDateTotal {
+        requests: row_i64(r, 0u64),
+        totalTokens: row_i64(r, 1u64),
+        prompt_tokens: row_i64(r, 2u64),
+        output_tokens: row_i64(r, 3u64),
+        errors: row_i64(r, 4u64),
+        total_cost: row_f64(r, 5u64),
+    }
+}
+
+priv fn cost_group_for_date(mut db: GatewayDb, column: str, date: str) -> Vec<CostRow> needs { std.sys.Fs } fails { bsqlite.Error } {
+    let start = "${date}T00:00:00"
+    let end = "${date}T23:59:59.999"
+    let params: Vec<bsqlite.OwnedVal> = [ov_text(start), ov_text(end)]
+    let sql = "SELECT COALESCE($column,'') as key, COUNT(*) as requests, COALESCE(SUM(prompt_tokens),0) as prompt_tokens, COALESCE(SUM(output_tokens),0) as output_tokens, COALESCE(SUM(cost),0) as total_cost FROM requests WHERE direction = 'outgoing' AND timestamp >= ?1 AND timestamp <= ?2 GROUP BY $column ORDER BY total_cost DESC"
+    let rs = db.conn.query_params(sql, params.view_of())?
+    let out: Vec<CostRow> = []
+    for i in 0u64..rs.rows.len() {
+        let r = rs.rows[i]
+        out.push(CostRow {
+            key: row_str(r, 0u64),
+            requests: row_i64(r, 1u64),
+            prompt_tokens: row_i64(r, 2u64),
+            output_tokens: row_i64(r, 3u64),
+            total_cost: row_f64(r, 4u64),
+        })
+    }
+    out
+}
+
+pub fn GatewayDb.get_cost_by_model_for_date(mut db: GatewayDb, date: str) -> Vec<CostRow> needs { std.sys.Fs } fails { bsqlite.Error } {
+    cost_group_for_date(mut db, "model", date)?
+}
+
+pub fn GatewayDb.get_cost_by_provider_for_date(mut db: GatewayDb, date: str) -> Vec<CostRow> needs { std.sys.Fs } fails { bsqlite.Error } {
+    cost_group_for_date(mut db, "provider", date)?
+}

@@ -1,0 +1,115 @@
+namespace agy_gateway
+
+priv fn current_gateway_exe() -> str needs { std.sys.Process } {
+    try {
+        std.sys.Process.self_path()?
+    } catch {
+        std.sys.IoError { .. } => if std.os.windows() { "agy-gateway.exe" } else { "agy-gateway" }
+    }
+}
+
+priv fn dir_has_dashboard_assets(dir: str) -> bool needs { std.sys.Fs } {
+    let candidates = [
+        agy_shared.join_native(dir, "src/features/gateway/dashboard/index.html"),
+        agy_shared.join_native(dir, "dashboard/index.html"),
+        agy_shared.join_native(dir, "src/features/gateway/dashboard/dashboard.css"),
+        agy_shared.join_native(dir, "dashboard/dashboard.css"),
+        agy_shared.join_native(dir, "src/shared/dist/tokens.css"),
+        agy_shared.join_native(dir, "tokens.css"),
+    ]
+    for i in 0u64..candidates.len() {
+        if std.sys.Fs.exists(candidates[i]) ?? false {
+            return true
+        }
+    }
+    false
+}
+
+priv fn default_assets_root() -> str needs { std.sys.Process, std.sys.Fs } {
+    let exe = try {
+        std.sys.Process.self_path()?
+    } catch {
+        std.sys.IoError { .. } => return "."
+    }
+    let exe_dir = agy_shared.parent_native(exe)
+    let dir = exe_dir.clone()
+    let depth: u64 = 0u64
+    while depth < 5u64 && !dir.is_empty() {
+        if dir_has_dashboard_assets(dir) {
+            return dir
+        }
+        let parent = agy_shared.parent_native(dir)
+        if parent.is_empty() || parent == dir {
+            break
+        }
+        dir = parent
+        depth += 1u64
+    }
+    if !exe_dir.is_empty() { exe_dir } else { "." }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let paths = data_paths_from_env()
+        let assets_root = match std.sys.Env.var("AG_GATEWAY_ASSETS_DIR") {
+            .Some(v) => {
+                let trimmed = v.trim()
+                if !trimmed.is_empty() { trimmed.clone() } else { default_assets_root() }
+            }
+            .None => default_assets_root()
+        }
+        if args.len() == 0u64 || args[0u64] == "--help" || args[0u64] == "-h" || args[0u64] == "help" {
+            print_help(paths)
+            return 0u8
+        }
+        let cmd = args[0u64]
+        if cmd == "--version" || cmd == "-v" {
+            write_out_line("agy-gateway ${agy_shared.kit_version()} (blood)")
+            return 0u8
+        }
+        if cmd == "setup" {
+            return run_setup(paths)
+        }
+        if cmd == "config" {
+            let rest: Vec<str> = []
+            for i in 1u64..args.len() {
+                rest.push(args[i].clone())
+            }
+            return run_config(paths, rest.view_of())
+        }
+        if cmd == "status" || cmd == "health" {
+            return run_status(paths)
+        }
+        if cmd == "stop" {
+            return run_stop(paths)
+        }
+        if cmd == "logs" {
+            let list_only = args.len() > 1u64 && args[1u64] == "list"
+            return run_logs(paths, list_only)
+        }
+        if cmd == "self-test" {
+            return run_self_test()
+        }
+        if cmd == "serve" {
+            return run_serve(paths, assets_root)
+        }
+        if cmd == "start" {
+            let foreground = args.len() > 1u64 && args[1u64] == "--foreground"
+            if foreground {
+                return run_serve(paths, assets_root)
+            }
+            let exe = match std.sys.Env.var("AG_GATEWAY_BIN") {
+                .Some(v) => {
+                    let trimmed = v.trim()
+                    if !trimmed.is_empty() { trimmed.clone() } else { current_gateway_exe() }
+                }
+                .None => current_gateway_exe()
+            }
+            return run_start_detached(paths, exe)
+        }
+        std.sys.Stdio.eprintln("Unknown command: $cmd")
+        print_help(paths)
+        1u8
+    }
+}

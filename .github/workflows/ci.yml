@@ -179,9 +179,63 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+  blood-verify:
+    name: Blood Native Check, Build & Parity (ubuntu-latest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GIT_DEFAULT_HASH: sha256
+      BLOOD_VERSION: '0.0.26'
+      BLOOD_TOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Ensure Clang 16+ and lld
+        run: |
+          if ! command -v clang >/dev/null 2>&1 || ! command -v ld.lld >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y clang lld
+          fi
+          clang --version
+      - name: Install pinned Blood toolchain (SHA-256 verified)
+        run: |
+          set -eu
+          archive="blood-${BLOOD_VERSION}-linux-x86_64.tar.gz"
+          base="https://github.com/anomalyco/blood/releases/download/v${BLOOD_VERSION}"
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          curl -fsSL "${base}/${archive}" -o "${tmp}/${archive}"
+          echo "48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6  ${tmp}/${archive}" | sha256sum -c -
+          mkdir -p "${HOME}/.local/blood"
+          tar -xzf "${tmp}/${archive}" -C "${HOME}/.local/blood"
+          chmod +x "${HOME}/.local/blood/blood"
+          test -x "${HOME}/.local/blood/blood"
+          echo "${HOME}/.local/blood" >> "$GITHUB_PATH"
+      - name: Verify Blood workspace and build release binaries
+        run: |
+          blood --version
+          blood check
+          blood lint
+          blood test --engine native
+          blood build agy_cli.main --release -o target/blood/agy-kit
+          blood build agy_patcher.main --release -o target/blood/agy-patcher
+          blood build agy_gateway.main --release -o target/blood/agy-gateway
+          blood build agy_plugin.main --release -o target/blood/agy-plugin
+          test -x target/blood/agy-kit
+          test -x target/blood/agy-patcher
+          test -x target/blood/agy-gateway
+          test -x target/blood/agy-plugin
+      - name: Run Blood-vs-Node parity suites
+        run: npm run test:blood-parity
+
   release-dry-run:
     name: Release Manifest Verification
-    needs: [lint-and-syntax, test-matrix, e2e-ui]
+    needs: [lint-and-syntax, test-matrix, e2e-ui, blood-verify]
     runs-on: ubuntu-latest
     env:
       GIT_DEFAULT_HASH: sha256

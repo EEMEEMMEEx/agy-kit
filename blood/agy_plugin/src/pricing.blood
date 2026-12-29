@@ -1,0 +1,267 @@
+namespace agy_plugin
+
+@derive(Eq, Show, std.Json)
+pub struct PluginPriceRate {
+    pub model: str
+    pub input: f64
+    pub output: f64
+    pub cache: f64
+    pub sourceType: str
+    pub until: Option<str>
+    pub nextInput: Option<f64>
+    pub nextOutput: Option<f64>
+    pub nextCache: Option<f64>
+}
+
+@derive(Eq, Show, std.Json)
+pub struct ResolvedPluginRate {
+    pub matchedModel: str
+    pub matchType: str
+    pub sourceType: str
+    pub input: f64
+    pub output: f64
+    pub cache: f64
+    pub promoActive: bool
+}
+
+pub fn default_plugin_rates() -> Vec<PluginPriceRate> {
+    [
+        PluginPriceRate { model: "gemini-4-carbon", input: 2.0, output: 10.0, cache: 0.1, sourceType: "official", until: .Some("2026-12-01"), nextInput: .Some(4.0), nextOutput: .Some(20.0), nextCache: .Some(0.2) },
+        PluginPriceRate { model: "gemini-4-argon", input: 2.0, output: 10.0, cache: 0.1, sourceType: "official", until: .Some("2026-12-01"), nextInput: .Some(4.0), nextOutput: .Some(20.0), nextCache: .Some(0.2) },
+        PluginPriceRate { model: "gemini-4-neon", input: 3.0, output: 15.0, cache: 0.15, sourceType: "official", until: .None, nextInput: .None, nextOutput: .None, nextCache: .None },
+        PluginPriceRate { model: "gemini-4-hydrogen", input: 1.5, output: 7.5, cache: 0.075, sourceType: "official", until: .None, nextInput: .None, nextOutput: .None, nextCache: .None },
+        PluginPriceRate { model: "claude-opus-5-5", input: 4.0, output: 20.0, cache: 0.2, sourceType: "official", until: .None, nextInput: .None, nextOutput: .None, nextCache: .None },
+        PluginPriceRate { model: "claude-sonnet-5-5", input: 2.0, output: 10.0, cache: 0.1, sourceType: "official", until: .None, nextInput: .None, nextOutput: .None, nextCache: .None },
+    ]
+}
+
+priv fn strip_parens(text: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(text.len())
+    let depth: u64 = 0u64
+    for i in 0u64..text.len() {
+        let b = text.byte(i)
+        if b == '(' { depth += 1u64 }
+        else if b == ')' && depth > 0u64 { depth -= 1u64 }
+        else if depth == 0u64 { out.push_byte(b) }
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+priv fn collapse_ws_dash(text: str) -> str {
+    let t = text.trim()
+    let out = std.bytes.Bytes.with_capacity(t.len())
+    let in_ws = false
+    for i in 0u64..t.len() {
+        let b = t.byte(i)
+        let ws = b == ' ' || b == '\t' || b == '\n' || b == '\r'
+        if ws {
+            if !in_ws {
+                out.push_byte('-')
+                in_ws = true
+            }
+        } else {
+            out.push_byte(b)
+            in_ws = false
+        }
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+priv fn replace_digit_dots(text: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(text.len())
+    let n = text.len()
+    for i in 0u64..n {
+        let b = text.byte(i)
+        if b == '.' && i > 0u64 && i + 1u64 < n {
+            let prev = text.byte(i - 1u64)
+            let next = text.byte(i + 1u64)
+            if prev >= '0' && prev <= '9' && next >= '0' && next <= '9' {
+                out.push_byte('-')
+                continue
+            }
+        }
+        out.push_byte(b)
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+pub fn plugin_model_key(label: str) -> str {
+    let lower = std.text.ascii_lower_str(label)
+    let stripped = collapse_ws_dash(strip_parens(lower))
+    agy_shared.normalize_model_key(stripped)
+}
+
+pub fn plugin_comparable_key(label: str) -> str {
+    replace_digit_dots(plugin_model_key(label))
+}
+
+pub fn strip_custom_prefix(label: str) -> Option<str> {
+    let k = plugin_model_key(label)
+    if !k.starts_with("custom-") {
+        return .None
+    }
+    let rest = k[7u64..k.len()].trim()
+    if rest.is_empty() { .None } else { .Some(rest) }
+}
+
+priv fn source_rank(source_type: str) -> u64 {
+    if source_type == "user" { return 0u64 }
+    if source_type == "gateway" { return 1u64 }
+    if source_type == "opencode-go" { return 3u64 }
+    2u64
+}
+
+priv fn find_best_match(target_key: str, rates: [PluginPriceRate]) -> Option<(u64, str)> {
+    if target_key.is_empty() || rates.is_empty() {
+        return .None
+    }
+    let cmp_target = plugin_comparable_key(target_key)
+    let exact_idx: Option<u64> = .None
+    let best_prefix_idx: Option<u64> = .None
+    let best_prefix_len: u64 = 0u64
+    for i in 0u64..rates.len() {
+        let cand = rates[i]
+        if cand.model.is_empty() { continue }
+        let cmp_cand = plugin_comparable_key(cand.model)
+        if target_key == cand.model || (!cmp_target.is_empty() && cmp_target == cmp_cand) {
+            if exact_idx is .Some(ei) {
+                if source_rank(cand.sourceType) < source_rank(rates[ei].sourceType) {
+                    exact_idx = .Some(i)
+                }
+            } else {
+                exact_idx = .Some(i)
+            }
+            continue
+        }
+        let m_dash = "${cand.model}-"
+        let c_dash = "$cmp_cand-"
+        if target_key.starts_with(m_dash) || (!cmp_cand.is_empty() && cmp_target.starts_with(c_dash)) {
+            let better = match best_prefix_idx {
+                .None => true
+                .Some(bi) => cmp_cand.len() > best_prefix_len
+                    || (cmp_cand.len() == best_prefix_len && source_rank(cand.sourceType) < source_rank(rates[bi].sourceType))
+            }
+            if better {
+                best_prefix_idx = .Some(i)
+                best_prefix_len = cmp_cand.len()
+            }
+        }
+    }
+    if exact_idx is .Some(ei) {
+        return .Some((ei, "exact"))
+    }
+    if best_prefix_idx is .Some(pi) {
+        return .Some((pi, "prefix"))
+    }
+    .None
+}
+
+priv fn alias_gemini_4(key: str) -> Option<str> {
+    let fams = ["carbon", "argon", "neon", "hydrogen"]
+    for i in 0u64..fams.len() {
+        let fam = fams[i]
+        let p = "gemini-$fam"
+        if key == p || key.starts_with("$p-") {
+            return .Some("gemini-4-${key[7u64..key.len()]}")
+        }
+    }
+    .None
+}
+
+pub fn resolve_plugin_rate(model_id: str, rates: [PluginPriceRate], pricing_mode: str, date_iso: str) -> Option<ResolvedPluginRate> {
+    if model_id.is_empty() || rates.is_empty() {
+        return .None
+    }
+    let key = plugin_model_key(model_id)
+    if key.is_empty() {
+        return .None
+    }
+    let found = find_best_match(key, rates)
+    let stripped_used = false
+    let need_strip = match found {
+        .None => true
+        .Some((_i, mk)) => mk != "exact"
+    }
+    if need_strip {
+        if strip_custom_prefix(key) is .Some(stripped) {
+            if find_best_match(stripped, rates) is .Some((si, smk)) {
+                let take = match found {
+                    .None => true
+                    .Some(_) => smk == "exact"
+                }
+                if take {
+                    found = .Some((si, smk))
+                    stripped_used = true
+                }
+            }
+        }
+    }
+    if found is .None {
+        if alias_gemini_4(key) is .Some(aliased) {
+            found = find_best_match(aliased, rates)
+        }
+    }
+    let (idx, match_kind) = match found {
+        .Some(pair) => pair
+        .None => return .None
+    }
+    let rate = rates[idx]
+    let has_sched = match (rate.until, rate.nextInput, rate.nextOutput) {
+        (.Some(_u), .Some(_ni), .Some(_no)) => true
+        _ => false
+    }
+    let promo_active = match rate.until {
+        .Some(u) => has_sched && date_iso < u
+        .None => false
+    }
+    let use_next = has_sched && (pricing_mode == "standard" || !promo_active)
+    let inp = if use_next { rate.nextInput ?? rate.input } else { rate.input }
+    let outp = if use_next { rate.nextOutput ?? rate.output } else { rate.output }
+    let cache_r = if use_next { rate.nextCache ?? rate.cache } else { rate.cache }
+    let mt = if rate.sourceType == "user" {
+        if stripped_used { "override-prefix-stripped" } else { "override" }
+    } else {
+        if stripped_used { "prefix-stripped" } else { match_kind }
+    }
+    .Some(ResolvedPluginRate {
+        matchedModel: rate.model.clone(),
+        matchType: mt,
+        sourceType: rate.sourceType.clone(),
+        input: inp,
+        output: outp,
+        cache: cache_r,
+        promoActive: promo_active,
+    })
+}
+
+priv fn pricing_key(raw_in: str) -> str {
+    let raw = raw_in.trim()
+    let lower = std.text.ascii_lower_str(raw)
+    if lower.contains("orchestrator") {
+        if lower.contains("hydrogen") {
+            return "gemini-4-hydrogen"
+        }
+        if lower.contains("neon") {
+            return "gemini-4-neon"
+        }
+        if lower.contains("argon") {
+            return "gemini-4-argon"
+        }
+        if lower.contains("carbon") {
+            return "gemini-4-carbon"
+        }
+        return "gemini-4-carbon"
+    }
+    plugin_model_key(raw)
+}
+
+pub fn estimate_plugin_cost(model_id: str, input_tokens: f64, cache_read_tokens: f64, output_tokens: f64, pricing_mode: str, date_iso: str) -> Option<f64> {
+    let rates = default_plugin_rates()
+    let key = pricing_key(model_id)
+    let r = match resolve_plugin_rate(key, rates.view_of(), pricing_mode, date_iso) {
+        .Some(v) => v
+        .None => return .None
+    }
+    let cost = (input_tokens * r.input + cache_read_tokens * r.cache + output_tokens * r.output) / 1_000_000.0
+    .Some(cost)
+}

@@ -1,0 +1,45 @@
+namespace agy_gateway
+
+pub const CHARS_PER_TOKEN: u64 = 4u64
+pub const ROLE_OVERHEAD_TOKENS: u64 = 4u64
+
+pub fn utf16_len(text: str) -> u64 {
+    let units: u64 = 0u64
+    let i: u64 = 0u64
+    let n = text.len()
+    while i < n {
+        let b = text.byte(i)
+        if b < 128u8 {
+            units += 1u64
+            i += 1u64
+        } else {
+            let dec = std.text.decode_char_bounded(text, i, n)
+            let cp: u32 = dec.c
+            units += if cp > 0xFFFFu32 { 2u64 } else { 1u64 }
+            i += if dec.len > 0u64 { dec.len } else { 1u64 }
+        }
+    }
+    units
+}
+
+pub fn estimate_tokens(text: str) -> u64 {
+    if text.is_empty() {
+        return 0u64
+    }
+    let u16_count = utf16_len(text)
+    (u16_count + CHARS_PER_TOKEN - 1u64) / CHARS_PER_TOKEN
+}
+
+pub fn estimate_system_tokens(system: Option<str>) -> u64 {
+    match system {
+        .Some(s) => estimate_tokens(s)
+        .None => 0u64
+    }
+}
+
+pub fn estimate_tool_tokens_json(tools_json: Option<str>) -> u64 {
+    match tools_json {
+        .Some(s) => if s.is_empty() || s == "null" { 0u64 } else { estimate_tokens(s) }
+        .None => 0u64
+    }
+}

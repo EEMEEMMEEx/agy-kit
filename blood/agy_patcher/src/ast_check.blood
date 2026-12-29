@@ -1,0 +1,1266 @@
+namespace agy_patcher
+
+pub const AST_MARKER: str = "/* agy-kit: vendor-runtime-v2 */"
+pub const AST_LOCAL_URL: str = "__antigravityModelPatchUrl"
+pub const API_SERVER_URL_FLAG: str = "--api_server_url"
+pub const CLOUD_CODE_ENDPOINT_FLAG: str = "--cloud_code_endpoint"
+pub const INFERENCE_URL_FLAG: str = "--inference_api_server_url"
+pub const API_SERVER_URL_CONST: str = "LS_API_SERVER_URL"
+pub const CLOUD_CODE_ENDPOINT_CONST: str = "LS_CLOUD_CODE_ENDPOINT"
+
+@derive(Copy, Eq, Show, std.Json)
+pub struct AnchorFlags {
+    pub startLanguageServerCount: u64 = 0u64
+    pub literalArgsArray: bool = false
+    pub baseLsArgs: bool = false
+    pub httpServerPort: bool = false
+    pub httpsServerPort: bool = false
+    pub csrfToken: bool = false
+    pub apiServerUrl: bool = false
+    pub cloudCodeEndpoint: bool = false
+    pub hasLsDefaultsFile: bool = false
+}
+
+@derive(Eq, Show, std.Json)
+pub struct AnchorReport {
+    pub ok: bool = false
+    pub code: Option<str> = .None
+    pub mode: Option<str> = .None
+    pub message: Option<str> = .None
+    pub engine: str = "blood-anchor-preflight"
+    pub anchors: AnchorFlags = AnchorFlags {}
+}
+
+priv fn unsupported_msg(file: str, reason: str) -> str {
+    "UNSUPPORTED_RUNTIME: $file: $reason. Automatic rollback: no application files were changed. If an older patch replaced the runtime without a verified original backup, reinstall a clean vendor build."
+}
+
+priv fn fail_report(report: AnchorReport, file: str, reason: str) -> AnchorReport {
+    AnchorReport {
+        ok: false,
+        code: .Some("UNSUPPORTED_RUNTIME"),
+        mode: .None,
+        message: .Some(unsupported_msg(file, reason)),
+        engine: report.engine.clone(),
+        anchors: report.anchors,
+    }
+}
+
+priv fn is_conflicting_require(spec: str) -> bool {
+    spec == "./proxy" || spec == "./proxy.js" || spec.starts_with("./modelPatch/")
+}
+
+priv fn validate_mode(has_base_ls_args: bool, has_http_spread: bool, has_csrf_spread: bool) -> str {
+    if !has_base_ls_args {
+        "inline-endpoints"
+    } else if has_http_spread {
+        "shared-ls-defaults-http-port"
+    } else if has_csrf_spread {
+        "shared-ls-defaults-csrf"
+    } else {
+        "shared-ls-defaults-legacy"
+    }
+}
+
+@derive(Copy, Eq, Show)
+pub struct Span {
+    pub start: u64
+    pub end: u64
+}
+
+priv fn Span.len(s: Span) -> u64 {
+    if s.end > s.start { s.end - s.start } else { 0u64 }
+}
+
+priv fn find_matching(tokens: [Tok], open_idx: u64, limit: u64, open: str, close: str) -> Option<u64> {
+    let depth: u64 = 0u64
+    let i = open_idx
+    while i < limit {
+        let tok = tokens[i]
+        if tok.is_punct(open) {
+            depth += 1u64
+        } else if tok.is_punct(close) {
+            if depth == 0u64 {
+                return .None
+            }
+            depth -= 1u64
+            if depth == 0u64 {
+                return .Some(i)
+            }
+        }
+        i += 1u64
+    }
+    .None
+}
+
+priv fn is_optional_call_open(tokens: [Tok], idx: u64, limit: u64) -> bool {
+    if idx < limit && tokens[idx].is_punct("(") {
+        return true
+    }
+    idx + 1u64 < limit && tokens[idx].is_punct("?.") && tokens[idx + 1u64].is_punct("(")
+}
+
+priv fn split_elements(tokens: [Tok], start: u64, end: u64) -> Vec<Span> {
+    let out: Vec<Span> = []
+    let seg_start = start
+    let depth: u64 = 0u64
+    let saw_comma = false
+    let i = start
+    while i < end {
+        let tok = tokens[i]
+        if tok.is_punct("(") || tok.is_punct("[") || tok.is_punct("{") {
+            depth += 1u64
+        } else if (tok.is_punct(")") || tok.is_punct("]") || tok.is_punct("}")) && depth > 0u64 {
+            depth -= 1u64
+        } else if tok.is_punct(",") && depth == 0u64 {
+            out.push(Span { start: seg_start, end: i })
+            seg_start = i + 1u64
+            saw_comma = true
+        }
+        i += 1u64
+    }
+    if seg_start < end || (!saw_comma && end > start) {
+        out.push(Span { start: seg_start, end })
+    }
+    out
+}
+
+priv fn split_statements(tokens: [Tok], start: u64, end: u64) -> Vec<Span> {
+    let out: Vec<Span> = []
+    let seg_start = start
+    let depth: u64 = 0u64
+    let i = start
+    while i < end {
+        let tok = tokens[i]
+        if depth == 0u64 && i > seg_start && tok.newlineBefore {
+            let prev = tokens[i - 1u64]
+            if prev.is_ident("return") || (!is_line_cont_prev(prev) && !is_line_cont_curr(tok)) {
+                out.push(Span { start: seg_start, end: i })
+                seg_start = i
+            }
+        }
+        if tok.is_punct("(") || tok.is_punct("[") || tok.is_punct("{") {
+            depth += 1u64
+        } else if (tok.is_punct(")") || tok.is_punct("]") || tok.is_punct("}")) && depth > 0u64 {
+            depth -= 1u64
+        } else if tok.is_punct(";") && depth == 0u64 {
+            if seg_start < i {
+                out.push(Span { start: seg_start, end: i })
+            }
+            seg_start = i + 1u64
+        }
+        i += 1u64
+    }
+    if seg_start < end {
+        out.push(Span { start: seg_start, end })
+    }
+    out
+}
+
+priv fn check_vendor_conflicts(file: str, tokens: [Tok]) fails { LexError } {
+    if !file.starts_with("dist/") {
+        return
+    }
+    let n = tokens.len()
+    for i in 0u64..n {
+        let is_prop = is_prop_after_dot(tokens, i)
+        if !is_prop && tokens[i].is_ident("require") && i + 2u64 < n && tokens[i + 1u64].is_punct("(") {
+            if tokens[i + 2u64].as_str_lit() is .Some(spec) {
+                if is_conflicting_require(spec) {
+                    fail lex_err_pub(file, "found an existing model proxy patch instead of a clean vendor runtime")
+                }
+            }
+        }
+        if (tokens[i].is_punct(".") || tokens[i].is_punct("?."))
+            && i + 2u64 < n
+            && tokens[i + 1u64].is_ident("onBeforeRequest")
+            && is_optional_call_open(tokens, i + 2u64, n) {
+            fail lex_err_pub(file, "an existing onBeforeRequest listener would conflict with the model proxy interceptor")
+        }
+        if tokens[i].is_punct("[")
+            && i + 3u64 < n
+            && tokens[i + 1u64].as_str_lit() == .Some("onBeforeRequest")
+            && tokens[i + 2u64].is_punct("]")
+            && is_optional_call_open(tokens, i + 3u64, n) {
+            fail lex_err_pub(file, "an existing onBeforeRequest listener would conflict with the model proxy interceptor")
+        }
+    }
+}
+
+priv fn lex_err_pub(file: str, reason: str) -> LexError {
+    LexError { file: file.clone(), reason: reason.clone() }
+}
+
+priv fn check_addon_preload(file: str, tokens: [Tok]) fails { LexError } {
+    let n = tokens.len()
+    for i in 0u64..n {
+        let is_prop = is_prop_after_dot(tokens, i)
+        if !is_prop && tokens[i].is_ident("require") && i + 1u64 < n && tokens[i + 1u64].is_punct("(") {
+            let close = find_matching(tokens, i + 1u64, n, "(", ")") ?? (i + 1u64)
+            let ok = close == i + 3u64 && i + 2u64 < n && tokens[i + 2u64].as_str_lit() == .Some("electron")
+            if !ok {
+                fail lex_err_pub(file, "sandboxed custom preload may only require electron")
+            }
+        }
+        if (tokens[i].is_punct(".") || tokens[i].is_punct("?."))
+            && i + 2u64 < n
+            && tokens[i + 1u64].is_ident("exposeInMainWorld")
+            && is_optional_call_open(tokens, i + 2u64, n) {
+            fail lex_err_pub(file, "custom preload must not redeclare vendor bridges or import other modules")
+        }
+        if !is_prop && tokens[i].is_ident("import") && i + 1u64 < n && tokens[i + 1u64].is_punct("(") {
+            fail lex_err_pub(file, "custom preload must not redeclare vendor bridges or import other modules")
+        }
+    }
+}
+
+priv fn collect_fn_ranges(tokens: [Tok], stmt: Span) -> Vec<Span> {
+    let ranges: Vec<Span> = []
+    let i = stmt.start
+    while i < stmt.end {
+        let is_prop = is_prop_after_dot(tokens, i)
+        if !is_prop && tokens[i].is_ident("function") {
+            let k = i + 1u64
+            while k < stmt.end && !tokens[k].is_punct("{") && !tokens[k].is_punct(";") {
+                if tokens[k].is_punct("(") {
+                    if find_matching(tokens, k, stmt.end, "(", ")") is .Some(rp) {
+                        k = rp + 1u64
+                        continue
+                    }
+                }
+                k += 1u64
+            }
+            if k < stmt.end && tokens[k].is_punct("{") {
+                if find_matching(tokens, k, stmt.end, "{", "}") is .Some(end_idx) {
+                    ranges.push(Span { start: k, end: end_idx })
+                }
+            }
+        } else if tokens[i].is_punct("=>") {
+            if i + 1u64 < stmt.end && tokens[i + 1u64].is_punct("{") {
+                if find_matching(tokens, i + 1u64, stmt.end, "{", "}") is .Some(end_idx) {
+                    ranges.push(Span { start: i + 1u64, end: end_idx })
+                }
+            } else {
+                let d: u64 = 0u64
+                let end_idx = i + 1u64
+                while end_idx < stmt.end {
+                    let tok = tokens[end_idx]
+                    if end_idx > i + 1u64 && d == 0u64 {
+                        if tok.is_punct(",") || tok.is_punct(";") || tok.is_punct(")") || tok.is_punct("]") || tok.is_punct("}")
+                            || (tok.newlineBefore && !is_line_cont_prev(tokens[end_idx - 1u64]) && !is_line_cont_curr(tok)) {
+                            break
+                        }
+                    }
+                    if tok.is_punct("(") || tok.is_punct("[") || tok.is_punct("{") {
+                        d += 1u64
+                    } else if (tok.is_punct(")") || tok.is_punct("]") || tok.is_punct("}")) && d > 0u64 {
+                        d -= 1u64
+                    }
+                    end_idx += 1u64
+                }
+                ranges.push(Span { start: i, end: end_idx })
+            }
+        }
+        i += 1u64
+    }
+    ranges
+}
+
+priv fn is_plain_expr_stmt(tokens: [Tok], stmt: Span) -> bool {
+    if stmt.start >= stmt.end {
+        return false
+    }
+    let first = tokens[stmt.start]
+    if first.as_ident() is .Some(id) {
+        if id == "const" || id == "let" || id == "var" || id == "function" || id == "class"
+            || id == "if" || id == "for" || id == "while" || id == "do" || id == "switch"
+            || id == "try" || id == "with" || id == "return" || id == "throw" || id == "break"
+            || id == "continue" || id == "debugger" || id == "export" || id == "import" {
+            return false
+        }
+        if id == "async" && stmt.start + 1u64 < stmt.end && tokens[stmt.start + 1u64].is_ident("function") {
+            return false
+        }
+        if stmt.start + 1u64 < stmt.end && tokens[stmt.start + 1u64].is_punct(":") {
+            return false
+        }
+    }
+    !first.is_punct("{") && !first.is_punct(";")
+}
+
+priv fn check_main(tokens: [Tok]) fails { LexError } {
+    let file = "dist/main.js"
+    let stmts = split_statements(tokens, 0u64, tokens.len())
+    let found: u64 = 0u64
+    let receiver_error = false
+    let top_expr_error = false
+    let nested_fn_error = false
+
+    for stmt in stmts {
+        let fn_ranges = collect_fn_ranges(tokens, stmt)
+        let is_expr_stmt = is_plain_expr_stmt(tokens, stmt)
+        let i = stmt.start
+        while i < stmt.end {
+            if (tokens[i].is_punct(".") || tokens[i].is_punct("?."))
+                && i + 2u64 < stmt.end
+                && tokens[i + 1u64].is_ident("whenReady")
+                && tokens[i + 2u64].is_punct("(") {
+                found += 1u64
+                let close = find_matching(tokens, i + 2u64, stmt.end, "(", ")") ?? (i + 2u64)
+                let is_app = i >= stmt.start + 2u64
+                    && (tokens[i - 2u64].is_punct(".") || tokens[i - 2u64].is_punct("?."))
+                    && tokens[i - 1u64].is_ident("app")
+                if close != i + 3u64 || !is_app {
+                    receiver_error = true
+                } else if !is_expr_stmt {
+                    top_expr_error = true
+                } else {
+                    for r in fn_ranges {
+                        if i > r.start && i < r.end {
+                            nested_fn_error = true
+                        }
+                    }
+                }
+            }
+            i += 1u64
+        }
+    }
+
+    if found != 1u64 {
+        fail lex_err_pub(file, "expected exactly one app.whenReady() startup hook, found $found")
+    }
+    if receiver_error {
+        fail lex_err_pub(file, "unrecognized app.whenReady() receiver")
+    }
+    if top_expr_error {
+        fail lex_err_pub(file, "startup hook must be a top-level expression")
+    }
+    if nested_fn_error {
+        fail lex_err_pub(file, "startup hook is nested inside a function")
+    }
+}
+
+@derive(Copy, Eq, Show)
+pub struct VarDecl {
+    pub absIdx: u64
+    pub depth: u64
+    pub hasInit: bool
+    pub initStart: u64
+    pub initEnd: u64
+}
+
+priv fn collect_var_decls(tokens: [Tok], start: u64, end: u64, name: str) -> Vec<VarDecl> {
+    let out: Vec<VarDecl> = []
+    let depth: u64 = 0u64
+    let i = start
+    while i < end {
+        let t = tokens[i]
+        if t.is_punct("{") {
+            depth += 1u64
+            i += 1u64
+            continue
+        }
+        if t.is_punct("}") {
+            if depth > 0u64 { depth -= 1u64 }
+            i += 1u64
+            continue
+        }
+        let is_prop = is_prop_after_dot(tokens, i)
+        if !is_prop && (t.is_ident("const") || t.is_ident("let") || t.is_ident("var")) {
+            let decl_depth = depth
+            let j = i + 1u64
+            let d: u64 = 0u64
+            while j < end {
+                let tj = tokens[j]
+                if d == 0u64 {
+                    if tj.is_punct(";") || tj.is_punct("}")
+                        || (j > i + 1u64 && tj.newlineBefore && !is_line_cont_prev(tokens[j - 1u64]) && !is_line_cont_curr(tj)) {
+                        break
+                    }
+                }
+                if tj.is_punct("(") || tj.is_punct("[") || tj.is_punct("{") {
+                    d += 1u64
+                } else if (tj.is_punct(")") || tj.is_punct("]") || tj.is_punct("}")) && d > 0u64 {
+                    d -= 1u64
+                }
+                j += 1u64
+            }
+            let parts = split_elements(tokens, i + 1u64, j)
+            for part in parts {
+                if part.start < part.end && tokens[part.start].is_ident(name) {
+                    if part.start + 1u64 < part.end && tokens[part.start + 1u64].is_punct("=") {
+                        out.push(VarDecl {
+                            absIdx: part.start,
+                            depth: decl_depth,
+                            hasInit: true,
+                            initStart: part.start + 2u64,
+                            initEnd: part.end,
+                        })
+                    } else {
+                        out.push(VarDecl {
+                            absIdx: part.start,
+                            depth: decl_depth,
+                            hasInit: false,
+                            initStart: 0u64,
+                            initEnd: 0u64,
+                        })
+                    }
+                }
+            }
+        }
+        i += 1u64
+    }
+    out
+}
+
+@derive(Copy, Eq, Show)
+pub struct ExportAssign {
+    pub offset: u64
+    pub isTopLevel: bool
+    pub rhsStart: u64
+    pub rhsEnd: u64
+}
+
+priv fn u64_in_vec(xs: [u64], v: u64) -> bool {
+    for i in 0u64..xs.len() {
+        if xs[i] == v { return true }
+    }
+    false
+}
+
+priv fn str_in_vec(xs: [str], s: str) -> bool {
+    for i in 0u64..xs.len() {
+        if xs[i] == s { return true }
+    }
+    false
+}
+
+priv fn collect_exports_assignments(tokens: [Tok], prop: str) -> Vec<ExportAssign> {
+    let n = tokens.len()
+    let top_starts: Vec<u64> = []
+    let stmts = split_statements(tokens, 0u64, n)
+    for stmt in stmts {
+        if stmt.len() >= 5u64
+            && tokens[stmt.start].is_ident("exports")
+            && tokens[stmt.start + 1u64].is_punct(".")
+            && tokens[stmt.start + 2u64].is_ident(prop)
+            && tokens[stmt.start + 3u64].is_punct("=") {
+            let d: u64 = 0u64
+            let has_top_comma = false
+            let k = stmt.start + 4u64
+            while k < stmt.end {
+                let tk = tokens[k]
+                if tk.is_punct("(") || tk.is_punct("[") || tk.is_punct("{") {
+                    d += 1u64
+                } else if (tk.is_punct(")") || tk.is_punct("]") || tk.is_punct("}")) && d > 0u64 {
+                    d -= 1u64
+                } else if tk.is_punct(",") && d == 0u64 {
+                    has_top_comma = true
+                    break
+                }
+                k += 1u64
+            }
+            if !has_top_comma {
+                top_starts.push(tokens[stmt.start].offset)
+            }
+        }
+    }
+
+    let out: Vec<ExportAssign> = []
+    let depth: u64 = 0u64
+    let i: u64 = 0u64
+    while i < n {
+        if tokens[i].is_punct("{") { depth += 1u64 }
+        else if tokens[i].is_punct("}") && depth > 0u64 { depth -= 1u64 }
+        if i + 3u64 < n
+            && tokens[i].is_ident("exports")
+            && tokens[i + 1u64].is_punct(".")
+            && tokens[i + 2u64].is_ident(prop)
+            && tokens[i + 3u64].is_punct("=") {
+            let end_idx = i + 4u64
+            let d: u64 = 0u64
+            while end_idx < n {
+                let te = tokens[end_idx]
+                if te.is_punct("(") || te.is_punct("[") || te.is_punct("{") {
+                    d += 1u64
+                } else if te.is_punct(")") || te.is_punct("]") || te.is_punct("}") {
+                    if d == 0u64 { break }
+                    d -= 1u64
+                } else if d == 0u64 && (
+                    te.is_punct(";")
+                    || (end_idx > i + 4u64 && te.newlineBefore && !is_line_cont_prev(tokens[end_idx - 1u64]) && !is_line_cont_curr(te))
+                ) {
+                    break
+                }
+                end_idx += 1u64
+            }
+            let off = tokens[i].offset
+            let is_top = depth == 0u64 && u64_in_vec(top_starts.view_of(), off)
+            out.push(ExportAssign { offset: off, isTopLevel: is_top, rhsStart: i + 4u64, rhsEnd: end_idx })
+        }
+        i += 1u64
+    }
+    out
+}
+
+priv fn is_chained_void_zero(tokens: [Tok], start: u64, end: u64) -> bool {
+    let i = start
+    while i < end {
+        if i + 2u64 == end && tokens[i].is_ident("void") && tokens[i + 1u64].is_zero_num() {
+            return true
+        }
+        if i + 3u64 < end
+            && tokens[i].is_ident("exports")
+            && tokens[i + 1u64].is_punct(".")
+            && (tokens[i + 2u64].as_ident() is .Some(_))
+            && tokens[i + 3u64].is_punct("=") {
+            i += 4u64
+            continue
+        }
+        return false
+    }
+    false
+}
+
+priv fn count_str_lit(tokens: [Tok], start: u64, end: u64, target: str) -> u64 {
+    let c: u64 = 0u64
+    let i = start
+    while i < end {
+        if tokens[i].as_str_lit() is .Some(v) {
+            if v == target {
+                c += 1u64
+            }
+        }
+        i += 1u64
+    }
+    c
+}
+
+priv fn find_flag_elem_pos(tokens: [Tok], elems: [Span], flag: str) -> Option<u64> {
+    for i in 0u64..elems.len() {
+        let el = elems[i]
+        if el.len() == 1u64 {
+            if tokens[el.start].as_str_lit() is .Some(v) {
+                if v == flag {
+                    return .Some(i)
+                }
+            }
+        }
+    }
+    .None
+}
+
+priv fn validate_shared_ls_defaults(defaults_tokens: [Tok], import_ident: str, server_tokens: [Tok]) -> (bool, bool) fails { LexError } {
+    let server_file = "dist/languageServer.js"
+    let file = "dist/lsDefaults.js"
+
+    let bindings = collect_var_decls(server_tokens, 0u64, server_tokens.len(), import_ident)
+    if bindings.len() != 1u64 {
+        fail lex_err_pub(server_file, "expected exactly one lsDefaults import, found ${bindings.len()}")
+    }
+    let b = bindings[0u64]
+    let import_ok = b.depth == 0u64 && b.hasInit && (b.initEnd - b.initStart == 4u64)
+        && server_tokens[b.initStart].is_ident("require")
+        && server_tokens[b.initStart + 1u64].is_punct("(")
+        && server_tokens[b.initStart + 2u64].as_str_lit() == .Some("./lsDefaults")
+        && server_tokens[b.initStart + 3u64].is_punct(")")
+    if !import_ok {
+        fail lex_err_pub(server_file, "baseLsArgs must come from a top-level require of ./lsDefaults")
+    }
+
+    let dn = defaults_tokens.len()
+    let helper_indices: Vec<u64> = []
+    let helper_depths: Vec<u64> = []
+    let depth: u64 = 0u64
+    for i in 0u64..dn {
+        if defaults_tokens[i].is_punct("{") { depth += 1u64 }
+        else if defaults_tokens[i].is_punct("}") && depth > 0u64 { depth -= 1u64 }
+        let matched = defaults_tokens[i].is_ident("function") && (
+            (i + 1u64 < dn && defaults_tokens[i + 1u64].is_ident("baseLsArgs"))
+            || (i + 2u64 < dn && defaults_tokens[i + 1u64].is_punct("*") && defaults_tokens[i + 2u64].is_ident("baseLsArgs"))
+        )
+        if matched {
+            helper_indices.push(i)
+            helper_depths.push(depth)
+        }
+    }
+    if helper_indices.len() != 1u64 {
+        fail lex_err_pub(file, "expected exactly one baseLsArgs function, found ${helper_indices.len()}")
+    }
+    let hi = helper_indices[0u64]
+    let hdepth = helper_depths[0u64]
+    let is_async = hi >= 1u64 && defaults_tokens[hi - 1u64].is_ident("async")
+    let is_gen = hi + 1u64 < dn && defaults_tokens[hi + 1u64].is_punct("*")
+    if hdepth != 0u64 || is_async || is_gen {
+        fail lex_err_pub(file, "baseLsArgs must return a literal args array")
+    }
+    let lparen = hi + 2u64
+    if lparen >= dn || !defaults_tokens[lparen].is_punct("(") {
+        fail lex_err_pub(file, "baseLsArgs must return a literal args array")
+    }
+    let rparen = find_matching(defaults_tokens, lparen, dn, "(", ")") ?? {
+        fail lex_err_pub(file, "baseLsArgs must return a literal args array")
+    }
+    if rparen != lparen + 2u64 {
+        fail lex_err_pub(file, "baseLsArgs must return a literal args array")
+    }
+    let opts_name = match defaults_tokens[lparen + 1u64].as_ident() {
+        .Some(id) => id
+        .None => fail lex_err_pub(file, "baseLsArgs must return a literal args array")
+    }
+    let lbrace = rparen + 1u64
+    if lbrace >= dn || !defaults_tokens[lbrace].is_punct("{") {
+        fail lex_err_pub(file, "baseLsArgs must return a literal args array")
+    }
+    let rbrace = find_matching(defaults_tokens, lbrace, dn, "{", "}") ?? {
+        fail lex_err_pub(file, "baseLsArgs must return a literal args array")
+    }
+    let stmts = split_statements(defaults_tokens, lbrace + 1u64, rbrace)
+    if stmts.len() != 1u64 {
+        fail lex_err_pub(file, "baseLsArgs must return a literal args array")
+    }
+    let st0 = stmts[0u64]
+    if st0.len() < 3u64 || !defaults_tokens[st0.start].is_ident("return") || !defaults_tokens[st0.start + 1u64].is_punct("[") {
+        fail lex_err_pub(file, "baseLsArgs must return a literal args array")
+    }
+    let arr_close = find_matching(defaults_tokens, st0.start + 1u64, st0.end, "[", "]") ?? {
+        fail lex_err_pub(file, "baseLsArgs must return a literal args array")
+    }
+    if arr_close + 1u64 != st0.end {
+        fail lex_err_pub(file, "baseLsArgs must return a literal args array")
+    }
+    let elements = split_elements(defaults_tokens, st0.start + 2u64, arr_close)
+
+    let helper_exports = collect_exports_assignments(defaults_tokens, "baseLsArgs")
+    if helper_exports.len() != 1u64 {
+        fail lex_err_pub(file, "expected exactly one baseLsArgs export, found ${helper_exports.len()}")
+    }
+    let he = helper_exports[0u64]
+    if !he.isTopLevel || (he.rhsEnd - he.rhsStart != 1u64) || !defaults_tokens[he.rhsStart].is_ident("baseLsArgs") {
+        fail lex_err_pub(file, "baseLsArgs must export the inspected helper")
+    }
+
+    let seen_spreads: Vec<str> = []
+    for elem in elements {
+        if elem.start >= elem.end { continue }
+        if defaults_tokens[elem.start].is_punct("...") {
+            if elem.len() < 12u64 || !defaults_tokens[elem.start + 1u64].is_punct("(") {
+                fail lex_err_pub(file, "unrecognized spread in baseLsArgs")
+            }
+            let close = find_matching(defaults_tokens, elem.start + 1u64, elem.end, "(", ")") ?? {
+                fail lex_err_pub(file, "unrecognized spread in baseLsArgs")
+            }
+            if close + 1u64 != elem.end {
+                fail lex_err_pub(file, "unrecognized spread in baseLsArgs")
+            }
+            let s = elem.start + 2u64
+            let inner_end = close
+            if inner_end - s < 11u64
+                || !defaults_tokens[s].is_ident(opts_name)
+                || !defaults_tokens[s + 1u64].is_punct(".")
+                || !defaults_tokens[s + 3u64].is_punct("!==")
+                || !defaults_tokens[s + 4u64].is_ident("undefined")
+                || !defaults_tokens[s + 5u64].is_punct("?")
+                || !defaults_tokens[s + 6u64].is_punct("[") {
+                fail lex_err_pub(file, "unrecognized spread in baseLsArgs")
+            }
+            let opt_name = match defaults_tokens[s + 2u64].as_ident() {
+                .Some(nm) => nm
+                .None => fail lex_err_pub(file, "unrecognized spread in baseLsArgs")
+            }
+            let tclose = find_matching(defaults_tokens, s + 6u64, inner_end, "[", "]") ?? {
+                fail lex_err_pub(file, "unrecognized spread in baseLsArgs")
+            }
+            let colon = tclose + 1u64
+            if colon + 3u64 != inner_end
+                || !defaults_tokens[colon].is_punct(":")
+                || !defaults_tokens[colon + 1u64].is_punct("[")
+                || !defaults_tokens[colon + 2u64].is_punct("]") {
+                fail lex_err_pub(file, "unrecognized spread in baseLsArgs")
+            }
+            let telems = split_elements(defaults_tokens, s + 7u64, tclose)
+            if telems.len() != 2u64 || str_in_vec(seen_spreads.view_of(), opt_name) {
+                fail lex_err_pub(file, "unrecognized spread in baseLsArgs")
+            }
+            let e0 = telems[0u64]
+            let e1 = telems[1u64]
+            let valid = if opt_name == "csrfToken" {
+                e0.len() == 1u64 && defaults_tokens[e0.start].as_str_lit() == .Some("--csrf_token")
+                    && e1.len() == 3u64
+                    && defaults_tokens[e1.start].is_ident(opts_name)
+                    && defaults_tokens[e1.start + 1u64].is_punct(".")
+                    && defaults_tokens[e1.start + 2u64].is_ident("csrfToken")
+            } else if opt_name == "httpServerPort" {
+                e0.len() == 1u64 && defaults_tokens[e0.start].as_str_lit() == .Some("--http_server_port")
+                    && e1.len() == 6u64
+                    && defaults_tokens[e1.start].is_ident("String")
+                    && defaults_tokens[e1.start + 1u64].is_punct("(")
+                    && defaults_tokens[e1.start + 2u64].is_ident(opts_name)
+                    && defaults_tokens[e1.start + 3u64].is_punct(".")
+                    && defaults_tokens[e1.start + 4u64].is_ident("httpServerPort")
+                    && defaults_tokens[e1.start + 5u64].is_punct(")")
+            } else {
+                false
+            }
+            if !valid {
+                fail lex_err_pub(file, "unrecognized spread in baseLsArgs")
+            }
+            seen_spreads.push(opt_name)
+        }
+    }
+
+    if count_str_lit(defaults_tokens, lbrace + 1u64, rbrace, INFERENCE_URL_FLAG) > 0u64 {
+        fail lex_err_pub(file, "inference endpoint in baseLsArgs is not a recognized layout")
+    }
+
+    let flags = [API_SERVER_URL_FLAG, CLOUD_CODE_ENDPOINT_FLAG]
+    let consts = [API_SERVER_URL_CONST, CLOUD_CODE_ENDPOINT_CONST]
+    for fi in 0u64..2u64 {
+        let flag = flags[fi]
+        let constant = consts[fi]
+        let matches = count_str_lit(defaults_tokens, lbrace + 1u64, rbrace, flag)
+        if matches != 1u64 {
+            fail lex_err_pub(file, "expected exactly one $flag, found $matches")
+        }
+        let pos = match find_flag_elem_pos(defaults_tokens, elements.view_of(), flag) {
+            .Some(p) => p
+            .None => fail lex_err_pub(file, "$flag must use its exported vendor endpoint")
+        }
+        if pos + 1u64 >= elements.len() {
+            fail lex_err_pub(file, "$flag must use its exported vendor endpoint")
+        }
+        let val = elements[pos + 1u64]
+        if val.len() != 3u64
+            || !defaults_tokens[val.start].is_ident("exports")
+            || !defaults_tokens[val.start + 1u64].is_punct(".")
+            || !defaults_tokens[val.start + 2u64].is_ident(constant) {
+            fail lex_err_pub(file, "$flag must use its exported vendor endpoint")
+        }
+        let assigns = collect_exports_assignments(defaults_tokens, constant)
+        let lit_count: u64 = 0u64
+        let lit_off: u64 = 0u64
+        let lit_top = false
+        let lit_url = ""
+        for a in assigns {
+            if a.rhsEnd - a.rhsStart == 1u64 {
+                if defaults_tokens[a.rhsStart].as_str_lit() is .Some(u) {
+                    lit_count += 1u64
+                    lit_off = a.offset
+                    lit_top = a.isTopLevel
+                    lit_url = u
+                }
+            }
+        }
+        if lit_count != 1u64 {
+            fail lex_err_pub(file, "expected exactly one $constant literal assignment, found $lit_count")
+        }
+        if !lit_top || !lit_url.starts_with("https://") {
+            fail lex_err_pub(file, "$constant must have a top-level literal HTTPS vendor endpoint")
+        }
+        for a in assigns {
+            if a.offset != lit_off {
+                if !is_chained_void_zero(defaults_tokens, a.rhsStart, a.rhsEnd) || a.offset > lit_off {
+                    fail lex_err_pub(file, "$constant has an unrecognized reassignment")
+                }
+            }
+        }
+    }
+
+    (str_in_vec(seen_spreads.view_of(), "httpServerPort"), str_in_vec(seen_spreads.view_of(), "csrfToken"))
+}
+
+priv fn populate_text_hints(mut report: AnchorReport, files: [(str, str)]) {
+    let ls_src = lookup_file(files, "dist/languageServer.js") ?? ""
+    let def_src = lookup_file(files, "dist/lsDefaults.js") ?? ""
+    report.anchors.hasLsDefaultsFile = lookup_file(files, "dist/lsDefaults.js") is .Some(_)
+    report.anchors.httpServerPort = ls_src.contains("httpServerPort") || def_src.contains("httpServerPort")
+        || ls_src.contains("--http_server_port") || def_src.contains("--http_server_port")
+    report.anchors.httpsServerPort = ls_src.contains("httpsServerPort") || def_src.contains("httpsServerPort")
+        || ls_src.contains("--https_server_port") || def_src.contains("--https_server_port")
+    report.anchors.csrfToken = ls_src.contains("csrfToken") || def_src.contains("csrfToken")
+        || ls_src.contains("--csrf_token") || def_src.contains("--csrf_token")
+}
+
+priv fn populate_token_anchors(mut report: AnchorReport, server_toks: [Tok], has_def: bool, def_toks: [Tok]) {
+    let http = false
+    let https = false
+    let csrf = false
+    for i in 0u64..server_toks.len() {
+        let t = server_toks[i]
+        if t.is_ident("httpServerPort") || t.as_str_lit() == .Some("--http_server_port") { http = true }
+        if t.is_ident("httpsServerPort") || t.as_str_lit() == .Some("--https_server_port") { https = true }
+        if t.is_ident("csrfToken") || t.as_str_lit() == .Some("--csrf_token") { csrf = true }
+    }
+    if has_def {
+        for i in 0u64..def_toks.len() {
+            let t = def_toks[i]
+            if t.is_ident("httpServerPort") || t.as_str_lit() == .Some("--http_server_port") { http = true }
+            if t.is_ident("httpsServerPort") || t.as_str_lit() == .Some("--https_server_port") { https = true }
+            if t.is_ident("csrfToken") || t.as_str_lit() == .Some("--csrf_token") { csrf = true }
+        }
+    }
+    report.anchors.httpServerPort = http
+    report.anchors.httpsServerPort = https
+    report.anchors.csrfToken = csrf
+}
+
+priv fn lookup_file(files: [(str, str)], key: str) -> Option<str> {
+    for i in 0u64..files.len() {
+        if files[i].0 == key {
+            return .Some(files[i].1.clone())
+        }
+    }
+    .None
+}
+
+pub fn check_sources(files: [(str, str)]) -> AnchorReport {
+    let report = AnchorReport {}
+    populate_text_hints(mut report, files)
+
+    let required = ["dist/main.js", "dist/languageServer.js", "dist/preload.js"]
+    for i in 0u64..required.len() {
+        let req = required[i]
+        if lookup_file(files, req) is .None {
+            return fail_report(report, req, "cannot read required runtime file")
+        }
+    }
+
+    let addons = ["customPreload.js", "contextUsagePreload.js"]
+    let to_check: Vec<str> = ["dist/main.js", "dist/languageServer.js", "dist/preload.js"]
+    for i in 0u64..addons.len() {
+        let ad = addons[i]
+        if lookup_file(files, ad) is .Some(_) {
+            to_check.push(ad.clone())
+        }
+    }
+
+    let main_toks: Vec<Tok> = []
+    let server_toks: Vec<Tok> = []
+
+    for fi in 0u64..to_check.len() {
+        let file = to_check[fi]
+        let src = lookup_file(files, file) ?? ""
+        if src.contains(AST_MARKER) {
+            return fail_report(report, file, "already patched; use the verified original archive for this version")
+        }
+        let toks = try {
+            tokenize_js(file, src)?
+        } catch {
+            LexError { file: ef, reason } => return fail_report(report, ef, reason)
+        }
+        let _ = try {
+            check_vendor_conflicts(file, toks.view_of())?
+            if file == "customPreload.js" || file == "contextUsagePreload.js" {
+                check_addon_preload(file, toks.view_of())?
+            }
+            true
+        } catch {
+            LexError { file: ef, reason } => return fail_report(report, ef, reason)
+        }
+        if file == "dist/main.js" {
+            main_toks = toks
+        } else if file == "dist/languageServer.js" {
+            server_toks = toks
+        }
+    }
+
+    let _ = try {
+        check_main(main_toks.view_of())?
+        true
+    } catch {
+        LexError { file: ef, reason } => return fail_report(report, ef, reason)
+    }
+
+    let server_file = "dist/languageServer.js"
+    let sn = server_toks.len()
+    for i in 0u64..sn {
+        if server_toks[i].is_ident(AST_LOCAL_URL) {
+            return fail_report(report, server_file, "reserved identifier __antigravityModelPatchUrl already exists")
+        }
+    }
+
+    let fn_indices: Vec<u64> = []
+    let fn_depths: Vec<u64> = []
+    let depth: u64 = 0u64
+    for i in 0u64..sn {
+        if server_toks[i].is_punct("{") { depth += 1u64 }
+        else if server_toks[i].is_punct("}") && depth > 0u64 { depth -= 1u64 }
+        let matched = server_toks[i].is_ident("function") && (
+            (i + 1u64 < sn && server_toks[i + 1u64].is_ident("startLanguageServer"))
+            || (i + 2u64 < sn && server_toks[i + 1u64].is_punct("*") && server_toks[i + 2u64].is_ident("startLanguageServer"))
+        )
+        if matched {
+            fn_indices.push(i)
+            fn_depths.push(depth)
+        }
+    }
+    report.anchors.startLanguageServerCount = fn_indices.len()
+    if fn_indices.len() != 1u64 {
+        return fail_report(report, server_file, "expected exactly one startLanguageServer function, found ${fn_indices.len()}")
+    }
+    let fi = fn_indices[0u64]
+    let fdepth = fn_depths[0u64]
+    if fdepth != 0u64 || (fi + 1u64 < sn && server_toks[fi + 1u64].is_punct("*")) {
+        return fail_report(report, server_file, "unrecognized startLanguageServer signature")
+    }
+    let lparen = fi + 2u64
+    if lparen >= sn || !server_toks[lparen].is_punct("(") {
+        return fail_report(report, server_file, "unrecognized startLanguageServer signature")
+    }
+    let rparen = match find_matching(server_toks.view_of(), lparen, sn, "(", ")") {
+        .Some(r) => r
+        .None => return fail_report(report, server_file, "unrecognized startLanguageServer signature")
+    }
+    let params = split_elements(server_toks.view_of(), lparen + 1u64, rparen)
+    if params.len() != 3u64 {
+        return fail_report(report, server_file, "unrecognized startLanguageServer signature")
+    }
+    for p in params {
+        if p.start >= p.end || (server_toks[p.start].as_ident() is .None) {
+            return fail_report(report, server_file, "unrecognized startLanguageServer signature")
+        }
+    }
+    let p2 = params[2u64]
+    let has_options = p2.len() == 4u64
+        && server_toks[p2.start].is_ident("options")
+        && server_toks[p2.start + 1u64].is_punct("=")
+        && server_toks[p2.start + 2u64].is_punct("{")
+        && server_toks[p2.start + 3u64].is_punct("}")
+    let legacy_headless = p2.len() == 1u64 && server_toks[p2.start].is_ident("headless")
+    if !has_options && !legacy_headless {
+        return fail_report(report, server_file, "expected options = {} or legacy headless parameter")
+    }
+
+    let lbrace = rparen + 1u64
+    if lbrace >= sn || !server_toks[lbrace].is_punct("{") {
+        return fail_report(report, server_file, "unrecognized startLanguageServer signature")
+    }
+    let rbrace = match find_matching(server_toks.view_of(), lbrace, sn, "{", "}") {
+        .Some(r) => r
+        .None => return fail_report(report, server_file, "unrecognized startLanguageServer signature")
+    }
+    let body_start = lbrace + 1u64
+    let body_end = rbrace
+
+    let args_decls = collect_var_decls(server_toks.view_of(), body_start, body_end, "args")
+    if args_decls.len() != 1u64 {
+        return fail_report(report, server_file, "expected exactly one language-server args declaration, found ${args_decls.len()}")
+    }
+    let ad = args_decls[0u64]
+    if !ad.hasInit || ad.initStart >= ad.initEnd || !server_toks[ad.initStart].is_punct("[") {
+        return fail_report(report, server_file, "language-server args must be a literal array in a variable statement")
+    }
+    let args_close = match find_matching(server_toks.view_of(), ad.initStart, body_end, "[", "]") {
+        .Some(c) => c
+        .None => return fail_report(report, server_file, "language-server args must be a literal array in a variable statement")
+    }
+    if args_close != ad.initEnd - 1u64 {
+        return fail_report(report, server_file, "language-server args must be a literal array in a variable statement")
+    }
+    report.anchors.literalArgsArray = true
+
+    let rets: Vec<Span> = []
+    let body_stmts = split_statements(server_toks.view_of(), body_start, body_end)
+    for st in body_stmts {
+        if st.start < st.end && server_toks[st.start].is_ident("return") {
+            rets.push(st)
+        }
+    }
+    if rets.len() != 1u64 {
+        return fail_report(report, server_file, "expected exactly one returned startup Promise, found ${rets.len()}")
+    }
+    let ret = rets[0u64]
+    if ret.len() < 6u64
+        || !server_toks[ret.start + 1u64].is_ident("new")
+        || !server_toks[ret.start + 2u64].is_ident("Promise")
+        || !server_toks[ret.start + 3u64].is_punct("(") {
+        return fail_report(report, server_file, "args must be declared directly in the returned startup Promise")
+    }
+    let p_close = match find_matching(server_toks.view_of(), ret.start + 3u64, ret.end, "(", ")") {
+        .Some(c) => c
+        .None => return fail_report(report, server_file, "args must be declared directly in the returned startup Promise")
+    }
+    let exec_start = ret.start + 4u64
+    let exec_end = p_close
+    let exec_brace_opt: Option<u64> = if exec_start + 1u64 < exec_end && server_toks[exec_start].is_ident("async") && server_toks[exec_start + 1u64].is_ident("function") {
+        let pos = exec_start + 2u64
+        while pos < exec_end && !server_toks[pos].is_punct("(") { pos += 1u64 }
+        if pos < exec_end {
+            if find_matching(server_toks.view_of(), pos, exec_end, "(", ")") is .Some(rp) {
+                if rp + 1u64 < exec_end && server_toks[rp + 1u64].is_punct("{") { .Some(rp + 1u64) } else { .None }
+            } else { .None }
+        } else { .None }
+    } else if exec_start < exec_end && server_toks[exec_start].is_ident("function") {
+        let pos = exec_start + 1u64
+        while pos < exec_end && !server_toks[pos].is_punct("(") { pos += 1u64 }
+        if pos < exec_end {
+            if find_matching(server_toks.view_of(), pos, exec_end, "(", ")") is .Some(rp) {
+                if rp + 1u64 < exec_end && server_toks[rp + 1u64].is_punct("{") { .Some(rp + 1u64) } else { .None }
+            } else { .None }
+        } else { .None }
+    } else {
+        let d: u64 = 0u64
+        let arrow: Option<u64> = .None
+        let pos = exec_start
+        while pos < exec_end {
+            let tk = server_toks[pos]
+            if tk.is_punct("(") || tk.is_punct("[") || tk.is_punct("{") { d += 1u64 }
+            else if (tk.is_punct(")") || tk.is_punct("]") || tk.is_punct("}")) && d > 0u64 { d -= 1u64 }
+            else if tk.is_punct("=>") && d == 0u64 { arrow = .Some(pos); break }
+            pos += 1u64
+        }
+        if arrow is .Some(ap) {
+            if ap + 1u64 < exec_end && server_toks[ap + 1u64].is_punct("{") { .Some(ap + 1u64) } else { .None }
+        } else { .None }
+    }
+    let exec_brace = match exec_brace_opt {
+        .Some(b) => b
+        .None => return fail_report(report, server_file, "args must be declared directly in the returned startup Promise")
+    }
+    let exec_close = match find_matching(server_toks.view_of(), exec_brace, exec_end, "{", "}") {
+        .Some(c) => c
+        .None => return fail_report(report, server_file, "args must be declared directly in the returned startup Promise")
+    }
+    if ad.absIdx < exec_brace + 1u64 || ad.absIdx >= exec_close {
+        return fail_report(report, server_file, "args must be declared directly in the returned startup Promise")
+    }
+    let d_check: u64 = 0u64
+    let ci = exec_brace + 1u64
+    while ci < ad.absIdx {
+        let tk = server_toks[ci]
+        if tk.is_punct("{") || tk.is_punct("(") || tk.is_punct("[") { d_check += 1u64 }
+        else if (tk.is_punct("}") || tk.is_punct(")") || tk.is_punct("]")) && d_check > 0u64 { d_check -= 1u64 }
+        ci += 1u64
+    }
+    if d_check != 0u64 {
+        return fail_report(report, server_file, "args must be declared directly in the returned startup Promise")
+    }
+
+    let elements = split_elements(server_toks.view_of(), ad.initStart + 1u64, args_close)
+    let spread_indices: Vec<u64> = []
+    for ei in 0u64..elements.len() {
+        let el = elements[ei]
+        if el.start < el.end && server_toks[el.start].is_punct("...") {
+            spread_indices.push(ei)
+        }
+    }
+
+    if !spread_indices.is_empty() {
+        report.anchors.baseLsArgs = true
+        if spread_indices.len() != 1u64 || spread_indices[0u64] != 0u64 || !has_options {
+            return fail_report(report, server_file, "spread arguments are not a recognized startup layout")
+        }
+        let sp = elements[0u64]
+        let valid_sp = sp.len() >= 11u64
+            && server_toks[sp.start].is_punct("...")
+            && server_toks[sp.start + 1u64].is_punct("(")
+            && server_toks[sp.start + 2u64].is_zero_num()
+            && server_toks[sp.start + 3u64].is_punct(",")
+            && (server_toks[sp.start + 4u64].as_ident() is .Some(_))
+            && server_toks[sp.start + 5u64].is_punct(".")
+            && server_toks[sp.start + 6u64].is_ident("baseLsArgs")
+            && server_toks[sp.start + 7u64].is_punct(")")
+            && server_toks[sp.start + 8u64].is_punct("(")
+            && server_toks[sp.start + 9u64].is_punct("{")
+        if !valid_sp {
+            return fail_report(report, server_file, "spread must call the imported baseLsArgs helper")
+        }
+        let obj_close = find_matching(server_toks.view_of(), sp.start + 9u64, sp.end, "{", "}")
+        let call_close = find_matching(server_toks.view_of(), sp.start + 8u64, sp.end, "(", ")")
+        let sp_closes_ok = match (obj_close, call_close) {
+            (.Some(oc), .Some(cc)) => cc == oc + 1u64 && cc == sp.end - 1u64
+            _ => false
+        }
+        if !sp_closes_ok {
+            return fail_report(report, server_file, "spread must call the imported baseLsArgs helper")
+        }
+        let import_ident = server_toks[sp.start + 4u64].as_ident() ?? ""
+        let def_file = "dist/lsDefaults.js"
+        let def_src = match lookup_file(files, def_file) {
+            .Some(s) => s
+            .None => return fail_report(report, def_file, "cannot read required runtime file")
+        }
+        if def_src.contains(AST_MARKER) {
+            return fail_report(report, def_file, "already patched; use the verified original archive for this version")
+        }
+        let def_toks = try {
+            tokenize_js(def_file, def_src)?
+        } catch {
+            LexError { file: ef, reason } => return fail_report(report, ef, reason)
+        }
+        let _ = try {
+            check_vendor_conflicts(def_file, def_toks.view_of())?
+            true
+        } catch {
+            LexError { file: ef, reason } => return fail_report(report, ef, reason)
+        }
+        let spread_flags = try {
+            validate_shared_ls_defaults(def_toks.view_of(), import_ident, server_toks.view_of())?
+        } catch {
+            LexError { file: ef, reason } => return fail_report(report, ef, reason)
+        }
+        let forbidden = [API_SERVER_URL_FLAG, CLOUD_CODE_ENDPOINT_FLAG, INFERENCE_URL_FLAG]
+        for ffi in 0u64..forbidden.len() {
+            let ff = forbidden[ffi]
+            if count_str_lit(server_toks.view_of(), body_start, body_end, ff) > 0u64 {
+                return fail_report(report, server_file, "$ff must not override the shared base args")
+            }
+        }
+        populate_token_anchors(mut report, server_toks.view_of(), true, def_toks.view_of())
+        report.anchors.apiServerUrl = true
+        report.anchors.cloudCodeEndpoint = true
+        report.ok = true
+        report.mode = .Some(validate_mode(true, spread_flags.0, spread_flags.1))
+        return report
+    }
+
+    // Inline endpoints mode
+    let req_flags = [API_SERVER_URL_FLAG, CLOUD_CODE_ENDPOINT_FLAG]
+    for fi2 in 0u64..2u64 {
+        let flag = req_flags[fi2]
+        let cnt = count_str_lit(server_toks.view_of(), body_start, body_end, flag)
+        if cnt != 1u64 {
+            return fail_report(report, server_file, "expected exactly one $flag, found $cnt")
+        }
+        let pos = match find_flag_elem_pos(server_toks.view_of(), elements.view_of(), flag) {
+            .Some(p) => p
+            .None => return fail_report(report, server_file, "$flag must occur in the startup args array")
+        }
+        if pos + 1u64 >= elements.len() {
+            return fail_report(report, server_file, "$flag must have a literal HTTPS vendor endpoint")
+        }
+        let val = elements[pos + 1u64]
+        let url_ok = val.len() == 1u64 && match server_toks[val.start].as_str_lit() {
+            .Some(s) => s.starts_with("https://")
+            .None => false
+        }
+        if !url_ok {
+            return fail_report(report, server_file, "$flag must have a literal HTTPS vendor endpoint")
+        }
+        if fi2 == 0u64 { report.anchors.apiServerUrl = true } else { report.anchors.cloudCodeEndpoint = true }
+    }
+    let inf_count = count_str_lit(server_toks.view_of(), body_start, body_end, INFERENCE_URL_FLAG)
+    if inf_count > 1u64 {
+        return fail_report(report, server_file, "expected exactly one $INFERENCE_URL_FLAG, found $inf_count")
+    }
+    if inf_count == 1u64 {
+        let pos = match find_flag_elem_pos(server_toks.view_of(), elements.view_of(), INFERENCE_URL_FLAG) {
+            .Some(p) => p
+            .None => return fail_report(report, server_file, "$INFERENCE_URL_FLAG must occur in the startup args array")
+        }
+        if pos + 1u64 >= elements.len() {
+            return fail_report(report, server_file, "$INFERENCE_URL_FLAG must have a literal HTTPS vendor endpoint")
+        }
+        let val = elements[pos + 1u64]
+        let url_ok = val.len() == 1u64 && match server_toks[val.start].as_str_lit() {
+            .Some(s) => s.starts_with("https://")
+            .None => false
+        }
+        if !url_ok {
+            return fail_report(report, server_file, "$INFERENCE_URL_FLAG must have a literal HTTPS vendor endpoint")
+        }
+    }
+
+    let empty_toks: Vec<Tok> = []
+    populate_token_anchors(mut report, server_toks.view_of(), false, empty_toks.view_of())
+    report.ok = true
+    report.mode = .Some(validate_mode(false, false, false))
+    report
+}
+
+pub fn check_path(target_path: str) -> AnchorReport needs { std.sys.Fs } fails { agy_core.CoreError } {
+    let st = std.sys.Fs.stat(target_path) catch {
+        std.sys.IoError { .. } => fail agy_core.core_err("PATH_MISSING", "Path does not exist: $target_path")
+    }
+    let files: Vec<(str, str)> = []
+    let targets = ["dist/main.js", "dist/preload.js", "dist/languageServer.js", "dist/lsDefaults.js"]
+    let addons = ["customPreload.js", "contextUsagePreload.js"]
+
+    if st.kind is .Dir {
+        for i in 0u64..targets.len() {
+            let rel = targets[i]
+            let full = agy_shared.join_native(target_path, rel)
+            if std.sys.Fs.exists(full) ?? false {
+                let text = std.sys.Fs.read_text(full) catch {
+                    std.sys.IoError { .. } | std.Malformed { .. } => fail agy_core.core_err("READ_ERROR", "Failed reading $full")
+                }
+                files.push((rel.clone(), text))
+            }
+        }
+        for i in 0u64..addons.len() {
+            let ad = addons[i]
+            let c1 = agy_shared.join_native(target_path, "dist/$ad")
+            let c2 = agy_shared.join_native(target_path, ad)
+            if std.sys.Fs.exists(c1) ?? false {
+                let text = std.sys.Fs.read_text(c1) catch {
+                    std.sys.IoError { .. } | std.Malformed { .. } => fail agy_core.core_err("READ_ERROR", "Failed reading $c1")
+                }
+                files.push((ad.clone(), text))
+            } else if std.sys.Fs.exists(c2) ?? false {
+                let text = std.sys.Fs.read_text(c2) catch {
+                    std.sys.IoError { .. } | std.Malformed { .. } => fail agy_core.core_err("READ_ERROR", "Failed reading $c2")
+                }
+                files.push((ad.clone(), text))
+            }
+        }
+        return check_sources(files.view_of())
+    }
+
+    let lower = std.text.ascii_lower_str(target_path)
+    if lower.ends_with(".json") {
+        let raw = std.sys.Fs.read_text(target_path) catch {
+            std.sys.IoError { .. } | std.Malformed { .. } => fail agy_core.core_err("READ_ERROR", "Failed reading fixture $target_path")
+        }
+        let parsed = std.json.Value.parse(raw) catch {
+            std.json.Bad { .. } => fail agy_core.core_err("INVALID_FIXTURE", "Invalid fixture JSON: $target_path")
+        }
+        if parsed.get_view("inputs") is .Some(inputs_v) {
+            match inputs_v {
+                std.json.Value.Object { keys, values } => {
+                    for i in 0u64..keys.len() {
+                        if values[i].as_str() is .Some(content) {
+                            files.push((keys[i].clone(), content))
+                        }
+                    }
+                }
+                _ => fail agy_core.core_err("INVALID_FIXTURE", "Fixture missing 'inputs' object: $target_path")
+            }
+        } else {
+            fail agy_core.core_err("INVALID_FIXTURE", "Fixture missing 'inputs' object: $target_path")
+        }
+        return check_sources(files.view_of())
+    }
+
+    for i in 0u64..targets.len() {
+        let rel = targets[i]
+        let got: Option<str> = try {
+            .Some(agy_asar.read_file_text(target_path, rel)?)
+        } catch {
+            std.sys.IoError { .. } | agy_core.CoreError { .. } => .None
+        }
+        if got is .Some(txt) {
+            files.push((rel.clone(), txt))
+        }
+    }
+    for i in 0u64..addons.len() {
+        let ad = addons[i]
+        let got1: Option<str> = try {
+            .Some(agy_asar.read_file_text(target_path, "dist/$ad")?)
+        } catch {
+            std.sys.IoError { .. } | agy_core.CoreError { .. } => .None
+        }
+        if got1 is .Some(txt) {
+            files.push((ad.clone(), txt))
+        } else {
+            let got2: Option<str> = try {
+                .Some(agy_asar.read_file_text(target_path, ad)?)
+            } catch {
+                std.sys.IoError { .. } | agy_core.CoreError { .. } => .None
+            }
+            if got2 is .Some(txt) {
+                files.push((ad.clone(), txt))
+            }
+        }
+    }
+    check_sources(files.view_of())
+}

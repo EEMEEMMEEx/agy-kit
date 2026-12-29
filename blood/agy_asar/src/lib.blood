@@ -1,0 +1,356 @@
+namespace agy_asar
+
+pub const MAX_HEADER_BYTES: u64 = 64u64 * 1024u64 * 1024u64
+
+@derive(Eq, Show, std.Json)
+pub struct AsarEntry {
+    pub path: str
+    pub size: u64
+    @std.Json(omit_empty)
+    pub offset: Option<u64> = .None
+    pub unpacked: bool
+}
+
+@derive(Eq, Show)
+pub struct AsarArchive {
+    pub header: std.json.Value
+    pub dataOffset: u64
+}
+
+pub fn sha256_bytes(data: [u8]) -> str {
+    agy_core.sha256_bytes_hex(data)
+}
+
+pub fn sha256_file(file_path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
+    agy_core.sha256_file_hex(file_path)?
+}
+
+priv fn norm_asar_path(raw: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(raw.len())
+    for i in 0u64..raw.len() {
+        let b = raw.byte(i)
+        if b == '\\' {
+            out.push_byte('/')
+        } else {
+            out.push_byte(b)
+        }
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+priv fn has_traversal_segment(rel: str) -> bool {
+    let parts = rel.split("/")
+    for i in 0u64..parts.len() {
+        let seg = parts[i]
+        if seg == ".." {
+            return true
+        }
+    }
+    false
+}
+
+priv fn is_abs_asar_path(rel: str) -> bool {
+    if rel.starts_with("/") {
+        return true
+    }
+    rel.len() >= 2u64 && rel.byte(1u64) == ':'
+}
+
+priv fn read_exact_at(fd: std.os.Fd, at: u64, len: u64) -> Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError, agy_core.CoreError } {
+    let out = std.bytes.Bytes.with_capacity(len)
+    let remaining = len
+    let cursor = at
+    while remaining > 0u64 {
+        let chunk = std.bytes.Bytes.new()
+        let got = std.sys.Fs.read_at(fd, cursor, remaining, mut chunk)?
+        if got == 0u64 {
+            fail agy_core.core_err("ASAR_TRUNCATED", "Truncated ASAR archive while reading offset $cursor len $remaining")
+        }
+        out.push_bytes(chunk.view_of())
+        cursor += got
+        if got >= remaining {
+            remaining = 0u64
+        } else {
+            remaining -= got
+        }
+    }
+    out.into_vec()
+}
+
+pub fn read_archive(asar_path: str) -> AsarArchive needs { std.sys.Fs } fails { std.sys.IoError, agy_core.CoreError } {
+    let fd = std.sys.Fs.open(asar_path, std.sys.OpenHow.Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+
+    let preamble = read_exact_at(fd, 0u64, 16u64)?
+    let r = std.bytes.Reader.new(preamble.view_of())
+    let size_pickle_len = match r.u32_le() {
+        .Some(v) => v.to_u64()
+        .None => fail agy_core.core_err("ASAR_INVALID", "Truncated ASAR pickle header")
+    }
+    let header_pickle_size = match r.u32_le() {
+        .Some(v) => v.to_u64()
+        .None => fail agy_core.core_err("ASAR_INVALID", "Truncated ASAR pickle header")
+    }
+    let _payload_len = r.u32_le()
+    let json_str_len = match r.u32_le() {
+        .Some(v) => v.to_u64()
+        .None => fail agy_core.core_err("ASAR_INVALID", "Truncated ASAR pickle header")
+    }
+
+    if size_pickle_len != 4u64 {
+        fail agy_core.core_err("ASAR_INVALID", "Unsupported ASAR size pickle length: $size_pickle_len")
+    }
+    if json_str_len > MAX_HEADER_BYTES {
+        fail agy_core.core_err("ASAR_LIMIT", "ASAR header exceeds 64 MB safety limit")
+    }
+
+    let json_buf = read_exact_at(fd, 16u64, json_str_len)?
+    let header = std.json.Value.parse_bytes(json_buf.view_of()) catch {
+        std.json.Bad { .. } => fail agy_core.core_err("ASAR_INVALID", "Failed to parse ASAR JSON header")
+    }
+    AsarArchive {
+        header,
+        dataOffset: 8u64 + header_pickle_size,
+    }
+}
+
+priv fn collect_entries(node: std.json.Value, prefix: str, mut out: Vec<AsarEntry>) {
+    if node.get_view("files") is .Some(files_v) {
+        match files_v {
+            std.json.Value.Object { keys, values } => {
+                for i in 0u64..keys.len() {
+                    let name = keys[i]
+                    let child = values[i]
+                    let rel = if prefix.is_empty() { name.clone() } else { "$prefix/$name" }
+                    if child.get_view("files") is .Some(_) {
+                        collect_entries(child, rel, mut out)
+                    } else {
+                        let size: u64 = if child.get_view("size") is .Some(sv) {
+                            sv.as_u64() ?? 0u64
+                        } else {
+                            0u64
+                        }
+                        let unpacked: bool = if child.get_view("unpacked") is .Some(uv) {
+                            uv.as_bool() ?? false
+                        } else {
+                            false
+                        }
+                        let offset: Option<u64> = if child.get_view("offset") is .Some(ov) {
+                            if ov.as_str() is .Some(os_str) {
+                                try {
+                                    .Some(std.num.parse_u64(os_str)?)
+                                } catch {
+                                    std.Malformed { .. } | std.Overflow { .. } => .None
+                                }
+                            } else {
+                                ov.as_u64()
+                            }
+                        } else {
+                            .None
+                        }
+                        out.push(AsarEntry { path: rel, size, offset, unpacked })
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+pub fn list_entries(asar_path: str) -> Vec<AsarEntry> needs { std.sys.Fs } fails { std.sys.IoError, agy_core.CoreError } {
+    let archive = read_archive(asar_path)?
+    let out: Vec<AsarEntry> = []
+    collect_entries(archive.header, "", mut out)
+    out
+}
+
+priv fn lookup_node(header: std.json.Value, rel_path: str) -> Option<std.json.Value> {
+    let cur = header.clone()
+    let segs = rel_path.split("/")
+    for i in 0u64..segs.len() {
+        let seg = segs[i]
+        if seg.is_empty() {
+            continue
+        }
+        let next_opt: Option<std.json.Value> = if cur.get_view("files") is .Some(files_v) {
+            if files_v.get_view(seg) is .Some(child_v) {
+                .Some(child_v.to_owned())
+            } else {
+                .None
+            }
+        } else {
+            .None
+        }
+        if next_opt is .Some(next_v) {
+            cur = next_v
+        } else {
+            return .None
+        }
+    }
+    .Some(cur)
+}
+
+pub fn read_file_bytes(asar_path: str, rel_path: str) -> Vec<u8> needs { std.sys.Fs } fails { std.sys.IoError, agy_core.CoreError } {
+    let normalized = norm_asar_path(rel_path)
+    if is_abs_asar_path(normalized) || has_traversal_segment(normalized) {
+        fail agy_core.core_err("ASAR_TRAVERSAL", "Refusing path traversal inside ASAR archive")
+    }
+    let archive = read_archive(asar_path)?
+    let node = match lookup_node(archive.header, normalized) {
+        .Some(v) => v
+        .None => fail agy_core.core_err("ASAR_NOT_FOUND", "Entry not found in ASAR: $normalized")
+    }
+    let unpacked: bool = if node.get_view("unpacked") is .Some(uv) {
+        uv.as_bool() ?? false
+    } else {
+        false
+    }
+    if unpacked {
+        let unpacked_root = "$asar_path.unpacked"
+        let unpacked_path = agy_core.assert_within_root(unpacked_root, agy_shared.join_native(unpacked_root, normalized))?
+        let st = std.sys.Fs.lstat(unpacked_path)?
+        if st.kind is .Symlink {
+            fail agy_core.core_err("SYMLINK_REFUSED", "Refusing symbolic link unpacked entry: $unpacked_path")
+        }
+        return std.sys.Fs.read(unpacked_path)?
+    }
+    let offset: u64 = if node.get_view("offset") is .Some(ov) {
+        if ov.as_str() is .Some(os_str) {
+            std.num.parse_u64(os_str) catch {
+                std.Malformed { .. } | std.Overflow { .. } => fail agy_core.core_err("ASAR_INVALID", "Invalid offset for packed entry: $normalized")
+            }
+        } else {
+            match ov.as_u64() {
+                .Some(n) => n
+                .None => fail agy_core.core_err("ASAR_INVALID", "Missing offset for packed entry: $normalized")
+            }
+        }
+    } else {
+        fail agy_core.core_err("ASAR_INVALID", "Missing offset for packed entry: $normalized")
+    }
+    let size: u64 = if node.get_view("size") is .Some(sv) {
+        match sv.as_u64() {
+            .Some(n) => n
+            .None => fail agy_core.core_err("ASAR_INVALID", "Missing size for packed entry: $normalized")
+        }
+    } else {
+        fail agy_core.core_err("ASAR_INVALID", "Missing size for packed entry: $normalized")
+    }
+    let fd = std.sys.Fs.open(asar_path, std.sys.OpenHow.Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+    read_exact_at(fd, archive.dataOffset + offset, size)?
+}
+
+pub fn read_file_text(asar_path: str, rel_path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, agy_core.CoreError } {
+    let bytes = read_file_bytes(asar_path, rel_path)?
+    std.text.from_utf8_lossy(bytes.view_of())
+}
+
+priv fn list_contains(list: [str], needle: str) -> bool {
+    for i in 0u64..list.len() {
+        if list[i] == needle {
+            return true
+        }
+    }
+    false
+}
+
+priv fn build_tree_json(
+    dir: str,
+    rel_prefix: str,
+    unpacked_entries: [str],
+    mut offset_cursor: u64,
+    mut payload: std.bytes.Bytes,
+    unpacked_root: str,
+    mut header_out: std.bytes.Bytes,
+) needs { std.sys.Fs } fails { std.sys.IoError, agy_core.CoreError } {
+    let dir_entries = std.sys.Fs.list(dir)?
+    let names: Vec<str> = []
+    for de in dir_entries {
+        names.push(de.name.clone())
+    }
+    names.sort()
+
+    header_out.push_str("{\"files\":{")
+    let first = true
+    for name in names {
+        let full = agy_shared.join_native(dir, name)
+        let rel = if rel_prefix.is_empty() { name.clone() } else { "$rel_prefix/$name" }
+        let st = std.sys.Fs.lstat(full)?
+        if st.kind is .Symlink {
+            continue
+        }
+        if st.kind is .Dir {
+            if !first {
+                header_out.push_byte(',')
+            }
+            first = false
+            header_out.push_str(std.json.encode(name))
+            header_out.push_byte(':')
+            build_tree_json(full, rel, unpacked_entries, mut offset_cursor, mut payload, unpacked_root, mut header_out)?
+        } else if st.kind is .File {
+            let data = std.sys.Fs.read(full)?
+            let size = data.len()
+            if !first {
+                header_out.push_byte(',')
+            }
+            first = false
+            header_out.push_str(std.json.encode(name))
+            header_out.push_byte(':')
+            if list_contains(unpacked_entries, rel) {
+                let dst = agy_core.assert_within_root(unpacked_root, agy_shared.join_native(unpacked_root, rel))?
+                let parent = agy_shared.parent_native(dst)
+                if !parent.is_empty() {
+                    std.sys.Fs.make_dir_all(parent)?
+                }
+                std.sys.Fs.write(dst, data)?
+                header_out.push_str("{\"size\":")
+                header_out.push_u64(size)
+                header_out.push_str(",\"unpacked\":true}")
+            } else {
+                let off = offset_cursor
+                offset_cursor += size
+                payload.push_bytes(data.view_of())
+                header_out.push_str("{\"size\":")
+                header_out.push_u64(size)
+                header_out.push_str(",\"offset\":\"")
+                header_out.push_u64(off)
+                header_out.push_str("\"}")
+            }
+        }
+    }
+    header_out.push_str("}}")
+}
+
+pub fn pack_preserving_unpacked(src_dir: str, out_asar: str, unpacked_entries: [str]) needs { std.sys.Fs } fails { std.sys.IoError, agy_core.CoreError } {
+    let offset_cursor: u64 = 0u64
+    let payload = std.bytes.Bytes.new()
+    let header_out = std.bytes.Bytes.new()
+    let unpacked_root = "$out_asar.unpacked"
+
+    let norm_unpacked: Vec<str> = []
+    for i in 0u64..unpacked_entries.len() {
+        norm_unpacked.push(norm_asar_path(unpacked_entries[i]))
+    }
+
+    build_tree_json(src_dir, "", norm_unpacked.view_of(), mut offset_cursor, mut payload, unpacked_root, mut header_out)?
+
+    let json_len = header_out.len()
+    let rem = json_len % 4u64
+    let pad = if rem == 0u64 { 0u64 } else { 4u64 - rem }
+    let header_pickle_payload = 4u64 + json_len + pad
+    let header_pickle_size = 4u64 + header_pickle_payload
+
+    let out = std.bytes.Bytes.with_capacity(16u64 + json_len + pad + payload.len())
+    out.push_u32_le(4u32)
+    out.push_u32_le(header_pickle_size.to_u32())
+    out.push_u32_le(header_pickle_payload.to_u32())
+    out.push_u32_le(json_len.to_u32())
+    out.push_bytes(header_out.view_of())
+    for _p in 0u64..pad {
+        out.push_byte(0u8)
+    }
+    out.push_bytes(payload.view_of())
+
+    agy_core.atomic_write_bytes(out_asar, out.view_of())?
+}

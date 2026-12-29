@@ -1,0 +1,338 @@
+namespace agy_plugin
+
+test "protobuf decodes varint, bytes, nested messages, and timestamps" {
+    let raw = decode_hex_bytes("089601120568656c6c6f")?
+    let fields = decode_proto_fields(raw.view_of())?
+    assert proto_first_varint(fields.view_of(), 1u64, 0i64) == 150i64
+    assert proto_first_string(fields.view_of(), 2u64) == "hello"
+
+    // Timestamp { seconds: 1700000000, nanos: 500000000 }
+    let ts_raw = decode_hex_bytes("0880e2cfaa061080cab5ee01")?
+    let ms = proto_timestamp_ms(ts_raw.view_of())?
+    match ms {
+        .Some(v) => assert v == 1_700_000_000_500.0
+        .None => assert false
+    }
+}
+
+test "cache_observation matches hit percent and assumed window" {
+    let reqs: Vec<CacheRequest> = [
+        CacheRequest { model: "gemini-4-carbon", timestampMs: 10_000i64, inputTokens: 750i64, cacheReadTokens: 250i64, hasError: false },
+        CacheRequest { model: "gemini-4-carbon", timestampMs: 20_000i64, inputTokens: 100i64, cacheReadTokens: 0i64, hasError: true },
+    ]
+    let obs = cache_observation(reqs.view_of(), 70_000i64)
+    match obs {
+        .Some(o) => {
+            assert o.lastRequestAtMs == 10_000i64
+            assert o.ageMs == 60_000i64
+            assert o.hitPercent == 25.0
+            assert o.assumedWindowMs == .Some(300_000i64)
+            assert o.remainingMs == .Some(240_000i64)
+            assert o.estimated
+        }
+        .None => assert false
+    }
+}
+
+test "plugin pricing resolves promo vs standard, custom prefix, and alias" {
+    let promo = estimate_plugin_cost("gemini-4-carbon", 1_000_000.0, 0.0, 0.0, "promo", "2026-11-30")
+    assert promo == .Some(2.0)
+    let std_after = estimate_plugin_cost("gemini-4-carbon", 1_000_000.0, 0.0, 0.0, "promo", "2026-12-02")
+    assert std_after == .Some(4.0)
+    let std_mode = estimate_plugin_cost("custom-claude-sonnet-5.5", 1_000_000.0, 1_000_000.0, 0.0, "standard", "2026-11-01")
+    assert std_mode == .Some(2.1)
+    assert plugin_model_key("Claude Sonnet 5.5 (Thinking)") == "claude-sonnet-5-5"
+}
+
+test "plugin settings validators reject unsafe ssh hosts and control chars" {
+    assert is_valid_sync_ssh_hosts("dev.local, host-2")
+    assert !is_valid_sync_ssh_hosts("-oProxyCommand=bad")
+    assert is_valid_sync_ssh_hosts("host;whoami")
+    assert !is_valid_sync_ssh_hosts("host|whoami")
+    assert normalize_sync_ssh_hosts("a, b a; c") == "a, b, c"
+    assert is_valid_external_token_field("high")
+    assert !is_valid_external_token_field("bad value")
+    let f = parse_plugin_settings_flags("{\"enabled\":false,\"externalSubagents\":true,\"externalPermission\":\"workspace-write\"}")
+    assert !f.enabled
+    assert f.externalSubagents
+    assert f.externalPermission == "workspace-write"
+}
+
+test "telemetry_hook appends JSONL when enabled and skips when disabled" {
+    provide { std.sys.Host } {
+        let td = std.r#test.TempDir.with_prefix("agy-plugin-tel-")?
+        defer { let _c: bool = try { td.close()?; true } catch { std.sys.IoError { .. } => false } }
+        let data_dir = td.path()
+        let transcript = agy_shared.join_native(td.path(), "transcript.jsonl")
+        let payload = "{\"transcriptPath\":\"${transcript.replace("\\", "\\\\")}\",\"conversationId\":\"c1\",\"invocationNum\":2,\"modelName\":\"gemini-4-carbon\"}"
+        let out = process_telemetry_hook("PreInvocation", payload, data_dir)
+        assert out == "{}\n"
+        let log_path = agy_shared.join_native(td.path(), "powertools-telemetry.jsonl")
+        let logged = std.sys.Fs.read_text(log_path)?
+        assert logged.contains("\"pluginId\":\"agy-kit\"")
+        assert logged.contains("\"event\":\"PreInvocation\"")
+        assert logged.contains("\"conversationId\":\"c1\"")
+
+        agy_core.atomic_write_text(agy_shared.join_native(data_dir, "settings.json"), "{\"enabled\":false}")?
+        let _o2 = process_telemetry_hook("PostInvocation", payload, data_dir)
+        let logged2 = std.sys.Fs.read_text(log_path)?
+        assert !logged2.contains("PostInvocation")
+    }
+}
+
+test "external_mcp handles initialize, ping, tools/list, and Decision 1 boundary" {
+    provide { std.sys.Host } {
+        let td = std.r#test.TempDir.with_prefix("agy-plugin-mcp-")?
+        defer { let _c: bool = try { td.close()?; true } catch { std.sys.IoError { .. } => false } }
+        let init_r = dispatch_mcp_json_line("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2024-11-05\"}}", td.path())
+        match init_r {
+            .Some(s) => assert s.contains("agy-kit_external")
+            .None => assert false
+        }
+        let tools_r = dispatch_mcp_json_line("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}", td.path())
+        match tools_r {
+            .Some(s) => {
+                assert s.contains("external_list_workers")
+                assert s.contains("external_ask")
+                assert s.contains("external_worker_run")
+            }
+            .None => assert false
+        }
+        let dis_r = dispatch_mcp_json_line("{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"external_ask\",\"arguments\":{\"prompt\":\"hi\"}}}", td.path())
+        match dis_r {
+            .Some(s) => assert s.contains("disabled")
+            .None => assert false
+        }
+        agy_core.atomic_write_text(agy_shared.join_native(td.path(), "settings.json"), "{\"enabled\":true,\"externalSubagents\":true}")?
+        let en_r = dispatch_mcp_json_line("{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"external_ask\",\"arguments\":{\"prompt\":\"hi\"}}}", td.path())
+        match en_r {
+            .Some(s) => assert s.contains("NODE_BOUNDARY_REQUIRED")
+            .None => assert false
+        }
+    }
+}
+
+test "model_context estimates windows, parses k/m overrides, and enforces hard limits" {
+    assert estimate_model_context_window("openai/gpt-6-astra") == 1_000_000u64
+    assert estimate_model_context_window("claude-sonnet-5-5") == 200_000u64
+    assert estimate_model_context_window("deepseek-v4") == 128_000u64
+    let p1 = parse_context_window_input(.Some("128k"))
+    assert p1.ok && p1.mode == "override" && p1.tokens == .Some(128_000u64)
+    let p2 = parse_context_window_input(.Some("500"))
+    assert !p2.ok && p2.code == .Some("INVALID_CONTEXT_WINDOW")
+    let eff = resolve_effective_context_window(ContextResolveInput {
+        requested: .Some("300k"),
+        runtimeObserved: .None,
+        catalogContext: .Some(200_000u64),
+        inputTokenLimit: .None,
+        model: "claude-sonnet-5-5",
+    })
+    assert !eff.ok && eff.code == .Some("CONTEXT_WINDOW_EXCEEDS_MODEL_LIMIT")
+}
+
+test "subagents shortens model labels and aggregates telemetry totals" {
+    assert short_subagent_model("gemini-4-carbon (high)") == "Carbon"
+    assert short_subagent_model("gemini-2.5-flash-thinking") == "2.5 Flash"
+    assert short_subagent_model("claude-opus-5.5") == "Opus 5.5"
+    assert short_subagent_model("gpt-oss-120b") == "GPT-OSS 120B"
+    let rows: Vec<SubagentTelemetryInput> = [
+        SubagentTelemetryInput { totalTokens: 100u64, inputTokens: 80u64, cacheReadTokens: 20u64, outputTokens: 0u64, requestCount: 1u64, errorCount: 0u64, toolCount: 2u64, costUsd: .Some(0.25) },
+        SubagentTelemetryInput { totalTokens: 200u64, inputTokens: 120u64, cacheReadTokens: 80u64, outputTokens: 50u64, requestCount: 2u64, errorCount: 1u64, toolCount: 3u64, costUsd: .Some(0.75) },
+    ]
+    let sum = aggregate_subagent_totals(rows.view_of())
+    assert sum.count == 2u64
+    assert sum.totalTokens == 300u64
+    assert sum.cacheHitPercent == .Some(33.3)
+    assert sum.costUsd == .Some(1.0)
+}
+
+test "progress checklist keeps leaf tasks and strips markdown marks" {
+    let md = "# Plan\n- [x] **Parent**\n  - [x] child `one`\n  - [/] child two\n- [ ] top pending\n* [-] dash running\n+ [X] upper done\nnot a task\n- [z] invalid\n"
+    let tasks = parse_checklist(md)
+    assert tasks.len() == 5u64
+    assert tasks[0u64].title == "child one"
+    assert tasks[0u64].status == "complete"
+    assert tasks[1u64].title == "child two"
+    assert tasks[1u64].status == "running"
+    assert tasks[2u64].title == "top pending"
+    assert tasks[2u64].status == "pending"
+    assert tasks[3u64].title == "dash running"
+    assert tasks[3u64].status == "running"
+    assert tasks[4u64].title == "upper done"
+    assert tasks[4u64].status == "complete"
+    let with_empty = parse_checklist("- [x] done\n  - [ ]   ")
+    assert with_empty.len() == 1u64
+    assert with_empty[0u64].title == ""
+    assert with_empty[0u64].status == "pending"
+    assert parse_checklist("plain text").len() == 0u64
+}
+
+test "progress retry classification matches every category" {
+    assert classify_retry_reason("").is_none()
+    assert classify_retry_reason("   ").is_none()
+    match classify_retry_reason("stream  idle   timeout") {
+        .Some(r) => assert r.code == "stream-stall"
+        .None => assert false
+    }
+    match classify_retry_reason("stream reading error: unexpected EOF") {
+        .Some(r) => assert r.code == "stream-stall"
+        .None => assert false
+    }
+    assert is_stream_stall_error("stream reading error: context deadline exceeded")
+    assert !is_stream_stall_error("boom")
+    match classify_retry_reason("unexpected EOF") {
+        .Some(r) => assert r.code == "eof"
+        .None => assert false
+    }
+    match classify_retry_reason("connection reset by peer") {
+        .Some(r) => assert r.code == "eof"
+        .None => assert false
+    }
+    match classify_retry_reason("context deadline exceeded") {
+        .Some(r) => assert r.code == "timeout"
+        .None => assert false
+    }
+    match classify_retry_reason("HTTP 429 Too Many Requests") {
+        .Some(r) => assert r.code == "rate-limit"
+        .None => assert false
+    }
+    match classify_retry_reason("rate limit exceeded") {
+        .Some(r) => assert r.code == "rate-limit"
+        .None => assert false
+    }
+    match classify_retry_reason("503 Service Unavailable") {
+        .Some(r) => assert r.code == "unavailable"
+        .None => assert false
+    }
+    match classify_retry_reason("403 Forbidden: region unsupported") {
+        .Some(r) => assert r.code == "region"
+        .None => assert false
+    }
+    match classify_retry_reason("dial ECONNREFUSED via proxy") {
+        .Some(r) => assert r.code == "connection"
+        .None => assert false
+    }
+    match classify_retry_reason("something odd happened") {
+        .Some(r) => {
+            assert r.code == "other"
+            assert r.en == "something odd happened"
+            assert r.zh == r.en
+        }
+        .None => assert false
+    }
+}
+
+test "progress update_steps parses arrays, JSON strings, and ISO timestamps" {
+    let raw = "[{\"type\":\"PLANNER_RESPONSE\",\"step_index\":4,\"created_at\":\"2026-12-29T00:00:00.250Z\",\"tool_calls\":[{\"name\":\"update_steps\",\"args\":{\"steps\":[{\"title\":\"Ship it\",\"status\":\"done\"},{\"title\":\"Check\",\"status\":\"in_progress\"},{\"title\":\"Odd\",\"status\":\"weird\"}]}}]},{\"type\":\"USER_INPUT\",\"tool_calls\":[]}]"
+    let res = parse_update_steps_json(raw)
+    assert res.tasks.len() == 3u64
+    assert res.tasks[0u64].title == "Ship it"
+    assert res.tasks[0u64].status == "complete"
+    assert res.tasks[1u64].status == "running"
+    assert res.tasks[2u64].status == "pending"
+    assert res.updatedAtMs == .Some(1_798_502_400_250i64)
+    assert res.stepIndex == .Some(4i64)
+
+    let parsed = parse_update_steps_value(std.json.Value.parse("[{\"tool_calls\":[{\"name\":\"mcp:update_steps\",\"args\":{\"steps\":\"[{\\\"title\\\":\\\"Nested\\\",\\\"status\\\":\\\"failed\\\"}]\"}}]}]") catch { std.json.Bad { .. } => std.json.Value.Null })
+    assert parsed.tasks.len() == 1u64
+    assert parsed.tasks[0u64].title == "Nested"
+    assert parsed.tasks[0u64].status == "failed"
+    assert parsed.updatedAtMs == .Some(0i64)
+    assert parsed.stepIndex.is_none()
+    assert parse_iso8601_ms("2026-12-29T00:00:00Z") == .Some(1_798_502_400_000i64)
+    assert parse_iso8601_ms("not-a-date").is_none()
+}
+
+test "group E regressions: pricing, model context, protobuf overflow" {
+    assert estimate_plugin_cost("Orchestrator (Argon)", 1_000_000.0, 0.0, 0.0, "promo", "2026-11-30") == .Some(2.0)
+    assert resolve_plugin_rate("Orchestrator (Argon)", default_plugin_rates().view_of(), "promo", "2026-11-30").is_none()
+
+    assert !parse_context_window_input(.Some("9007199254740992")).ok
+    assert parse_context_window_input(.Some("9007199254740991")).ok
+    let eff_skip_zero_runtime = resolve_effective_context_window(ContextResolveInput {
+        requested: .None,
+        runtimeObserved: .Some(0u64),
+        catalogContext: .Some(128_000u64),
+        inputTokenLimit: .None,
+        model: "gpt-5",
+    })
+    assert eff_skip_zero_runtime.ok
+    assert eff_skip_zero_runtime.maxTokens == .Some(128_000u64)
+    assert eff_skip_zero_runtime.maxSource == .Some("catalog")
+    let eff_skip_zero_catalog = resolve_effective_context_window(ContextResolveInput {
+        requested: .None,
+        runtimeObserved: .None,
+        catalogContext: .Some(0u64),
+        inputTokenLimit: .Some(64_000u64),
+        model: "gpt-5",
+    })
+    assert eff_skip_zero_catalog.ok
+    assert eff_skip_zero_catalog.maxTokens == .Some(64_000u64)
+    assert eff_skip_zero_catalog.maxSource == .Some("catalog")
+    assert eff_skip_zero_catalog.limitKind == .Some("input")
+
+    let overflow_bytes = decode_hex_bytes("0af5ffffffffffffffff01")?
+    let overflow_rejected: bool = try {
+        let _fields = decode_proto_fields(overflow_bytes.view_of())?
+        false
+    } catch {
+        agy_core.CoreError { code, .. } => code == "PROTOBUF_TRUNCATED"
+    }
+    assert overflow_rejected
+}
+
+test "group E regressions: progress Unicode whitespace, retry search, timestamps, titles" {
+    let unicode_tasks = parse_checklist("\u{3000}- [ ] Task")
+    assert unicode_tasks.len() == 1u64
+    assert unicode_tasks[0u64].title == "Task"
+    assert unicode_tasks[0u64].status == "pending"
+
+    let depth_tasks = parse_checklist("  - [ ] parent\n\u{3000}- [ ] child")
+    assert depth_tasks.len() == 2u64
+    assert depth_tasks[0u64].title == "parent"
+    assert depth_tasks[1u64].title == "child"
+
+    assert normalize_error_text("stream\u{00a0}idle\u{3000}timeout") == "stream idle timeout"
+    match classify_retry_reason("stream\u{00a0}idle\u{00a0}timeout") {
+        .Some(r) => assert r.code == "stream-stall"
+        .None => assert false
+    }
+    match classify_retry_reason("stream reading errors: stream reading error: unexpected EOF") {
+        .Some(r) => assert r.code == "stream-stall"
+        .None => assert false
+    }
+
+    assert parse_iso8601_ms("2026-12-29T00:00:60Z").is_none()
+    assert parse_iso8601_ms("2026-12-29T00:00:00+25:00").is_none()
+    assert parse_iso8601_ms("2026-12-29T00:00:00+00:60").is_none()
+    let bad_ts = parse_update_steps_json("[{\"created_at\":\"2026-12-29T00:00:60Z\",\"tool_calls\":[{\"name\":\"update_steps\",\"args\":{\"steps\":[{\"title\":\"a\",\"status\":\"done\"}]}}]}]")
+    assert bad_ts.tasks.len() == 1u64
+    assert bad_ts.updatedAtMs == .Some(0i64)
+
+    let title_steps = "[{\"tool_calls\":[{\"name\":\"update_steps\",\"args\":{\"steps\":[{\"title\":false,\"status\":\"done\"},{\"title\":0,\"status\":\"done\"},{\"title\":[],\"status\":\"done\"},{\"title\":[1,2],\"status\":\"done\"}]}}]}]"
+    let parsed_titles = parse_update_steps_json(title_steps)
+    assert parsed_titles.tasks.len() == 1u64
+    assert parsed_titles.tasks[0u64].title == "1,2"
+    assert parsed_titles.tasks[0u64].status == "complete"
+}
+
+test "group E regressions: subagents labels, UTF-16 cutoff, rounding, relative telemetry" {
+    assert short_subagent_model("vendor/claude-opus-5.5") == "Opus 5.5"
+    assert short_subagent_model("vendor/gemini-2.5-flash-thinking") == "2.5 Flash"
+    assert short_subagent_model("自定义模型一二三四五六七八九十") == "自定义模型一二三四五六七八九十"
+    assert short_subagent_model("自定义模型一二三四五六七八九十甲乙丙丁") == "自定义模型一二三四五六七八九十甲乙丙"
+
+    let rows_57: Vec<SubagentTelemetryInput> = [
+        SubagentTelemetryInput { totalTokens: 80u64, inputTokens: 57u64, cacheReadTokens: 23u64, outputTokens: 0u64, requestCount: 1u64, errorCount: 0u64, toolCount: 0u64, costUsd: .Some(0.0) },
+    ]
+    let sum_57 = aggregate_subagent_totals(rows_57.view_of())
+    assert sum_57.cacheHitPercent == .Some(28.7)
+    let rows_3: Vec<SubagentTelemetryInput> = [
+        SubagentTelemetryInput { totalTokens: 2000u64, inputTokens: 1997u64, cacheReadTokens: 3u64, outputTokens: 0u64, requestCount: 1u64, errorCount: 0u64, toolCount: 0u64, costUsd: .Some(0.0) },
+    ]
+    let sum_3 = aggregate_subagent_totals(rows_3.view_of())
+    assert sum_3.cacheHitPercent == .Some(0.1)
+
+    let payload = std.json.Value.parse("{\"transcriptPath\":\"transcript.jsonl\"}") catch { std.json.Bad { .. } => std.json.Value.Null }
+    assert resolve_telemetry_log_path(payload) == .Some("powertools-telemetry.jsonl")
+}

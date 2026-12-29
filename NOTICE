@@ -12,6 +12,9 @@ upstream licenses and copyright notices as listed below:
   MIT License — Copyright (c) 2026 WhiteBr1ck and contributors
   See src/features/plugin/LICENSE
 
+- src/features/plugin/lib/{rehydrate,treemap,ls-watchdog}.mjs (inspired by / derived from elvisc06/antigravity-context-viewer)
+  MIT License — Copyright (c) 2026 elvisc06 and antigravity-context-viewer contributors
+
 - src/features/gateway (derived from vahapogut/antigravity-add-model/gateway)
   MIT License — Copyright (c) 2026 Antigravity Proxy
   See src/features/gateway/LICENSE.upstream and src/features/gateway/UPSTREAM.md
@@ -24,6 +27,7 @@ MIT License (for the MIT-licensed components listed above)
 
 Copyright (c) 2026 EEMEEMMEEx and agy-kit contributors
 Copyright (c) 2026 WhiteBr1ck and contributors (src/features/plugin)
+Copyright (c) 2026 elvisc06 and antigravity-context-viewer contributors (rehydrate, treemap, ls-watchdog)
 Copyright (c) 2026 Antigravity Proxy (src/features/gateway)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

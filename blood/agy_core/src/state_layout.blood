@@ -1,0 +1,210 @@
+namespace agy_core
+
+pub const PLUGIN_ID: str = "agy-kit"
+
+pub fn assert_safe_id(value: str, label: str) -> str fails { CoreError } {
+    let clean = value.trim()
+    if clean.is_empty() || clean == "." || clean == ".." {
+        fail core_err("INVALID_PATH_SEGMENT", "INVALID_PATH_SEGMENT: Unsafe $label \"$clean\"")
+    }
+    for i in 0u64..clean.len() {
+        let b = clean.byte(i)
+        let ok = (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z') || (b >= '0' && b <= '9') || b == '.' || b == '_' || b == '-'
+        if !ok {
+            fail core_err("INVALID_PATH_SEGMENT", "INVALID_PATH_SEGMENT: Unsafe $label \"$clean\"")
+        }
+    }
+    clean
+}
+
+@derive(Eq, Show)
+pub struct HostPaths {
+    pub geminiRoot: str
+    pub hostConfigFile: str
+    pub pluginInstallDir: str
+    pub appDataDir: str
+}
+
+@derive(Eq, Show)
+pub struct PatchDeploymentPaths {
+    pub stateDir: str
+    pub stateFile: str
+    pub backupsDir: str
+}
+
+@derive(Eq, Show)
+pub struct RollbackBundlePaths {
+    pub dir: str
+    pub manifestFile: str
+    pub dbSnapshotFile: str
+}
+
+@derive(Eq, Show)
+pub struct LayoutOptions {
+    pub platform: agy_shared.Platform
+    pub home: str
+    pub programHomeOverride: str = ""
+    pub stateDirOverride: str = ""
+    pub programHomeEnv: Option<str> = .None
+    pub stateDirEnv: Option<str> = .None
+    pub appDataEnv: Option<str> = .None
+    pub localAppDataEnv: Option<str> = .None
+    pub xdgStateEnv: Option<str> = .None
+}
+
+@derive(Eq, Show)
+pub struct StateLayout {
+    pub platform: agy_shared.Platform
+    pub programHome: str
+    pub stateRoot: str
+    pub host: HostPaths
+    pub configFile: str
+    pub stateDir: str
+    pub pluginStateDir: str
+    pub pluginSidecarStateDir: str
+    pub gatewayStateDir: str
+    pub gatewayDbDir: str
+    pub gatewayDbPath: str
+    pub gatewayCertsDir: str
+    pub gatewayAuthDir: str
+    pub patchStateDir: str
+    pub ideStateDir: str
+    pub autostartFile: str
+    pub backupsDir: str
+    pub pluginBackupsDir: str
+    pub configBackupsDir: str
+    pub rollbackV1Dir: str
+    pub patchBackupsDir: str
+    pub patchRecoveredDir: str
+    pub logsDir: str
+    pub logFile: str
+    pub runDir: str
+    pub migrationReceiptFile: str
+}
+
+pub fn resolve_program_home(opts: LayoutOptions) -> str {
+    let p = opts.platform
+    let direct = agy_shared.resolve_absolute_env_path(.Some(opts.programHomeOverride.clone()), "", p)
+    if !direct.is_empty() {
+        return direct
+    }
+    let fallback = agy_shared.join_for(p, opts.home, ".$PLUGIN_ID")
+    agy_shared.resolve_absolute_env_path(opts.programHomeEnv, fallback, p)
+}
+
+pub fn resolve_state_root(opts: LayoutOptions) -> str {
+    let p = opts.platform
+    let direct = agy_shared.resolve_absolute_env_path(.Some(opts.stateDirOverride.clone()), "", p)
+    if !direct.is_empty() {
+        return direct
+    }
+    let from_env = agy_shared.resolve_absolute_env_path(opts.stateDirEnv, "", p)
+    if !from_env.is_empty() {
+        return from_env
+    }
+    match p {
+        .Win32 => {
+            let local = agy_shared.resolve_absolute_env_path(
+                opts.localAppDataEnv,
+                agy_shared.join_for(p, agy_shared.join_for(p, opts.home, "AppData"), "Local"),
+                p,
+            )
+            agy_shared.join_for(p, local, PLUGIN_ID)
+        }
+        .Darwin => agy_shared.join_for(p, agy_shared.join_for(p, agy_shared.join_for(p, opts.home, "Library"), "Application Support"), PLUGIN_ID)
+        .Linux => {
+            let xdg = agy_shared.resolve_absolute_env_path(
+                opts.xdgStateEnv,
+                agy_shared.join_for(p, agy_shared.join_for(p, opts.home, ".local"), "state"),
+                p,
+            )
+            agy_shared.join_for(p, xdg, PLUGIN_ID)
+        }
+    }
+}
+
+pub fn resolve_host_paths(opts: LayoutOptions) -> HostPaths {
+    let p = opts.platform
+    let gemini_root = agy_shared.join_for(p, opts.home, ".gemini")
+    let default_app_data = agy_shared.join_for(p, gemini_root, "antigravity")
+    let app_data = agy_shared.resolve_absolute_env_path(opts.appDataEnv, default_app_data, p)
+    let cfg_dir = agy_shared.join_for(p, gemini_root, "config")
+    HostPaths {
+        geminiRoot: gemini_root,
+        hostConfigFile: agy_shared.join_for(p, cfg_dir, "config.json"),
+        pluginInstallDir: agy_shared.join_for(p, agy_shared.join_for(p, cfg_dir, "plugins"), PLUGIN_ID),
+        appDataDir: app_data,
+    }
+}
+
+pub fn resolve_state_layout(opts: LayoutOptions) -> StateLayout {
+    let p = opts.platform
+    let program_home = resolve_program_home(opts)
+    let state_root = resolve_state_root(opts)
+    let host = resolve_host_paths(opts)
+
+    let state_dir = agy_shared.join_for(p, state_root, "state")
+    let plugin_state = agy_shared.join_for(p, state_dir, "plugin")
+    let gw_state = agy_shared.join_for(p, state_dir, "gateway")
+    let gw_db_dir = agy_shared.join_for(p, gw_state, "data")
+    let patch_state = agy_shared.join_for(p, state_dir, "patch")
+    let ide_state = agy_shared.join_for(p, state_dir, "ide")
+    let backups_dir = agy_shared.join_for(p, state_root, "backups")
+    let patch_backups = agy_shared.join_for(p, backups_dir, "patches")
+    let logs_dir = agy_shared.join_for(p, state_root, "logs")
+    let run_dir = agy_shared.join_for(p, state_root, "run")
+
+    StateLayout {
+        platform: p,
+        programHome: program_home,
+        stateRoot: state_root.clone(),
+        host,
+        configFile: agy_shared.join_for(p, state_root, "config.json"),
+        stateDir: state_dir.clone(),
+        pluginStateDir: plugin_state.clone(),
+        pluginSidecarStateDir: agy_shared.join_for(p, plugin_state, "sidecar"),
+        gatewayStateDir: gw_state.clone(),
+        gatewayDbDir: gw_db_dir.clone(),
+        gatewayDbPath: agy_shared.join_for(p, gw_db_dir, "gateway.db"),
+        gatewayCertsDir: agy_shared.join_for(p, gw_state, "certs"),
+        gatewayAuthDir: agy_shared.join_for(p, gw_state, "auth"),
+        patchStateDir: patch_state,
+        ideStateDir: ide_state,
+        autostartFile: agy_shared.join_for(p, state_dir, "autostart.json"),
+        backupsDir: backups_dir.clone(),
+        pluginBackupsDir: agy_shared.join_for(p, backups_dir, "plugin"),
+        configBackupsDir: agy_shared.join_for(p, backups_dir, "config"),
+        rollbackV1Dir: agy_shared.join_for(p, backups_dir, "rollback-v1"),
+        patchBackupsDir: patch_backups.clone(),
+        patchRecoveredDir: agy_shared.join_for(p, patch_backups, "recovered"),
+        logsDir: logs_dir.clone(),
+        logFile: agy_shared.join_for(p, logs_dir, "$PLUGIN_ID.jsonl"),
+        runDir: run_dir,
+        migrationReceiptFile: agy_shared.join_for(p, state_root, "migration.json"),
+    }
+}
+
+pub fn StateLayout.lock_path(l: StateLayout, scope: str) -> str fails { CoreError } {
+    let safe = assert_safe_id(scope, "lock scope")?
+    agy_shared.join_for(l.platform, l.runDir, "$safe.lock")
+}
+
+pub fn StateLayout.patch_deployment_paths(l: StateLayout, deployment_id: str) -> PatchDeploymentPaths fails { CoreError } {
+    let safe = assert_safe_id(deployment_id, "deployment id")?
+    let sd = agy_shared.join_for(l.platform, l.patchStateDir, safe)
+    PatchDeploymentPaths {
+        stateDir: sd.clone(),
+        stateFile: agy_shared.join_for(l.platform, sd, "state.json"),
+        backupsDir: agy_shared.join_for(l.platform, l.patchBackupsDir, safe),
+    }
+}
+
+pub fn StateLayout.rollback_bundle_paths(l: StateLayout, migration_id: str) -> RollbackBundlePaths fails { CoreError } {
+    let safe = assert_safe_id(migration_id, "migration id")?
+    let dir = agy_shared.join_for(l.platform, l.rollbackV1Dir, safe)
+    RollbackBundlePaths {
+        dir: dir.clone(),
+        manifestFile: agy_shared.join_for(l.platform, dir, "manifest.json"),
+        dbSnapshotFile: agy_shared.join_for(l.platform, dir, "gateway.db"),
+    }
+}
