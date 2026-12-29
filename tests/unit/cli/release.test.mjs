@@ -158,6 +158,76 @@ test('packageReleaseArchives creates .tar.gz, .zip, and matching SHA256SUMS.txt 
   }
 });
 
+test('packageReleaseArchives stages multi-platform Blood binaries and enforces requiredBloodPlatforms', () => {
+  const rootDir = getRootDir();
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-kit-blood-multi-'));
+  const outDir = path.join(fixtureRoot, 'dist', 'release');
+  try {
+    // Copy minimal manifests and files required for checkVersionSync + packageReleaseArchives
+    for (const rel of [
+      'package.json',
+      'install.ps1',
+      'install.sh',
+      'src/shared/package.json',
+      'src/shared/src/generated-version.mjs',
+      'src/features/plugin/package.json',
+      'src/features/plugin/plugin.json',
+      'src/features/plugin/sidecars/inspector/sidecar.json',
+      'native/gateway/Cargo.toml',
+      'native/cli/Cargo.toml',
+      'native/patcher-cli/Cargo.toml',
+      'blood/agy_shared/package.blood',
+      'blood/agy_shared/src/lib.blood',
+      'blood/agy_core/package.blood',
+      'blood/agy_cli/package.blood',
+      'blood/agy_asar/package.blood',
+      'blood/agy_patcher/package.blood',
+      'blood/agy_gateway/package.blood',
+      'blood/agy_plugin/package.blood',
+    ]) {
+      const src = path.join(rootDir, rel);
+      const dst = path.join(fixtureRoot, rel);
+      fs.mkdirSync(path.dirname(dst), { recursive: true });
+      fs.copyFileSync(src, dst);
+    }
+
+    const platforms = ['linux-x64', 'linux-arm64', 'win32-x64', 'darwin-arm64'];
+    for (const pTag of platforms) {
+      const ext = pTag.startsWith('win32-') ? '.exe' : '';
+      const dir = path.join(fixtureRoot, 'target', 'blood', pTag);
+      fs.mkdirSync(dir, { recursive: true });
+      for (const base of ['agy-kit', 'agy-patcher', 'agy-gateway', 'agy-plugin']) {
+        fs.writeFileSync(path.join(dir, `${base}${ext}`), `stub-${pTag}-${base}`);
+      }
+    }
+
+    const res = packageReleaseArchives(fixtureRoot, outDir, {
+      requirePrebuilds: false,
+      requireBlood: true,
+      requiredBloodPlatforms: ['linux-x64', 'linux-arm64', 'win32-x64'],
+    });
+    assert.deepEqual(res.nativeBlood.platforms, ['darwin-arm64', 'linux-arm64', 'linux-x64', 'win32-x64']);
+    assert.equal(res.nativeBlood.binaries.length, 16);
+
+    const tarEntries = execFileSync('tar', ['-tzf', path.join(outDir, `agy-kit-${res.tag}.tar.gz`)], { encoding: 'utf8' });
+    assert.match(tarEntries, /agy-kit\/bin\/blood\/win32-x64\/agy-kit\.exe/);
+    assert.match(tarEntries, /agy-kit\/bin\/blood\/linux-arm64\/agy-gateway/);
+    assert.match(tarEntries, /agy-kit\/bin\/blood\/darwin-arm64\/agy-plugin/);
+
+    assert.throws(
+      () =>
+        packageReleaseArchives(fixtureRoot, outDir, {
+          requirePrebuilds: false,
+          requireBlood: true,
+          requiredBloodPlatforms: ['linux-x64', 'win32-arm64'],
+        }),
+      /Missing required Blood release platform\(s\): win32-arm64/,
+    );
+  } finally {
+    fs.rmSync(fixtureRoot, { recursive: true, force: true });
+  }
+});
+
 test('native/load-native.cjs resolves platform candidates and throws MODULE_NOT_FOUND when missing', async () => {
   const { createRequire } = await import('node:module');
   const req = createRequire(import.meta.url);
