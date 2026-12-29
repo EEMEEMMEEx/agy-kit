@@ -1,0 +1,454 @@
+namespace agy_gateway
+
+pub const SERVICE_NAME: str = "agy-kit-gateway"
+pub const DEFAULT_MODELS_JSON: str = "{\n  \"_routing_mode\": \"priority-chain\",\n  \"_provider_models\": {},\n  \"_global_provider_priority\": [\"openai\"],\n  \"_compaction_enabled\": false,\n  \"_compaction_threshold\": 0.8,\n  \"_compaction_tail_turns\": 2\n}\n"
+pub const DEFAULT_BLOCKLIST_JSON: str = "{\"blockedProviders\": [], \"blockedModels\": [], \"contentPatterns\": []}\n"
+pub const DEFAULT_REASONING_EFFORT_JSON: str = "{\"models\": {}}\n"
+pub const DEFAULT_PRICING_JSON: str = "{\n  \"$$meta\": { \"autoFree\": true },\n  \"openrouter\": { \"default\": { \"input\": 0.5, \"output\": 1.5 } },\n  \"nvidia\": { \"default\": { \"input\": 2.5, \"output\": 20 } },\n  \"openai\": { \"default\": { \"input\": 2.5, \"output\": 10 } },\n  \"groq\": { \"default\": { \"input\": 0.2, \"output\": 0.2 } },\n  \"anthropic\": { \"default\": { \"input\": 3, \"output\": 15 } },\n  \"google\": { \"default\": { \"input\": 1.25, \"output\": 5 } },\n  \"zen\": { \"default\": { \"input\": 3, \"output\": 15 } },\n  \"opencode-go\": { \"default\": { \"input\": 0, \"output\": 0, \"_note\": \"Flat-rate subscription: $$10/mo (first month $$5)\" } },\n  \"ollama\": { \"default\": { \"input\": 0, \"output\": 0 } },\n  \"vllm\": { \"default\": { \"input\": 0, \"output\": 0 } },\n  \"lmstudio\": { \"default\": { \"input\": 0, \"output\": 0 } }\n}\n"
+
+pub fn builtin_provider_ids() -> Vec<str> {
+    [
+        "openai", "anthropic", "google", "openrouter", "together", "huggingface",
+        "sambanova", "siliconflow", "novita", "dashscope", "deepseek", "kimi",
+        "fireworks", "groq", "mistral", "codestral", "cerebras", "nvidia",
+        "ollama", "vllm", "lmstudio", "opencode-go", "zen", "workers-ai",
+    ]
+}
+
+@derive(Eq, Show)
+pub struct ProviderEnvKeys {
+    pub api_key_env: str
+    pub base_url_env: str
+}
+
+pub fn builtin_provider_env_keys(id: str) -> Option<ProviderEnvKeys> {
+    let ids = builtin_provider_ids()
+    let found = for i in 0u64..ids.len() {
+        if ids[i] == id {
+            break true
+        }
+    } else {
+        false
+    }
+    if !found {
+        return .None
+    }
+    let is_local = id == "ollama" || id == "vllm" || id == "lmstudio"
+    let upper = std.text.ascii_upper_str(id).replace("-", "_")
+    let api_key_env = if is_local { "" } else { "${upper}_API_KEY" }
+    let base_url_env = if id == "zen" { "OPENCODE_BASE_URL" } else { "${upper}_BASE_URL" }
+    .Some(ProviderEnvKeys { api_key_env: api_key_env, base_url_env: base_url_env })
+}
+
+pub fn default_base_url_for_provider(id: str) -> str {
+    if id == "openai" { return "https://api.openai.com/v1" }
+    if id == "anthropic" { return "https://api.anthropic.com/v1" }
+    if id == "google" { return "https://generativelanguage.googleapis.com" }
+    if id == "openrouter" { return "https://openrouter.ai/api/v1" }
+    if id == "together" { return "https://api.together.ai/v1" }
+    if id == "huggingface" { return "https://router.huggingface.co/v1" }
+    if id == "sambanova" { return "https://api.sambanova.ai/v1" }
+    if id == "siliconflow" { return "https://api.siliconflow.com/v1" }
+    if id == "novita" { return "https://api.novita.ai/openai/v1" }
+    if id == "dashscope" { return "https://dashscope-intl.aliyuncs.com/compatible-mode/v1" }
+    if id == "deepseek" { return "https://api.deepseek.com/v1" }
+    if id == "kimi" { return "https://api.moonshot.ai/v1" }
+    if id == "fireworks" { return "https://api.fireworks.ai/inference/v1" }
+    if id == "groq" { return "https://api.groq.com/openai/v1" }
+    if id == "mistral" { return "https://api.mistral.ai/v1" }
+    if id == "codestral" { return "https://codestral.mistral.ai/v1" }
+    if id == "cerebras" { return "https://api.cerebras.ai/v1" }
+    if id == "nvidia" { return "https://integrate.api.nvidia.com/v1" }
+    if id == "ollama" { return "http://127.0.0.1:11434/v1" }
+    if id == "vllm" { return "http://127.0.0.1:8000/v1" }
+    if id == "lmstudio" { return "http://127.0.0.1:1234/v1" }
+    if id == "opencode-go" { return "https://opencode.ai/zen/go/v1" }
+    if id == "zen" { return "https://opencode.ai/zen/v1" }
+    ""
+}
+
+pub fn validate_compaction_effort(value: str) -> str fails { agy_core.CoreError } {
+    let allowed = ["inherit", "none", "minimal", "low", "medium", "high", "xhigh"]
+    for i in 0u64..allowed.len() {
+        if allowed[i] == value {
+            return value.clone()
+        }
+    }
+    fail agy_core.CoreError { code: "INVALID_SETTINGS", message: "Invalid compaction reasoning effort" }
+}
+
+priv fn is_upper_env_key(key: str) -> bool {
+    if key.is_empty() {
+        return false
+    }
+    let b0 = key.byte(0u64)
+    if !(b0 >= 'A' && b0 <= 'Z') {
+        return false
+    }
+    for i in 1u64..key.len() {
+        let b = key.byte(i)
+        let ok = (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_'
+        if !ok {
+            return false
+        }
+    }
+    true
+}
+
+priv fn is_hex_byte(b: u8) -> bool {
+    (b >= '0' && b <= '9') || (b >= 'a' && b <= 'f') || (b >= 'A' && b <= 'F')
+}
+
+priv fn has_version_segment(path: str) -> bool {
+    if path.len() < 2u64 {
+        return false
+    }
+    for i in 0u64..(path.len() - 1u64) {
+        if path.byte(i) == '/' && path.byte(i + 1u64) == 'v' {
+            let j = i + 2u64
+            let dstart = j
+            while j < path.len() && path.byte(j) >= '0' && path.byte(j) <= '9' {
+                j += 1u64
+            }
+            if j > dstart {
+                if j + 4u64 <= path.len() && path[j..(j + 4u64)] == "beta" {
+                    j += 4u64
+                }
+                if j == path.len() || path.byte(j) == '/' {
+                    return true
+                }
+            }
+        }
+    }
+    false
+}
+
+priv fn trim_trailing_slashes(s: str) -> str {
+    let end = s.len()
+    while end > 0u64 && s.byte(end - 1u64) == '/' {
+        end -= 1u64
+    }
+    s[0u64..end].clone()
+}
+
+priv fn strip_hash_fragment(s: str) -> str {
+    let hash = try { s.find("#")? } catch { NotFound => return s.clone() }
+    s[0u64..hash].clone()
+}
+
+priv fn extract_url_path_range(url: str) -> (u64, u64) {
+    let sep = try { url.find("://")? } catch { NotFound => return (0u64, url.len()) }
+    let auth_start = sep + 3u64
+    let path_start = url.len()
+    for i in auth_start..url.len() {
+        let b = url.byte(i)
+        if b == '/' || b == '?' {
+            path_start = i
+            break
+        }
+    }
+    let path_end = url.len()
+    for i in path_start..url.len() {
+        if url.byte(i) == '?' {
+            path_end = i
+            break
+        }
+    }
+    (path_start, path_end)
+}
+
+pub fn validate_provider_url(raw: str) -> str fails { agy_core.CoreError } {
+    let cleaned = strip_hash_fragment(raw.trim())
+    let v = agy_shared.validate_http_url(cleaned, agy_shared.HttpUrlOptions { allow_local: true, allow_embedded_credentials: false })
+    if !v.ok {
+        fail agy_core.CoreError { code: "INVALID_PROVIDER_URL", message: "Provider URL must use HTTP(S) without embedded credentials" }
+    }
+    cleaned
+}
+
+pub fn openai_endpoint(base_url: str, endpoint: str) -> str fails { agy_core.CoreError } {
+    let url = validate_provider_url(base_url)?
+    let (ps, pe) = extract_url_path_range(url)
+    let prefix = url[0u64..ps].clone()
+    let suffix = url[pe..url.len()].clone()
+    let path = trim_trailing_slashes(url[ps..pe])
+    if path.ends_with("/chat/completions") {
+        path = path[0u64..(path.len() - 17u64)].clone()
+    } else if path.ends_with("/models") {
+        path = path[0u64..(path.len() - 7u64)].clone()
+    }
+    if !has_version_segment(path) {
+        path.push("/v1")
+    }
+    "$prefix$path/$endpoint$suffix"
+}
+
+pub fn workers_ai_base_url(base_url: str) -> str fails { agy_core.CoreError } {
+    let url = validate_provider_url(base_url)?
+    let (ps, pe) = extract_url_path_range(url)
+    let prefix = url[0u64..ps].clone()
+    let suffix = url[pe..url.len()].clone()
+    let path = trim_trailing_slashes(url[ps..pe])
+    if path.ends_with("/chat/completions") {
+        path = path[0u64..(path.len() - 17u64)].clone()
+    }
+    let lower_path = std.text.ascii_lower_str(path)
+    let head = "/client/v4/accounts/"
+    let tail = "/ai/v1"
+    let expected_len = head.len() + 32u64 + tail.len()
+    let valid = lower_path.len() == expected_len && lower_path.starts_with(head) && lower_path.ends_with(tail)
+    if valid {
+        for i in head.len()..(head.len() + 32u64) {
+            if !is_hex_byte(lower_path.byte(i)) {
+                valid = false
+                break
+            }
+        }
+    }
+    if !valid {
+        fail agy_core.CoreError {
+            code: "INVALID_WORKERS_AI_URL",
+            message: "Set WORKERS_AI_BASE_URL to https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1 with your actual 32-character account ID.",
+        }
+    }
+    "$prefix$path$suffix"
+}
+
+pub fn initialize_gateway_config(paths: GatewayDataPaths) -> str needs { std.sys.Fs, std.sys.Random } fails { std.sys.IoError, agy_core.CoreError } {
+    paths.ensure_dirs()?
+    seed_default_json_if_missing(agy_shared.join_native(paths.userDataDir, "models.json"), DEFAULT_MODELS_JSON)?
+    seed_default_json_if_missing(agy_shared.join_native(paths.userDataDir, "pricing.json"), DEFAULT_PRICING_JSON)?
+    seed_default_json_if_missing(agy_shared.join_native(paths.userDataDir, "blocklist.json"), DEFAULT_BLOCKLIST_JSON)?
+    seed_default_json_if_missing(agy_shared.join_native(paths.userDataDir, "reasoning-effort.json"), DEFAULT_REASONING_EFFORT_JSON)?
+    if !(std.sys.Fs.exists(paths.envPath) ?? false) {
+        let token = try { random_hex(32u64)? } catch { std.os.Errno { .. } => fail agy_core.CoreError { code: "RNG_FAILED", message: "Failed to generate gateway token" } }
+        let password = try { random_hex(16u64)? } catch { std.os.Errno { .. } => fail agy_core.CoreError { code: "RNG_FAILED", message: "Failed to generate dashboard password" } }
+        let lines: Vec<str> = [
+            "PROVIDER_PRIORITY=openai",
+            "PROXY_PORT=51000",
+            "API_PORT=51001",
+            "AG_GATEWAY_HOST=127.0.0.1",
+            "AG_GATEWAY_REMOTE=false",
+            "AG_GATEWAY_TOKEN=$token",
+            "DASHBOARD_USER=admin",
+            "DASHBOARD_PASSWORD=$password",
+            "CONTEXT_STRIP_MODE=passthrough",
+            "COMPACTION_ENABLED=true",
+            "PROXY_RETRIES=2",
+            "PROXY_BACKOFF_MS=500",
+            "LOG_LEVEL=info",
+            "RATE_LIMIT_GLOBAL=0",
+            "RATE_LIMIT_PROVIDER=0",
+            "RATE_LIMIT_WINDOW_MS=60000",
+        ]
+        let body = std.text.join(lines, "\n")
+        body.push("\n")
+        agy_core.atomic_write_text(paths.envPath, body)?
+    }
+    paths.envPath.clone()
+}
+
+priv fn unquote_env_value(raw: str) -> str {
+    let t = raw.trim()
+    if t.len() >= 2u64 && t.byte(0u64) == '"' && t.byte(t.len() - 1u64) == '"' {
+        let decoded = try { std.json.decode<str>(t)? } catch { std.json.Bad { .. } => return t[1u64..(t.len() - 1u64)].clone() }
+        return decoded
+    }
+    if t.len() >= 2u64 && t.byte(0u64) == 39u8 && t.byte(t.len() - 1u64) == 39u8 {
+        return t[1u64..(t.len() - 1u64)].clone()
+    }
+    t
+}
+
+pub fn parse_env_text(content: str) -> Map<str, str> {
+    let out: Map<str, str> = Map.new()
+    let cleaned = if content.len() >= 3u64 && content.byte(0u64) == 0xEFu8 && content.byte(1u64) == 0xBBu8 && content.byte(2u64) == 0xBFu8 {
+        content[3u64..content.len()]
+    } else {
+        content
+    }
+    let lines = cleaned.lines()
+    for i in 0u64..lines.len() {
+        let line = lines[i].trim()
+        if line.is_empty() || line.starts_with("#") {
+            continue
+        }
+        let body = if line.starts_with("export ") { line[7u64..line.len()].trim() } else { line }
+        let eq = try { body.find("=")? } catch { NotFound => continue }
+        let key = body[0u64..eq].trim()
+        if key.is_empty() {
+            continue
+        }
+        let val = unquote_env_value(body[(eq + 1u64)..body.len()])
+        out.insert(key, val)
+    }
+    out
+}
+
+pub fn read_settings(paths: GatewayDataPaths) -> Map<str, str> needs { std.sys.Fs, std.sys.Random } fails { std.sys.IoError, agy_core.CoreError } {
+    let env_path = initialize_gateway_config(paths)?
+    let text = try {
+        std.sys.Fs.read_text(env_path)?
+    } catch {
+        Malformed => fail agy_core.CoreError { code: "INVALID_ENV", message: "Gateway .env file is not valid UTF-8" }
+        std.sys.IoError { kind, path } => fail std.sys.IoError { kind: kind, path: path }
+    }
+    parse_env_text(text)
+}
+
+pub fn write_settings(paths: GatewayDataPaths, updates: Map<str, str>) needs { std.sys.Fs, std.sys.Random, std.sys.Env } fails { std.sys.IoError, agy_core.CoreError } {
+    let current = read_settings(paths)?
+    let ukeys = updates.keys_view()
+    for i in 0u64..ukeys.len() {
+        let key = ukeys[i]
+        let val = match updates.get_view(key) {
+            .Some(v) => v.to_owned()
+            .None => continue
+        }
+        if !is_upper_env_key(key) || val.contains("\n") || val.contains("\r") || val.contains("\0") {
+            fail agy_core.CoreError { code: "INVALID_SETTINGS", message: "Settings must contain uppercase keys and single-line string values" }
+        }
+        if (key == "AG_GATEWAY_TOKEN" || key == "DASHBOARD_PASSWORD") && val.len() < 16u64 {
+            fail agy_core.CoreError { code: "INVALID_SETTINGS", message: "$key must contain at least 16 characters" }
+        }
+        if key == "DASHBOARD_USER" && val.trim().is_empty() {
+            fail agy_core.CoreError { code: "INVALID_SETTINGS", message: "Dashboard username cannot be empty" }
+        }
+        if key == "COMPACTION_REASONING_EFFORT" {
+            let _ok = validate_compaction_effort(val)?
+        }
+        current.insert(key.clone(), val)
+    }
+
+    let prio = if current.get_view("PROVIDER_PRIORITY") is .Some(v) {
+        v.to_owned()
+    } else {
+        std.sys.Env.var("PROVIDER_PRIORITY") ?? ""
+    }
+    let workers_selected = false
+    let parts = prio.split(",")
+    for i in 0u64..parts.len() {
+        if std.text.eq_ignore_ascii_case(parts[i].trim(), "workers-ai") {
+            workers_selected = true
+            break
+        }
+    }
+    if workers_selected || updates.contains("WORKERS_AI_BASE_URL") {
+        let cand = if current.get_view("WORKERS_AI_BASE_URL") is .Some(v) {
+            v.to_owned()
+        } else {
+            std.sys.Env.var("WORKERS_AI_BASE_URL") ?? "https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/ai/v1"
+        }
+        let _ok = workers_ai_base_url(cand)?
+    }
+
+    let sorted_keys: Vec<str> = []
+    let ckeys = current.keys_view()
+    for i in 0u64..ckeys.len() {
+        sorted_keys.push(ckeys[i].clone())
+    }
+    sorted_keys.sort()
+    let lines: Vec<str> = []
+    for i in 0u64..sorted_keys.len() {
+        let k = sorted_keys[i]
+        let v = if current.get_view(k) is .Some(vv) { vv.to_owned() } else { "" }
+        let enc = std.json.encode(v)
+        lines.push("$k=$enc")
+    }
+    let body = std.text.join(lines, "\n")
+    body.push("\n")
+    agy_core.atomic_write_text(paths.envPath, body)?
+}
+
+pub fn mask_settings_json(settings: Map<str, str>) -> str {
+    let sorted_keys: Vec<str> = []
+    let keys = settings.keys_view()
+    for i in 0u64..keys.len() {
+        sorted_keys.push(keys[i].clone())
+    }
+    sorted_keys.sort()
+    let out = "{"
+    for i in 0u64..sorted_keys.len() {
+        if i > 0u64 { out.push(",") }
+        let k = sorted_keys[i]
+        let v = if settings.get_view(k) is .Some(vv) { vv.to_owned() } else { "" }
+        let upper = std.text.ascii_upper_str(k)
+        let is_secret = upper.contains("KEY") || upper.contains("TOKEN") || upper.contains("PASSWORD")
+        let shown = if is_secret && !v.is_empty() { "********" } else { v }
+        let ek = std.json.encode(k)
+        let ev = std.json.encode(shown)
+        out.push("$ek:$ev")
+    }
+    out.push("}")
+    out
+}
+
+pub fn gateway_address(paths: GatewayDataPaths, settings: Map<str, str>) -> str needs { std.sys.Fs } {
+    let port = if settings.get_view("PROXY_PORT") is .Some(v) {
+        if !v.is_empty() { v.to_owned() } else { "51000" }
+    } else {
+        "51000"
+    }
+    let host = if settings.get_view("AG_GATEWAY_HOST") is .Some(v) {
+        if !v.is_empty() { v.to_owned() } else { "127.0.0.1" }
+    } else {
+        "127.0.0.1"
+    }
+    if std.sys.Fs.exists(paths.runtimePath) ?? false {
+        let rt_opt: Option<str> = try {
+            .Some(std.sys.Fs.read_text(paths.runtimePath)?)
+        } catch {
+            std.sys.IoError { .. } => .None
+            Malformed => .None
+        }
+        if rt_opt is .Some(raw) {
+            let val_opt: Option<std.json.Value> = try {
+                .Some(std.json.Value.parse(raw)?)
+            } catch {
+                std.json.Bad { .. } => .None
+            }
+            if val_opt is .Some(val) {
+                if val.get_view("generationPort") is .Some(pv) {
+                    if pv.as_u64() is .Some(n) {
+                        if n > 0u64 { port = std.text.show(n) }
+                    }
+                }
+                if val.get_view("host") is .Some(hv) {
+                    if hv.as_str() is .Some(h) {
+                        if !h.is_empty() { host = h }
+                    }
+                }
+            }
+        }
+    }
+    if host == "0.0.0.0" {
+        host = "127.0.0.1"
+    } else if host == "::" {
+        host = "::1"
+    }
+    let formatted_host = if host.contains(":") { "[$host]" } else { host }
+    "http://$formatted_host:$port"
+}
+
+pub fn setting_u16(settings: Map<str, str>, key: str, fallback: u16) -> u16 {
+    if settings.get_view(key) is .Some(raw) {
+        let t = raw.trim()
+        let parsed: Option<u64> = try { .Some(std.num.parse_u64(t)?) } catch { Malformed => .None, std.Overflow => .None }
+        if parsed is .Some(n) {
+            if n >= 1u64 && n <= 65535u64 {
+                return n.to_u16()
+            }
+        }
+    }
+    fallback
+}
+
+pub fn setting_str(settings: Map<str, str>, key: str, fallback: str) -> str {
+    if settings.get_view(key) is .Some(raw) {
+        let t = raw.trim()
+        if !t.is_empty() {
+            return t
+        }
+    }
+    fallback.clone()
+}

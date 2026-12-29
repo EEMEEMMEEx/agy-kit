@@ -1,0 +1,53 @@
+namespace agy_gateway
+
+@derive(Eq, Show)
+pub struct GatewayDataPaths {
+    pub userDataDir: str
+    pub dbDir: str
+    pub dbPath: str
+    pub certsDir: str
+    pub logsDir: str
+    pub envPath: str
+    pub runtimePath: str
+}
+
+pub fn data_paths_from_root(root: str) -> GatewayDataPaths {
+    let db_dir = agy_shared.join_native(root, "data")
+    let certs_dir = agy_shared.join_native(root, "certs")
+    let logs_dir = agy_shared.join_native(root, "logs")
+    GatewayDataPaths {
+        userDataDir: root.clone(),
+        dbDir: db_dir.clone(),
+        dbPath: agy_shared.join_native(db_dir, "gateway.db"),
+        certsDir: certs_dir,
+        logsDir: logs_dir,
+        envPath: agy_shared.join_native(root, ".env"),
+        runtimePath: agy_shared.join_native(root, "runtime.json"),
+    }
+}
+
+pub fn data_paths_from_env() -> GatewayDataPaths needs { std.sys.Env } {
+    if std.sys.Env.var(agy_shared.GATEWAY_DATA_ENV) is .Some(v) {
+        let t = v.trim()
+        if !t.is_empty() {
+            return data_paths_from_root(t)
+        }
+    }
+    let home = agy_shared.resolve_home_dir()
+    let plat = agy_shared.host_platform()
+    let root = agy_shared.gateway_data_dir(plat, home, std.sys.Env.var(agy_shared.APP_DATA_ENV), .None)
+    data_paths_from_root(root)
+}
+
+pub fn GatewayDataPaths.ensure_dirs(p: GatewayDataPaths) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.make_dir_all(p.userDataDir)?
+    std.sys.Fs.make_dir_all(p.dbDir)?
+    std.sys.Fs.make_dir_all(p.logsDir)?
+}
+
+pub fn seed_default_json_if_missing(target_path: str, default_json: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    if std.sys.Fs.exists(target_path) ?? false {
+        return
+    }
+    agy_core.atomic_write_text(target_path, default_json)?
+}

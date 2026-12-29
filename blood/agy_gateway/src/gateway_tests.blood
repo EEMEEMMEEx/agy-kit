@@ -1,0 +1,218 @@
+namespace agy_gateway
+
+test "error_response formats default and custom codes" {
+    let e1 = format_error_response("boom", .None)
+    assert e1.error.code == "INTERNAL_ERROR"
+    assert e1.error.message == "boom"
+    let e2 = format_error_response("bad", .Some("BAD_INPUT"))
+    assert e2.error.code == "BAD_INPUT"
+}
+
+test "token_estimator counts UTF-16 code units accurately" {
+    assert estimate_tokens("") == 0u64
+    assert estimate_tokens("abcd") == 1u64
+    assert estimate_tokens("abcde") == 2u64
+    // Rocket emoji is 2 UTF-16 code units
+    assert utf16_len("🚀") == 2u64
+    assert estimate_tokens("🚀a") == 1u64
+    assert estimate_tokens("🚀🚀a") == 2u64
+    assert estimate_system_tokens(.Some("12345678")) == 2u64
+    assert estimate_tool_tokens_json(.Some("null")) == 0u64
+}
+
+test "pricing resolves exact, prefix, default, and autoFree providers" {
+    let t = parse_pricing_table(DEFAULT_PRICING_JSON)?
+    let p_openai = t.get_price("openai", "gpt-4o")
+    assert p_openai.input == 2.5
+    assert p_openai.output == 10.0
+    let cost = t.calculate_cost("openai", "gpt-4o", 1_000_000u64, 500_000u64)
+    assert cost == 7.5
+    assert t.calculate_cost("nvidia", "unknown-model", 10_000u64, 10_000u64) == 0.225
+    assert t.calculate_cost("ollama", "llama3", 10_000u64, 10_000u64) == 0.0
+    assert t.calculate_cost("", "gpt-4o", 1000u64, 1000u64) == 0.0
+}
+
+test "blocklist blocks providers, wildcards, and guards ReDoS patterns" {
+    let bl = BlocklistData {
+        blockedProviders: ["badprov"],
+        blockedModels: ["claude-opus-*"],
+        contentPatterns: ["secret-token"],
+    }
+    assert check_blocked(bl, ["badprov"], "gpt-4o", .None).blocked
+    assert check_blocked(bl, ["openai"], "claude-opus-4", .None).blocked
+    assert check_blocked(bl, ["openai"], "gpt-4o", .Some("leaked SECRET-TOKEN here")).blocked
+    assert !check_blocked(bl, ["openai"], "gpt-4o", .Some("hello world")).blocked
+    assert !is_safe_pattern("(a+)+")
+    assert !is_safe_pattern("(a)\\1")
+    assert is_safe_pattern("simple-text")
+}
+
+test "rate_limiter enforces global and provider windows and resets" {
+    let rl = new_rate_limiter(RateLimitConfig { globalMax: 2u64, providerMax: 1u64, windowMs: 10_000u64 })
+    assert rl.check_rate_limit(.Some("openai"), 1000u64).allowed
+    rl.record_request(.Some("openai"), 1000u64)
+    assert !rl.check_rate_limit(.Some("openai"), 1500u64).allowed
+    assert rl.check_rate_limit(.Some("groq"), 1500u64).allowed
+    rl.record_request(.Some("groq"), 1500u64)
+    assert !rl.check_rate_limit(.Some("nvidia"), 2000u64).allowed
+    assert rl.check_rate_limit(.Some("openai"), 12_000u64).allowed
+    rl.reset()
+    assert rl.global_count(12_000u64) == 0u64
+}
+
+test "router classifies retry, failover, and account errors" {
+    assert classify_provider_error("HTTP 429 rate_limit") == .Retry
+    assert classify_provider_error("API error 503 unavailable") == .Retry
+    assert classify_provider_error("API error 401 unauthorized") == .Failover
+    assert is_account_failure("Insufficient Balance on account")
+    assert !is_account_failure("temporary socket hang up")
+}
+
+test "security and auth_sessions verify origin, tokens, basic auth, and cookies" {
+    provide { std.sys.Host } {
+        assert secure_origin(.Some("127.0.0.1:51000"), .Some("http://127.0.0.1:51000"), "127.0.0.1")
+        assert !secure_origin(.Some("evil.example:51000"), .None, "127.0.0.1")
+        assert !secure_origin(.Some("127.0.0.1:51000"), .Some("http://evil.example"), "127.0.0.1")
+        let tok = "abcdef0123456789abcdef0123456789"
+        assert authorized(.Some("Bearer $tok"), .None, tok)
+        assert authorized(.None, .Some(tok.clone()), tok)
+        assert !authorized(.Some("Bearer wrong"), .None, tok)
+        let expected = Credentials { username: "admin", password: "super-secret-password-123" }
+        assert verify_credentials(expected, expected)
+        assert !verify_credentials(Credentials { username: "admin", password: "short" }, Credentials { username: "admin", password: "short" })
+        // base64("admin:super-secret-password-123")
+        assert verify_basic_auth(.Some("Basic YWRtaW46c3VwZXItc2VjcmV0LXBhc3N3b3JkLTEyMw=="), expected)
+        assert !verify_basic_auth(.Some("Basic bad==="), expected)
+        let store = new_session_store()
+        let sess = store.create("admin")?
+        let cookie = build_session_cookie(sess.token, false)
+        assert cookie.contains("HttpOnly")
+        assert get_cookie_value(.Some("foo=bar; ag_session=${sess.token}"), "ag_session") == .Some(sess.token.clone())
+        assert store.get(sess.token) is .Some(_)
+        store.destroy(sess.token)
+        assert store.get(sess.token) is .None
+    }
+}
+
+test "settings validates URLs, env round-trip, and secret masking" {
+    provide { std.sys.Host } {
+        let ep = openai_endpoint("https://api.openai.com", "chat/completions")?
+        assert ep == "https://api.openai.com/v1/chat/completions"
+        let ep2 = openai_endpoint("https://api.openai.com/v1/models", "chat/completions")?
+        assert ep2 == "https://api.openai.com/v1/chat/completions"
+        let w_ok = workers_ai_base_url("https://api.cloudflare.com/client/v4/accounts/0123456789abcdef0123456789abcdef/ai/v1")?
+        assert w_ok.ends_with("/ai/v1")
+        let bad_w = try {
+            let _x = workers_ai_base_url("https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/ai/v1")?
+            false
+        } catch {
+            agy_core.CoreError { .. } => true
+        }
+        assert bad_w
+        assert builtin_provider_env_keys("zen") == .Some(ProviderEnvKeys { api_key_env: "ZEN_API_KEY", base_url_env: "OPENCODE_BASE_URL" })
+        assert default_base_url_for_provider("ollama") == "http://127.0.0.1:11434/v1"
+
+        let td = std.r#test.TempDir.with_prefix("agy-gw-settings-")?
+        defer { let _c: bool = try { td.close()?; true } catch { std.sys.IoError { .. } => false } }
+        let paths = data_paths_from_root(td.path())
+        let init_s = read_settings(paths)?
+        assert (init_s.get_cloned("AG_GATEWAY_TOKEN") ?? "").len() >= 16u64
+        let updates: Map<str, str> = Map.new()
+        updates.insert("LOG_LEVEL", "debug")
+        updates.insert("OPENAI_API_KEY", "sk-secret-test")
+        write_settings(paths, updates)?
+        let loaded = read_settings(paths)?
+        assert loaded.get_cloned("LOG_LEVEL") == .Some("debug")
+        let masked = mask_settings_json(loaded)
+        assert masked.contains("\"OPENAI_API_KEY\":\"********\"")
+        assert !masked.contains("sk-secret-test")
+    }
+}
+
+test "models resolves aliases, fallbacks, capabilities, and listing JSON" {
+    let raw = "{\"_routing_mode\":\"priority-chain\",\"_provider_models\":{\"demo\":{\"openai\":[\"model-primary\",\"model-alt\"],\"nvidia\":\"model-secondary\"}},\"_context_windows\":{\"demo\":200000},\"_model_capabilities\":{\"demo\":{\"supportsVision\":true,\"supportsThinking\":false}}}"
+    let r = model_resolver_from_json_str(raw)
+    assert r.alias_count() == 1u64
+    assert r.get_fallback_models("models/demo", "openai").len() == 2u64
+    assert r.get_fallback_models("demo", "nvidia")[0u64] == "model-secondary"
+    let listed = r.list_gateway_models_json("http://127.0.0.1:51000")
+    assert listed.contains("\"externalModelName\":\"demo\"")
+    assert listed.contains("\"contextWindow\":200000")
+}
+
+test "db supports in-memory and WAL temp-file SQLite round-trip on Windows" {
+    provide { std.sys.Host } {
+        {
+            let mem = open_gateway_db_memory()?
+            defer mem.close()
+            mem.upsert_session("s1", .Some("2026-12-21T01:00:00Z"), .None, .Some(1i64))?
+            mem.insert_request(RequestRecord {
+                id: "r1:in",
+                session_id: .Some("s1"),
+                timestamp: "2026-12-21T01:00:00Z",
+                model: "demo",
+                resolved_model: "",
+                provider: "",
+                direction: "incoming",
+                kind: "text",
+                content: "hi",
+                prompt_tokens: 0i64,
+                output_tokens: 0i64,
+                tool_calls: .None,
+                error: .None,
+                duration_ms: .None,
+                attempts: 1i64,
+                cost: 0.0,
+                failover_events: .None,
+            })?
+            mem.save_request_snapshot("r1:in", "{\"contents\":[]}")?
+            mem.insert_request(RequestRecord {
+                id: "r1:out",
+                session_id: .Some("s1"),
+                timestamp: "2026-12-21T01:00:01Z",
+                model: "demo",
+                resolved_model: "gpt-4o",
+                provider: "openai",
+                direction: "outgoing",
+                kind: "text",
+                content: "hello",
+                prompt_tokens: 10i64,
+                output_tokens: 5i64,
+                tool_calls: .None,
+                error: .None,
+                duration_ms: .Some(120i64),
+                attempts: 1i64,
+                cost: 0.02,
+                failover_events: .Some("[]"),
+            })?
+            assert mem.get_replay_request("r1:out")? is .Some(_)
+            let found = mem.search_requests("hello", 10i64, 0i64)?
+            assert found.total == 1i64
+            let stats = mem.get_stats(false)?
+            assert stats.totalRequests == 1i64
+            assert stats.totalTokens == 15i64
+            assert mem.get_cost_by_day(10i64)?.len() == 1u64
+            let log_id = mem.insert_log("2026-12-21T01:00:00Z", "info", "started", .None)?
+            assert log_id > 0i64
+            mem.clear_logs()?
+            mem.delete_session("s1")?
+            assert mem.get_all_requests(10i64, 0i64)?.is_empty()
+        }
+
+        let td = std.r#test.TempDir.with_prefix("agy-gw-db-")?
+        defer { let _c: bool = try { td.close()?; true } catch { std.sys.IoError { .. } => false } }
+        let db_path = agy_shared.join_native(td.path(), "gateway.db")
+        {
+            let fdb = open_gateway_db(db_path)?
+            defer fdb.close()
+            let _lid = fdb.insert_log("2026-12-29T00:00:00Z", "info", "wal-check", .None)?
+        }
+        {
+            let reopened = open_gateway_db(db_path)?
+            defer reopened.close()
+            let logs = reopened.get_recent_logs(10i64)?
+            assert logs.len() == 1u64
+            assert logs[0u64].msg == "wal-check"
+        }
+    }
+}

@@ -1,0 +1,134 @@
+namespace agy_gateway
+
+@derive(Eq, Show, std.Json)
+pub struct ProviderStatusItem {
+    pub id: str
+    pub enabled: bool
+}
+
+pub fn write_json_str(mut tx: std.bytes.Bytes, status: u16, extra_headers: str, body: str, date: [u8], close: bool) {
+    let r = http.begin_response(mut tx, status, date)
+    tx.push_str("Content-Type: application/json\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n")
+    if !extra_headers.is_empty() {
+        tx.push_str(extra_headers)
+    }
+    if close {
+        tx.push_str("Connection: close\r\n")
+    }
+    let b = r.begin_body(mut tx)
+    tx.push_str(body)
+    b.finish(mut tx)
+}
+
+pub fn write_json_error(mut tx: std.bytes.Bytes, status: u16, msg: str, date: [u8], close: bool) {
+    let enc = std.json.encode(msg)
+    write_json_str(mut tx, status, "", "{\"error\":$enc}", date, close)
+}
+
+pub fn query_param_map(raw_query: str) -> Map<str, str> {
+    let out: Map<str, str> = Map.new()
+    if raw_query.is_empty() {
+        return out
+    }
+    let pairs = raw_query.split("&")
+    for i in 0u64..pairs.len() {
+        let pair = pairs[i]
+        if pair.is_empty() {
+            continue
+        }
+        let eq_opt: Option<u64> = try { .Some(pair.find("=")?) } catch { NotFound => .None }
+        let (k_raw, v_raw) = match eq_opt {
+            .Some(eq) => (pair[0u64..eq].clone(), pair[(eq + 1u64)..pair.len()].clone())
+            .None => (pair.clone(), "")
+        }
+        let k = try {
+            std.text.from_utf8(std.enc.percent_decode_form_bytes(std.bytes.of_str(k_raw).view_of())?)?
+        } catch {
+            Malformed => continue
+        }
+        let v = try {
+            std.text.from_utf8(std.enc.percent_decode_form_bytes(std.bytes.of_str(v_raw).view_of())?)?
+        } catch {
+            Malformed => continue
+        }
+        out.insert(k, v)
+    }
+    out
+}
+
+pub fn query_i64(q: Map<str, str>, key: str, fallback: i64) -> i64 {
+    if q.get_view(key) is .Some(raw) {
+        return try { std.num.parse_i64(raw.trim())? } catch { Malformed => fallback, std.Overflow => fallback }
+    }
+    fallback
+}
+
+pub fn body_text(req: http.WireRequest, rx: [u8]) -> str {
+    let off = req.body.off.to_u64()
+    let len = req.body.len.to_u64()
+    if len == 0u64 || off + len > rx.len() {
+        return ""
+    }
+    std.text.from_utf8_lossy(rx[off..(off + len)])
+}
+
+pub struct StaticAssetSpec {
+    pub rel_path: str
+    pub content_type: str
+}
+
+pub fn resolve_dashboard_asset(path: str) -> Option<StaticAssetSpec> {
+    let p = if path.is_empty() || path == "/" { "/index.html" } else { path }
+    if p == "/index.html" { return .Some(StaticAssetSpec { rel_path: "dashboard/index.html", content_type: "text/html; charset=utf-8" }) }
+    if p == "/login.html" { return .Some(StaticAssetSpec { rel_path: "dashboard/login.html", content_type: "text/html; charset=utf-8" }) }
+    if p == "/dashboard.css" { return .Some(StaticAssetSpec { rel_path: "dashboard/dashboard.css", content_type: "text/css; charset=utf-8" }) }
+    if p == "/i18n-packs.js" { return .Some(StaticAssetSpec { rel_path: "dashboard/i18n-packs.js", content_type: "text/javascript; charset=utf-8" }) }
+    if p == "/agy-kit-logo.svg" { return .Some(StaticAssetSpec { rel_path: "dashboard/agy-kit-logo.svg", content_type: "image/svg+xml" }) }
+    if p == "/antigravity-logo.png" { return .Some(StaticAssetSpec { rel_path: "dashboard/antigravity-logo.png", content_type: "image/png" }) }
+    if p == "/vendor/chart.umd.js" { return .Some(StaticAssetSpec { rel_path: "dashboard/vendor/chart.umd.js", content_type: "application/javascript; charset=utf-8" }) }
+    if p == "/tokens.css" { return .Some(StaticAssetSpec { rel_path: "tokens.css", content_type: "text/css; charset=utf-8" }) }
+    .None
+}
+
+pub fn read_dashboard_asset_bytes(assets_root: str, spec: StaticAssetSpec) -> Option<Vec<u8>> needs { std.sys.Fs } {
+    if spec.rel_path.contains("..") {
+        return .None
+    }
+    let full = if spec.rel_path == "tokens.css" {
+        let p1 = agy_shared.join_native(assets_root, "src/shared/dist/tokens.css")
+        if std.sys.Fs.exists(p1) ?? false { p1 } else { agy_shared.join_native(assets_root, "tokens.css") }
+    } else {
+        let p1 = agy_shared.join_native(assets_root, agy_shared.join_native("src/features/gateway", spec.rel_path))
+        if std.sys.Fs.exists(p1) ?? false { p1 } else { agy_shared.join_native(assets_root, spec.rel_path) }
+    }
+    try {
+        .Some(std.sys.Fs.read(full)?)
+    } catch {
+        std.sys.IoError { .. } => .None
+    }
+}
+
+pub fn build_providers_list(settings: Map<str, str>) -> Vec<ProviderStatusItem> {
+    let prio = setting_str(settings, "PROVIDER_PRIORITY", "openai")
+    let out: Vec<ProviderStatusItem> = []
+    let parts = prio.split(",")
+    for i in 0u64..parts.len() {
+        let id = parts[i].trim()
+        if id.is_empty() {
+            continue
+        }
+        out.push(ProviderStatusItem { id: id.clone(), enabled: true })
+    }
+    out
+}
+
+pub fn write_static_response(mut tx: std.bytes.Bytes, content_type: str, body: [u8], date: [u8], close: bool) {
+    let r = http.begin_response(mut tx, 200u16, date)
+    tx.push_str("Content-Type: $content_type\r\nX-Content-Type-Options: nosniff\r\n")
+    if close {
+        tx.push_str("Connection: close\r\n")
+    }
+    let b = r.begin_body(mut tx)
+    tx.push_bytes(body)
+    b.finish(mut tx)
+}

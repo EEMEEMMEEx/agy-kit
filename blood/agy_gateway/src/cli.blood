@@ -1,0 +1,378 @@
+namespace agy_gateway
+
+pub struct HttpReplyText {
+    pub status: u16
+    pub body: str
+}
+
+priv fn parse_loopback_host_port(base_url: str) -> Option<(str, u16)> {
+    let rest = if base_url.starts_with("http://") {
+        base_url[7u64..base_url.len()]
+    } else {
+        return .None
+    }
+    let auth_end = rest.len()
+    for i in 0u64..rest.len() {
+        if rest.byte(i) == '/' {
+            auth_end = i
+            break
+        }
+    }
+    let auth = rest[0u64..auth_end]
+    let (host, port_str) = if auth.starts_with("[") {
+        let rb = try { auth.find("]")? } catch { NotFound => return .None }
+        if rb + 2u64 > auth.len() || auth.byte(rb + 1u64) != ':' {
+            return .None
+        }
+        (auth[1u64..rb].clone(), auth[(rb + 2u64)..auth.len()].clone())
+    } else {
+        let col = try { auth.find(":")? } catch { NotFound => return .None }
+        (auth[0u64..col].clone(), auth[(col + 1u64)..auth.len()].clone())
+    }
+    let port_u64 = try { std.num.parse_u64(port_str)? } catch { Malformed => return .None, std.Overflow => return .None }
+    if port_u64 == 0u64 || port_u64 > 65535u64 {
+        return .None
+    }
+    .Some((host, port_u64.to_u16()))
+}
+
+priv fn parse_http_status_and_body(raw: str) -> Option<HttpReplyText> {
+    let sep = try { raw.find("\r\n\r\n")? } catch { NotFound => return .None }
+    let head = raw[0u64..sep]
+    let body = raw[(sep + 4u64)..raw.len()].clone()
+    let line_end = try { head.find("\r\n")? } catch { NotFound => head.len() }
+    let status_line = head[0u64..line_end]
+    let sp1 = try { status_line.find(" ")? } catch { NotFound => return .None }
+    let after = status_line[(sp1 + 1u64)..status_line.len()].trim()
+    let sp2 = try { after.find(" ")? } catch { NotFound => after.len() }
+    let code_u64 = try { std.num.parse_u64(after[0u64..sp2])? } catch { Malformed => return .None, std.Overflow => return .None }
+    if code_u64 > 999u64 {
+        return .None
+    }
+    .Some(HttpReplyText { status: code_u64.to_u16(), body: body })
+}
+
+pub fn local_http_call(base_url: str, method: str, path: str, auth_token: Option<str>) -> HttpReplyText needs { std.sys.Net } fails { std.sys.IoError, agy_core.CoreError } {
+    let (host, port) = match parse_loopback_host_port(base_url) {
+        .Some(hp) => hp
+        .None => fail agy_core.CoreError { code: "INVALID_URL", message: "Invalid loopback gateway URL: $base_url" }
+    }
+    let addr = std.sys.SocketAddr.v4(std.sys.Ipv4Addr.from_bits(0x7F00_0001u32), port)
+    let fd = std.sys.Net.connect(addr, .Some(std.os.Timespec { sec: 2i64, nsec: 0i64 }))?
+    let req = "$method $path HTTP/1.1\r\nHost: $host:$port\r\nConnection: close\r\n"
+    if auth_token is .Some(tok) {
+        if !tok.is_empty() {
+            req.push("Authorization: Bearer $tok\r\n")
+        }
+    }
+    if method == "POST" {
+        req.push("Content-Length: 0\r\n")
+    }
+    req.push("\r\n")
+    let req_bytes = std.bytes.of_str(req)
+    let send_err: Option<str> = try {
+        std.sys.Net.send(fd, req_bytes.view_of())?
+        .None
+    } catch {
+        std.sys.IoError { path: ep, .. } => .Some("I/O error on $ep")
+    }
+    if send_err is .Some(msg) {
+        std.sys.Net.close_quiet(move fd)
+        fail agy_core.CoreError { code: "SEND_FAILED", message: msg }
+    }
+    let buf = std.bytes.Bytes.with_capacity(4096u64)
+    loop {
+        let got: u64 = try {
+            std.sys.Net.recv_upto(fd, mut buf, 4096u64)?
+        } catch {
+            std.sys.IoError { .. } => 0u64
+        }
+        if got == 0u64 || buf.len() > 262_144u64 {
+            break
+        }
+    }
+    std.sys.Net.close_quiet(move fd)
+    let text = std.text.from_utf8_lossy(buf.view_of())
+    match parse_http_status_and_body(text) {
+        .Some(r) => r
+        .None => fail agy_core.CoreError { code: "BAD_HTTP_RESPONSE", message: "Invalid HTTP response from gateway" }
+    }
+}
+
+priv fn check_gateway_health(base_url: str) -> Option<str> needs { std.sys.Net } {
+    let reply = try {
+        local_http_call(base_url, "GET", "/health", .None)?
+    } catch {
+        std.sys.IoError { .. } => return .None
+        agy_core.CoreError { .. } => return .None
+    }
+    if reply.status < 200u16 || reply.status >= 300u16 {
+        return .None
+    }
+    let val = try {
+        std.json.Value.parse(reply.body)?
+    } catch {
+        std.json.Bad { .. } => return .None
+    }
+    if val.get_view("service") is .Some(sv) {
+        if sv.as_str() is .Some(name) {
+            if name == SERVICE_NAME {
+                return .Some(reply.body)
+            }
+        }
+    }
+    .None
+}
+
+pub fn write_out_line(line: str) needs { std.sys.Stdio } {
+    let s = "$line\n"
+    let bytes = std.bytes.of_str(s)
+    let _w: bool = try { std.sys.Stdio.write_out(bytes.view_of())?; true } catch { std.sys.IoError { .. } => false }
+}
+
+pub fn run_setup(paths: GatewayDataPaths) -> u8 needs { std.sys.Fs, std.sys.Random, std.sys.Stdio } {
+    let settings = try {
+        read_settings(paths)?
+    } catch {
+        std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("Setup failed: $path"); return 1u8 }
+        agy_core.CoreError { message, .. } => { std.sys.Stdio.eprintln("Setup failed: $message"); return 1u8 }
+    }
+    let api_port = setting_str(settings, "API_PORT", "51001")
+    let dash_user = setting_str(settings, "DASHBOARD_USER", "admin")
+    let pass_state = if !setting_str(settings, "DASHBOARD_PASSWORD", "").is_empty() { "[set]" } else { "[not set]" }
+    let tok_state = if !setting_str(settings, "AG_GATEWAY_TOKEN", "").is_empty() { "[set]" } else { "[not set]" }
+    write_out_line("Config: ${paths.envPath}")
+    write_out_line("Dashboard: http://127.0.0.1:$api_port")
+    write_out_line("Username: $dash_user")
+    write_out_line("Password: $pass_state")
+    write_out_line("Gateway token: $tok_state")
+    write_out_line("Start the gateway, then configure model routes in the dashboard.")
+    0u8
+}
+
+pub fn run_config(paths: GatewayDataPaths, args: [str]) -> u8 needs { std.sys.Fs, std.sys.Random, std.sys.Env, std.sys.Stdio } {
+    let settings = try {
+        read_settings(paths)?
+    } catch {
+        std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("Config failed: $path"); return 1u8 }
+        agy_core.CoreError { message, .. } => { std.sys.Stdio.eprintln("Config failed: $message"); return 1u8 }
+    }
+    if args.len() > 0u64 && args[0u64] == "set" {
+        if args.len() < 3u64 {
+            std.sys.Stdio.eprintln("Usage: config set KEY VALUE")
+            return 1u8
+        }
+        let updates: Map<str, str> = Map.new()
+        updates.insert(args[1u64].clone(), args[2u64].clone())
+        try {
+            write_settings(paths, updates)?
+        } catch {
+            std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("Save failed: $path"); return 1u8 }
+            agy_core.CoreError { message, .. } => { std.sys.Stdio.eprintln("Save failed: $message"); return 1u8 }
+        }
+        write_out_line("Saved. Restart or use dashboard Reload to apply.")
+        return 0u8
+    }
+    if args.len() > 0u64 && args[0u64] == "get" {
+        let key = if args.len() > 1u64 { args[1u64] } else { "" }
+        write_out_line(settings.get_cloned(key) ?? "")
+        return 0u8
+    }
+    let masked = mask_settings_json(settings)
+    let pretty = std.json.format_pretty(masked) ?? masked
+    write_out_line(pretty)
+    0u8
+}
+
+pub fn run_status(paths: GatewayDataPaths) -> u8 needs { std.sys.Fs, std.sys.Random, std.sys.Net, std.sys.Stdio } {
+    let settings = try {
+        read_settings(paths)?
+    } catch {
+        std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("Failed to read settings: $path"); return 1u8 }
+        agy_core.CoreError { message, .. } => { std.sys.Stdio.eprintln("Failed to read settings: $message"); return 1u8 }
+    }
+    let base = gateway_address(paths, settings)
+    match check_gateway_health(base) {
+        .Some(body) => {
+            let pretty = std.json.format_pretty(body) ?? body
+            write_out_line(pretty)
+            0u8
+        }
+        .None => {
+            write_out_line("Gateway is stopped.")
+            1u8
+        }
+    }
+}
+
+pub fn run_stop(paths: GatewayDataPaths) -> u8 needs { std.sys.Fs, std.sys.Random, std.sys.Net, std.sys.Env, std.sys.Stdio } {
+    let settings = try {
+        read_settings(paths)?
+    } catch {
+        std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("Failed to read settings: $path"); return 1u8 }
+        agy_core.CoreError { message, .. } => { std.sys.Stdio.eprintln("Failed to read settings: $message"); return 1u8 }
+    }
+    let base = gateway_address(paths, settings)
+    if check_gateway_health(base) is .None {
+        write_out_line("Gateway is already stopped.")
+        return 0u8
+    }
+    let token = match std.sys.Env.var("AG_GATEWAY_TOKEN") {
+        .Some(v) => if !v.trim().is_empty() { v.trim() } else { setting_str(settings, "AG_GATEWAY_TOKEN", "") }
+        .None => setting_str(settings, "AG_GATEWAY_TOKEN", "")
+    }
+    let reply = try {
+        local_http_call(base, "POST", "/admin/shutdown", .Some(token))?
+    } catch {
+        std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("Stop request failed: $path"); return 1u8 }
+        agy_core.CoreError { message, .. } => { std.sys.Stdio.eprintln("Stop request failed: $message"); return 1u8 }
+    }
+    if reply.status < 200u16 || reply.status >= 300u16 {
+        std.sys.Stdio.eprintln("Stop rejected (HTTP ${reply.status})")
+        return 1u8
+    }
+    write_out_line("Gateway shutdown requested.")
+    0u8
+}
+
+pub fn run_logs(paths: GatewayDataPaths, list_only: bool) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let entries = try {
+        std.sys.Fs.list(paths.logsDir)?
+    } catch {
+        std.sys.IoError { .. } => []
+    }
+    let files: Vec<str> = []
+    for i in 0u64..entries.len() {
+        let name = entries[i].name
+        if name.ends_with(".log") {
+            files.push(name.clone())
+        }
+    }
+    files.sort()
+    if list_only {
+        write_out_line(std.text.join(files, "\n"))
+        return 0u8
+    }
+    if files.is_empty() {
+        write_out_line("No gateway logs yet.")
+        return 0u8
+    }
+    let latest = files[files.len() - 1u64]
+    let full = agy_shared.join_native(paths.logsDir, latest)
+    let content = try {
+        std.sys.Fs.read_text(full)?
+    } catch {
+        std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("Failed to read log: $path"); return 1u8 }
+        Malformed => { std.sys.Stdio.eprintln("Log file is not valid UTF-8"); return 1u8 }
+    }
+    let lines = content.split("\n")
+    let start = if lines.len() > 100u64 { lines.len() - 100u64 } else { 0u64 }
+    let tail: Vec<str> = []
+    for i in start..lines.len() {
+        tail.push(lines[i].clone())
+    }
+    write_out_line(std.text.join(tail, "\n"))
+    0u8
+}
+
+pub fn run_start_detached(paths: GatewayDataPaths, exe_path: str) -> u8 needs { std.sys.Fs, std.sys.Random, std.sys.Net, std.sys.Clock, std.sys.Process, std.sys.Stdio } {
+    let settings = try {
+        read_settings(paths)?
+    } catch {
+        std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("Failed to read settings: $path"); return 1u8 }
+        agy_core.CoreError { message, .. } => { std.sys.Stdio.eprintln("Failed to read settings: $message"); return 1u8 }
+    }
+    let base = gateway_address(paths, settings)
+    if check_gateway_health(base) is .Some(_) {
+        write_out_line("Gateway is already running.")
+        return 0u8
+    }
+    let _d = try { paths.ensure_dirs()? } catch { std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("Failed to create dirs: $path"); return 1u8 } }
+    let log_path = agy_shared.join_native(paths.logsDir, "gateway-service.log")
+    let cmd = std.sys.command(exe_path)
+    cmd.args = ["serve"]
+    let opts = std.sys.SpawnOptions {
+        stdin: .Null,
+        stdout: std.sys.Stream.File { path: log_path.clone(), append: true },
+        stderr: std.sys.Stream.File { path: log_path, append: true },
+        own_group: true,
+        reset_sigpipe: false,
+        detached: true,
+    }
+    let child = try {
+        std.sys.spawn_io(cmd, opts)?
+    } catch {
+        std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("Failed to spawn gateway service: $path"); return 1u8 }
+    }
+    match child.detach() {
+        .Ok(_pid) => {}
+        .Err(std.sys.IoDetachError { child: ch, error }) => {
+            ch.abort()
+            std.sys.Stdio.eprintln("Failed to detach gateway service: ${error.path}")
+            return 1u8
+        }
+    }
+    for _i in 0u64..40u64 {
+        let addr = gateway_address(paths, settings)
+        if check_gateway_health(addr) is .Some(_) {
+            let api_port = setting_str(settings, "API_PORT", "51001")
+            write_out_line("Gateway started. Dashboard: http://127.0.0.1:$api_port. Login details: gateway setup --non-interactive")
+            return 0u8
+        }
+        std.sys.Clock.sleep(std.time.millis(250i64))
+    }
+    std.sys.Stdio.eprintln("Gateway did not become ready; inspect gateway logs.")
+    1u8
+}
+
+pub fn run_self_test() -> u8 needs { std.sys.Fs, std.sys.Clock, std.sys.Stdio } {
+    let err_r = format_error_response("probe", .Some("PROBE"))
+    if err_r.error.code != "PROBE" { return 1u8 }
+    let tok_sys = estimate_system_tokens(.Some("12345678"))
+    let tok_tools = estimate_tool_tokens_json(.Some("[1,2,3,4]"))
+    if tok_sys == 0u64 || tok_tools == 0u64 { return 1u8 }
+    let pricing = try { parse_pricing_table(DEFAULT_PRICING_JSON)? } catch { std.json.Bad { .. } => { std.sys.Stdio.eprintln("pricing parse failed"); return 1u8 } }
+    if pricing.calculate_cost("openai", "gpt-4o", 1_000_000u64, 0u64) <= 0.0 { return 1u8 }
+    let bl = BlocklistData { blockedProviders: ["bad"], blockedModels: [], contentPatterns: [] }
+    if !check_blocked(bl, ["bad"], "demo", .None).blocked { return 1u8 }
+    let rl = new_rate_limiter(RateLimitConfig { globalMax: 1u64, providerMax: 1u64, windowMs: 1000u64 })
+    if !rl.check_rate_limit(.Some("openai"), 10u64).allowed { return 1u8 }
+    rl.record_request(.Some("openai"), 10u64)
+    if rl.check_rate_limit(.Some("openai"), 20u64).allowed { return 1u8 }
+    if classify_provider_error("429 rate_limit") != .Retry || !is_account_failure("insufficient balance") { return 1u8 }
+    if builtin_provider_env_keys("openai") is .None || default_base_url_for_provider("openai").is_empty() { return 1u8 }
+    let ep = try { openai_endpoint("https://api.openai.com", "chat/completions")? } catch { agy_core.CoreError { message, .. } => { std.sys.Stdio.eprintln(message); return 1u8 } }
+    if !ep.ends_with("/v1/chat/completions") { return 1u8 }
+    let res = model_resolver_from_json_str("{\"demo\":\"gpt-4o\"}")
+    if res.get_fallback_models("demo", "openai").is_empty() { return 1u8 }
+    let db = try { open_gateway_db_memory()? } catch { e => { std.sys.Stdio.eprintln("db failed: ${std.text.show(e)}"); return 1u8 } }
+    defer db.close()
+    let db_err: Option<str> = try {
+        db.upsert_session("selftest", .Some("2026-12-29T00:00:00Z"), .None, .Some(1i64))?
+        db.insert_request(RequestRecord {
+            id: "st:in", session_id: .Some("selftest"), timestamp: "2026-12-29T00:00:00Z",
+            model: "demo", resolved_model: "gpt-4o", provider: "openai", direction: "incoming",
+            kind: "text", content: "ok", prompt_tokens: 1i64, output_tokens: 1i64,
+            tool_calls: .None, error: .None, duration_ms: .Some(1i64), attempts: 1i64, cost: 0.0, failover_events: .None,
+        })?
+        db.save_request_snapshot("st:in", "{}")?
+        if db.get_replay_request("st:in")? is .None { return 1u8 }
+        let _lid = db.insert_log("2026-12-29T00:00:00Z", "info", "selftest", .None)?
+        .None
+    } catch {
+        e => .Some(std.text.show(e))
+    }
+    if db_err is .Some(msg) {
+        std.sys.Stdio.eprintln("db selftest failed: $msg")
+        return 1u8
+    }
+    write_out_line("{\"ok\":true,\"engine\":\"blood\",\"service\":\"$SERVICE_NAME\"}")
+    0u8
+}
+
+pub fn print_help(paths: GatewayDataPaths) needs { std.sys.Stdio } {
+    write_out_line("Antigravity model gateway (Blood local control plane & SQLite)")
+    write_out_line("Commands: setup [--non-interactive], start [--foreground], serve, stop, status, health, config [get KEY | set KEY VALUE], logs [list], self-test")
+    write_out_line("Upstream HTTPS provider forwarding stays at the audited Rust/Node boundary (Decision 1).")
+    write_out_line("All data is isolated in ${paths.userDataDir}")
+}

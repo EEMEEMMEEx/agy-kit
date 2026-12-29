@@ -1,0 +1,11 @@
+Package {
+    name: "agy_gateway"
+    version: "2.16.0"
+    entry: "agy_gateway.main"
+    deps: [
+        Dep { name: "agy_shared" }
+        Dep { name: "agy_core" }
+        Dep { name: "bsqlite", source: .Blood, caps: [.Clock, .Fs, .Stdio] }
+        Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+    ]
+}

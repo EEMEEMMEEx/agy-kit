@@ -2,6 +2,12 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.16.0] - 2026-12-29
+
+### Added
+- **Blood Phase 4 (`blood/agy_gateway`)**: ported the local gateway control plane, dashboard APIs, and pure-Blood SQLite 3 storage (`bsqlite` with zero C dependencies and WAL mode) into `target/blood/agy-gateway.exe` (`error_response`, UTF-16 `token_estimator`, `pricing`, ReDoS-guarded `blocklist`, `rate_limiter`, `router`, constant-time `security`, `auth_sessions`, `data_paths`, BOM-tolerant `settings`, `models`, `db`, `server`, `cli` with `setup`, `config`, `status`, `health`, `stop`, `logs`, detached `start`, `serve`, and `self-test`). Upstream HTTPS provider forwarding explicitly stays at the audited Rust/Node boundary (`HTTP 501` Decision 1 notice) instead of Blood's pre-alpha TLS.
+- **Phase 4 Blood-vs-Node parity suite (`tests/unit/cli/blood-gateway-parity.test.mjs`)**: verifies CLI flows, secret masking, `self-test`, loopback HTTP auth/origin enforcement (`403` spoofed Origin, `401`/`200` Bearer & `HttpOnly` session cookies), static dashboard MIME serving, `501` Decision 1 boundary, cross-runtime SQLite compatibility (`node:sqlite` ↔ Blood `bsqlite`), graceful `/admin/shutdown` (`runtime.json` cleanup), and detached `start`/`stop` on Windows.
+
 ## [2.15.0] - 2026-12-29
 
 ### Added

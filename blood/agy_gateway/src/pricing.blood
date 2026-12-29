@@ -1,0 +1,144 @@
+namespace agy_gateway
+
+@derive(Copy, Eq, Show, std.Json)
+pub struct PriceEntry {
+    pub input: f64 = 0.0
+    pub output: f64 = 0.0
+}
+
+@derive(Eq, Show)
+pub struct PricingTable {
+    pub raw: std.json.Value
+    pub autoFree: bool
+    pub freeProviders: Vec<str>
+    pub hasCustomFreeList: bool
+}
+
+priv fn default_free_providers() -> Vec<str> {
+    ["nvidia", "ollama", "vllm", "lmstudio"]
+}
+
+pub fn parse_pricing_table(raw_json: str) -> PricingTable fails { std.json.Bad } {
+    let raw = std.json.Value.parse(raw_json)?
+    let auto_free = false
+    let free_provs: Vec<str> = []
+    let has_custom = false
+    if raw.get_view("$$meta") is .Some(meta_v) {
+        if meta_v.get_view("autoFree") is .Some(af_v) {
+            auto_free = af_v.as_bool() ?? false
+        }
+        if meta_v.get_view("freeProviders") is .Some(fp_v) {
+            match fp_v {
+                std.json.Value.List { items } => {
+                    has_custom = true
+                    for i in 0u64..items.len() {
+                        if items[i].as_str() is .Some(s) {
+                            free_provs.push(s)
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    PricingTable { raw, autoFree: auto_free, freeProviders: free_provs, hasCustomFreeList: has_custom }
+}
+
+priv fn is_provider_free(table: PricingTable, provider: str) -> bool {
+    if !table.autoFree {
+        return false
+    }
+    let list: Vec<str> = if table.hasCustomFreeList { table.freeProviders.clone() } else { default_free_providers() }
+    for i in 0u64..list.len() {
+        if list[i] == provider {
+            return true
+        }
+    }
+    false
+}
+
+priv fn price_from_value(val: std.json.Value) -> Option<PriceEntry> {
+    if !val.is_object() {
+        return .None
+    }
+    let inp: f64 = if val.get_view("input") is .Some(iv) {
+        iv.as_f64() ?? 0.0
+    } else {
+        0.0
+    }
+    let outp: f64 = if val.get_view("output") is .Some(ov) {
+        ov.as_f64() ?? 0.0
+    } else {
+        0.0
+    }
+    .Some(PriceEntry { input: inp, output: outp })
+}
+
+pub fn PricingTable.get_price(table: PricingTable, provider: str, model: str) -> PriceEntry {
+    let prov_opt: Option<std.json.Value> = match table.raw {
+        std.json.Value.Object { keys, values } => {
+            let found: Option<std.json.Value> = .None
+            for i in 0u64..keys.len() {
+                if keys[i] == provider {
+                    found = .Some(values[i].clone())
+                    break
+                }
+            }
+            found
+        }
+        _ => .None
+    }
+    let prov_v = match prov_opt {
+        .Some(v) => v
+        .None => return PriceEntry {}
+    }
+    match prov_v {
+        std.json.Value.Object { keys, values } => {
+            // Exact match
+            for i in 0u64..keys.len() {
+                if keys[i] == model {
+                    if price_from_value(values[i]) is .Some(pe) {
+                        return pe
+                    }
+                }
+            }
+            // Prefix / substring match (excluding default)
+            for i in 0u64..keys.len() {
+                let k = keys[i]
+                if k != "default" && (model.starts_with(k) || model.contains(k)) {
+                    if price_from_value(values[i]) is .Some(pe) {
+                        return pe
+                    }
+                }
+            }
+            // Fallback to default
+            let def_opt: Option<PriceEntry> = .None
+            for i in 0u64..keys.len() {
+                if keys[i] == "default" {
+                    def_opt = price_from_value(values[i])
+                    break
+                }
+            }
+            if is_provider_free(table, provider) {
+                if def_opt is .Some(d) {
+                    if d.input == 0.0 && d.output == 0.0 {
+                        return PriceEntry {}
+                    }
+                } else {
+                    return PriceEntry {}
+                }
+            }
+            def_opt ?? PriceEntry {}
+        }
+        _ => PriceEntry {}
+    }
+}
+
+pub fn PricingTable.calculate_cost(table: PricingTable, provider: str, model: str, prompt_tokens: u64, output_tokens: u64) -> f64 {
+    if provider.is_empty() {
+        return 0.0
+    }
+    let price = table.get_price(provider, model)
+    let cost = (prompt_tokens.to_f64() * price.input + output_tokens.to_f64() * price.output) / 1_000_000.0
+    if cost < 0.000_000_01 { 0.0 } else { cost }
+}

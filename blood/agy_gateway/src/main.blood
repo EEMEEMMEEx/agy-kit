@@ -1,0 +1,58 @@
+namespace agy_gateway
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let paths = data_paths_from_env()
+        let assets_root = match std.sys.Env.var("AG_GATEWAY_ASSETS_DIR") {
+            .Some(v) => if !v.trim().is_empty() { v.trim() } else { "." }
+            .None => "."
+        }
+        if args.len() == 0u64 || args[0u64] == "--help" || args[0u64] == "-h" || args[0u64] == "help" {
+            print_help(paths)
+            return 0u8
+        }
+        let cmd = args[0u64]
+        if cmd == "--version" || cmd == "-v" {
+            write_out_line("agy-gateway ${agy_shared.kit_version()} (blood)")
+            return 0u8
+        }
+        if cmd == "setup" {
+            return run_setup(paths)
+        }
+        if cmd == "config" {
+            let rest: Vec<str> = []
+            for i in 1u64..args.len() {
+                rest.push(args[i].clone())
+            }
+            return run_config(paths, rest.view_of())
+        }
+        if cmd == "status" || cmd == "health" {
+            return run_status(paths)
+        }
+        if cmd == "stop" {
+            return run_stop(paths)
+        }
+        if cmd == "logs" {
+            let list_only = args.len() > 1u64 && args[1u64] == "list"
+            return run_logs(paths, list_only)
+        }
+        if cmd == "self-test" {
+            return run_self_test()
+        }
+        if cmd == "serve" {
+            return run_serve(paths, assets_root)
+        }
+        if cmd == "start" {
+            let foreground = args.len() > 1u64 && args[1u64] == "--foreground"
+            if foreground {
+                return run_serve(paths, assets_root)
+            }
+            let exe = std.sys.Env.var("AG_GATEWAY_BIN") ?? "target/blood/agy-gateway.exe"
+            return run_start_detached(paths, exe)
+        }
+        std.sys.Stdio.eprintln("Unknown command: $cmd")
+        print_help(paths)
+        1u8
+    }
+}

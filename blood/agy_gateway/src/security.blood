@@ -1,0 +1,143 @@
+namespace agy_gateway
+
+pub const SESSION_TTL_SECS: u64 = 86_400u64
+
+pub fn is_loopback(host: str) -> bool {
+    host == "127.0.0.1" || host == "localhost" || host == "::1"
+}
+
+pub fn ct_eq_str(a: str, b: str) -> bool {
+    if a.len() != b.len() {
+        return false
+    }
+    let diff: u8 = 0u8
+    for i in 0u64..a.len() {
+        diff = diff | (a.byte(i) ^ b.byte(i))
+    }
+    diff == 0u8
+}
+
+priv fn extract_host_only(authority: str) -> Option<str> {
+    if authority.is_empty() {
+        return .None
+    }
+    if authority.starts_with("[") {
+        let end_idx = try { authority.find("]")? } catch { NotFound => return .None }
+        return .Some(authority[1u64..end_idx].clone())
+    }
+    let colon = try {
+        authority.find(":")?
+    } catch {
+        NotFound => return .Some(authority.clone())
+    }
+    let rest = authority[(colon + 1u64)..authority.len()]
+    if rest.contains(":") {
+        return .None
+    }
+    .Some(authority[0u64..colon].clone())
+}
+
+priv fn extract_origin_authority(origin: str) -> Option<str> {
+    let sep = try { origin.find("://")? } catch { NotFound => return .None }
+    let rest = origin[(sep + 3u64)..origin.len()]
+    let end = rest.len()
+    for i in 0u64..rest.len() {
+        let b = rest.byte(i)
+        if b == '/' || b == '?' || b == '#' {
+            end = i
+            break
+        }
+    }
+    .Some(rest[0u64..end].clone())
+}
+
+pub fn secure_origin(host_header: Option<str>, origin_header: Option<str>, bind_host: str) -> bool {
+    let authority = match host_header {
+        .Some(h) => h.clone()
+        .None => return false
+    }
+    let hostname = match extract_host_only(authority) {
+        .Some(hn) => hn
+        .None => return false
+    }
+    if is_loopback(bind_host) && !is_loopback(hostname) {
+        return false
+    }
+    if origin_header is .Some(origin) {
+        let origin_auth = match extract_origin_authority(origin) {
+            .Some(oa) => oa
+            .None => return false
+        }
+        if !std.text.eq_ignore_ascii_case(origin_auth, authority) {
+            return false
+        }
+    }
+    true
+}
+
+pub fn authorized(auth_header: Option<str>, goog_key_header: Option<str>, expected_token: str) -> bool {
+    if expected_token.is_empty() {
+        return false
+    }
+    let key_opt: Option<str> = if auth_header is .Some(ah) {
+        if ah.starts_with("Bearer ") {
+            .Some(ah[7u64..ah.len()].clone())
+        } else {
+            goog_key_header.clone()
+        }
+    } else {
+        goog_key_header.clone()
+    }
+    match key_opt {
+        .Some(k) => ct_eq_str(k, expected_token)
+        .None => false
+    }
+}
+
+@derive(Eq, Show)
+pub struct Credentials {
+    pub username: str,
+    pub password: str,
+}
+
+pub fn verify_credentials(given: Credentials, expected: Credentials) -> bool {
+    if expected.username.is_empty() || expected.password.len() < 16u64 {
+        return false
+    }
+    if given.username.is_empty() || given.password.is_empty() {
+        return false
+    }
+    ct_eq_str(given.username, expected.username) && ct_eq_str(given.password, expected.password)
+}
+
+pub fn get_cookie_value(cookie_header: Option<str>, name: str) -> Option<str> {
+    let raw = match cookie_header {
+        .Some(r) => r
+        .None => return .None
+    }
+    let parts = raw.split(";")
+    for i in 0u64..parts.len() {
+        let part = parts[i]
+        let eq = try { part.find("=")? } catch { NotFound => continue }
+        let k = part[0u64..eq].trim()
+        if k != name {
+            continue
+        }
+        let v = part[(eq + 1u64)..part.len()].trim()
+        if v.len() >= 2u64 && v.byte(0u64) == '"' && v.byte(v.len() - 1u64) == '"' {
+            return .Some(v[1u64..(v.len() - 1u64)].clone())
+        }
+        return .Some(v)
+    }
+    .None
+}
+
+pub fn build_session_cookie(token: str, secure: bool) -> str {
+    let base = "ag_session=$token; Path=/; HttpOnly; SameSite=Lax; Max-Age=$SESSION_TTL_SECS"
+    if secure { "$base; Secure" } else { base }
+}
+
+pub fn build_clear_session_cookie(secure: bool) -> str {
+    let base = "ag_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0"
+    if secure { "$base; Secure" } else { base }
+}
