@@ -377,6 +377,14 @@ export function packageReleaseArchives(
     requirePrebuilds: requireBlood,
     requiredPlatforms: requiredBloodPlatforms,
   });
+  for (const bin of nativeBlood.binaries) {
+    if (!/^agy-plugin(?:\.exe)?$/.test(bin.name)) continue;
+    const src = path.join(stageRoot, bin.path);
+    const dst = path.join(stageRoot, 'src', 'features', 'plugin', bin.path);
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    fs.copyFileSync(src, dst);
+    if (process.platform !== 'win32' && !bin.tag.startsWith('win32-')) fs.chmodSync(dst, 0o755);
+  }
 
   if (process.platform !== 'win32') {
     for (const execRel of ['install.sh', 'bin/agy-kit.mjs']) {

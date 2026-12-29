@@ -142,6 +142,14 @@ test('agy-plugin telemetry-hook matches Node telemetry-hook.mjs JSONL output', {
     runPlugin(dir, ['telemetry-hook', 'PostInvocation'], bloodPayload);
     const lines = fs.readFileSync(path.join(dir, 'blood', 'powertools-telemetry.jsonl'), 'utf8').trim().split('\n');
     assert.equal(lines.length, 1);
+
+    // postCompactRehydrate: true delegates to Node scripts/telemetry-hook.mjs cleanly.
+    fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ enabled: true, postCompactRehydrate: true }), 'utf8');
+    const rehydrateOut = runPlugin(dir, ['telemetry-hook', 'PostCompact'], bloodPayload);
+    assert.equal(rehydrateOut, '{}\n');
+    const afterRehydrate = fs.readFileSync(path.join(dir, 'blood', 'powertools-telemetry.jsonl'), 'utf8').trim().split('\n');
+    assert.equal(afterRehydrate.length, 2);
+    assert.equal(JSON.parse(afterRehydrate[1]).event, 'PostCompact');
   } finally {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }

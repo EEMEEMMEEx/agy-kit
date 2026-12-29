@@ -336,3 +336,49 @@ test('Blood agy-patcher matches Node planRuntimePatch on a read-only COPY of ins
     fs.rmSync(work, { recursive: true, force: true });
   }
 });
+
+test('Blood agy-kit routes read-only patch subcommands to agy-patcher with Node fallback switches', { skip: !hasBin() }, async () => {
+  const cliBin = path.join(REPO_ROOT, 'target', 'blood', process.platform === 'win32' ? 'agy-kit.exe' : 'agy-kit');
+  if (!fs.existsSync(cliBin)) return;
+  const work = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-bl-cli-patch-'));
+  try {
+    const stateHome = path.join(work, 'state');
+    const resources = path.join(work, 'app', 'resources');
+    const archive = await createSampleAsar(resources, '2.42.0', { withMarker: false, withGuard: true });
+    const expectedFp = fingerprint(resources);
+
+    const fpOut = JSON.parse(execFileSync(cliBin, ['patch', 'fingerprint', resources], { encoding: 'utf8', windowsHide: true }));
+    assert.equal(fpOut.sha256, expectedFp.archive);
+
+    const infoOut = JSON.parse(execFileSync(cliBin, ['patch', 'asar-info', archive], { encoding: 'utf8', windowsHide: true }));
+    assert.deepEqual(infoOut.map((e) => e.path).sort(), ['dist/main.js', 'dist/preload.js', 'package.json']);
+
+    const compatOut = JSON.parse(
+      execFileSync(cliBin, ['patch', 'compat', 'export', '--version', '2.42.0', '--state-home', stateHome], { encoding: 'utf8', windowsHide: true }),
+    );
+    assert.equal(compatOut.compatibility.status, compatibilityFor('2.42.0').status);
+
+    // Human-readable compat show stays on Node CLI for exact text formatting parity.
+    const showText = execFileSync(cliBin, ['patch', 'compat', 'show', '--version', '2.42.0', '--state-home', stateHome], {
+      encoding: 'utf8',
+      windowsHide: true,
+    });
+    assert.match(showText, /Compatibility ledger:/);
+
+    // AGY_USE_NODE_PATCHER=1 forces Node fallback (Node patcher does not implement standalone fingerprint subcommand).
+    let fallbackStatus = 0;
+    try {
+      execFileSync(cliBin, ['patch', 'fingerprint', resources], {
+        encoding: 'utf8',
+        windowsHide: true,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: { ...process.env, AGY_USE_NODE_PATCHER: '1' },
+      });
+    } catch (err) {
+      fallbackStatus = err.status ?? 1;
+    }
+    assert.notEqual(fallbackStatus, 0);
+  } finally {
+    fs.rmSync(work, { recursive: true, force: true });
+  }
+});

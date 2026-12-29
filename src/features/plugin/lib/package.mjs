@@ -4,7 +4,9 @@ import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
 
 export const PACKAGE_ID='agy-kit';
-export const PACKAGE_ITEMS=['ui','assets','rules','skills','sidecars','lib','scripts','docs','package.json','plugin.json','hooks.json','mcp_config.json','project.json','README.md','README_EN.md','LICENSE'];
+export const PACKAGE_ITEMS=['ui','assets','rules','skills','sidecars','lib','scripts','bin','docs','package.json','plugin.json','hooks.json','mcp_config.json','project.json','README.md','README_EN.md','LICENSE'];
+const BLOOD_PLUGIN_BIN_RE=/^bin\/blood\/(linux|darwin|win32)-(x64|arm64)\/agy-plugin(?:\.exe)?$/;
+export function isBloodPluginBinary(name){return typeof name==='string'&&BLOOD_PLUGIN_BIN_RE.test(name);}
 const optionalComponents = [
   ['mcp_config.json', 'externalSubagents'],
   ['skills/external-subagent/', 'externalSubagents'],
@@ -56,7 +58,7 @@ export function collectPackage(source){
     const stat=lstatSync(path);if(stat.isSymbolicLink())throw Error('Installation package must not contain symbolic links');
     if(stat.isDirectory()){for(const name of readdirSync(path).sort())visit(join(path,name));return;}
     if(!stat.isFile())throw Error('Installation package contains an unsupported file');
-    const name=relative(source,path).replaceAll('\\','/');if(name.startsWith('scripts/')&&!runtimeScripts.has(name.slice(8)))return;if(/^docs\/README_[A-Z_]+\.md$/.test(name))return;if(name.startsWith('docs/images/')||name.startsWith('docs/local-font/'))return;if(!safePackagePath(name))throw Error('Invalid path in installation package');
+    const name=relative(source,path).replaceAll('\\','/');if(name.startsWith('scripts/')&&!runtimeScripts.has(name.slice(8)))return;if(name.startsWith('bin/')&&!isBloodPluginBinary(name))return;if(/^docs\/README_[A-Z_]+\.md$/.test(name))return;if(name.startsWith('docs/images/')||name.startsWith('docs/local-font/'))return;if(!safePackagePath(name))throw Error('Invalid path in installation package');
     let bytes=readFileSync(path);
     if(name==='README.md'||name==='README_EN.md')bytes=Buffer.from(sanitizePluginReadme(bytes.toString('utf8'),version),'utf8');
     files.push({path:name,sha256:sha256(bytes),data:bytes.toString('base64')});
@@ -115,6 +117,6 @@ export function writePackage(bundle,destination,options){
     return {file,path};
   });
   mkdirSync(root,{recursive:true});
-  for(const {file,path} of targets){mkdirSync(dirname(path),{recursive:true});writeFileSync(path,Buffer.from(file.data,'base64'),{mode:file.path.endsWith('.sh')?0o755:0o644});}
+  for(const {file,path} of targets){mkdirSync(dirname(path),{recursive:true});writeFileSync(path,Buffer.from(file.data,'base64'),{mode:file.path.endsWith('.sh')||(isBloodPluginBinary(file.path)&&!file.path.endsWith('.exe'))?0o755:0o644});}
   return {id:PACKAGE_ID,version:bundle.version,files:bundle.files.map(({path,sha256})=>({path,sha256}))};
 }

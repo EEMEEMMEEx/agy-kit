@@ -98,12 +98,111 @@ pub fn process_telemetry_hook(event_name: str, stdin_json: str, data_dir: str) -
     "{}\n"
 }
 
-pub fn run_telemetry_hook_cmd(event_name: str, data_dir: str) -> u8 needs { std.sys.Fs, std.sys.Clock, std.sys.Stdio } {
+priv fn find_node_telemetry_script() -> Option<str> needs { std.sys.Fs, std.sys.Process } {
+    let self_opt: Option<str> = try {
+        .Some(std.sys.Process.self_path()?)
+    } catch {
+        std.sys.IoError { .. } => .None
+    }
+    if self_opt is .Some(self_p) {
+        let p1 = agy_shared.parent_native(self_p)
+        let p2 = agy_shared.parent_native(p1)
+        let p3 = agy_shared.parent_native(p2)
+        let p4 = agy_shared.parent_native(p3)
+        let installed = agy_shared.join_native(p4, "scripts/telemetry-hook.mjs")
+        if std.sys.Fs.exists(installed) ?? false {
+            return .Some(installed)
+        }
+        let dev_repo = agy_shared.join_native(p3, "src/features/plugin/scripts/telemetry-hook.mjs")
+        if std.sys.Fs.exists(dev_repo) ?? false {
+            return .Some(dev_repo)
+        }
+    }
+    if std.sys.Fs.exists("scripts/telemetry-hook.mjs") ?? false {
+        return .Some("scripts/telemetry-hook.mjs")
+    }
+    if std.sys.Fs.exists("src/features/plugin/scripts/telemetry-hook.mjs") ?? false {
+        return .Some("src/features/plugin/scripts/telemetry-hook.mjs")
+    }
+    .None
+}
+
+priv fn should_delegate_rehydrate(event_name: str, stdin_json: str, data_dir: str) -> bool needs { std.sys.Fs } {
+    let flags = load_plugin_settings_flags(data_dir)
+    if !flags.enabled || !flags.postCompactRehydrate {
+        return false
+    }
+    let raw = if stdin_json.trim().is_empty() { "{}" } else { stdin_json }
+    let payload = std.json.Value.parse(raw) catch {
+        std.json.Bad { .. } => return false
+    }
+    let conv_ok = match payload.get_view("conversationId") {
+        .Some(v) => match v.as_str() { .Some(s) => !s.trim().is_empty(), .None => false }
+        .None => false
+    }
+    let tp_ok = match payload.get_view("transcriptPath") {
+        .Some(v) => match v.as_str() { .Some(s) => !s.trim().is_empty(), .None => false }
+        .None => false
+    }
+    let _ev = event_name
+    conv_ok && tp_ok
+}
+
+priv fn delegate_node_telemetry_hook(event_name: str, stdin_json: str, data_dir: str) -> bool needs { std.sys.Fs, std.sys.Clock, std.sys.Process, std.sys.Env } {
+    let script = match find_node_telemetry_script() {
+        .Some(s) => s
+        .None => return false
+    }
+    let node_bin = match std.sys.Env.var("AGY_NODE_BIN") {
+        .Some(v) => {
+            let t = v.trim()
+            if !t.is_empty() { t } else { "node" }
+        }
+        .None => "node"
+    }
+    let _ = try { std.sys.Fs.make_dir_all(data_dir)?; true } catch { std.sys.IoError { .. } => false }
+    let tmp_path = agy_shared.join_native(data_dir, ".telemetry-hook-${std.sys.Process.pid()}-${std.sys.Clock.wall().ns}.json")
+    let wrote = try {
+        std.sys.Fs.write(tmp_path, std.bytes.of_str(stdin_json))?
+        true
+    } catch {
+        std.sys.IoError { .. } => false
+    }
+    if !wrote {
+        return false
+    }
+    defer {
+        let _ = try { std.sys.Fs.remove(tmp_path)?; true } catch { std.sys.IoError { .. } => false }
+    }
+    let runner = "const fs=require('node:fs');const {spawnSync}=require('node:child_process');const inp=fs.readFileSync(process.argv[1]);const r=spawnSync(process.execPath,[process.argv[2],process.argv[3]],{input:inp,stdio:['pipe','inherit','inherit'],windowsHide:true});process.exit(r.status??1);"
+    let cmd = std.sys.command(node_bin)
+    std.sys.arg(mut cmd, "-e")
+    std.sys.arg(mut cmd, runner)
+    std.sys.arg(mut cmd, tmp_path)
+    std.sys.arg(mut cmd, script)
+    std.sys.arg(mut cmd, event_name)
+    cmd.stdout = std.sys.Stream.Inherit
+    cmd.stderr = std.sys.Stream.Inherit
+    let res = try { std.sys.Process.run_status(cmd)? } catch {
+        std.sys.IoError { .. } => return false
+    }
+    match res.status {
+        .Code { code } => code == 0u8
+        .Signal { .. } | .Unknown => false
+    }
+}
+
+pub fn run_telemetry_hook_cmd(event_name: str, data_dir: str) -> u8 needs { std.sys.Fs, std.sys.Clock, std.sys.Process, std.sys.Env, std.sys.Stdio } {
     let input = try {
         std.sys.Stdio.read_all_bytes(1_048_576u64)?.to_str()?
     } catch {
         std.sys.IoError { .. } => "{}"
         Malformed => "{}"
+    }
+    if should_delegate_rehydrate(event_name, input, data_dir) {
+        if delegate_node_telemetry_hook(event_name, input, data_dir) {
+            return 0u8
+        }
     }
     let out = process_telemetry_hook(event_name, input, data_dir)
     let _w: bool = try {

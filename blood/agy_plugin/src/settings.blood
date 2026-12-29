@@ -8,6 +8,7 @@ pub struct PluginSettingsFlags {
     pub externalPermission: str = "read-only"
     pub externalCodexEffort: str = ""
     pub externalCodexServiceTier: str = ""
+    pub postCompactRehydrate: bool = false
 }
 
 priv fn is_control_char(b: u8) -> bool {
@@ -149,6 +150,9 @@ pub fn parse_plugin_settings_flags(raw_json: str) -> PluginSettingsFlags {
         if v.as_str() is .Some(s) {
             if is_valid_external_token_field(s) { flags.externalCodexServiceTier = s.trim() }
         }
+    }
+    if val.get_view("postCompactRehydrate") is .Some(v) {
+        if v.as_bool() is .Some(b) { flags.postCompactRehydrate = b }
     }
     flags
 }

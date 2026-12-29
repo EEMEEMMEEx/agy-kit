@@ -1,6 +1,6 @@
 Package {
     name: "agy_patcher"
-    version: "2.20.5"
+    version: "2.21.0"
     entry: "agy_patcher.main"
     deps: [
         Dep { name: "agy_shared" }
