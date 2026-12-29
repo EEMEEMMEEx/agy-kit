@@ -1,6 +1,6 @@
 Package {
     name: "agy_asar"
-    version: "2.20.3"
+    version: "2.20.4"
     deps: [
         Dep { name: "agy_shared" }
         Dep { name: "agy_core" }
