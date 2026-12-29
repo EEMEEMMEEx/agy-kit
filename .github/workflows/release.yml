@@ -11,6 +11,11 @@ on:
         type: boolean
         required: false
         default: false
+      dry_run:
+        description: 'Build, verify, and package artifacts without publishing a GitHub Release'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -83,11 +88,13 @@ jobs:
             archive: blood-0.0.26-windows-x86_64.zip
             sha256: 99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb
             continue_on_error: false
-          - os: macos-latest
+          # Upstream anomalyco/blood v0.0.26 publishes archives for linux-x64, linux-arm64,
+          # win32-x64, and darwin-arm64 only (no darwin-x64 or win32-arm64 archives yet).
+          - os: macos-15
             tag: darwin-arm64
             archive: blood-0.0.26-macos-arm64.tar.gz
             sha256: d057a989731a975d68da322a5cee546b72dff5a0553ae9a7df0bf3cdbe2bf028
-            continue_on_error: true
+            continue_on_error: false
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.continue_on_error }}
     timeout-minutes: 30
@@ -160,6 +167,10 @@ jobs:
           test -x "${out}/agy-patcher"
           test -x "${out}/agy-gateway"
           test -x "${out}/agy-plugin"
+          "${out}/agy-kit" --version
+          "${out}/agy-patcher" --version
+          "${out}/agy-gateway" --version
+          "${out}/agy-plugin" --version
       - name: Build Blood release binaries (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
@@ -177,7 +188,10 @@ jobs:
           blood build agy_plugin.main --release -o "$out/agy-plugin.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           foreach ($f in @('agy-kit.exe','agy-patcher.exe','agy-gateway.exe','agy-plugin.exe')) {
-            if (-not (Test-Path (Join-Path $out $f))) { throw "Missing built binary: $f" }
+            $binPath = Join-Path $out $f
+            if (-not (Test-Path $binPath)) { throw "Missing built binary: $f" }
+            & $binPath --version
+            if ($LASTEXITCODE -ne 0) { throw "Smoke test failed for $f --version (exit $LASTEXITCODE)" }
           }
       - name: Upload Blood release binaries
         uses: actions/upload-artifact@v7
@@ -258,7 +272,7 @@ jobs:
           npm run test:plugin
       - name: Package release archives and SHA-256 checksums
         run: |
-          node scripts/release.mjs --package --require-prebuilds --require-blood --require-blood-platforms=linux-x64,linux-arm64,win32-x64
+          node scripts/release.mjs --package --require-prebuilds --require-blood --require-blood-platforms=linux-x64,linux-arm64,win32-x64,darwin-arm64
           node -e "
             const fs = require('node:fs');
             const m = JSON.parse(fs.readFileSync('dist/release/release-manifest.json', 'utf8'));
@@ -272,7 +286,7 @@ jobs:
                 if (!bins.has(key)) throw new Error('Missing expected release prebuild: ' + key);
               }
             }
-            const requiredBloodPlatforms = ['linux-x64', 'linux-arm64', 'win32-x64'];
+            const requiredBloodPlatforms = ['linux-x64', 'linux-arm64', 'win32-x64', 'darwin-arm64'];
             const bloodPaths = new Set((m.nativeBlood?.binaries || []).map((b) => b.path));
             for (const pTag of requiredBloodPlatforms) {
               const ext = pTag.startsWith('win32-') ? '.exe' : '';
@@ -284,7 +298,30 @@ jobs:
             console.log('Verified all ' + bins.size + ' Rust prebuilt binaries plus ' + bloodPaths.size + ' Blood binaries across platforms: ' + (m.nativeBlood?.platforms || []).join(', '));
           "
           (cd dist/release && sha256sum -c SHA256SUMS.txt)
+      - name: Summarize release dry-run artifacts
+        if: ${{ inputs.dry_run == true }}
+        shell: bash
+        run: |
+          set -eu
+          {
+            echo "## Release dry-run (${RELEASE_TAG})"
+            echo "- Ref: \`${GITHUB_REF_TYPE}:${GITHUB_REF_NAME}\`"
+            echo "- Publish skipped: \`dry_run=true\`"
+            echo ""
+            echo '```'
+            ls -lh dist/release
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload release dry-run artifacts
+        if: ${{ inputs.dry_run == true }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-dry-run-${{ env.RELEASE_TAG }}
+          path: dist/release/**
+          retention-days: 3
+          if-no-files-found: error
       - name: Publish GitHub Release
+        if: ${{ inputs.dry_run != true }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPLACE_EXISTING: ${{ inputs.replace_existing || false }}

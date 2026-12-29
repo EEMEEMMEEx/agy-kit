@@ -488,3 +488,38 @@ test('checkout and worktree destinations keep source files during install and li
   assert.equal(Object.hasOwn(JSON.parse(readFileSync(receiptPath, 'utf8')), 'optionalFiles'), false);
   assert.equal(existsSync(join(s.paths.data, 'optional-components')), false);
 });
+
+test('repository hooks.json stays on Node while installPlugin rewrites installed hooks to agy-plugin when bundled', async t => {
+  const repoHooks = JSON.parse(readFileSync(join(repoRoot, 'hooks.json'), 'utf8'));
+  assert.equal(repoHooks['agy-kit-telemetry'].PreInvocation[0].command, 'node ./scripts/telemetry-hook.mjs PreInvocation');
+  assert.equal(repoHooks['agy-kit-telemetry'].PostInvocation[0].command, 'node ./scripts/telemetry-hook.mjs PostInvocation');
+
+  const tag = `${process.platform}-${process.arch}`;
+  const binName = process.platform === 'win32' ? 'agy-plugin.exe' : 'agy-plugin';
+  const rel = `bin/blood/${tag}/${binName}`;
+  const fakeBytes = Buffer.from('#!/bin/sh\necho "{}"\n', 'utf8');
+  const bundled = {
+    ...bundle,
+    files: [...bundle.files, { path: rel, sha256: sha256(fakeBytes), data: fakeBytes.toString('base64') }],
+  };
+
+  const s1 = createSandbox('home-hook-blood');
+  t.after(s1.clean);
+  await installPlugin({ bundle: bundled, home: s1.home, stop: noopStop, env: { ...process.env, AGY_USE_NODE_HOOK: '0' } });
+  const installedHooks = JSON.parse(readFileSync(join(s1.paths.installed, 'hooks.json'), 'utf8'));
+  const expectedPrefix = process.platform === 'win32'
+    ? `.\\bin\\blood\\${tag}\\${binName}`
+    : `./bin/blood/${tag}/${binName}`;
+  assert.equal(installedHooks['agy-kit-telemetry'].PreInvocation[0].command, `${expectedPrefix} telemetry-hook PreInvocation`);
+  assert.equal(installedHooks['agy-kit-telemetry'].PostInvocation[0].command, `${expectedPrefix} telemetry-hook PostInvocation`);
+  if (process.platform !== 'win32') {
+    const mode = (await import('node:fs')).statSync(join(s1.paths.installed, rel)).mode & 0o777;
+    assert.equal(mode, 0o755);
+  }
+
+  const s2 = createSandbox('home-hook-fallback');
+  t.after(s2.clean);
+  await installPlugin({ bundle: bundled, home: s2.home, stop: noopStop, env: { ...process.env, AGY_USE_NODE_HOOK: '1' } });
+  const fallbackHooks = JSON.parse(readFileSync(join(s2.paths.installed, 'hooks.json'), 'utf8'));
+  assert.equal(fallbackHooks['agy-kit-telemetry'].PreInvocation[0].command, 'node ./scripts/telemetry-hook.mjs PreInvocation');
+});

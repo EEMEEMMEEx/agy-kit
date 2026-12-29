@@ -768,3 +768,18 @@ test('install.ps1 handles CLI flags without colliding with Mode ValidateSet', { 
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('release workflow promotes darwin-arm64 Blood build and smoke-tests all four Blood binaries', () => {
+  const workflowPath = path.join(getRootDir(), '.github', 'workflows', 'release.yml');
+  const workflow = fs.readFileSync(workflowPath, 'utf8');
+  assert.match(workflow, /--require-blood-platforms=linux-x64,linux-arm64,win32-x64,darwin-arm64/);
+  assert.match(workflow, /requiredBloodPlatforms = \['linux-x64', 'linux-arm64', 'win32-x64', 'darwin-arm64'\]/);
+  assert.match(workflow, /os:\s*macos-15\s*\r?\n\s*tag:\s*darwin-arm64[\s\S]*?continue_on_error:\s*false/);
+  assert.match(workflow, /"\$\{out\}\/agy-kit" --version/);
+  assert.match(workflow, /"\$\{out\}\/agy-plugin" --version/);
+  assert.match(workflow, /& \$binPath --version/);
+  assert.match(workflow, /dry_run:\s*\r?\n\s*description:/);
+  assert.match(workflow, /if:\s*\$\{\{\s*inputs\.dry_run == true\s*\}\}/);
+  assert.match(workflow, /if:\s*\$\{\{\s*inputs\.dry_run != true\s*\}\}/);
+  assert.match(workflow, /name:\s*release-dry-run-\$\{\{\s*env\.RELEASE_TAG\s*\}\}/);
+});

@@ -1,6 +1,6 @@
 [package]
 name = "agy-gateway"
-version = "2.20.5"
+version = "2.21.0"
 edition = "2024"
 rust-version = "1.97"
 publish = false

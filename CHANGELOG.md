@@ -2,6 +2,16 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.21.0] - 2026-12-29
+
+### Added
+- **CLI (`blood/agy_cli`):** routed read-only `agy-kit patch` subcommands (`compat` JSON/export, `asar-info`, `fingerprint`, `ast-check`, `sidebar-check`, `preflight`, explicit `self-test`, and `reapply --dry-run`) to the co-located Blood `agy-patcher` binary with safe Node fallback (`AGY_USE_NODE_CLI=1` or `AGY_USE_NODE_PATCHER=1`). AST writes (`apply`, `restore`, non-dry-run `reapply`) remain on Node per ADR-006.
+- **Plugin (`blood/agy_plugin`, `package.mjs`, `lifecycle.mjs`, `release.mjs`):** packaged optional `bin/blood/<platform>-<arch>/agy-plugin[.exe]` with POSIX `0o755` permissions, wired install-time `hooks.json` to `agy-plugin telemetry-hook` (keeping repo `hooks.json` on Node and `AGY_USE_NODE_HOOK=1` rollback), and delegated to `scripts/telemetry-hook.mjs` when `postCompactRehydrate` is enabled.
+
+### Changed
+- **Release (`.github/workflows/release.yml`):** promoted `darwin-arm64` Blood build to required (`macos-15`, `continue_on_error: false`), added `--version` smoke tests for all 4 Blood binaries on POSIX and Windows before artifact upload, and noted that upstream `anomalyco/blood` `v0.0.26` does not publish `darwin-x64` or `win32-arm64` archives yet.
+- **Docs (`README.md`):** aligned native Blood `agy-kit` command coverage and `hooks.json` / `mcp_config.json` / `sidecar.json` runtime notes with current behavior.
+
 ## [2.20.5] - 2026-12-29
 
 ### Changed

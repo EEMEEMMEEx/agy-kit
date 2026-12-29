@@ -1,4 +1,4 @@
-import { existsSync,mkdirSync,readFileSync,writeFileSync,renameSync,rmSync,readdirSync,lstatSync,statSync,realpathSync,unlinkSync,openSync,closeSync,cpSync,rmdirSync } from 'node:fs';
+import { chmodSync,existsSync,mkdirSync,readFileSync,writeFileSync,renameSync,rmSync,readdirSync,lstatSync,statSync,realpathSync,unlinkSync,openSync,closeSync,cpSync,rmdirSync } from 'node:fs';
 import { join,resolve,relative,dirname,isAbsolute } from 'node:path';
 import { homedir } from 'node:os';
 import { randomUUID } from 'node:crypto';
@@ -322,6 +322,80 @@ function patchStagedSidecar(stage, receipt, command) {
   const entry = receipt.files.find(file => file.path === 'sidecars/inspector/sidecar.json');
   if (entry) entry.sha256 = sha256(bytes);
 }
+export function bloodPluginPlatformTag(platform = process.platform, arch = process.arch) {
+  return `${platform}-${arch}`;
+}
+function stageBloodPluginBinary(source, stage, receipt, { platform = process.platform, arch = process.arch } = {}) {
+  const tag = bloodPluginPlatformTag(platform, arch);
+  const binName = platform === 'win32' ? 'agy-plugin.exe' : 'agy-plugin';
+  const rel = `bin/blood/${tag}/${binName}`;
+  const stagedPath = join(stage, 'bin', 'blood', tag, binName);
+  if (existsSync(stagedPath)) {
+    if (platform !== 'win32') chmodSync(stagedPath, 0o755);
+    return rel;
+  }
+  if (!source) return null;
+  const repoRoot = resolve(source, '..', '..', '..');
+  const candidates = [
+    join(repoRoot, 'bin', 'blood', tag, binName),
+    join(repoRoot, 'target', 'blood', tag, binName),
+    ...(platform === process.platform && arch === process.arch ? [join(repoRoot, 'target', 'blood', binName)] : []),
+  ];
+  const found = candidates.find(candidate => {
+    const st = safeLstat(candidate);
+    return st && st.isFile() && st.size > 0;
+  });
+  if (!found) return null;
+  mkdirSync(dirname(stagedPath), { recursive: true });
+  cpSync(found, stagedPath, { force: true });
+  if (platform !== 'win32') chmodSync(stagedPath, 0o755);
+  const hash = sha256(readFileSync(stagedPath));
+  const existing = receipt.files.find(file => file.path === rel);
+  if (existing) existing.sha256 = hash;
+  else receipt.files.push({ path: rel, sha256: hash });
+  return rel;
+}
+export function resolveTelemetryHookCommand({ stage, platform = process.platform, arch = process.arch, env = process.env } = {}) {
+  if (env?.AGY_USE_NODE_HOOK === '1') return { patched: false, reason: 'env-override' };
+  const tag = bloodPluginPlatformTag(platform, arch);
+  const binName = platform === 'win32' ? 'agy-plugin.exe' : 'agy-plugin';
+  const binPath = join(stage, 'bin', 'blood', tag, binName);
+  const st = safeLstat(binPath);
+  if (!st || st.isSymbolicLink() || !st.isFile() || st.size === 0) {
+    return { patched: false, reason: 'binary-missing' };
+  }
+  const cmdPrefix = platform === 'win32'
+    ? `.\\bin\\blood\\${tag}\\${binName}`
+    : `./bin/blood/${tag}/${binName}`;
+  return { patched: true, commandPrefix: cmdPrefix, rel: `bin/blood/${tag}/${binName}` };
+}
+function patchStagedHooks(stage, receipt, options = {}) {
+  const resolved = resolveTelemetryHookCommand({ stage, ...options });
+  if (!resolved.patched) return resolved;
+  const hooksPath = join(stage, 'hooks.json');
+  if (!existsSync(hooksPath)) return { patched: false, reason: 'hooks-missing' };
+  const hooks = JSON.parse(readFileSync(hooksPath, 'utf8'));
+  const entryCfg = hooks?.['agy-kit-telemetry'];
+  if (!entryCfg || typeof entryCfg !== 'object') return { patched: false, reason: 'entry-missing' };
+  let changed = false;
+  for (const list of Object.values(entryCfg)) {
+    if (!Array.isArray(list)) continue;
+    for (const hook of list) {
+      if (hook?.type !== 'command' || typeof hook.command !== 'string') continue;
+      const m = hook.command.match(/^node\s+\.\/scripts\/telemetry-hook\.mjs\s+(\S+)$/);
+      if (m) {
+        hook.command = `${resolved.commandPrefix} telemetry-hook ${m[1]}`;
+        changed = true;
+      }
+    }
+  }
+  if (!changed) return { patched: false, reason: 'no-matching-hook' };
+  const bytes = Buffer.from(JSON.stringify(hooks, null, 2) + '\n', 'utf8');
+  writeFileSync(hooksPath, bytes);
+  const entry = receipt.files.find(file => file.path === 'hooks.json');
+  if (entry) entry.sha256 = sha256(bytes);
+  return { patched: true, rel: resolved.rel };
+}
 function previousPlugin(paths){const config=readConfig(assertOwnedPath(paths.root,paths.config));return config.plugins?.['agy-kit'];}
 function setPlugin(paths,value){changeConfig(paths,config=>{config.plugins||={};if(value===undefined)delete config.plugins['agy-kit'];else config.plugins['agy-kit']=value;});}
 function legacyBackups(source){
@@ -484,6 +558,8 @@ export async function installPlugin({source,bundle,crossVersion=false,home=homed
           }
         }
       }
+      stageBloodPluginBinary(source, stage, receipt, { platform, arch: process.arch });
+      patchStagedHooks(stage, receipt, { platform, arch: process.arch, env });
       const sidecarNode=resolveWindowsSidecarNodeCommand({platform,env,home:paths.home,execPath,...(probeNode?{probeNode}:{}),...(findNodeInPath?{findNodeInPath}:{})});
       if(sidecarNode.patched)patchStagedSidecar(stage,receipt,sidecarNode.command);
       const previousReceipt=existsSync(join(paths.installed,'.agy-install.json'))?JSON.parse(readFileSync(join(paths.installed,'.agy-install.json'),'utf8')):{};
