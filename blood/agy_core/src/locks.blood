@@ -1,0 +1,102 @@
+namespace agy_core
+
+pub const DEFAULT_LOCK_STALE_MS: i64 = 900_000i64
+
+@derive(Eq, Show, std.Json)
+pub struct LockRecord {
+    pub pid: u64
+    pub purpose: str
+    pub createdAt: i64
+    pub nonce: str
+}
+
+@derive(Eq, Show)
+pub struct LockHandle {
+    pub lockPath: str
+    pub payload: str
+}
+
+priv fn now_ms() -> i64 needs { std.sys.Clock } {
+    std.sys.Clock.wall().ns / 1_000_000i64
+}
+
+pub fn is_lock_active(lock_path: str, stale_ms: i64) -> bool needs { std.sys.Fs, std.sys.Clock } {
+    let st = try { std.sys.Fs.lstat(lock_path)? } catch {
+        std.sys.IoError { .. } => return false
+    }
+    if st.kind is .Symlink {
+        return false
+    }
+    let raw = try { std.sys.Fs.read_text(lock_path)? } catch {
+        std.sys.IoError { .. } | std.Malformed { .. } => return false
+    }
+    let rec = try { std.json.decode<LockRecord>(raw)? } catch {
+        std.json.Bad { .. } => return false
+    }
+    if rec.pid == 0u64 || rec.createdAt <= 0i64 {
+        return false
+    }
+    let age = now_ms() - rec.createdAt
+    age <= stale_ms
+}
+
+pub fn acquire_lock(lock_path: str, purpose: str, stale_ms: i64) -> LockHandle needs { std.sys.Fs, std.sys.Clock, std.sys.Process } fails { CoreError, std.sys.IoError } {
+    let dir = agy_shared.parent_native(lock_path)
+    if !dir.is_empty() {
+        std.sys.Fs.make_dir_all(dir)?
+    }
+    let existing: Option<std.sys.Stat> = try {
+        .Some(std.sys.Fs.lstat(lock_path)?)
+    } catch {
+        std.sys.IoError { .. } => .None
+    }
+    if existing is .Some(st) {
+        if st.kind is .Symlink {
+            fail core_err("LOCK_SYMLINK", "LOCK_SYMLINK: Refusing symbolic link lock $lock_path")
+        }
+        if is_lock_active(lock_path, stale_ms) {
+            fail core_err("LOCK_BUSY", "LOCK_BUSY: Another agy-kit operation holds $lock_path")
+        }
+        // Stale lock: remove before creating fresh exclusive lock
+        let _ = try {
+            std.sys.Fs.remove(lock_path)?
+            true
+        } catch {
+            std.sys.IoError { .. } => false
+        }
+    }
+    let pid = std.sys.Process.pid().to_u64()
+    let ts = now_ms()
+    let nonce = "$pid-$ts"
+    let rec = LockRecord { pid, purpose: purpose.clone(), createdAt: ts, nonce }
+    let payload = std.json.encode(rec)
+    let fd = try {
+        std.sys.Fs.open(lock_path, std.sys.OpenHow.CreateNew)?
+    } catch {
+        std.sys.IoError { kind, .. } => {
+            if kind is .Exists {
+                fail core_err("LOCK_BUSY", "LOCK_BUSY: Another agy-kit operation holds $lock_path")
+            }
+            fail core_err("LOCK_IO", "LOCK_IO: Failed to create lock $lock_path")
+        }
+    }
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Fs.write_all(fd, std.bytes.of_str(payload))?
+    LockHandle { lockPath: lock_path.clone(), payload }
+}
+
+pub fn release_lock(handle: LockHandle) needs { std.sys.Fs } {
+    let current: Option<str> = try { .Some(std.sys.Fs.read_text(handle.lockPath)?) } catch {
+        std.sys.IoError { .. } | std.Malformed { .. } => .None
+    }
+    if current is .Some(text) {
+        if text == handle.payload {
+            let _ = try {
+                std.sys.Fs.remove(handle.lockPath)?
+                true
+            } catch {
+                std.sys.IoError { .. } => false
+            }
+        }
+    }
+}

@@ -2,6 +2,15 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.14.0] - 2026-12-29
+
+### Added
+- **Blood native workspace (`workspace.blood`, `blood/agy_shared`, `blood/agy_core`, `blood/agy_cli`)**: pinned to Blood `0.0.26` via `blood toolchain use 0.0.26` and ported Phases 0–2 (version/semver, schema/URL validation, unified 15-provider catalog & pricing, cross-platform paths, state layout, durable atomic writes, SHA-256 tree manifests, lockfiles, secret-redacting logging, schema-v2 config validation, verified backup snapshots, transactional installer planner/journal/rollback, legacy migration, update planner, and unified CLI binary `target/blood/agy-kit.exe`).
+- **Blood-vs-Node parity & rollback tests (`tests/unit/cli/blood-parity.test.mjs`)**: verifies exact CLI output parity (`--version`, `--help`, `install`/`uninstall --dry-run --all --json`, `config`, `migrate`, `update apply --dry-run`), `install.ps1 --all --dry-run` Blood execution, and transactional plugin rollback (no-change-on-failure) on isolated temporary directories.
+
+### Changed
+- **`install.ps1`**: prefers a locally built Blood binary (`bin/agy-kit.exe` or `target/blood/agy-kit.exe`) while preserving all flags, SHA-256 verification, atomic swap, rollback, and Node fallback (`AGY_USE_NODE_CLI=1` or `-PayloadDir` with JS-only CLI).
+
 ## [2.13.0] - 2026-12-28
 
 ### Added

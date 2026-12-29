@@ -1,0 +1,163 @@
+namespace agy_cli
+
+@derive(Copy, Eq, Show, std.Json)
+pub struct MigratePowertoolsReport {
+    pub detected: bool
+    pub copied: u64
+    pub skipped: u64
+    pub configUpdated: bool
+}
+
+@derive(Copy, Eq, Show, std.Json)
+pub struct MigrateAddModelReport {
+    pub detected: bool
+    pub preservedInPlace: bool
+    pub deploymentCount: u64
+    pub gatewayFileCount: u64
+}
+
+@derive(Eq, Show, std.Json)
+pub struct MigrateAction {
+    pub r#type: str
+    @std.Json(omit_empty)
+    pub src: Option<str> = .None
+    @std.Json(omit_empty)
+    pub dst: Option<str> = .None
+}
+
+@derive(Eq, Show, std.Json)
+pub struct MigrateReport {
+    pub ok: bool
+    pub dryRun: bool
+    pub version: str
+    pub nothingToMigrate: bool
+    pub powertools: MigratePowertoolsReport
+    pub addModel: MigrateAddModelReport
+    pub actions: Vec<MigrateAction>
+}
+
+@derive(Eq, Show)
+pub struct MigrateOptions {
+    pub platform: agy_shared.Platform
+    pub home: str
+    pub stateOverride: str = ""
+    pub dryRun: bool = false
+    pub force: bool = false
+    pub version: str = "2.14.0"
+}
+
+priv fn list_files_recursive(root_dir: str, rel: str, mut out: Vec<str>) needs { std.sys.Fs } {
+    let cur = if rel.is_empty() { root_dir.clone() } else { agy_shared.join_native(root_dir, rel) }
+    let exists = std.sys.Fs.exists(cur) ?? false
+    if !exists {
+        return
+    }
+    let entries = try { std.sys.Fs.list(cur)? } catch {
+        std.sys.IoError { .. } => return
+    }
+    for de in entries {
+        let child_rel = if rel.is_empty() { de.name.clone() } else { "$rel/${de.name}" }
+        match de.kind {
+            .Symlink => {}
+            .Dir => list_files_recursive(root_dir, child_rel, mut out)
+            .File => out.push(child_rel)
+            _ => {}
+        }
+    }
+}
+
+priv fn count_subdirs(dir: str) -> u64 needs { std.sys.Fs } {
+    let exists = std.sys.Fs.exists(dir) ?? false
+    if !exists {
+        return 0u64
+    }
+    let entries = try { std.sys.Fs.list(dir)? } catch {
+        std.sys.IoError { .. } => return 0u64
+    }
+    let count: u64 = 0u64
+    for de in entries {
+        if de.kind is .Dir {
+            count += 1u64
+        }
+    }
+    count
+}
+
+pub fn run_legacy_migrate(opts: MigrateOptions) -> MigrateReport needs { std.sys.Fs } fails { std.sys.IoError } {
+    let p = opts.platform
+    let kit = agy_shared.kit_paths(p, opts.home, .None)
+    let legacy = agy_shared.legacy_powertools_paths(p, opts.home, .None)
+    let patch_home = agy_shared.patcher_state_home(p, opts.home, opts.stateOverride, .None, .None, .None)
+    let gw_dir = agy_shared.gateway_data_dir(p, opts.home, .None, .None)
+
+    let legacy_plugin_installed = std.sys.Fs.exists(agy_shared.join_for(p, legacy.pluginDir, "plugin.json")) ?? false
+    let legacy_data_files: Vec<str> = []
+    list_files_recursive(legacy.pluginDataDir, "", mut legacy_data_files)
+    legacy_data_files.sort()
+
+    let dep_count = count_subdirs(agy_shared.join_for(p, patch_home, "deployments"))
+    let gw_files: Vec<str> = []
+    list_files_recursive(gw_dir, "", mut gw_files)
+
+    let pt_detected = legacy_plugin_installed || !legacy_data_files.is_empty()
+    let am_detected = dep_count > 0u64 || !gw_files.is_empty()
+    let actions: Vec<MigrateAction> = []
+
+    if !pt_detected && !am_detected {
+        return MigrateReport {
+            ok: true,
+            dryRun: opts.dryRun,
+            version: opts.version.clone(),
+            nothingToMigrate: true,
+            powertools: MigratePowertoolsReport { detected: false, copied: 0u64, skipped: 0u64, configUpdated: false },
+            addModel: MigrateAddModelReport { detected: false, preservedInPlace: false, deploymentCount: 0u64, gatewayFileCount: 0u64 },
+            actions,
+        }
+    }
+
+    let copied: u64 = 0u64
+    let skipped: u64 = 0u64
+    for rel in legacy_data_files {
+        let src = agy_shared.join_native(legacy.pluginDataDir, rel)
+        let dst = agy_shared.join_native(kit.pluginDataDir, rel)
+        let dst_exists = std.sys.Fs.exists(dst) ?? false
+        if dst_exists && !opts.force {
+            skipped += 1u64
+            continue
+        }
+        actions.push(MigrateAction {
+            r#type: "copy-plugin-data",
+            src: .Some(src.clone()),
+            dst: .Some(dst.clone()),
+        })
+        copied += 1u64
+        if !opts.dryRun {
+            let parent = agy_shared.parent_native(dst)
+            if !parent.is_empty() {
+                std.sys.Fs.make_dir_all(parent)?
+            }
+            let data = std.sys.Fs.read(src)?
+            agy_core.atomic_write_bytes(dst, data)?
+        }
+    }
+
+    MigrateReport {
+        ok: true,
+        dryRun: opts.dryRun,
+        version: opts.version.clone(),
+        nothingToMigrate: false,
+        powertools: MigratePowertoolsReport {
+            detected: pt_detected,
+            copied,
+            skipped,
+            configUpdated: false,
+        },
+        addModel: MigrateAddModelReport {
+            detected: am_detected,
+            preservedInPlace: am_detected,
+            deploymentCount: dep_count,
+            gatewayFileCount: gw_files.len(),
+        },
+        actions,
+    }
+}

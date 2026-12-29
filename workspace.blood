@@ -1,0 +1,8 @@
+Workspace {
+    members: [
+        "blood/agy_shared"
+        "blood/agy_core"
+        "blood/agy_cli"
+    ]
+    toolchain: "0.0.26"
+}

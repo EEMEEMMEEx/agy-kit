@@ -1,0 +1,105 @@
+namespace agy_core
+
+pub const REDACTED: str = "[REDACTED]"
+
+pub fn is_sensitive_key(key: str) -> bool {
+    let k = std.text.ascii_lower_str(key.trim())
+    k == "api_key" || k == "apikey" || k == "api-key"
+        || k == "token" || k == "access_token" || k == "accesstoken" || k == "access-token"
+        || k == "refresh_token" || k == "refreshtoken" || k == "refresh-token"
+        || k == "client_secret" || k == "clientsecret" || k == "client-secret"
+        || k == "secret" || k == "password" || k == "passwd" || k == "passphrase"
+        || k == "authorization" || k == "x-api-key" || k == "x-goog-api-key"
+        || k == "private_key" || k == "privatekey" || k == "private-key"
+        || k == "bearer" || k == "cookie"
+        || k == "session_token" || k == "sessiontoken" || k == "session-token"
+        || k == "gateway_token" || k == "gatewaytoken" || k == "gateway-token"
+}
+
+priv fn is_token_char(b: u8) -> bool {
+    (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z') || (b >= '0' && b <= '9')
+        || b == '_' || b == '-' || b == '.' || b == '~' || b == '+' || b == '/' || b == '='
+}
+
+pub fn redact_secret_str(text: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(text.len())
+    let i: u64 = 0u64
+    let n = text.len()
+    while i < n {
+        let rest = text[i..n]
+        if rest.starts_with("sk-") && n - i >= 15u64 {
+            let j = i + 3u64
+            while j < n && is_token_char(text.byte(j)) {
+                j += 1u64
+            }
+            if j - i >= 15u64 {
+                out.push_str(REDACTED)
+                i = j
+                continue
+            }
+        }
+        if rest.starts_with("AIza") && n - i >= 24u64 {
+            let j = i + 4u64
+            while j < n && is_token_char(text.byte(j)) {
+                j += 1u64
+            }
+            if j - i >= 24u64 {
+                out.push_str(REDACTED)
+                i = j
+                continue
+            }
+        }
+        if rest.starts_with("Bearer ") && n - i >= 19u64 {
+            let j = i + 7u64
+            while j < n && is_token_char(text.byte(j)) {
+                j += 1u64
+            }
+            if j - (i + 7u64) >= 12u64 {
+                out.push_str("Bearer ")
+                out.push_str(REDACTED)
+                i = j
+                continue
+            }
+        }
+        out.push_byte(text.byte(i))
+        i += 1u64
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+@derive(Eq, Show, std.Json)
+pub struct LogRecord {
+    pub ts: str
+    pub level: str
+    pub scope: str
+    pub event: str
+    pub msg: str
+}
+
+@derive(Eq, Show)
+pub struct LogWriteInput {
+    pub logFile: str
+    pub level: str
+    pub scope: str
+    pub event: str
+    pub msg: str
+}
+
+pub fn append_log_record(input: LogWriteInput) -> LogRecord needs { std.sys.Fs, std.sys.Clock } fails { std.sys.IoError } {
+    let dir = agy_shared.parent_native(input.logFile)
+    if !dir.is_empty() {
+        std.sys.Fs.make_dir_all(dir)?
+    }
+    let rec = LogRecord {
+        ts: std.time.format_rfc3339(std.sys.Clock.wall()),
+        level: input.level.clone(),
+        scope: input.scope.clone(),
+        event: if input.event.is_empty() { "log" } else { input.event.clone() },
+        msg: redact_secret_str(input.msg),
+    }
+    let line = "${std.json.encode(rec)}\n"
+    let fd = std.sys.Fs.open(input.logFile, std.sys.OpenHow.Append)?
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Fs.write_all(fd, std.bytes.of_str(line))?
+    rec
+}

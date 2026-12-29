@@ -1,0 +1,139 @@
+namespace agy_shared
+
+pub const PRODUCT_NAME: str = "agy-kit"
+pub const KIT_VERSION_FALLBACK: str = "2.14.0"
+pub const TARGET_PRODUCT_MAJOR: u64 = 2u64
+pub const CONFIG_SCHEMA_VERSION: u64 = 2u64
+pub const PATCH_STATE_SCHEMA_VERSION: u64 = 3u64
+pub const MIGRATION_RECEIPT_SCHEMA_VERSION: u64 = 1u64
+pub const BACKUP_MANIFEST_SCHEMA_VERSION: u64 = 1u64
+
+pub fn kit_version() -> str {
+    KIT_VERSION_FALLBACK
+}
+
+pub fn kit_tag(version: str) -> str {
+    "v$version"
+}
+
+pub fn format_user_agent(component: str, version: str) -> str {
+    let clean = component.trim()
+    let name = if clean.is_empty() { PRODUCT_NAME } else { clean }
+    "$name/$version"
+}
+
+pub fn check_version_matches(expected: str, actual: str) -> bool {
+    expected.trim() == actual.trim()
+}
+
+pub fn is_valid_semver(version: str) -> bool {
+    let clean = version.trim()
+    if clean.is_empty() {
+        return false
+    }
+    let core = split_before_byte(clean, '-')
+    let core2 = split_before_byte(core, '+')
+    let parts = core2.split(".")
+    if parts.len() != 3u64 {
+        return false
+    }
+    for i in 0u64..3u64 {
+        let p = parts[i]
+        if p.is_empty() {
+            return false
+        }
+        for j in 0u64..p.len() {
+            let b = p.byte(j)
+            if b < '0' || b > '9' {
+                return false
+            }
+        }
+    }
+    true
+}
+
+priv fn split_before_byte(s: str, sep: u8) -> str {
+    let bytes = std.bytes.of_str(s)
+    let idx = std.bytes.find_byte(bytes, 0u64, bytes.len(), sep)
+    if idx < s.len() {
+        s[0u64..idx].clone()
+    } else {
+        s.clone()
+    }
+}
+
+priv fn parse_semver_part(s: str) -> u64 {
+    std.num.parse_u64(s) ?? 0u64
+}
+
+pub fn compare_semver(a: str, b: str) -> i32 {
+    let pa = parse_semver_triplet(a)
+    let pb = parse_semver_triplet(b)
+    if pa.0 != pb.0 { return if pa.0 > pb.0 { 1i32 } else { -1i32 } }
+    if pa.1 != pb.1 { return if pa.1 > pb.1 { 1i32 } else { -1i32 } }
+    if pa.2 != pb.2 { return if pa.2 > pb.2 { 1i32 } else { -1i32 } }
+    0i32
+}
+
+priv fn parse_semver_triplet(raw: str) -> (u64, u64, u64) {
+    let trimmed = raw.trim()
+    let stripped = if trimmed.starts_with("v") || trimmed.starts_with("V") {
+        trimmed[1u64..trimmed.len()].clone()
+    } else {
+        trimmed
+    }
+    let core = split_before_byte(split_before_byte(stripped, '-'), '+')
+    let parts = core.split(".")
+    let maj = if parts.len() > 0u64 { parse_semver_part(parts[0u64]) } else { 0u64 }
+    let min = if parts.len() > 1u64 { parse_semver_part(parts[1u64]) } else { 0u64 }
+    let pat = if parts.len() > 2u64 { parse_semver_part(parts[2u64]) } else { 0u64 }
+    (maj, min, pat)
+}
+
+pub fn read_root_version(root_dir: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let pkg_path = join_native(root_dir, "package.json")
+    let text = std.sys.Fs.read_text(pkg_path)?
+    let val = std.json.Value.parse(text)?
+    if val.get_view("name") is .Some(name_v) {
+        if name_v.as_str() is .Some(name_s) {
+            if name_s != PRODUCT_NAME {
+                fail std.Malformed { at: 0u64 }
+            }
+        } else {
+            fail std.Malformed { at: 0u64 }
+        }
+    } else {
+        fail std.Malformed { at: 0u64 }
+    }
+    if val.get_view("version") is .Some(ver_v) {
+        if ver_v.as_str() is .Some(ver_s) {
+            let trimmed = ver_s.trim()
+            if !trimmed.is_empty() {
+                return trimmed
+            }
+        }
+    }
+    fail std.Malformed { at: 0u64 }
+}
+
+pub fn find_root_dir(start_dir: str) -> Option<str> needs { std.sys.Fs } {
+    let cur = start_dir.clone()
+    for _step in 0u64..8u64 {
+        let pkg_path = join_native(cur, "package.json")
+        let exists = std.sys.Fs.exists(pkg_path) ?? false
+        if exists {
+            let ver: Option<str> = try { .Some(read_root_version(cur)?) } catch {
+                std.sys.IoError { .. } | std.Malformed { .. } | std.json.Bad { .. } => .None
+            }
+            if ver is .Some(_) {
+                return .Some(cur)
+            }
+        }
+        let parent = parent_native(cur)
+        if parent == cur || parent.is_empty() {
+            break
+        }
+        cur = parent
+    }
+    .None
+}

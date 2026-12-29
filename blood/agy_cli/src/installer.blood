@@ -1,0 +1,472 @@
+namespace agy_cli
+
+pub const INSTALLER_JOURNAL_SCHEMA: u64 = 1u64
+
+pub fn component_order() -> Vec<str> {
+    ["plugin", "patch", "gateway", "proxy", "ide", "autostart"]
+}
+
+pub fn is_known_component(id: str) -> bool {
+    id == "plugin" || id == "patch" || id == "gateway" || id == "proxy" || id == "ide" || id == "autostart"
+}
+
+pub fn component_dependencies(id: str) -> Vec<str> {
+    match id {
+        "gateway" => ["plugin"]
+        "ide" => ["proxy"]
+        "autostart" => ["patch"]
+        _ => []
+    }
+}
+
+pub fn component_lock_scope(id: str) -> str {
+    if id == "patch" { "patch" } else { "install" }
+}
+
+pub fn component_retains_user_data(id: str) -> bool {
+    id != "autostart"
+}
+
+priv fn vec_contains_str(list: [str], needle: str) -> bool {
+    for i in 0u64..list.len() {
+        if list[i] == needle {
+            return true
+        }
+    }
+    false
+}
+
+priv fn visit_install(
+    id: str,
+    mut visited: Vec<str>,
+    mut visiting: Vec<str>,
+    mut ordered: Vec<str>,
+) fails { agy_core.CoreError } {
+    if !is_known_component(id) {
+        fail agy_core.core_err("UNKNOWN_COMPONENT", "UNKNOWN_COMPONENT: \"$id\" is not registered in installer registry")
+    }
+    if vec_contains_str(visited.view_of(), id) {
+        return
+    }
+    if vec_contains_str(visiting.view_of(), id) {
+        fail agy_core.core_err("CYCLIC_DEPENDENCY", "CYCLIC_DEPENDENCY: Cycle detected involving \"$id\"")
+    }
+    visiting.push(id.clone())
+    let deps = component_dependencies(id)
+    for dep in deps {
+        visit_install(dep, mut visited, mut visiting, mut ordered)?
+    }
+    if !visiting.is_empty() {
+        visiting.truncate(visiting.len() - 1u64)
+    }
+    visited.push(id.clone())
+    ordered.push(id.clone())
+}
+
+pub fn resolve_install_order(requested: [str]) -> Vec<str> fails { agy_core.CoreError } {
+    let list: Vec<str> = if requested.len() > 0u64 { requested.to_vec() } else { component_order() }
+    let visited: Vec<str> = []
+    let visiting: Vec<str> = []
+    let ordered: Vec<str> = []
+    for id in list {
+        visit_install(id, mut visited, mut visiting, mut ordered)?
+    }
+    ordered
+}
+
+pub fn resolve_uninstall_order(requested: [str]) -> Vec<str> fails { agy_core.CoreError } {
+    let list: Vec<str> = if requested.len() > 0u64 { requested.to_vec() } else { component_order() }
+    for id in list {
+        if !is_known_component(id) {
+            fail agy_core.core_err("UNKNOWN_COMPONENT", "UNKNOWN_COMPONENT: \"$id\" is not registered in installer registry")
+        }
+    }
+    let full = resolve_install_order(component_order().view_of())?
+    let filtered: Vec<str> = []
+    for id in full {
+        if vec_contains_str(list.view_of(), id) {
+            filtered.push(id.clone())
+        }
+    }
+    let reversed: Vec<str> = []
+    let i = filtered.len()
+    while i > 0u64 {
+        i -= 1u64
+        reversed.push(filtered[i].clone())
+    }
+    reversed
+}
+
+@derive(Eq, Show, std.Json)
+pub struct QuiescenceStatus {
+    pub quiescent: bool
+    pub active: Vec<str>
+}
+
+@derive(Eq, Show, std.Json)
+pub struct InstallAction {
+    pub component: str
+    pub dependencies: Vec<str>
+    pub lockScope: str
+    pub retainsData: bool
+    pub op: str
+    pub target: str
+    @std.Json(omit_empty)
+    pub hasResources: Option<bool> = .None
+}
+
+@derive(Eq, Show, std.Json)
+pub struct SkippedItem {
+    pub component: str
+    pub reason: str
+}
+
+@derive(Eq, Show, std.Json)
+pub struct ConflictItem {
+    pub component: str
+    pub reason: str
+}
+
+@derive(Eq, Show, std.Json)
+pub struct InstallPlan {
+    pub ok: bool
+    pub mode: str
+    pub dryRun: bool
+    pub quiescence: QuiescenceStatus
+    pub order: Vec<str>
+    pub actions: Vec<InstallAction>
+    pub skipped: Vec<SkippedItem>
+    pub conflicts: Vec<ConflictItem>
+}
+
+@derive(Eq, Show, std.Json)
+pub struct UninstallAction {
+    pub component: str
+    pub lockScope: str
+    pub preservesNativeChatHistory: bool
+    pub op: str
+    pub target: str
+}
+
+@derive(Eq, Show, std.Json)
+pub struct RetainedDataItem {
+    pub component: str
+    pub path: str
+    pub reason: str
+}
+
+@derive(Eq, Show, std.Json)
+pub struct UninstallPlan {
+    pub ok: bool
+    pub mode: str
+    pub dryRun: bool
+    pub keepSettings: bool
+    pub purgeData: bool
+    pub preservesNativeChatHistory: bool
+    pub quiescence: QuiescenceStatus
+    pub order: Vec<str>
+    pub actions: Vec<UninstallAction>
+    pub retainedData: Vec<RetainedDataItem>
+}
+
+@derive(Eq, Show)
+pub struct PlanRequest {
+    pub components: Vec<str>
+    pub layout: agy_core.StateLayout
+    pub resources: str = ""
+    pub keepSettings: bool = true
+    pub purgeData: bool = false
+}
+
+pub fn plan_install(req: PlanRequest) -> InstallPlan needs { std.sys.Fs } fails { agy_core.CoreError } {
+    let ordered = resolve_install_order(req.components.view_of())?
+    let actions: Vec<InstallAction> = []
+    let skipped: Vec<SkippedItem> = []
+    let conflicts: Vec<ConflictItem> = []
+    let l = req.layout
+
+    for id in ordered {
+        let deps = component_dependencies(id)
+        let lock_scope = component_lock_scope(id)
+        let retains = component_retains_user_data(id)
+        match id {
+            "plugin" => {
+                let installed = std.sys.Fs.exists(l.host.pluginInstallDir) ?? false
+                let op = if installed { "update-plugin-package" } else { "install-plugin-package" }
+                actions.push(InstallAction {
+                    component: "plugin",
+                    dependencies: deps.clone(),
+                    lockScope: lock_scope.clone(),
+                    retainsData: retains,
+                    op,
+                    target: l.host.pluginInstallDir.clone(),
+                })
+                actions.push(InstallAction {
+                    component: "plugin",
+                    dependencies: deps,
+                    lockScope: lock_scope,
+                    retainsData: retains,
+                    op: "ensure-plugin-state",
+                    target: l.pluginStateDir.clone(),
+                })
+            }
+            "patch" => {
+                let has_res = !req.resources.is_empty() && (std.sys.Fs.exists(req.resources) ?? false)
+                let res_tgt = if req.resources.is_empty() { "<unspecified-resources>" } else { req.resources.clone() }
+                actions.push(InstallAction {
+                    component: "patch",
+                    dependencies: deps.clone(),
+                    lockScope: lock_scope.clone(),
+                    retainsData: retains,
+                    op: "verify-original-backup",
+                    target: l.patchBackupsDir.clone(),
+                })
+                actions.push(InstallAction {
+                    component: "patch",
+                    dependencies: deps,
+                    lockScope: lock_scope,
+                    retainsData: retains,
+                    op: "apply-patch",
+                    target: res_tgt,
+                    hasResources: .Some(has_res),
+                })
+            }
+            "gateway" => {
+                actions.push(InstallAction {
+                    component: "gateway",
+                    dependencies: deps.clone(),
+                    lockScope: lock_scope.clone(),
+                    retainsData: retains,
+                    op: "ensure-gateway-state",
+                    target: l.gatewayStateDir.clone(),
+                })
+                actions.push(InstallAction {
+                    component: "gateway",
+                    dependencies: deps,
+                    lockScope: lock_scope,
+                    retainsData: retains,
+                    op: "configure-gateway",
+                    target: l.configFile.clone(),
+                })
+            }
+            "proxy" => {
+                actions.push(InstallAction {
+                    component: "proxy",
+                    dependencies: deps,
+                    lockScope: lock_scope,
+                    retainsData: retains,
+                    op: "configure-local-proxy",
+                    target: l.configFile.clone(),
+                })
+            }
+            "ide" => {
+                actions.push(InstallAction {
+                    component: "ide",
+                    dependencies: deps,
+                    lockScope: lock_scope,
+                    retainsData: retains,
+                    op: "configure-ide-integration",
+                    target: l.ideStateDir.clone(),
+                })
+            }
+            "autostart" => {
+                actions.push(InstallAction {
+                    component: "autostart",
+                    dependencies: deps,
+                    lockScope: lock_scope,
+                    retainsData: retains,
+                    op: "register-autostart",
+                    target: l.autostartFile.clone(),
+                })
+            }
+            _ => {}
+        }
+    }
+
+    InstallPlan {
+        ok: conflicts.is_empty(),
+        mode: "install",
+        dryRun: true,
+        quiescence: QuiescenceStatus { quiescent: true, active: [] },
+        order: ordered,
+        actions,
+        skipped,
+        conflicts,
+    }
+}
+
+pub fn plan_uninstall(req: PlanRequest) -> UninstallPlan needs { std.sys.Fs } fails { agy_core.CoreError } {
+    let ordered = resolve_uninstall_order(req.components.view_of())?
+    let actions: Vec<UninstallAction> = []
+    let retained: Vec<RetainedDataItem> = []
+    let l = req.layout
+
+    for id in ordered {
+        let lock_scope = component_lock_scope(id)
+        match id {
+            "plugin" => {
+                if std.sys.Fs.exists(l.host.pluginInstallDir) ?? false {
+                    actions.push(UninstallAction {
+                        component: "plugin",
+                        lockScope: lock_scope,
+                        preservesNativeChatHistory: true,
+                        op: "remove-plugin-package",
+                        target: l.host.pluginInstallDir.clone(),
+                    })
+                }
+                if !req.purgeData && req.keepSettings {
+                    retained.push(RetainedDataItem {
+                        component: "plugin",
+                        path: l.pluginStateDir.clone(),
+                        reason: "keep-settings",
+                    })
+                }
+            }
+            "patch" => {
+                if std.sys.Fs.exists(l.patchStateDir) ?? false {
+                    let res_tgt = if req.resources.is_empty() { "<unspecified-resources>" } else { req.resources.clone() }
+                    actions.push(UninstallAction {
+                        component: "patch",
+                        lockScope: lock_scope,
+                        preservesNativeChatHistory: true,
+                        op: "restore-original-app",
+                        target: res_tgt,
+                    })
+                }
+                if !req.purgeData {
+                    retained.push(RetainedDataItem {
+                        component: "patch",
+                        path: l.patchBackupsDir.clone(),
+                        reason: "verified-backup-retention",
+                    })
+                }
+            }
+            "gateway" => {
+                if std.sys.Fs.exists(l.gatewayStateDir) ?? false {
+                    actions.push(UninstallAction {
+                        component: "gateway",
+                        lockScope: lock_scope,
+                        preservesNativeChatHistory: true,
+                        op: "stop-gateway-service",
+                        target: l.gatewayStateDir.clone(),
+                    })
+                }
+                if !req.purgeData {
+                    retained.push(RetainedDataItem {
+                        component: "gateway",
+                        path: l.gatewayDbPath.clone(),
+                        reason: "user-history-retention",
+                    })
+                }
+            }
+            "proxy" => {
+                let proxy_lock = l.lock_path("proxy")?
+                actions.push(UninstallAction {
+                    component: "proxy",
+                    lockScope: lock_scope,
+                    preservesNativeChatHistory: true,
+                    op: "stop-local-proxy",
+                    target: proxy_lock,
+                })
+            }
+            "ide" => {
+                if std.sys.Fs.exists(l.ideStateDir) ?? false {
+                    actions.push(UninstallAction {
+                        component: "ide",
+                        lockScope: lock_scope,
+                        preservesNativeChatHistory: true,
+                        op: "remove-ide-integration",
+                        target: l.ideStateDir.clone(),
+                    })
+                }
+            }
+            "autostart" => {
+                if std.sys.Fs.exists(l.autostartFile) ?? false {
+                    actions.push(UninstallAction {
+                        component: "autostart",
+                        lockScope: lock_scope,
+                        preservesNativeChatHistory: true,
+                        op: "remove-autostart",
+                        target: l.autostartFile.clone(),
+                    })
+                }
+            }
+            _ => {}
+        }
+    }
+
+    UninstallPlan {
+        ok: true,
+        mode: "uninstall",
+        dryRun: true,
+        keepSettings: req.keepSettings,
+        purgeData: req.purgeData,
+        preservesNativeChatHistory: true,
+        quiescence: QuiescenceStatus { quiescent: true, active: [] },
+        order: ordered,
+        actions,
+        retainedData: retained,
+    }
+}
+
+@derive(Eq, Show, std.Json)
+pub struct JournalStep {
+    pub component: str
+    pub status: str
+    pub ts: str
+}
+
+@derive(Eq, Show, std.Json)
+pub struct InstallerJournal {
+    pub schema: u64
+    pub version: str
+    pub mode: str
+    pub phase: str
+    pub startedAt: str
+    pub updatedAt: str
+    pub components: Vec<str>
+    pub steps: Vec<JournalStep>
+    @std.Json(omit_empty)
+    pub error: Option<str> = .None
+}
+
+pub fn installer_journal_path(layout: agy_core.StateLayout) -> str {
+    agy_shared.join_for(layout.platform, layout.runDir, "installer-journal.json")
+}
+
+pub fn create_installer_journal(version: str, mode: str, components: [str]) -> InstallerJournal needs { std.sys.Clock } {
+    let now = std.time.format_rfc3339(std.sys.Clock.wall())
+    InstallerJournal {
+        schema: INSTALLER_JOURNAL_SCHEMA,
+        version: version.clone(),
+        mode: mode.clone(),
+        phase: "applying",
+        startedAt: now.clone(),
+        updatedAt: now,
+        components: components.to_vec(),
+        steps: [],
+    }
+}
+
+pub fn save_installer_journal(layout: agy_core.StateLayout, mut journal: InstallerJournal) -> str needs { std.sys.Fs, std.sys.Clock } fails { std.sys.IoError } {
+    journal.updatedAt = std.time.format_rfc3339(std.sys.Clock.wall())
+    let target = installer_journal_path(layout)
+    let raw = std.json.encode(journal)
+    let pretty = std.json.format_pretty(raw) catch { std.json.Bad { .. } => raw }
+    agy_core.atomic_write_text(target, "$pretty\n")?
+    target
+}
+
+pub fn load_installer_journal(layout: agy_core.StateLayout) -> Option<InstallerJournal> needs { std.sys.Fs } {
+    let target = installer_journal_path(layout)
+    let exists = std.sys.Fs.exists(target) ?? false
+    if !exists {
+        return .None
+    }
+    let raw = try { std.sys.Fs.read_text(target)? } catch {
+        std.sys.IoError { .. } | std.Malformed { .. } => return .None
+    }
+    try { Option.Some(std.json.decode<InstallerJournal>(raw)?) } catch {
+        std.json.Bad { .. } => .None
+    }
+}

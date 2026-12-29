@@ -1,0 +1,322 @@
+namespace agy_shared
+
+pub const STATE_HOME_ENV: str = "AGY_KIT_STATE_DIR"
+pub const GATEWAY_DATA_ENV: str = "AGY_KIT_GATEWAY_DATA_DIR"
+pub const APP_DATA_ENV: str = "AGY_KIT_APP_DATA_DIR"
+pub const PROGRAM_HOME_ENV: str = "AGY_KIT_HOME"
+
+@derive(Copy, Eq, Show)
+pub enum Platform {
+    Win32
+    Darwin
+    Linux
+}
+
+pub fn host_platform() -> Platform needs { std.sys.Env } {
+    if std.sys.Env.var("OS") is .Some(os_val) {
+        if std.text.ascii_lower_str(os_val).contains("windows") {
+            return .Win32
+        }
+    }
+    if std.sys.Env.var("USERPROFILE") is .Some(_) {
+        return .Win32
+    }
+    .Linux
+}
+
+pub fn host_platform_name(p: Platform) -> str {
+    match p {
+        .Win32 => "win32"
+        .Darwin => "darwin"
+        .Linux => "linux"
+    }
+}
+
+pub fn path_sep(p: Platform) -> str {
+    match p {
+        .Win32 => "\\"
+        .Darwin | .Linux => "/"
+    }
+}
+
+pub fn is_absolute_for(p: Platform, raw: str) -> bool {
+    let s = raw.trim()
+    if s.is_empty() {
+        return false
+    }
+    match p {
+        .Win32 => {
+            if s.len() >= 2u64 && s.byte(1u64) == ':' {
+                let d = s.byte(0u64)
+                let is_alpha = (d >= 'A' && d <= 'Z') || (d >= 'a' && d <= 'z')
+                if is_alpha {
+                    return s.len() == 2u64 || s.byte(2u64) == '\\' || s.byte(2u64) == '/'
+                }
+            }
+            if s.len() >= 2u64 && (s.byte(0u64) == '\\' || s.byte(0u64) == '/') && (s.byte(1u64) == '\\' || s.byte(1u64) == '/') {
+                return true
+            }
+            s.byte(0u64) == '\\' || s.byte(0u64) == '/'
+        }
+        .Darwin | .Linux => s.byte(0u64) == '/'
+    }
+}
+
+pub fn normalize_for(p: Platform, raw: str) -> str {
+    let s = raw.trim()
+    if s.is_empty() {
+        return ""
+    }
+    let sep_byte: u8 = match p {
+        .Win32 => '\\'
+        .Darwin | .Linux => '/'
+    }
+    // Preserve drive prefix on Windows (e.g. C:\)
+    let prefix = ""
+    let rest = s.clone()
+    let is_abs = false
+    match p {
+        .Win32 => {
+            if s.len() >= 2u64 && s.byte(1u64) == ':' {
+                let d = s.byte(0u64)
+                if (d >= 'A' && d <= 'Z') || (d >= 'a' && d <= 'z') {
+                    prefix = s[0u64..2u64].clone()
+                    rest = s[2u64..s.len()].clone()
+                    if !rest.is_empty() && (rest.byte(0u64) == '\\' || rest.byte(0u64) == '/') {
+                        is_abs = true
+                    }
+                }
+            } else if s.byte(0u64) == '\\' || s.byte(0u64) == '/' {
+                is_abs = true
+            }
+        }
+        .Darwin | .Linux => {
+            if s.byte(0u64) == '/' {
+                is_abs = true
+            }
+        }
+    }
+    // Split on '/' and '\' (on Win32)
+    let segs: Vec<str> = []
+    let start: u64 = 0u64
+    for i in 0u64..=rest.len() {
+        let is_sep = if i == rest.len() {
+            true
+        } else {
+            let b = rest.byte(i)
+            match p {
+                .Win32 => b == '\\' || b == '/'
+                .Darwin | .Linux => b == '/'
+            }
+        }
+        if is_sep {
+            if i > start {
+                let seg = rest[start..i].clone()
+                if seg == "." {
+                    // skip
+                } else if seg == ".." {
+                    if !segs.is_empty() && segs[segs.len() - 1u64] != ".." {
+                        segs.truncate(segs.len() - 1u64)
+                    } else if !is_abs {
+                        segs.push("..")
+                    }
+                } else {
+                    segs.push(seg)
+                }
+            }
+            start = i + 1u64
+        }
+    }
+    let out = std.bytes.Bytes.with_capacity(s.len() + 4u64)
+    if !prefix.is_empty() {
+        out.push_str(prefix)
+    }
+    if is_abs {
+        out.push_byte(sep_byte)
+    }
+    for i in 0u64..segs.len() {
+        if i > 0u64 {
+            out.push_byte(sep_byte)
+        }
+        out.push_str(segs[i])
+    }
+    if out.is_empty() {
+        return "."
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+pub fn join_for(p: Platform, base: str, child: str) -> str {
+    if child.is_empty() {
+        return normalize_for(p, base)
+    }
+    if base.is_empty() {
+        return normalize_for(p, child)
+    }
+    if is_absolute_for(p, child) {
+        return normalize_for(p, child)
+    }
+    let sep = path_sep(p)
+    normalize_for(p, "$base$sep$child")
+}
+
+pub fn join_native(base: str, child: str) -> str {
+    // Use forward-slash normalization safe for Windows/POSIX Blood Fs APIs
+    if child.is_empty() {
+        return base.clone()
+    }
+    if base.is_empty() {
+        return child.clone()
+    }
+    let sep = if base.contains("\\") { "\\" } else { "/" }
+    let trimmed = if base.ends_with("\\") || base.ends_with("/") {
+        base[0u64..(base.len() - 1u64)].clone()
+    } else {
+        base.clone()
+    }
+    "$trimmed$sep$child"
+}
+
+pub fn parent_native(raw: str) -> str {
+    let trimmed = raw.trim()
+    if trimmed.is_empty() {
+        return ""
+    }
+    let end = trimmed.len()
+    while end > 1u64 && (trimmed.byte(end - 1u64) == '\\' || trimmed.byte(end - 1u64) == '/') {
+        end -= 1u64
+    }
+    let i = end
+    while i > 0u64 {
+        let b = trimmed.byte(i - 1u64)
+        if b == '\\' || b == '/' {
+            if i == 1u64 {
+                return trimmed[0u64..1u64].clone()
+            }
+            if i == 3u64 && trimmed.byte(1u64) == ':' {
+                return trimmed[0u64..3u64].clone()
+            }
+            return trimmed[0u64..(i - 1u64)].clone()
+        }
+        i -= 1u64
+    }
+    ""
+}
+
+pub fn resolve_absolute_env_path(raw: Option<str>, fallback: str, p: Platform) -> str {
+    if raw is .Some(v) {
+        let trimmed = v.trim()
+        if !trimmed.is_empty() && is_absolute_for(p, trimmed) {
+            return normalize_for(p, trimmed)
+        }
+    }
+    fallback.clone()
+}
+
+pub fn resolve_home_dir() -> str needs { std.sys.Env } {
+    if std.sys.Env.var("USERPROFILE") is .Some(h) {
+        let t = h.trim()
+        if !t.is_empty() { return t }
+    }
+    if std.sys.Env.var("HOME") is .Some(h) {
+        let t = h.trim()
+        if !t.is_empty() { return t }
+    }
+    "."
+}
+
+@derive(Eq, Show, std.Json)
+pub struct KitPaths {
+    pub gemini: str
+    pub configFile: str
+    pub pluginDir: str
+    pub pluginDataDir: str
+    pub sidecarDataDir: str
+    pub patchLockFile: str
+}
+
+@derive(Eq, Show, std.Json)
+pub struct LegacyPowertoolsPaths {
+    pub pluginDir: str
+    pub pluginDataDir: str
+    pub sidecarDataDir: str
+}
+
+pub fn antigravity_user_data_dir(p: Platform, home: str, appdata_env: Option<str>, xdg_config_env: Option<str>) -> str {
+    match p {
+        .Win32 => {
+            let base = resolve_absolute_env_path(appdata_env, join_for(p, join_for(p, home, "AppData"), "Roaming"), p)
+            join_for(p, base, "Antigravity")
+        }
+        .Darwin => join_for(p, join_for(p, join_for(p, home, "Library"), "Application Support"), "Antigravity")
+        .Linux => {
+            let base = resolve_absolute_env_path(xdg_config_env, join_for(p, home, ".config"), p)
+            join_for(p, base, "Antigravity")
+        }
+    }
+}
+
+pub fn dev_tools_port_file(p: Platform, home: str, appdata_env: Option<str>, xdg_config_env: Option<str>) -> str {
+    join_for(p, antigravity_user_data_dir(p, home, appdata_env, xdg_config_env), "DevToolsActivePort")
+}
+
+pub fn gemini_root_dir(p: Platform, home: str) -> str {
+    join_for(p, home, ".gemini")
+}
+
+pub fn app_data_dir(p: Platform, home: str, app_data_env: Option<str>) -> str {
+    let fallback = join_for(p, gemini_root_dir(p, home), "antigravity")
+    resolve_absolute_env_path(app_data_env, fallback, p)
+}
+
+pub fn kit_paths(p: Platform, home: str, app_data_env: Option<str>) -> KitPaths {
+    let gemini = gemini_root_dir(p, home)
+    let agy_data = app_data_dir(p, home, app_data_env)
+    let cfg_dir = join_for(p, gemini, "config")
+    KitPaths {
+        gemini: gemini.clone(),
+        configFile: join_for(p, cfg_dir, "config.json"),
+        pluginDir: join_for(p, join_for(p, cfg_dir, "plugins"), "agy-kit"),
+        pluginDataDir: join_for(p, join_for(p, agy_data, "plugin_data"), "agy-kit"),
+        sidecarDataDir: join_for(p, join_for(p, agy_data, "sidecar_data"), "agy-kit"),
+        patchLockFile: join_for(p, agy_data, "agy-kit-patch.lock"),
+    }
+}
+
+pub fn legacy_powertools_paths(p: Platform, home: str, app_data_env: Option<str>) -> LegacyPowertoolsPaths {
+    let gemini = gemini_root_dir(p, home)
+    let agy_data = app_data_dir(p, home, app_data_env)
+    let cfg_dir = join_for(p, gemini, "config")
+    LegacyPowertoolsPaths {
+        pluginDir: join_for(p, join_for(p, cfg_dir, "plugins"), "agy-powertools"),
+        pluginDataDir: join_for(p, join_for(p, agy_data, "plugin_data"), "agy-powertools"),
+        sidecarDataDir: join_for(p, join_for(p, agy_data, "sidecar_data"), "agy-powertools"),
+    }
+}
+
+pub fn patcher_state_home(p: Platform, home: str, override_dir: str, state_env: Option<str>, local_appdata_env: Option<str>, xdg_state_env: Option<str>) -> str {
+    let ov = override_dir.trim()
+    if !ov.is_empty() {
+        return normalize_for(p, ov)
+    }
+    let from_env = resolve_absolute_env_path(state_env, "", p)
+    if !from_env.is_empty() {
+        return from_env
+    }
+    match p {
+        .Win32 => {
+            let local = resolve_absolute_env_path(local_appdata_env, join_for(p, join_for(p, home, "AppData"), "Local"), p)
+            join_for(p, local, "agy-kit")
+        }
+        .Darwin => join_for(p, join_for(p, join_for(p, home, "Library"), "Application Support"), "agy-kit")
+        .Linux => {
+            let xdg = resolve_absolute_env_path(xdg_state_env, join_for(p, join_for(p, home, ".local"), "state"), p)
+            join_for(p, xdg, "agy-kit")
+        }
+    }
+}
+
+pub fn gateway_data_dir(p: Platform, home: str, app_data_env: Option<str>, gw_data_env: Option<str>) -> str {
+    let fallback = join_for(p, app_data_dir(p, home, app_data_env), "gateway")
+    resolve_absolute_env_path(gw_data_env, fallback, p)
+}

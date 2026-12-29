@@ -1,0 +1,122 @@
+namespace agy_core
+
+pub fn is_valid_config_section(name: str) -> bool {
+    name == "plugin" || name == "models" || name == "routing"
+        || name == "gateway" || name == "proxy" || name == "patch" || name == "ui"
+}
+
+priv fn is_masked_secret(s: str) -> bool {
+    let t = s.trim()
+    if t.is_empty() || t == REDACTED {
+        return true
+    }
+    if t.starts_with("***") || t.starts_with("...") {
+        return true
+    }
+    t.contains("***") || t.contains("...")
+}
+
+priv fn scan_config_value(val: std.json.Value, path_label: str, mut errors: Vec<str>) {
+    match val {
+        std.json.Value.List { items } => {
+            for i in 0u64..items.len() {
+                scan_config_value(items[i], "$path_label[$i]", mut errors)
+            }
+        }
+        std.json.Value.Object { keys, values } => {
+            for i in 0u64..keys.len() {
+                let k = keys[i]
+                let child_path = if path_label.is_empty() { k.clone() } else { "$path_label.$k" }
+                if !agy_shared.is_safe_key(k) {
+                    errors.push("Unsafe key \"$child_path\" is forbidden")
+                    continue
+                }
+                if is_sensitive_key(k) {
+                    if values[i].as_str() is .Some(s) {
+                        if !is_masked_secret(s) {
+                            errors.push("Plaintext secret forbidden at \"$child_path\" (store secrets in OS credential vault)")
+                        }
+                    }
+                }
+                scan_config_value(values[i], child_path, mut errors)
+            }
+        }
+        _ => {}
+    }
+}
+
+pub fn default_config_json() -> str {
+    let s = "{\"schema\":2,\"plugin\":{},\"models\":{},\"routing\":{},\"gateway\":{},\"proxy\":{},\"patch\":{},\"ui\":{}}"
+    std.json.format_pretty(s) catch { std.json.Bad { .. } => s }
+}
+
+pub fn validate_config_value(val: std.json.Value) -> agy_shared.ValidationResult {
+    if !val.is_object() {
+        return agy_shared.ValidationResult { ok: false, errors: ["Config must be a plain JSON object"] }
+    }
+    let errors: Vec<str> = []
+    scan_config_value(val, "", mut errors)
+    let schema_ok = if val.get_view("schema") is .Some(sv) {
+        if sv.as_u64() is .Some(n) { n == agy_shared.CONFIG_SCHEMA_VERSION } else { false }
+    } else {
+        false
+    }
+    if !schema_ok {
+        errors.push("Unsupported config schema: expected 2")
+    }
+    match val {
+        std.json.Value.Object { keys, values } => {
+            for i in 0u64..keys.len() {
+                let k = keys[i]
+                if !agy_shared.is_safe_key(k) || k == "schema" {
+                    continue
+                }
+                if !is_valid_config_section(k) {
+                    errors.push("Unknown top-level config section \"$k\"")
+                    continue
+                }
+                if !values[i].is_object() {
+                    errors.push("Config section \"$k\" must be an object")
+                }
+            }
+        }
+        _ => {}
+    }
+    agy_shared.ValidationResult { ok: errors.is_empty(), errors }
+}
+
+pub fn load_config_json(config_file: str, allow_missing: bool) -> std.json.Value needs { std.sys.Fs } fails { CoreError } {
+    let exists = std.sys.Fs.exists(config_file) ?? false
+    if !exists {
+        if allow_missing {
+            return std.json.Value.parse(default_config_json()) catch {
+                std.json.Bad { .. } => fail core_err("CONFIG_CORRUPT", "Failed to build default config")
+            }
+        }
+        fail core_err("CONFIG_MISSING", "CONFIG_MISSING: $config_file")
+    }
+    let raw = std.sys.Fs.read_text(config_file) catch {
+        std.sys.IoError { .. } => fail core_err("CONFIG_CORRUPT", "Failed to read $config_file")
+        std.Malformed { .. } => fail core_err("CONFIG_CORRUPT", "Invalid UTF-8 in $config_file")
+    }
+    let parsed = std.json.Value.parse(raw) catch {
+        std.json.Bad { .. } => fail core_err("CONFIG_CORRUPT", "CONFIG_CORRUPT: Failed to parse $config_file")
+    }
+    let checked = validate_config_value(parsed)
+    if !checked.ok {
+        let joined = std.text.join(checked.errors, "; ")
+        fail core_err("CONFIG_INVALID", "CONFIG_INVALID: $joined")
+    }
+    parsed
+}
+
+pub fn save_config_json(config_file: str, val: std.json.Value) needs { std.sys.Fs } fails { CoreError, std.sys.IoError } {
+    let checked = validate_config_value(val)
+    if !checked.ok {
+        let joined = std.text.join(checked.errors, "; ")
+        fail core_err("CONFIG_INVALID", "CONFIG_INVALID: $joined")
+    }
+    let raw = val.encode()
+    let pretty = std.json.format_pretty(raw) catch { std.json.Bad { .. } => raw }
+    atomic_write_text(config_file, "$pretty\n")?
+}

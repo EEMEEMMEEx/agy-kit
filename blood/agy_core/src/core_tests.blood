@@ -1,0 +1,90 @@
+namespace agy_core
+
+test "state layout and safe id validation" {
+    assert assert_safe_id("install", "scope")? == "install"
+    let bad = try {
+        let _ = assert_safe_id("../escape", "scope")?
+        false
+    } catch {
+        CoreError { code, .. } => code == "INVALID_PATH_SEGMENT"
+    }
+    assert bad
+
+    let layout = resolve_state_layout(LayoutOptions {
+        platform: .Win32,
+        home: "C:\\Users\\Alice",
+    })
+    assert layout.stateRoot == "C:\\Users\\Alice\\AppData\\Local\\agy-kit"
+    assert layout.configFile == "C:\\Users\\Alice\\AppData\\Local\\agy-kit\\config.json"
+    assert layout.lock_path("install")? == "C:\\Users\\Alice\\AppData\\Local\\agy-kit\\run\\install.lock"
+}
+
+test "atomic fs, tree hash, and snapshot roundtrip + tamper detection" {
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.with_prefix("agy-core-test-")?
+        defer std.r#test.TempDir.close(move tmp)?
+
+        let src = tmp.join("src")?
+        let backups = tmp.join("backups")?
+        atomic_write_text(agy_shared.join_native(src, "a.txt"), "hello blood")?
+        atomic_write_text(agy_shared.join_native(src, "sub/b.txt"), "nested content")?
+
+        let manifest = walk_tree_manifest(src, true)?
+        assert manifest.fileCount == 2u64
+        assert manifest.treeHash.len() == 64u64
+
+        // Snapshot create, verify, deduplicate
+        let s1 = create_snapshot(SnapshotRequest { sourceDir: src.clone(), backupRoot: backups.clone(), id: "snap-1", kind: "test" })?
+        assert s1.ok
+        assert !s1.deduplicated
+        assert s1.manifest.treeHash == manifest.treeHash
+
+        let v1 = verify_snapshot(s1.snapshotDir)
+        assert v1.ok
+
+        let s2 = create_snapshot(SnapshotRequest { sourceDir: src, backupRoot: backups, id: "snap-1", kind: "test" })?
+        assert s2.deduplicated
+
+        // Tamper detection
+        atomic_write_text(agy_shared.join_native(s1.snapshotDir, "files/a.txt"), "tampered!")?
+        let v_bad = verify_snapshot(s1.snapshotDir)
+        assert !v_bad.ok
+        assert v_bad.code == .Some("CHECKSUM_MISMATCH")
+    }
+}
+
+test "locks acquire, busy rejection, and release" {
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.with_prefix("agy-lock-test-")?
+        defer std.r#test.TempDir.close(move tmp)?
+
+        let lock_file = tmp.join("run/install.lock")?
+        let h = acquire_lock(lock_file, "test-op", DEFAULT_LOCK_STALE_MS)?
+        assert is_lock_active(lock_file, DEFAULT_LOCK_STALE_MS)
+
+        let busy = try {
+            let _ = acquire_lock(lock_file, "other-op", DEFAULT_LOCK_STALE_MS)?
+            false
+        } catch {
+            CoreError { code, .. } => code == "LOCK_BUSY"
+            std.sys.IoError { .. } => false
+        }
+        assert busy
+
+        release_lock(h)
+        assert !is_lock_active(lock_file, DEFAULT_LOCK_STALE_MS)
+    }
+}
+
+test "config validation rejects plaintext secrets and unsafe keys" {
+    let ok_val = std.json.Value.parse(default_config_json())?
+    assert validate_config_value(ok_val).ok
+
+    let secret_val = std.json.Value.parse("{\"schema\":2,\"plugin\":{\"api_key\":\"sk-live-secret123456\"}}")?
+    assert !validate_config_value(secret_val).ok
+
+    let redacted_val = std.json.Value.parse("{\"schema\":2,\"plugin\":{\"api_key\":\"[REDACTED]\"}}")?
+    assert validate_config_value(redacted_val).ok
+
+    assert redact_secret_str("key=sk-abcdefghijklmnop Bearer tok_1234567890abcd") == "key=[REDACTED] Bearer [REDACTED]"
+}

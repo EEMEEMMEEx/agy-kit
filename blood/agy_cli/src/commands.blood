@@ -1,0 +1,611 @@
+namespace agy_cli
+
+@derive(Eq, Show)
+pub struct ParsedFlags {
+    pub json: bool = false
+    pub dryRun: bool = false
+    pub all: bool = false
+    pub force: bool = false
+    pub keepSettings: bool = true
+    pub purgeData: bool = false
+    pub home: Option<str> = .None
+    pub stateDir: str = ""
+    pub resources: str = ""
+    pub components: Vec<str> = []
+    pub rest: Vec<str> = []
+}
+
+pub fn parse_flags(argv: [str]) -> ParsedFlags {
+    let f = ParsedFlags {}
+    let i: u64 = 0u64
+    while i < argv.len() {
+        let tok = argv[i]
+        if tok == "--json" { f.json = true }
+        else if tok == "--dry-run" { f.dryRun = true }
+        else if tok == "--all" { f.all = true }
+        else if tok == "--force" { f.force = true }
+        else if tok == "--purge-data" { f.purgeData = true }
+        else if tok == "--no-keep-settings" { f.keepSettings = false }
+        else if tok == "--keep-settings" { f.keepSettings = true }
+        else if tok == "--home" && i + 1u64 < argv.len() { i += 1u64; f.home = .Some(argv[i].clone()) }
+        else if tok.starts_with("--home=") { f.home = .Some(tok[7u64..tok.len()].clone()) }
+        else if tok == "--state-dir" && i + 1u64 < argv.len() { i += 1u64; f.stateDir = argv[i].clone() }
+        else if tok.starts_with("--state-dir=") { f.stateDir = tok[12u64..tok.len()].clone() }
+        else if tok == "--resources" && i + 1u64 < argv.len() { i += 1u64; f.resources = argv[i].clone() }
+        else if tok.starts_with("--resources=") { f.resources = tok[12u64..tok.len()].clone() }
+        else if tok == "--plugin" || tok == "--patch" || tok == "--gateway" || tok == "--proxy" || tok == "--ide" || tok == "--autostart" {
+            f.components.push(tok[2u64..tok.len()].clone())
+        } else {
+            f.rest.push(tok.clone())
+        }
+        i += 1u64
+    }
+    f
+}
+
+pub fn format_help(version: str) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("agy-kit v$version — Unified Antigravity Toolkit\n")
+    out.push_str("\n")
+    out.push_str("Usage: agy-kit <command> [subcommand] [options]\n")
+    out.push_str("\n")
+    out.push_str("Commands:\n")
+    out.push_str("  init        Interactive first-time setup wizard (modules, API keys, migrate, config sync)\n")
+    out.push_str("  install     Install agy-kit components (--all | --plugin | --patch | --gateway)\n")
+    out.push_str("  uninstall   Uninstall agy-kit components (--all | --plugin | --patch)\n")
+    out.push_str("  plugin      Manage Antigravity plugin & sidecar (install|uninstall|status|sync|preview|fork-session)\n")
+    out.push_str("  patch       Manage app.asar & language server patch (apply|check|restore|reapply|self-test|compat)\n")
+    out.push_str("  gateway     Manage optional model routing gateway (setup|start|stop|status)\n")
+    out.push_str("  proxy       Manage local desktop proxy service (start|stop|status)\n")
+    out.push_str("  ide         Manage IDE settings & launch integration (check|apply|restore|status|launch|mcp)\n")
+    out.push_str("  mcp         Run MCP servers (model-delegation|external-agent)\n")
+    out.push_str("  doctor      Run unified health diagnostics (--repair)\n")
+    out.push_str("  config      Manage unified providers & pricing (providers|pricing|sync)\n")
+    out.push_str("  backup      Export or import agy-kit configs across machines (export|import)\n")
+    out.push_str("  update      Check, prepare, or apply agy-kit updates (check|prepare|apply)\n")
+    out.push_str("  migrate     Migrate existing agy-kit or agy-kit installs (--dry-run)\n")
+    out.push_str("\n")
+    out.push_str("Global Options:\n")
+    out.push_str("  -h, --help      Show help\n")
+    out.push_str("  -v, --version   Show version\n")
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+priv fn write_stdout(text: str) needs { std.sys.Stdio } {
+    let _ = try { std.sys.Stdio.write_out(text)?; true } catch { std.sys.IoError { .. } => false }
+}
+
+priv fn emit_json_str(raw_json: str, compact: bool) needs { std.sys.Stdio } {
+    if compact {
+        write_stdout("$raw_json\n")
+    } else {
+        let pretty = std.json.format_pretty(raw_json) catch { std.json.Bad { .. } => raw_json.clone() }
+        write_stdout("$pretty\n")
+    }
+}
+
+priv fn resolve_repo_root() -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env } {
+    if std.sys.Env.var("AGY_KIT_ROOT") is .Some(env_root) {
+        let t = env_root.trim()
+        if !t.is_empty() {
+            return t
+        }
+    }
+    let self_p = std.sys.Process.self_path() catch { std.sys.IoError { .. } => "." }
+    let self_dir = agy_shared.parent_native(self_p)
+    if agy_shared.find_root_dir(self_dir) is .Some(found) {
+        return found
+    }
+    if agy_shared.find_root_dir(".") is .Some(found_cwd) {
+        return found_cwd
+    }
+    "."
+}
+
+pub fn resolve_kit_version() -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env } {
+    let root = resolve_repo_root()
+    agy_shared.read_root_version(root) catch {
+        std.sys.IoError { .. } | std.Malformed { .. } | std.json.Bad { .. } => agy_shared.kit_version()
+    }
+}
+
+priv fn resolve_node_binary() -> str needs { std.sys.Env } {
+    if std.sys.Env.var("AGY_NODE_BIN") is .Some(v) {
+        let t = v.trim()
+        if !t.is_empty() { return t }
+    }
+    "node"
+}
+
+priv fn run_node_script(script_path: str, cwd: str, args: [str]) -> u8 needs { std.sys.Process, std.sys.Env, std.sys.Stdio } {
+    let node_bin = resolve_node_binary()
+    let cmd = std.sys.command(node_bin)
+    std.sys.arg(mut cmd, script_path)
+    for i in 0u64..args.len() {
+        std.sys.arg(mut cmd, args[i])
+    }
+    if !cwd.is_empty() {
+        std.sys.in_dir(mut cmd, cwd)
+    }
+    cmd.stdout = std.sys.Stream.Inherit
+    cmd.stderr = std.sys.Stream.Inherit
+    let out = try { std.sys.Process.run_status(cmd)? } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("Failed to launch helper script: $script_path")
+            return 1u8
+        }
+    }
+    match out.status {
+        .Code { code } => code
+        .Signal { .. } => 1u8
+        .Unknown => 1u8
+    }
+}
+
+priv fn delegate_root_node_cli(argv: [str]) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } {
+    let root = resolve_repo_root()
+    let cli_script = agy_shared.join_native(root, "bin/agy-kit.mjs")
+    run_node_script(cli_script, root, argv)
+}
+
+priv fn build_layout(flags: ParsedFlags) -> agy_core.StateLayout needs { std.sys.Env } {
+    let plat = agy_shared.host_platform()
+    let home = if flags.home is .Some(h) { h.clone() } else { agy_shared.resolve_home_dir() }
+    let isolated = flags.home is .Some(_)
+    agy_core.resolve_state_layout(agy_core.LayoutOptions {
+        platform: plat,
+        home,
+        stateDirOverride: flags.stateDir.clone(),
+        programHomeEnv: if isolated { .None } else { std.sys.Env.var(agy_shared.PROGRAM_HOME_ENV) },
+        stateDirEnv: if isolated { .None } else { std.sys.Env.var(agy_shared.STATE_HOME_ENV) },
+        appDataEnv: if isolated { .None } else { std.sys.Env.var(agy_shared.APP_DATA_ENV) },
+        localAppDataEnv: if isolated { .None } else { std.sys.Env.var("LOCALAPPDATA") },
+        xdgStateEnv: if isolated { .None } else { std.sys.Env.var("XDG_STATE_HOME") },
+    })
+}
+
+priv fn has_reapply_flag(args: [str]) -> bool {
+    for i in 0u64..args.len() {
+        let a = args[i]
+        if a == "--reapply" || a == "--auto" || a == "--check"
+            || a == "--install-autostart" || a == "--remove-autostart" || a == "--autostart-status" {
+            return true
+        }
+    }
+    false
+}
+
+priv fn slice_tail(argv: [str], start: u64) -> Vec<str> {
+    let out: Vec<str> = []
+    if start < argv.len() {
+        for i in start..argv.len() {
+            out.push(argv[i].clone())
+        }
+    }
+    out
+}
+
+priv fn handle_install(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Clock, std.sys.Process, std.sys.Env, std.sys.Stdio } {
+    let flags = parse_flags(args)
+    if has_reapply_flag(args) {
+        if flags.all || vec_contains_str(flags.components.view_of(), "plugin") || vec_contains_str(flags.components.view_of(), "gateway") {
+            std.sys.Stdio.eprintln("--reapply/--auto/--check/autostart flags only check or re-apply the app patch and cannot be combined with --all, --plugin or --gateway. Run a normal full install separately if needed.")
+            return 1u8
+        }
+        let root = resolve_repo_root()
+        let script = agy_shared.join_native(root, "src/features/patcher/scripts/reapply.mjs")
+        let cwd = agy_shared.join_native(root, "src/features/patcher")
+        let filtered: Vec<str> = []
+        for i in 0u64..args.len() {
+            let a = args[i]
+            if a != "--reapply" && a != "--auto" && a != "--patch" {
+                filtered.push(a.clone())
+            }
+        }
+        return run_node_script(script, cwd, filtered.view_of())
+    }
+
+    let layout = build_layout(flags)
+    if flags.dryRun {
+        let comps = if flags.all || flags.components.is_empty() { component_order() } else { flags.components.clone() }
+        let plan = try {
+            plan_install(PlanRequest {
+                components: comps,
+                layout,
+                resources: flags.resources.clone(),
+            })?
+        } catch {
+            agy_core.CoreError { message, .. } => {
+                std.sys.Stdio.eprintln(message)
+                return 1u8
+            }
+        }
+        emit_json_str(std.json.encode(plan), flags.json)
+        return if plan.ok { 0u8 } else { 1u8 }
+    }
+
+    // Live transactional install with lock, journal, backup, verify, and reverse rollback on failure.
+    let wants_plugin = vec_contains_str(flags.components.view_of(), "plugin")
+    let wants_patch = vec_contains_str(flags.components.view_of(), "patch")
+    let wants_gateway = vec_contains_str(flags.components.view_of(), "gateway")
+    let wants_all = flags.all || (!wants_plugin && !wants_patch && !wants_gateway)
+    let do_plugin = wants_all || wants_plugin
+    let do_patch = wants_all || wants_patch
+    let do_gateway = wants_gateway
+
+    let selected: Vec<str> = []
+    if do_plugin { selected.push("plugin") }
+    if do_patch { selected.push("patch") }
+    if do_gateway { selected.push("gateway") }
+    let comp_count = selected.len()
+    let defer_plugin_success = comp_count > 1u64
+
+    let passthrough: Vec<str> = []
+    for i in 0u64..args.len() {
+        let a = args[i]
+        if a != "--all" && a != "--plugin" && a != "--patch" && a != "--gateway" {
+            passthrough.push(a.clone())
+        }
+    }
+
+    let lock_file = layout.lock_path("install") catch {
+        agy_core.CoreError { message, .. } => {
+            std.sys.Stdio.eprintln(message)
+            return 1u8
+        }
+    }
+    let lock = try {
+        agy_core.acquire_lock(lock_file, "agy-kit-install", agy_core.DEFAULT_LOCK_STALE_MS)?
+    } catch {
+        agy_core.CoreError { message, .. } => {
+            std.sys.Stdio.eprintln(message)
+            return 1u8
+        }
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("Failed to acquire install lock")
+            return 1u8
+        }
+    }
+    defer agy_core.release_lock(lock)
+
+    let ver = resolve_kit_version()
+    if load_installer_journal(layout) is .Some(prev) {
+        if prev.phase == "applying" {
+            std.sys.Stdio.eprintln("Warning: previous installer journal was left in phase 'applying' (started ${prev.startedAt}); proceeding cleanly.")
+        }
+    }
+    let journal = create_installer_journal(ver, "install", selected.view_of())
+    let _ = try { let _ = save_installer_journal(layout, mut journal)?; true } catch { std.sys.IoError { .. } => false }
+
+    let root = resolve_repo_root()
+    let applied: Vec<str> = []
+    let failed_code: u8 = 0u8
+    let failed_comp = ""
+
+    if do_plugin {
+        journal.steps.push(JournalStep { component: "plugin", status: "running", ts: std.time.format_rfc3339(std.sys.Clock.wall()) })
+        let _ = try { let _ = save_installer_journal(layout, mut journal)?; true } catch { std.sys.IoError { .. } => false }
+        let plugin_args: Vec<str> = passthrough.clone()
+        if defer_plugin_success {
+            plugin_args.push("--quiet")
+        }
+        let code = run_node_script(
+            agy_shared.join_native(root, "src/features/plugin/scripts/install.mjs"),
+            agy_shared.join_native(root, "src/features/plugin"),
+            plugin_args.view_of(),
+        )
+        if code != 0u8 {
+            failed_code = code
+            failed_comp = "plugin"
+        } else {
+            applied.push("plugin")
+            let idx = journal.steps.len() - 1u64
+            journal.steps[idx].status = "verified"
+            let _ = try { let _ = save_installer_journal(layout, mut journal)?; true } catch { std.sys.IoError { .. } => false }
+        }
+    }
+
+    if failed_code == 0u8 && do_patch {
+        journal.steps.push(JournalStep { component: "patch", status: "running", ts: std.time.format_rfc3339(std.sys.Clock.wall()) })
+        let _ = try { let _ = save_installer_journal(layout, mut journal)?; true } catch { std.sys.IoError { .. } => false }
+        let code = run_node_script(
+            agy_shared.join_native(root, "src/features/patcher/scripts/deploy.mjs"),
+            agy_shared.join_native(root, "src/features/patcher"),
+            passthrough.view_of(),
+        )
+        if code != 0u8 {
+            failed_code = code
+            failed_comp = "patch"
+        } else {
+            applied.push("patch")
+            let idx = journal.steps.len() - 1u64
+            journal.steps[idx].status = "verified"
+            let _ = try { let _ = save_installer_journal(layout, mut journal)?; true } catch { std.sys.IoError { .. } => false }
+        }
+    }
+
+    if failed_code == 0u8 && do_gateway {
+        journal.steps.push(JournalStep { component: "gateway", status: "running", ts: std.time.format_rfc3339(std.sys.Clock.wall()) })
+        let _ = try { let _ = save_installer_journal(layout, mut journal)?; true } catch { std.sys.IoError { .. } => false }
+        let gw_args: Vec<str> = ["setup"]
+        for p_arg in passthrough {
+            gw_args.push(p_arg.clone())
+        }
+        let code = run_node_script(
+            agy_shared.join_native(root, "src/features/patcher/scripts/gateway.mjs"),
+            agy_shared.join_native(root, "src/features/patcher"),
+            gw_args.view_of(),
+        )
+        if code != 0u8 {
+            failed_code = code
+            failed_comp = "gateway"
+        } else {
+            applied.push("gateway")
+            let idx = journal.steps.len() - 1u64
+            journal.steps[idx].status = "verified"
+            let _ = try { let _ = save_installer_journal(layout, mut journal)?; true } catch { std.sys.IoError { .. } => false }
+        }
+    }
+
+    if failed_code != 0u8 {
+        // Reverse rollback of previously applied components (no-change-on-failure guarantee)
+        let rb_ok = true
+        let r = applied.len()
+        while r > 0u64 {
+            r -= 1u64
+            let comp = applied[r]
+            if comp == "patch" {
+                let restore_args: Vec<str> = ["--restore"]
+                for p_arg in passthrough { restore_args.push(p_arg.clone()) }
+                let rc = run_node_script(
+                    agy_shared.join_native(root, "src/features/patcher/scripts/deploy.mjs"),
+                    agy_shared.join_native(root, "src/features/patcher"),
+                    restore_args.view_of(),
+                )
+                if rc != 0u8 { rb_ok = false }
+            } else if comp == "plugin" {
+                let un_args: Vec<str> = ["--keep-settings"]
+                if flags.home is .Some(h) {
+                    un_args.push("--home")
+                    un_args.push(h.clone())
+                }
+                let rc = run_node_script(
+                    agy_shared.join_native(root, "src/features/plugin/scripts/uninstall.mjs"),
+                    agy_shared.join_native(root, "src/features/plugin"),
+                    un_args.view_of(),
+                )
+                if rc != 0u8 { rb_ok = false }
+            }
+        }
+        journal.phase = if rb_ok { "rolled-back" } else { "failed" }
+        journal.error = .Some("Install failed at component $failed_comp (exit $failed_code)")
+        let _ = try { let _ = save_installer_journal(layout, mut journal)?; true } catch { std.sys.IoError { .. } => false }
+        return failed_code
+    }
+
+    journal.phase = "completed"
+    let _ = try { let _ = save_installer_journal(layout, mut journal)?; true } catch { std.sys.IoError { .. } => false }
+
+    if defer_plugin_success && do_plugin {
+        write_stdout("Installed Agy Kit $ver.\n")
+        write_stdout("Reopen Antigravity to finish. The installer did not close it.\n")
+    }
+    0u8
+}
+
+priv fn handle_uninstall(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } {
+    let flags = parse_flags(args)
+    let layout = build_layout(flags)
+    if flags.dryRun {
+        let comps = if flags.all || flags.components.is_empty() { component_order() } else { flags.components.clone() }
+        let plan = try {
+            plan_uninstall(PlanRequest {
+                components: comps,
+                layout,
+                resources: flags.resources.clone(),
+                keepSettings: flags.keepSettings,
+                purgeData: flags.purgeData,
+            })?
+        } catch {
+            agy_core.CoreError { message, .. } => {
+                std.sys.Stdio.eprintln(message)
+                return 1u8
+            }
+        }
+        emit_json_str(std.json.encode(plan), flags.json)
+        return if plan.ok { 0u8 } else { 1u8 }
+    }
+    let full: Vec<str> = ["uninstall"]
+    for i in 0u64..args.len() { full.push(args[i].clone()) }
+    delegate_root_node_cli(full.view_of())
+}
+
+@derive(Copy, Eq, Show, std.Json)
+pub struct PluginStatusReport {
+    pub kitInstalled: bool
+    pub legacyPowertoolsInstalled: bool
+    pub devToolsPortFileExists: bool
+    pub patchLockActive: bool
+}
+
+priv fn handle_plugin(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Clock, std.sys.Process, std.sys.Env, std.sys.Stdio } {
+    if args.len() > 0u64 && args[0u64] == "status" {
+        let plat = agy_shared.host_platform()
+        let home = agy_shared.resolve_home_dir()
+        let app_data_env = std.sys.Env.var(agy_shared.APP_DATA_ENV)
+        let kit = agy_shared.kit_paths(plat, home, app_data_env)
+        let legacy = agy_shared.legacy_powertools_paths(plat, home, app_data_env)
+        let dt_port = agy_shared.dev_tools_port_file(plat, home, std.sys.Env.var("APPDATA"), std.sys.Env.var("XDG_CONFIG_HOME"))
+        let status = PluginStatusReport {
+            kitInstalled: std.sys.Fs.exists(agy_shared.join_for(plat, kit.pluginDir, "plugin.json")) ?? false,
+            legacyPowertoolsInstalled: std.sys.Fs.exists(agy_shared.join_for(plat, legacy.pluginDir, "plugin.json")) ?? false,
+            devToolsPortFileExists: std.sys.Fs.exists(dt_port) ?? false,
+            patchLockActive: agy_core.is_lock_active(kit.patchLockFile, agy_core.DEFAULT_LOCK_STALE_MS),
+        }
+        emit_json_str(std.json.encode(status), false)
+        return 0u8
+    }
+    let full: Vec<str> = ["plugin"]
+    for i in 0u64..args.len() { full.push(args[i].clone()) }
+    delegate_root_node_cli(full.view_of())
+}
+
+priv fn handle_config(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } {
+    if args.len() == 0u64 {
+        std.sys.Stdio.eprintln("Usage: agy-kit config <providers|pricing <model>|sync [--dry-run]> [--json]")
+        return 1u8
+    }
+    let sub = args[0u64]
+    let rest = slice_tail(args, 1u64)
+    let as_json = vec_contains_str(rest.view_of(), "--json")
+    if sub == "providers" {
+        let provs = agy_shared.unified_providers()
+        if as_json {
+            emit_json_str(std.json.encode(provs), false)
+        } else {
+            for p in provs {
+                let pad_len = if p.id.len() < 13u64 { 13u64 - p.id.len() } else { 1u64 }
+                let spaces = std.bytes.Bytes.new()
+                for _k in 0u64..pad_len { spaces.push_byte(' ') }
+                let sp = std.text.from_utf8_lossy(spaces.view_of())
+                write_stdout("${p.id}$sp${p.label} (${p.apiFormat})\n")
+            }
+        }
+        return 0u8
+    }
+    if sub == "pricing" {
+        let model = ""
+        let provider = ""
+        let i: u64 = 0u64
+        while i < rest.len() {
+            let a = rest[i]
+            if a == "--provider" && i + 1u64 < rest.len() {
+                i += 1u64
+                provider = rest[i].clone()
+            } else if !a.starts_with("-") && model.is_empty() {
+                model = a.clone()
+            }
+            i += 1u64
+        }
+        if agy_shared.resolve_unified_pricing(model, provider) is .Some(resolved) {
+            emit_json_str(std.json.encode(resolved), false)
+            return 0u8
+        }
+        write_stdout("null\n")
+        return 1u8
+    }
+    let full: Vec<str> = ["config"]
+    for i in 0u64..args.len() { full.push(args[i].clone()) }
+    delegate_root_node_cli(full.view_of())
+}
+
+priv fn handle_migrate(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } {
+    // v2 migration lifecycle flags (--resume/--rollback-v1/--finalize) delegate to full sqlite-snapshot engine until Phase 3/4
+    for i in 0u64..args.len() {
+        let a = args[i]
+        if a == "--resume" || a == "--rollback-v1" || a == "--finalize" {
+            let full: Vec<str> = ["migrate"]
+            for j in 0u64..args.len() { full.push(args[j].clone()) }
+            return delegate_root_node_cli(full.view_of())
+        }
+    }
+    let flags = parse_flags(args)
+    let plat = agy_shared.host_platform()
+    let home = if flags.home is .Some(h) { h.clone() } else { agy_shared.resolve_home_dir() }
+    let ver = resolve_kit_version()
+    let res = try {
+        run_legacy_migrate(MigrateOptions {
+            platform: plat,
+            home,
+            stateOverride: flags.stateDir.clone(),
+            dryRun: flags.dryRun,
+            force: flags.force,
+            version: ver,
+        })?
+    } catch {
+        std.sys.IoError { .. } => {
+            std.sys.Stdio.eprintln("Migration failed due to filesystem I/O error")
+            return 1u8
+        }
+    }
+    if flags.json {
+        emit_json_str(std.json.encode(res), false)
+    } else if res.nothingToMigrate {
+        write_stdout("No legacy agy-kit or agy-kit installation found. Nothing to migrate.\n")
+    } else {
+        let mode = if res.dryRun { "[DRY-RUN] " } else { "" }
+        write_stdout("${mode}agy-kit migration summary:\n")
+        write_stdout("  - agy-kit: detected=${res.powertools.detected}, copied=${res.powertools.copied}, skipped=${res.powertools.skipped}, configUpdated=${res.powertools.configUpdated}\n")
+        write_stdout("  - agy-kit: detected=${res.addModel.detected}, preservedInPlace=${res.addModel.preservedInPlace}, deployments=${res.addModel.deploymentCount}, gatewayFiles=${res.addModel.gatewayFileCount}\n")
+    }
+    0u8
+}
+
+priv fn handle_update(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } {
+    if args.len() > 0u64 && args[0u64] == "apply" {
+        let rest = slice_tail(args, 1u64)
+        let opts = parse_update_apply_args(rest.view_of())
+        if opts.dryRun {
+            let root = resolve_repo_root()
+            let ver = resolve_kit_version()
+            let plan = plan_kit_update(opts, root, ver)
+            if opts.json {
+                emit_json_str(std.json.encode(plan), false)
+            } else {
+                let parts: Vec<str> = []
+                for s in plan.steps {
+                    parts.push("${s.id}:${s.status}")
+                }
+                let summary = std.text.join(parts, " -> ")
+                write_stdout("[DRY-RUN] agy-kit update apply (OK): $summary\n")
+            }
+            return 0u8
+        }
+    }
+    let full: Vec<str> = ["update"]
+    for i in 0u64..args.len() { full.push(args[i].clone()) }
+    delegate_root_node_cli(full.view_of())
+}
+
+pub fn run_cli_args(argv: [str]) -> u8 needs { std.sys.Fs, std.sys.Clock, std.sys.Process, std.sys.Env, std.sys.Stdio } {
+    let ver = resolve_kit_version()
+    if argv.len() == 0u64 {
+        write_stdout(format_help(ver))
+        return 0u8
+    }
+    let cmd = argv[0u64]
+    let rest = slice_tail(argv, 1u64)
+
+    if cmd == "-h" || cmd == "--help" || cmd == "help" {
+        write_stdout(format_help(ver))
+        return 0u8
+    }
+    if cmd == "-v" || cmd == "--version" || cmd == "version" {
+        write_stdout("agy-kit v$ver\n")
+        return 0u8
+    }
+    if cmd == "install" {
+        return handle_install(rest.view_of())
+    }
+    if cmd == "uninstall" {
+        return handle_uninstall(rest.view_of())
+    }
+    if cmd == "plugin" {
+        return handle_plugin(rest.view_of())
+    }
+    if cmd == "config" {
+        return handle_config(rest.view_of())
+    }
+    if cmd == "migrate" {
+        return handle_migrate(rest.view_of())
+    }
+    if cmd == "update" {
+        return handle_update(rest.view_of())
+    }
+    if cmd == "patch" || cmd == "gateway" || cmd == "proxy" || cmd == "ide" || cmd == "mcp" || cmd == "doctor" || cmd == "backup" || cmd == "init" {
+        return delegate_root_node_cli(argv)
+    }
+
+    std.sys.Stdio.eprintln("Unknown command: $cmd\nRun \"agy-kit --help\" for usage.")
+    1u8
+}

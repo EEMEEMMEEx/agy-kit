@@ -1,0 +1,15 @@
+namespace agy_core
+
+@derive(Eq, Show)
+pub struct CoreError {
+    pub code: str
+    pub message: str
+}
+
+pub fn core_err(code: str, message: str) -> CoreError {
+    CoreError { code: code.clone(), message: message.clone() }
+}
+
+pub fn version() -> str {
+    agy_shared.kit_version()
+}

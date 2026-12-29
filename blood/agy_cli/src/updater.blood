@@ -1,0 +1,73 @@
+namespace agy_cli
+
+@derive(Eq, Show, std.Json)
+pub struct UpdateStepSummary {
+    pub id: str
+    pub status: str
+}
+
+@derive(Eq, Show, std.Json)
+pub struct UpdatePlanReport {
+    pub ok: bool
+    pub dryRun: bool
+    pub currentVersion: str
+    pub steps: Vec<UpdateStepSummary>
+}
+
+@derive(Eq, Show)
+pub struct UpdateApplyOptions {
+    pub dryRun: bool = false
+    pub json: bool = false
+    pub skipPatch: bool = false
+    pub skipPlugin: bool = false
+    pub skipBuild: bool = false
+    pub skipGit: bool = false
+    pub remote: str = "origin"
+    pub branch: str = "main"
+    pub resources: str = ""
+}
+
+pub fn parse_update_apply_args(argv: [str]) -> UpdateApplyOptions {
+    let opts = UpdateApplyOptions {}
+    let i: u64 = 0u64
+    while i < argv.len() {
+        let a = argv[i]
+        if a == "--dry-run" { opts.dryRun = true }
+        else if a == "--json" { opts.json = true }
+        else if a == "--skip-patch" { opts.skipPatch = true }
+        else if a == "--skip-plugin" { opts.skipPlugin = true }
+        else if a == "--skip-build" { opts.skipBuild = true }
+        else if a == "--skip-git" { opts.skipGit = true }
+        else if a == "--remote" && i + 1u64 < argv.len() { i += 1u64; opts.remote = argv[i].clone() }
+        else if a == "--branch" && i + 1u64 < argv.len() { i += 1u64; opts.branch = argv[i].clone() }
+        else if a == "--resources" && i + 1u64 < argv.len() { i += 1u64; opts.resources = argv[i].clone() }
+        i += 1u64
+    }
+    opts
+}
+
+pub fn plan_kit_update(opts: UpdateApplyOptions, root_dir: str, current_version: str) -> UpdatePlanReport needs { std.sys.Fs } {
+    let has_git = std.sys.Fs.exists(agy_shared.join_native(root_dir, ".git")) ?? false
+    let steps: Vec<UpdateStepSummary> = []
+    if !opts.skipPatch {
+        steps.push(UpdateStepSummary { id: "patch-restore", status: "planned" })
+    }
+    if !opts.skipGit && has_git {
+        steps.push(UpdateStepSummary { id: "git-update", status: "planned" })
+    }
+    if !opts.skipBuild {
+        steps.push(UpdateStepSummary { id: "build", status: "planned" })
+    }
+    if !opts.skipPlugin {
+        steps.push(UpdateStepSummary { id: "plugin-install", status: "planned" })
+    }
+    if !opts.skipPatch {
+        steps.push(UpdateStepSummary { id: "patch-apply", status: "planned" })
+    }
+    UpdatePlanReport {
+        ok: true,
+        dryRun: true,
+        currentVersion: current_version.clone(),
+        steps,
+    }
+}

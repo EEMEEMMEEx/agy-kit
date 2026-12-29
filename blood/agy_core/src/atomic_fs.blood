@@ -1,0 +1,156 @@
+namespace agy_core
+
+pub fn atomic_write_bytes(target_path: str, data: [u8]) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let dir = agy_shared.parent_native(target_path)
+    if !dir.is_empty() {
+        std.sys.Fs.make_dir_all(dir)?
+    }
+    std.sys.Fs.write_durable(target_path, data, std.os.SyncMode.Stable)?
+}
+
+pub fn atomic_write_text(target_path: str, text: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    atomic_write_bytes(target_path, std.bytes.of_str(text))?
+}
+
+pub fn sha256_bytes_hex(data: [u8]) -> str {
+    std.enc.hex_32(std.crypto.sha256(data))
+}
+
+pub fn sha256_file_hex(file_path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
+    let data = std.sys.Fs.read(file_path)?
+    sha256_bytes_hex(data)
+}
+
+priv fn norm_slashes(p: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(p.len())
+    for i in 0u64..p.len() {
+        let b = p.byte(i)
+        if b == '\\' {
+            out.push_byte('/')
+        } else {
+            out.push_byte(b)
+        }
+    }
+    let s = std.text.from_utf8_lossy(out.view_of())
+    if s.len() > 1u64 && s.ends_with("/") {
+        s[0u64..(s.len() - 1u64)].clone()
+    } else {
+        s
+    }
+}
+
+pub fn assert_within_root(root_dir: str, target_path: str) -> str fails { CoreError } {
+    let root_norm = std.text.ascii_lower_str(norm_slashes(root_dir))
+    let tgt_norm = std.text.ascii_lower_str(norm_slashes(target_path))
+    if tgt_norm == root_norm {
+        return target_path.clone()
+    }
+    let prefix = "$root_norm/"
+    if !tgt_norm.starts_with(prefix) || tgt_norm.contains("/../") || tgt_norm.ends_with("/..") {
+        fail core_err("PATH_TRAVERSAL", "PATH_TRAVERSAL: \"$target_path\" escapes root \"$root_dir\"")
+    }
+    target_path.clone()
+}
+
+@derive(Eq, Show, std.Json)
+pub struct TreeEntry {
+    pub path: str
+    pub size: u64
+    pub mtimeMs: i64
+    pub mode: u64
+    pub sha256: str
+}
+
+@derive(Eq, Show)
+pub struct TreeManifest {
+    pub root: str
+    pub entries: Vec<TreeEntry>
+    pub fileCount: u64
+    pub totalBytes: u64
+    pub treeHash: str
+}
+
+priv fn visit_tree(
+    resolved_root: str,
+    current_dir: str,
+    rel_prefix: str,
+    refuse_symlinks: bool,
+    mut entries: Vec<TreeEntry>,
+    mut total_bytes: u64,
+) needs { std.sys.Fs } fails { std.sys.IoError, CoreError } {
+    let dir_entries = std.sys.Fs.list(current_dir)?
+    let names: Vec<str> = []
+    for de in dir_entries {
+        names.push(de.name.clone())
+    }
+    names.sort()
+    for name in names {
+        let full_path = agy_shared.join_native(current_dir, name)
+        let rel_path = if rel_prefix.is_empty() { name.clone() } else { "$rel_prefix/$name" }
+        let st = std.sys.Fs.lstat(full_path)?
+        if st.kind is .Symlink {
+            if refuse_symlinks {
+                fail core_err("SYMLINK_REFUSED", "SYMLINK_REFUSED: Refusing symbolic link \"$full_path\"")
+            }
+            continue
+        }
+        let _ = assert_within_root(resolved_root, full_path)?
+        match st.kind {
+            .Dir => {
+                visit_tree(resolved_root, full_path, rel_path, refuse_symlinks, mut entries, mut total_bytes)?
+            }
+            .File => {
+                let hash = sha256_file_hex(full_path)?
+                total_bytes += st.len
+                let mtime_ms = st.modified.ns / 1_000_000i64
+                entries.push(TreeEntry {
+                    path: rel_path,
+                    size: st.len,
+                    mtimeMs: mtime_ms,
+                    mode: (st.mode & 511u16).to_u64(),
+                    sha256: hash,
+                })
+            }
+            _ => {}
+        }
+    }
+}
+
+priv fn compute_tree_hash(entries: [TreeEntry]) -> str {
+    // Matches Node: sha256(JSON.stringify(entries.map(({path, size, sha256}) => [path, size, sha256])))
+    let out = std.bytes.Bytes.new()
+    out.push_byte('[')
+    for i in 0u64..entries.len() {
+        if i > 0u64 {
+            out.push_byte(',')
+        }
+        let e = entries[i]
+        out.push_byte('[')
+        out.push_str(std.json.encode(e.path))
+        out.push_byte(',')
+        out.push_u64(e.size)
+        out.push_byte(',')
+        out.push_str(std.json.encode(e.sha256))
+        out.push_byte(']')
+    }
+    out.push_byte(']')
+    sha256_bytes_hex(out.view_of())
+}
+
+pub fn walk_tree_manifest(root_dir: str, refuse_symlinks: bool) -> TreeManifest needs { std.sys.Fs } fails { std.sys.IoError, CoreError } {
+    let resolved = std.sys.Fs.resolve(root_dir) catch {
+        std.sys.IoError { .. } => root_dir.clone()
+    }
+    let entries: Vec<TreeEntry> = []
+    let total_bytes: u64 = 0u64
+    visit_tree(resolved, resolved, "", refuse_symlinks, mut entries, mut total_bytes)?
+    let count = entries.len()
+    let tree_hash = compute_tree_hash(entries.view_of())
+    TreeManifest {
+        root: resolved,
+        entries,
+        fileCount: count,
+        totalBytes: total_bytes,
+        treeHash: tree_hash,
+    }
+}

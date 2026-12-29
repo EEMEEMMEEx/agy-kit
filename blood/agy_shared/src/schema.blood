@@ -1,0 +1,155 @@
+namespace agy_shared
+
+@derive(Eq, Show)
+pub struct UrlValidation {
+    pub ok: bool
+    pub code: Option<str>
+    pub errors: Vec<str>
+    pub value: Option<str>
+}
+
+pub fn is_safe_key(key: str) -> bool {
+    if key.is_empty() {
+        return false
+    }
+    key != "__proto__" && key != "constructor" && key != "prototype"
+}
+
+pub fn has_unsafe_key(val: std.json.Value, recursive: bool) -> bool {
+    match val {
+        std.json.Value.List { items } => {
+            if !recursive {
+                return false
+            }
+            for i in 0u64..items.len() {
+                if has_unsafe_key(items[i], true) {
+                    return true
+                }
+            }
+            false
+        }
+        std.json.Value.Object { keys, values } => {
+            for i in 0u64..keys.len() {
+                if !is_safe_key(keys[i]) {
+                    return true
+                }
+                if recursive && has_unsafe_key(values[i], true) {
+                    return true
+                }
+            }
+            false
+        }
+        _ => false
+    }
+}
+
+priv fn strip_brackets(host: str) -> str {
+    let n = host.len()
+    if n >= 2u64 && host.byte(0u64) == '[' && host.byte(n - 1u64) == ']' {
+        host[1u64..(n - 1u64)].clone()
+    } else {
+        host.clone()
+    }
+}
+
+priv fn is_local_host(host: str) -> bool {
+    let norm = std.text.ascii_lower_str(strip_brackets(host))
+    norm == "localhost" || norm == "127.0.0.1" || norm == "::1" || norm == "0.0.0.0"
+}
+
+@derive(Copy, Eq, Show)
+pub struct HttpUrlOptions {
+    pub allow_local: bool = true
+    pub allow_embedded_credentials: bool = false
+}
+
+pub fn validate_http_url(raw: str, opts: HttpUrlOptions) -> UrlValidation {
+    let trimmed = raw.trim()
+    if trimmed.is_empty() {
+        return UrlValidation {
+            ok: false,
+            code: .Some("required"),
+            errors: ["URL is required"],
+            value: .None,
+        }
+    }
+    let parsed = try {
+        std.url.parse(trimmed)?
+    } catch {
+        std.Malformed { .. } => {
+            return UrlValidation {
+                ok: false,
+                code: .Some("invalid"),
+                errors: ["Invalid URL: parse failed"],
+                value: .None,
+            }
+        }
+    }
+    let scheme = std.text.ascii_lower_str(parsed.scheme)
+    if scheme != "http" && scheme != "https" {
+        return UrlValidation {
+            ok: false,
+            code: .Some("protocol"),
+            errors: ["URL must use http or https"],
+            value: .None,
+        }
+    }
+    if !opts.allow_embedded_credentials && !parsed.userinfo.is_empty() {
+        return UrlValidation {
+            ok: false,
+            code: .Some("embedded-credentials"),
+            errors: ["URL must not embed credentials"],
+            value: .None,
+        }
+    }
+    if !opts.allow_local && is_local_host(parsed.host) {
+        return UrlValidation {
+            ok: false,
+            code: .Some("local-disallowed"),
+            errors: ["Local URLs are not allowed"],
+            value: .None,
+        }
+    }
+    UrlValidation {
+        ok: true,
+        code: .None,
+        errors: [],
+        value: .Some(parsed.text),
+    }
+}
+
+@derive(Eq, Show)
+pub struct ValidationResult {
+    pub ok: bool
+    pub errors: Vec<str>
+}
+
+pub fn validate_kit_config_value(val: std.json.Value) -> ValidationResult {
+    if !val.is_object() {
+        return ValidationResult { ok: false, errors: ["Kit config must be an object"] }
+    }
+    let errors: Vec<str> = []
+    if has_unsafe_key(val, true) {
+        errors.push("Kit config contains unsafe keys")
+    }
+    if val.get_view("schema") is .Some(sv) {
+        if sv.as_u64() is .Some(n) {
+            if n != 1u64 {
+                errors.push("Unsupported kit config schema")
+            }
+        } else {
+            errors.push("Unsupported kit config schema")
+        }
+    }
+    if val.get_view("providers") is .Some(pv) {
+        if !pv.is_array() {
+            errors.push("providers must be an array")
+        }
+    }
+    if val.get_view("pricingOverrides") is .Some(ov) {
+        if !ov.is_object() {
+            errors.push("pricingOverrides must be an object")
+        }
+    }
+    ValidationResult { ok: errors.is_empty(), errors }
+}

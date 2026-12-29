@@ -1,0 +1,219 @@
+namespace agy_core
+
+pub const SNAPSHOT_MANIFEST_FILE: str = "manifest.json"
+
+@derive(Eq, Show, std.Json)
+pub struct SnapshotEntry {
+    pub path: str
+    pub size: u64
+    pub mode: u64
+    pub sha256: str
+}
+
+@derive(Eq, Show, std.Json)
+pub struct SnapshotManifest {
+    pub schema: u64
+    pub product: str
+    pub id: str
+    pub kind: str
+    pub createdAt: str
+    pub fileCount: u64
+    pub totalBytes: u64
+    pub treeHash: str
+    pub entries: Vec<SnapshotEntry>
+}
+
+@derive(Eq, Show)
+pub struct SnapshotVerifyResult {
+    pub ok: bool
+    pub code: Option<str>
+    pub errors: Vec<str>
+    pub manifest: Option<SnapshotManifest>
+}
+
+@derive(Eq, Show)
+pub struct SnapshotCreateResult {
+    pub ok: bool
+    pub id: str
+    pub snapshotDir: str
+    pub deduplicated: bool
+    pub manifest: SnapshotManifest
+}
+
+pub fn verify_snapshot(snapshot_dir: str) -> SnapshotVerifyResult needs { std.sys.Fs } {
+    let manifest_path = agy_shared.join_native(snapshot_dir, SNAPSHOT_MANIFEST_FILE)
+    let exists = std.sys.Fs.exists(manifest_path) ?? false
+    if !exists {
+        return SnapshotVerifyResult {
+            ok: false,
+            code: .Some("MANIFEST_MISSING"),
+            errors: ["Missing $SNAPSHOT_MANIFEST_FILE"],
+            manifest: .None,
+        }
+    }
+    let raw = try { std.sys.Fs.read_text(manifest_path)? } catch {
+        std.sys.IoError { .. } | std.Malformed { .. } => {
+            return SnapshotVerifyResult {
+                ok: false,
+                code: .Some("MANIFEST_CORRUPT"),
+                errors: ["Failed to read snapshot manifest"],
+                manifest: .None,
+            }
+        }
+    }
+    let manifest = try { std.json.decode<SnapshotManifest>(raw)? } catch {
+        std.json.Bad { .. } => {
+            return SnapshotVerifyResult {
+                ok: false,
+                code: .Some("MANIFEST_CORRUPT"),
+                errors: ["Failed to parse snapshot manifest JSON"],
+                manifest: .None,
+            }
+        }
+    }
+    if manifest.schema != agy_shared.BACKUP_MANIFEST_SCHEMA_VERSION {
+        return SnapshotVerifyResult {
+            ok: false,
+            code: .Some("MANIFEST_INVALID"),
+            errors: ["Unsupported snapshot manifest schema"],
+            manifest: .Some(manifest),
+        }
+    }
+    let data_root = agy_shared.join_native(snapshot_dir, "files")
+    let data_exists = std.sys.Fs.exists(data_root) ?? false
+    if !data_exists {
+        return SnapshotVerifyResult {
+            ok: false,
+            code: .Some("DATA_MISSING"),
+            errors: ["Snapshot files directory missing"],
+            manifest: .Some(manifest),
+        }
+    }
+    let actual = try { walk_tree_manifest(data_root, true)? } catch {
+        std.sys.IoError { .. } => {
+            return SnapshotVerifyResult {
+                ok: false,
+                code: .Some("CHECKSUM_MISMATCH"),
+                errors: ["IO error walking snapshot files"],
+                manifest: .Some(manifest),
+            }
+        }
+        CoreError { message, .. } => {
+            return SnapshotVerifyResult {
+                ok: false,
+                code: .Some("CHECKSUM_MISMATCH"),
+                errors: [message],
+                manifest: .Some(manifest),
+            }
+        }
+    }
+    let errors: Vec<str> = []
+    if actual.treeHash != manifest.treeHash {
+        errors.push("treeHash mismatch: expected ${manifest.treeHash}, got ${actual.treeHash}")
+    }
+    if actual.fileCount != manifest.fileCount {
+        errors.push("fileCount mismatch: expected ${manifest.fileCount}, got ${actual.fileCount}")
+    }
+    let ok = errors.is_empty()
+    SnapshotVerifyResult {
+        ok,
+        code: if ok { .None } else { .Some("CHECKSUM_MISMATCH") },
+        errors,
+        manifest: .Some(manifest),
+    }
+}
+
+priv fn copy_manifest_files(source_root: str, staging_root: str, entries: [TreeEntry]) needs { std.sys.Fs } fails { std.sys.IoError, CoreError } {
+    for i in 0u64..entries.len() {
+        let e = entries[i]
+        let src = assert_within_root(source_root, agy_shared.join_native(source_root, e.path))?
+        let dst = assert_within_root(staging_root, agy_shared.join_native(staging_root, e.path))?
+        let parent = agy_shared.parent_native(dst)
+        if !parent.is_empty() {
+            std.sys.Fs.make_dir_all(parent)?
+        }
+        let bytes = std.sys.Fs.read(src)?
+        std.sys.Fs.write(dst, bytes)?
+        let copied_hash = sha256_file_hex(dst)?
+        if copied_hash != e.sha256 {
+            fail core_err("SNAPSHOT_COPY_MISMATCH", "SNAPSHOT_COPY_MISMATCH: Hash mismatch for \"${e.path}\"")
+        }
+    }
+}
+
+@derive(Eq, Show)
+pub struct SnapshotRequest {
+    pub sourceDir: str
+    pub backupRoot: str
+    pub id: str
+    pub kind: str = "generic"
+}
+
+pub fn create_snapshot(req: SnapshotRequest) -> SnapshotCreateResult needs { std.sys.Fs, std.sys.Clock, std.sys.Process } fails { CoreError, std.sys.IoError } {
+    let safe_id = assert_safe_id(req.id, "snapshot id")?
+    std.sys.Fs.make_dir_all(req.backupRoot)?
+    let resolved_root = std.sys.Fs.resolve(req.backupRoot) catch { std.sys.IoError { .. } => req.backupRoot.clone() }
+    let target_dir = assert_within_root(resolved_root, agy_shared.join_native(resolved_root, safe_id))?
+    let source_manifest = walk_tree_manifest(req.sourceDir, true)?
+
+    let target_exists = std.sys.Fs.exists(target_dir) ?? false
+    if target_exists {
+        let existing = verify_snapshot(target_dir)
+        if existing.ok {
+            if existing.manifest is .Some(m) {
+                if m.treeHash == source_manifest.treeHash {
+                    return SnapshotCreateResult {
+                        ok: true,
+                        id: safe_id,
+                        snapshotDir: target_dir,
+                        deduplicated: true,
+                        manifest: m,
+                    }
+                }
+            }
+        }
+        fail core_err("BACKUP_CONFLICT", "BACKUP_CONFLICT: Destination snapshot \"$safe_id\" already exists with different content")
+    }
+
+    let pid = std.sys.Process.pid()
+    let ts_ns = std.sys.Clock.wall().ns
+    let staging_dir = agy_shared.join_native(resolved_root, ".stage-$safe_id-$pid-$ts_ns")
+    let staging_files = agy_shared.join_native(staging_dir, "files")
+    std.sys.Fs.make_dir_all(staging_files)?
+    errdefer {
+        let _ = try { std.sys.Fs.remove_tree(staging_dir)?; true } catch { std.sys.IoError { .. } => false }
+    }
+
+    copy_manifest_files(source_manifest.root, staging_files, source_manifest.entries.view_of())?
+    let staged_check = walk_tree_manifest(staging_files, true)?
+    if staged_check.treeHash != source_manifest.treeHash {
+        fail core_err("SNAPSHOT_VERIFY_FAILED", "SNAPSHOT_VERIFY_FAILED: Staged snapshot treeHash mismatch")
+    }
+
+    let snap_entries: Vec<SnapshotEntry> = []
+    for e in source_manifest.entries {
+        snap_entries.push(SnapshotEntry { path: e.path.clone(), size: e.size, mode: e.mode, sha256: e.sha256.clone() })
+    }
+    let manifest = SnapshotManifest {
+        schema: agy_shared.BACKUP_MANIFEST_SCHEMA_VERSION,
+        product: agy_shared.PRODUCT_NAME,
+        id: safe_id.clone(),
+        kind: if req.kind.is_empty() { "generic" } else { req.kind.clone() },
+        createdAt: std.time.format_rfc3339(std.sys.Clock.wall()),
+        fileCount: source_manifest.fileCount,
+        totalBytes: source_manifest.totalBytes,
+        treeHash: source_manifest.treeHash,
+        entries: snap_entries,
+    }
+    let encoded = std.json.encode(manifest)
+    let pretty = std.json.format_pretty(encoded) catch { std.json.Bad { .. } => encoded }
+    atomic_write_text(agy_shared.join_native(staging_dir, SNAPSHOT_MANIFEST_FILE), "$pretty\n")?
+    std.sys.Fs.rename(staging_dir, target_dir)?
+    SnapshotCreateResult {
+        ok: true,
+        id: safe_id,
+        snapshotDir: target_dir,
+        deduplicated: false,
+        manifest,
+    }
+}

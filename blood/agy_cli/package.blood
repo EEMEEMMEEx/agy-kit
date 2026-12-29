@@ -1,0 +1,9 @@
+Package {
+    name: "agy_cli"
+    version: "2.14.0"
+    entry: "agy_cli.main"
+    deps: [
+        Dep { name: "agy_shared" }
+        Dep { name: "agy_core" }
+    ]
+}

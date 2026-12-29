@@ -1,0 +1,71 @@
+namespace agy_shared
+
+test "semver validation and comparison" {
+    assert is_valid_semver("2.13.0")
+    assert is_valid_semver("2.14.0-rc.1")
+    assert !is_valid_semver("2.13")
+    assert !is_valid_semver("")
+    assert compare_semver("2.14.0", "2.13.0") == 1i32
+    assert compare_semver("v2.13.0", "2.13.0") == 0i32
+    assert compare_semver("1.9.9", "2.0.0") == -1i32
+    assert format_user_agent("", "2.13.0") == "agy-kit/2.13.0"
+    assert format_user_agent("agy-cli", "2.13.0") == "agy-cli/2.13.0"
+}
+
+test "schema unsafe keys and url validation" {
+    assert is_safe_key("openai")
+    assert !is_safe_key("__proto__")
+    assert !is_safe_key("constructor")
+    assert !is_safe_key("prototype")
+    assert !is_safe_key("")
+
+    let ok_https = validate_http_url("https://api.openai.com/v1/chat/completions", HttpUrlOptions { allow_local: false, allow_embedded_credentials: false })
+    assert ok_https.ok
+    let bad_local = validate_http_url("http://127.0.0.1:8080/v1", HttpUrlOptions { allow_local: false, allow_embedded_credentials: false })
+    assert !bad_local.ok
+    assert bad_local.code == .Some("local-disallowed")
+    let ok_local = validate_http_url("http://127.0.0.1:8080/v1", HttpUrlOptions { allow_local: true, allow_embedded_credentials: false })
+    assert ok_local.ok
+    let bad_creds = validate_http_url("https://user:pass@example.com/v1", HttpUrlOptions { allow_local: true, allow_embedded_credentials: false })
+    assert !bad_creds.ok
+    assert bad_creds.code == .Some("embedded-credentials")
+    let bad_proto = validate_http_url("file:///etc/passwd", HttpUrlOptions { allow_local: true, allow_embedded_credentials: false })
+    assert !bad_proto.ok
+    assert bad_proto.code == .Some("protocol")
+}
+
+test "providers catalog and unified pricing parity" {
+    let provs = unified_providers()
+    assert provs.len() == 15u64
+    assert normalize_model_key("Claude Opus 5.5 (Thinking)") == "claude-opus-5-5"
+    assert normalize_model_key("Gemini 4 Neon (High)") == "gemini-4-neon"
+
+    if resolve_unified_pricing("Gemini 4 Neon (High)", "") is .Some(r) {
+        assert r.source == "model-baseline"
+        assert r.model == "gemini-4-neon"
+        assert r.input == 3.0
+        assert r.output == 15.0
+    } else {
+        assert false
+    }
+
+    if resolve_unified_pricing("custom-model", "groq") is .Some(r) {
+        assert r.source == "provider-default"
+        assert r.provider == .Some("groq")
+        assert r.input == 0.2
+    } else {
+        assert false
+    }
+}
+
+test "cross-platform path resolution parity" {
+    let win_kit = kit_paths(.Win32, "C:\\Users\\Alice", .None)
+    assert win_kit.pluginDir == "C:\\Users\\Alice\\.gemini\\config\\plugins\\agy-kit"
+    assert win_kit.patchLockFile == "C:\\Users\\Alice\\.gemini\\antigravity\\agy-kit-patch.lock"
+
+    let linux_state = patcher_state_home(.Linux, "/home/alice", "", .None, .None, .None)
+    assert linux_state == "/home/alice/.local/state/agy-kit"
+
+    let mac_state = patcher_state_home(.Darwin, "/Users/alice", "", .None, .None, .None)
+    assert mac_state == "/Users/alice/Library/Application Support/agy-kit"
+}
