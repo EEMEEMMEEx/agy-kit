@@ -1,6 +1,6 @@
 Package {
     name: "agy_plugin"
-    version: "2.17.1"
+    version: "2.18.0"
     entry: "agy_plugin.main"
     deps: [
         Dep { name: "agy_shared" }

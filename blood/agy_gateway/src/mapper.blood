@@ -1,0 +1,171 @@
+namespace agy_gateway
+
+priv fn extract_system_text(val: std.json.Value) -> Option<str> {
+    let si = match val.get_view("systemInstruction") {
+        .Some(v) => v
+        .None => match val.get_view("system_instruction") {
+            .Some(v) => v
+            .None => return .None
+        }
+    }
+    if si.as_str() is .Some(s) {
+        let t = s.trim()
+        return if t.is_empty() { .None } else { .Some(t) }
+    }
+    if si.get_view("parts") is .Some(pv) {
+        if pv is .List { items } {
+            let chunks: Vec<str> = []
+            for i in 0u64..items.len() {
+                if items[i].get_view("text") is .Some(tv) {
+                    if tv.as_str() is .Some(s) {
+                        chunks.push(s)
+                    }
+                }
+            }
+            if !chunks.is_empty() {
+                return .Some(std.text.join(chunks, "\n"))
+            }
+        }
+    }
+    .None
+}
+
+priv fn collect_parts_text(content: std.json.Value) -> str {
+    if content.get_view("parts") is .Some(pv) {
+        if pv is .List { items } {
+            let chunks: Vec<str> = []
+            for i in 0u64..items.len() {
+                let p = items[i]
+                if p.get_view("text") is .Some(tv) {
+                    if tv.as_str() is .Some(s) {
+                        chunks.push(s)
+                    }
+                } else if p.get_view("functionResponse") is .Some(fr) {
+                    let resp = match fr.get_view("response") {
+                        .Some(rv) => std.text.show(rv)
+                        .None => "{}"
+                    }
+                    chunks.push(resp)
+                }
+            }
+            return std.text.join(chunks, "\n")
+        }
+    }
+    if content.get_view("content") is .Some(cv) {
+        if cv.as_str() is .Some(s) {
+            return s
+        }
+    }
+    ""
+}
+
+priv fn map_gemini_tools_json(val: std.json.Value) -> Option<str> {
+    let tools_v = match val.get_view("tools") {
+        .Some(v) => v
+        .None => return .None
+    }
+    let items = match tools_v {
+        .List { items } => items
+        _ => return .None
+    }
+    let out: Vec<str> = []
+    for i in 0u64..items.len() {
+        if items[i].get_view("functionDeclarations") is .Some(fdv) {
+            if fdv is .List { items: decls } {
+                for j in 0u64..decls.len() {
+                    let d = decls[j]
+                    let name = match d.get_view("name") { .Some(nv) => nv.as_str() ?? "", .None => "" }
+                    if name.is_empty() { continue }
+                    let desc = match d.get_view("description") { .Some(dv) => dv.as_str() ?? "", .None => "" }
+                    let params = match d.get_view("parameters") { .Some(pv) => std.text.show(pv), .None => "{\"type\":\"object\",\"properties\":{}}" }
+                    let en = std.json.encode(name)
+                    let ed = std.json.encode(desc)
+                    out.push("{\"type\":\"function\",\"function\":{\"name\":$en,\"description\":$ed,\"parameters\":$params}}")
+                }
+            }
+        }
+    }
+    if out.is_empty() { .None } else { .Some("[${std.text.join(out, ",")}]") }
+}
+
+pub fn map_gemini_to_openai_request_json(model: str, gemini_body_json: str) -> str fails { std.json.Bad } {
+    let val = std.json.Value.parse(gemini_body_json)?
+    let msgs: Vec<str> = []
+    if extract_system_text(val) is .Some(sys) {
+        let esys = std.json.encode(sys)
+        msgs.push("{\"role\":\"system\",\"content\":$esys}")
+    }
+    if val.get_view("contents") is .Some(cv) {
+        if cv is .List { items } {
+            for i in 0u64..items.len() {
+                let c = items[i]
+                let raw_role = match c.get_view("role") { .Some(rv) => rv.as_str() ?? "user", .None => "user" }
+                let role = if raw_role == "model" { "assistant" } else { raw_role }
+                let txt = collect_parts_text(c)
+                let er = std.json.encode(role)
+                let et = std.json.encode(txt)
+                msgs.push("{\"role\":$er,\"content\":$et}")
+            }
+        }
+    }
+    let em = std.json.encode(model)
+    let out = "{\"model\":$em,\"messages\":[${std.text.join(msgs, ",")}]"
+    if val.get_view("generationConfig") is .Some(gc) {
+        if gc.get_view("maxOutputTokens") is .Some(mv) {
+            if mv.as_u64() is .Some(mt) { out.push(",\"max_tokens\":$mt") }
+        }
+        if gc.get_view("temperature") is .Some(tv) {
+            if tv.as_f64() is .Some(temp) { out.push(",\"temperature\":$temp") }
+        }
+        if gc.get_view("topP") is .Some(pv) {
+            if pv.as_f64() is .Some(tp) { out.push(",\"top_p\":$tp") }
+        }
+        if gc.get_view("stopSequences") is .Some(sv) {
+            if sv is .List { items } {
+                let stops: Vec<str> = []
+                for i in 0u64..items.len() {
+                    if items[i].as_str() is .Some(s) {
+                        stops.push(std.json.encode(s))
+                    }
+                }
+                if !stops.is_empty() {
+                    out.push(",\"stop\":[${std.text.join(stops, ",")}]")
+                }
+            }
+        }
+    }
+    if map_gemini_tools_json(val) is .Some(tools_json) {
+        out.push(",\"tools\":$tools_json")
+    }
+    out.push(",\"stream\":false}")
+    out
+}
+
+pub fn map_openai_to_gemini_response_json(openai_body_json: str) -> str fails { std.json.Bad } {
+    let val = std.json.Value.parse(openai_body_json)?
+    let text = ""
+    if val.get_view("choices") is .Some(chv) {
+        if chv is .List { items } {
+            if items.len() > 0u64 {
+                if items[0u64].get_view("message") is .Some(mv) {
+                    if mv.get_view("content") is .Some(cv) {
+                        text = cv.as_str() ?? ""
+                    }
+                }
+            }
+        }
+    }
+    let prompt_tokens: u64 = 0u64
+    let comp_tokens: u64 = 0u64
+    if val.get_view("usage") is .Some(uv) {
+        if uv.get_view("prompt_tokens") is .Some(pv) {
+            prompt_tokens = pv.as_u64() ?? 0u64
+        }
+        if uv.get_view("completion_tokens") is .Some(cv) {
+            comp_tokens = cv.as_u64() ?? 0u64
+        }
+    }
+    let total = prompt_tokens + comp_tokens
+    let et = std.json.encode(text)
+    "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":$et}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":$prompt_tokens,\"candidatesTokenCount\":$comp_tokens,\"totalTokenCount\":$total}}"
+}

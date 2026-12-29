@@ -216,3 +216,56 @@ test "db supports in-memory and WAL temp-file SQLite round-trip on Windows" {
         }
     }
 }
+
+test "mapper converts Gemini requests to OpenAI format and back" {
+    let gem = "{\"systemInstruction\":{\"parts\":[{\"text\":\"Be terse\"}]},\"contents\":[{\"role\":\"user\",\"parts\":[{\"text\":\"hi\"}]},{\"role\":\"model\",\"parts\":[{\"text\":\"hello\"}]}],\"generationConfig\":{\"maxOutputTokens\":128,\"temperature\":0.2,\"stopSequences\":[\"END\"]},\"tools\":[{\"functionDeclarations\":[{\"name\":\"ping\",\"description\":\"Ping\",\"parameters\":{\"type\":\"object\"}}]}]}"
+    let oai = map_gemini_to_openai_request_json("llama3", gem)?
+    assert oai.contains("\"model\":\"llama3\"")
+    assert oai.contains("\"role\":\"system\"")
+    assert oai.contains("\"role\":\"assistant\"")
+    assert oai.contains("\"max_tokens\":128")
+    assert oai.contains("\"stop\":[\"END\"]")
+    assert oai.contains("\"name\":\"ping\"")
+    let resp = map_openai_to_gemini_response_json("{\"choices\":[{\"message\":{\"content\":\"pong\"}}],\"usage\":{\"prompt_tokens\":10,\"completion_tokens\":5}}")?
+    assert resp.contains("\"text\":\"pong\"")
+    assert resp.contains("\"totalTokenCount\":15")
+}
+
+test "local_forward rejects https upstream providers with RequiresTlsBoundary" {
+    provide { std.sys.Host } {
+        let settings: Map<str, str> = Map.new()
+        settings.insert("PROVIDER_PRIORITY", "openai")
+        let res = forward_local_http_generate(settings, default_model_resolver(), "demo:generateContent", "{\"contents\":[]}")
+        assert res is .RequiresTlsBoundary(_)
+    }
+}
+
+test "db today_only stats uses live UTC clock instead of frozen 2026-12-15" {
+    provide { std.sys.Host } {
+        let mem = open_gateway_db_memory()?
+        defer mem.close()
+        let today = now_rfc3339()
+        mem.insert_request(RequestRecord {
+            id: "today:out",
+            session_id: .None,
+            timestamp: today,
+            model: "demo",
+            resolved_model: "demo",
+            provider: "ollama",
+            direction: "outgoing",
+            kind: "text",
+            content: "ok",
+            prompt_tokens: 7i64,
+            output_tokens: 3i64,
+            tool_calls: .None,
+            error: .None,
+            duration_ms: .Some(10i64),
+            attempts: 1i64,
+            cost: 0.0,
+            failover_events: .None,
+        })?
+        let st = mem.get_stats(true)?
+        assert st.totalRequests == 1i64
+        assert st.totalTokens == 10i64
+    }
+}

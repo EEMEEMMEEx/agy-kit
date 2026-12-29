@@ -12,7 +12,7 @@ priv fn out_line(line: str) needs { std.sys.Stdio } {
 
 priv fn print_help() needs { std.sys.Stdio } {
     out_line("Antigravity plugin native helper (Blood Phase 5)")
-    out_line("Commands: telemetry-hook [EVENT], external-mcp, pricing-estimate MODEL INPUT CACHE OUTPUT MODE DATE, cache-observe NOW_MS JSON, protobuf-decode HEX, settings-check JSON, self-test")
+    out_line("Commands: telemetry-hook [EVENT], external-mcp, pricing-estimate MODEL INPUT CACHE OUTPUT MODE DATE, cache-observe NOW_MS JSON, protobuf-decode HEX, settings-check JSON, context-window MODEL [REQUESTED] [RUNTIME] [CATALOG], short-model LABEL, subagent-totals JSON, self-test")
     out_line("Note: Electron CDP sidecar (native-host.mjs), Chromium DOM/locales, and audited HTTPS/DPAPI external-agent execution remain on Node per Decision 1.")
 }
 
@@ -45,6 +45,13 @@ priv fn run_self_test() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
 
     // mcp dispatch check
     if dispatch_mcp_json_line("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}", ".") is .None { return 1u8 }
+
+    // model_context & subagents checks
+    let cw = resolve_effective_context_window(ContextResolveInput { requested: .Some("128k"), runtimeObserved: .None, catalogContext: .Some(200_000u64), inputTokenLimit: .None, model: "claude-sonnet-5-5" })
+    if !cw.ok || cw.maxTokens != .Some(128_000u64) { return 1u8 }
+    if short_subagent_model("gemini-4-carbon (high)") != "Carbon" { return 1u8 }
+    let tot = aggregate_subagent_totals([SubagentTelemetryInput { totalTokens: 100u64, inputTokens: 80u64, cacheReadTokens: 20u64, outputTokens: 0u64, requestCount: 1u64, errorCount: 0u64, toolCount: 2u64, costUsd: .Some(0.5) }])
+    if tot.count != 1u64 || tot.totalTokens != 100u64 { return 1u8 }
 
     out_line("{\"ok\":true,\"engine\":\"blood\",\"service\":\"agy-kit-plugin\",\"version\":\"${agy_shared.kit_version()}\"}")
     0u8
@@ -126,6 +133,52 @@ pub fn main() -> u8 {
             }
             let flags = parse_plugin_settings_flags(args[1u64])
             out_line(std.json.encode(flags))
+            return 0u8
+        }
+        if cmd == "context-window" {
+            if args.len() < 2u64 {
+                std.sys.Stdio.eprintln("Usage: context-window MODEL [REQUESTED] [RUNTIME] [CATALOG]")
+                return 1u8
+            }
+            let req_opt: Option<str> = if args.len() > 2u64 && !args[2u64].is_empty() && args[2u64] != "-" { .Some(args[2u64].clone()) } else { .None }
+            let rt_opt: Option<u64> = if args.len() > 3u64 && !args[3u64].is_empty() && args[3u64] != "-" {
+                try { .Some(std.num.parse_u64(args[3u64])?) } catch { Malformed => .None, std.Overflow => .None }
+            } else { .None }
+            let cat_opt: Option<u64> = if args.len() > 4u64 && !args[4u64].is_empty() && args[4u64] != "-" {
+                try { .Some(std.num.parse_u64(args[4u64])?) } catch { Malformed => .None, std.Overflow => .None }
+            } else { .None }
+            let res = resolve_effective_context_window(ContextResolveInput {
+                requested: req_opt,
+                runtimeObserved: rt_opt,
+                catalogContext: cat_opt,
+                inputTokenLimit: .None,
+                model: args[1u64].clone(),
+            })
+            out_line(std.json.encode(res))
+            return 0u8
+        }
+        if cmd == "short-model" {
+            if args.len() < 2u64 {
+                std.sys.Stdio.eprintln("Usage: short-model LABEL")
+                return 1u8
+            }
+            out_line(short_subagent_model(args[1u64]))
+            return 0u8
+        }
+        if cmd == "subagent-totals" {
+            if args.len() < 2u64 {
+                std.sys.Stdio.eprintln("Usage: subagent-totals JSON")
+                return 1u8
+            }
+            let items = try {
+                std.json.decode<Vec<SubagentTelemetryInput>>(args[1u64])?
+            } catch {
+                std.json.Bad { .. } => {
+                    std.sys.Stdio.eprintln("Invalid subagent telemetry JSON")
+                    return 1u8
+                }
+            }
+            out_line(std.json.encode(aggregate_subagent_totals(items.view_of())))
             return 0u8
         }
         if cmd == "self-test" {

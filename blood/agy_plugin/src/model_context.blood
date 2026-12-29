@@ -1,0 +1,234 @@
+namespace agy_plugin
+
+pub const MIN_CONTEXT_WINDOW: u64 = 1024u64
+
+@derive(Eq, Show, std.Json)
+pub struct ContextWindowInputResult {
+    pub ok: bool
+    pub mode: str
+    pub tokens: Option<u64>
+    pub code: Option<str>
+    pub error: Option<str>
+}
+
+@derive(Eq, Show, std.Json)
+pub struct EffectiveContextWindow {
+    pub ok: bool
+    pub maxTokens: Option<u64>
+    pub maxSource: Option<str>
+    pub limitKind: Option<str>
+    pub hardLimit: Option<u64>
+    pub inputTokenLimit: Option<u64>
+    pub code: Option<str>
+    pub requested: Option<u64>
+}
+
+priv fn parse_positive_digits(s: str) -> Option<u64> {
+    if s.is_empty() {
+        return .None
+    }
+    for i in 0u64..s.len() {
+        let b = s.byte(i)
+        if b < '0' || b > '9' {
+            return .None
+        }
+    }
+    let n = try { std.num.parse_u64(s)? } catch { Malformed => return .None, std.Overflow => return .None }
+    if n > 0u64 { .Some(n) } else { .None }
+}
+
+pub fn parse_context_window_input(raw: Option<str>) -> ContextWindowInputResult {
+    let s = match raw {
+        .None => return ContextWindowInputResult { ok: true, mode: "inherit", tokens: .None, code: .None, error: .None }
+        .Some(v) => v.trim()
+    }
+    if s == "0" {
+        return ContextWindowInputResult { ok: true, mode: "reset", tokens: .None, code: .None, error: .None }
+    }
+    let tokens_opt = parse_positive_digits(s)
+    if tokens_opt is .None && s.len() >= 2u64 {
+        let last = s.byte(s.len() - 1u64)
+        let mult: u64 = if last == 'k' || last == 'K' {
+            1_000u64
+        } else if last == 'm' || last == 'M' {
+            1_000_000u64
+        } else {
+            0u64
+        }
+        if mult > 0u64 {
+            if parse_positive_digits(s[0u64..(s.len() - 1u64)]) is .Some(base) {
+                if base <= 9_007_199_254_740_991u64 / mult {
+                    tokens_opt = .Some(base * mult)
+                }
+            }
+        }
+    }
+    if tokens_opt is .Some(t) {
+        if t >= MIN_CONTEXT_WINDOW {
+            return ContextWindowInputResult { ok: true, mode: "override", tokens: .Some(t), code: .None, error: .None }
+        }
+    }
+    ContextWindowInputResult {
+        ok: false,
+        mode: "invalid",
+        tokens: .None,
+        code: .Some("INVALID_CONTEXT_WINDOW"),
+        error: .Some("Context window must be 0 to reset or a safe integer of at least $MIN_CONTEXT_WINDOW tokens (optional k/m suffix)"),
+    }
+}
+
+priv fn model_leaf_id(model: str) -> str {
+    let parts = model.trim().split("::")
+    let tail = if parts.is_empty() { "" } else { parts[parts.len() - 1u64] }
+    let segs = tail.split("/")
+    let leaf = if segs.is_empty() { "" } else { segs[segs.len() - 1u64] }
+    std.text.ascii_lower_str(leaf)
+}
+
+priv fn has_delim_prefix(id: str, prefix: str) -> bool {
+    if id == prefix {
+        return true
+    }
+    if !id.starts_with(prefix) || id.len() <= prefix.len() {
+        return false
+    }
+    let next = id.byte(prefix.len())
+    next == '-' || next == '_' || next == '.' || next == ':'
+}
+
+priv fn starts_qwen_digits_delim(id: str) -> bool {
+    if !id.starts_with("qwen") {
+        return false
+    }
+    let i = 4u64
+    while i < id.len() && id.byte(i) >= '0' && id.byte(i) <= '9' {
+        i += 1u64
+    }
+    if i == id.len() {
+        return true
+    }
+    let next = id.byte(i)
+    next == '-' || next == '_' || next == '.' || next == ':'
+}
+
+pub fn estimate_model_context_window(model: str) -> u64 {
+    let id = model_leaf_id(model)
+    if has_delim_prefix(id, "gpt-6")
+        || has_delim_prefix(id, "gpt-5.4")
+        || has_delim_prefix(id, "gpt-4.1")
+        || has_delim_prefix(id, "gemini") {
+        return 1_000_000u64
+    }
+    if has_delim_prefix(id, "gpt-5") {
+        return 400_000u64
+    }
+    if has_delim_prefix(id, "o3")
+        || has_delim_prefix(id, "o4")
+        || has_delim_prefix(id, "claude")
+        || has_delim_prefix(id, "glm-5")
+        || has_delim_prefix(id, "qwen3")
+        || has_delim_prefix(id, "kimi") {
+        return 200_000u64
+    }
+    if has_delim_prefix(id, "gpt-4o")
+        || has_delim_prefix(id, "deepseek")
+        || has_delim_prefix(id, "glm")
+        || starts_qwen_digits_delim(id)
+        || has_delim_prefix(id, "minimax") {
+        return 128_000u64
+    }
+    200_000u64
+}
+
+pub struct ContextResolveInput {
+    pub requested: Option<str>
+    pub runtimeObserved: Option<u64>
+    pub catalogContext: Option<u64>
+    pub inputTokenLimit: Option<u64>
+    pub model: str
+}
+
+pub fn resolve_effective_context_window(inp: ContextResolveInput) -> EffectiveContextWindow {
+    let req = parse_context_window_input(inp.requested)
+    if !req.ok {
+        return EffectiveContextWindow {
+            ok: false,
+            maxTokens: .None,
+            maxSource: .None,
+            limitKind: .None,
+            hardLimit: .None,
+            inputTokenLimit: .None,
+            code: req.code,
+            requested: .None,
+        }
+    }
+    let hard_opt: Option<u64> = .None
+    let hard_kind: str = "total"
+    if inp.runtimeObserved is .Some(rv) {
+        if rv > 0u64 {
+            hard_opt = .Some(rv)
+        }
+    }
+    if inp.catalogContext is .Some(cv) {
+        if cv > 0u64 {
+            match hard_opt {
+                .None => hard_opt = .Some(cv)
+                .Some(cur) => if cv < cur { hard_opt = .Some(cv) }
+            }
+        }
+    }
+    if hard_opt is .None {
+        if inp.inputTokenLimit is .Some(iv) {
+            if iv > 0u64 {
+                hard_opt = .Some(iv)
+                hard_kind = "input"
+            }
+        }
+    }
+    if req.mode == "override" {
+        let req_tok = req.tokens ?? 0u64
+        if hard_opt is .Some(hl) {
+            if req_tok > hl {
+                return EffectiveContextWindow {
+                    ok: false,
+                    maxTokens: .None,
+                    maxSource: .None,
+                    limitKind: .Some(hard_kind),
+                    hardLimit: .Some(hl),
+                    inputTokenLimit: inp.inputTokenLimit,
+                    code: .Some("CONTEXT_WINDOW_EXCEEDS_MODEL_LIMIT"),
+                    requested: .Some(req_tok),
+                }
+            }
+        }
+        return EffectiveContextWindow {
+            ok: true,
+            maxTokens: .Some(req_tok),
+            maxSource: .Some("override"),
+            limitKind: .Some(hard_kind),
+            hardLimit: hard_opt,
+            inputTokenLimit: inp.inputTokenLimit,
+            code: .None,
+            requested: .None,
+        }
+    }
+    let (eff_tok, eff_src, eff_kind): (u64, str, str) = if inp.runtimeObserved is .Some(rv) {
+        if rv > 0u64 { (rv, "runtime", "total") } else { (estimate_model_context_window(inp.model), "estimate", "total") }
+    } else if inp.catalogContext is .Some(cv) {
+        if cv > 0u64 { (cv, "catalog", "total") } else { (estimate_model_context_window(inp.model), "estimate", "total") }
+    } else if inp.inputTokenLimit is .Some(iv) {
+        if iv > 0u64 { (iv, "catalog", "input") } else { (estimate_model_context_window(inp.model), "estimate", "total") }
+    } else {
+        (estimate_model_context_window(inp.model), "estimate", "total")
+    }
+    EffectiveContextWindow {
+        ok: true,
+        maxTokens: .Some(eff_tok),
+        maxSource: .Some(eff_src),
+        limitKind: .Some(eff_kind),
+        hardLimit: hard_opt,
+        inputTokenLimit: inp.inputTokenLimit,
+        code: .None,
+        requested: .None,
+    }
+}

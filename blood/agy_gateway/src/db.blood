@@ -232,20 +232,23 @@ pub fn GatewayDb.close(move db: GatewayDb) needs { std.sys.Fs } {
     bsqlite.Database.close(move db.conn)
 }
 
-pub fn open_gateway_db(path: str) -> GatewayDb needs { std.sys.Fs } fails { bsqlite.Error } {
+pub fn open_gateway_db(path: str) -> GatewayDb needs { std.sys.Fs, std.sys.Clock } fails { bsqlite.Error } {
     let conn = bsqlite.Database.open_rw(path)?
     let db = GatewayDb { conn: conn }
     errdefer db.close()
+    db.conn.set_busy_timeout(std.time.millis(5000i64))
+    db.conn.set_clock_wall_ns(std.sys.Clock.wall().ns)
     let _w1 = db.conn.exec("PRAGMA journal_mode = WAL")?
     let _w2 = db.conn.exec("PRAGMA synchronous = NORMAL")?
     db.init()?
     db
 }
 
-pub fn open_gateway_db_memory() -> GatewayDb needs { std.sys.Fs } fails { bsqlite.Error } {
+pub fn open_gateway_db_memory() -> GatewayDb needs { std.sys.Fs, std.sys.Clock } fails { bsqlite.Error } {
     let conn = bsqlite.Database.open_memory_rw()?
     let db = GatewayDb { conn: conn }
     errdefer db.close()
+    db.conn.set_clock_wall_ns(std.sys.Clock.wall().ns)
     db.init()?
     db
 }
@@ -501,7 +504,8 @@ pub fn GatewayDb.delete_session(mut db: GatewayDb, session_id: str) needs { std.
     let _n3 = db.conn.exec_params("DELETE FROM sessions WHERE id = ?1", p.view_of())?
 }
 
-pub fn GatewayDb.get_cost_aggregation(mut db: GatewayDb, period: str, today_only: bool) -> Vec<CostRow> needs { std.sys.Fs } fails { bsqlite.Error } {
+pub fn GatewayDb.get_cost_aggregation(mut db: GatewayDb, period: str, today_only: bool) -> Vec<CostRow> needs { std.sys.Fs, std.sys.Clock } fails { bsqlite.Error } {
+    db.conn.set_clock_wall_ns(std.sys.Clock.wall().ns)
     let group_by = if period == "model" {
         "model"
     } else if period == "provider" {
@@ -546,7 +550,8 @@ pub fn GatewayDb.get_cost_by_day(mut db: GatewayDb, limit: i64) -> Vec<CostRow> 
     out
 }
 
-pub fn GatewayDb.get_stats(mut db: GatewayDb, today_only: bool) -> StatsSummary needs { std.sys.Fs } fails { bsqlite.Error } {
+pub fn GatewayDb.get_stats(mut db: GatewayDb, today_only: bool) -> StatsSummary needs { std.sys.Fs, std.sys.Clock } fails { bsqlite.Error } {
+    db.conn.set_clock_wall_ns(std.sys.Clock.wall().ns)
     let sql = if today_only {
         "SELECT COUNT(*), COALESCE(SUM(prompt_tokens + output_tokens),0), COALESCE(SUM(prompt_tokens),0), COALESCE(SUM(output_tokens),0), COALESCE(SUM(CASE WHEN tool_calls IS NOT NULL AND tool_calls != '' THEN 1 ELSE 0 END),0), COALESCE(SUM(CASE WHEN type = 'error' THEN 1 ELSE 0 END),0), COALESCE(SUM(cost),0) FROM requests WHERE direction = 'outgoing' AND date(timestamp) = date('now')"
     } else {

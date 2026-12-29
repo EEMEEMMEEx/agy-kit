@@ -261,17 +261,32 @@ main() {
     agy_root=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
   fi
 
+  local_blood_cli=''
   local_cli=''
   if [ -n "$payload_override" ]; then
+    if [ "${AGY_USE_NODE_CLI:-0}" != '1' ]; then
+      if [ -x "$payload_override/bin/agy-kit" ]; then
+        local_blood_cli="$payload_override/bin/agy-kit"
+      elif [ -x "$payload_override/target/blood/agy-kit" ]; then
+        local_blood_cli="$payload_override/target/blood/agy-kit"
+      fi
+    fi
     if [ -f "$payload_override/bin/agy-kit.mjs" ]; then
       local_cli="$payload_override/bin/agy-kit.mjs"
     elif [ -f "$payload_override/packages/cli/bin/agy-kit.mjs" ]; then
       local_cli="$payload_override/packages/cli/bin/agy-kit.mjs"
-    else
-      printf 'Error: --payload-dir (%s) does not contain bin/agy-kit.mjs or packages/cli/bin/agy-kit.mjs.\n' "$payload_override" >&2
+    elif [ -z "$local_blood_cli" ]; then
+      printf 'Error: --payload-dir (%s) does not contain bin/agy-kit, bin/agy-kit.mjs or packages/cli/bin/agy-kit.mjs.\n' "$payload_override" >&2
       exit 1
     fi
   elif [ -n "$agy_root" ]; then
+    if [ "${AGY_USE_NODE_CLI:-0}" != '1' ]; then
+      if [ -x "$agy_root/bin/agy-kit" ]; then
+        local_blood_cli="$agy_root/bin/agy-kit"
+      elif [ -x "$agy_root/target/blood/agy-kit" ]; then
+        local_blood_cli="$agy_root/target/blood/agy-kit"
+      fi
+    fi
     if [ -f "$agy_root/packages/cli/bin/agy-kit.mjs" ]; then
       local_cli="$agy_root/packages/cli/bin/agy-kit.mjs"
     elif [ -f "$agy_root/bin/agy-kit.mjs" ]; then
@@ -279,7 +294,7 @@ main() {
     fi
   fi
 
-  if [ "$dry_run" -eq 1 ] && [ -z "$local_cli" ] && [ "$allow_temp_download" -eq 0 ]; then
+  if [ "$dry_run" -eq 1 ] && [ -z "$local_cli" ] && [ -z "$local_blood_cli" ] && [ "$allow_temp_download" -eq 0 ]; then
     repo="${AGY_KIT_REPO:-EEMEEMMEEx/agy-kit}"
     tag="${AGY_KIT_VERSION:-latest (remote resolution deferred)}"
     case "$tag" in
@@ -304,6 +319,19 @@ main() {
       printf '%s\n' '  CLI Plan: DEFERRED (requires local payload or --payload-dir)'
     fi
     exit 0
+  fi
+
+  if [ -n "$local_blood_cli" ]; then
+    if [ "$dry_run" -eq 1 ]; then
+      set -- --dry-run "$@"
+    fi
+    if [ -n "$target_home" ]; then
+      set -- --home "$target_home" "$@"
+    fi
+    if [ -n "$state_dir" ]; then
+      set -- --state-dir "$state_dir" "$@"
+    fi
+    exec "$local_blood_cli" "$agy_cmd" "$@"
   fi
 
   agy_runtime=$(resolve_node_runtime || true)

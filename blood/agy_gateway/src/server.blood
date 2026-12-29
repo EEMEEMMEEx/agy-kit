@@ -189,7 +189,22 @@ priv fn write_db_error(mut tx: std.bytes.Bytes, err: bsqlite.Error, date: [u8], 
     write_json_error(mut tx, 500u16, "Database error: $label", date, close)
 }
 
-priv fn handle_gateway_request(mut s: GatewayServer, req: http.WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) needs { std.sys.Fs, std.sys.Clock, std.sys.Random, std.sys.Env } {
+@derive(Eq, Show, std.Json)
+struct UnifiedSearchBody {
+    pub requests: PagedReqBody
+    pub sessions: PagedSessBody
+    pub logs: PagedLogBody
+}
+
+@derive(Eq, Show, std.Json)
+struct EventsSnapshotBody {
+    pub ok: bool
+    pub engine: str
+    pub stats: Option<StatsSummary>
+    pub recentLogs: Vec<LogRow>
+}
+
+priv fn handle_gateway_request(mut s: GatewayServer, req: http.WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) needs { std.sys.Fs, std.sys.Clock, std.sys.Random, std.sys.Env, std.sys.Net } {
     let path = std.text.from_utf8_lossy(http.path_bytes(rx, req.head))
     let q = query_param_map(http.query_text(rx, req.head))
     let method = req.head.method
@@ -241,13 +256,23 @@ priv fn handle_gateway_request(mut s: GatewayServer, req: http.WireRequest, rx: 
         return
     }
 
-    // Decision 1 boundary: upstream HTTPS provider forwarding stays at Rust/Node boundary
+    // Decision 1 boundary: plain loopback HTTP (ollama/vllm/lmstudio) forwards natively; HTTPS stays at Rust/Node boundary
     if method == .Post && (path.starts_with("/v1/models/") || path.starts_with("/v1beta/models/")) {
         if !origin_ok {
             write_json_error(mut tx, 403u16, "Origin or host rejected", date, close)
             return
         }
-        write_json_error(mut tx, 501u16, "Upstream HTTPS provider forwarding stays at the audited Rust/Node gateway boundary (Decision 1); Blood gateway serves local control plane, SQLite, and dashboard APIs.", date, close)
+        let spec = if path.starts_with("/v1beta/models/") {
+            path[15u64..path.len()].clone()
+        } else {
+            path[11u64..path.len()].clone()
+        }
+        let fwd = forward_local_http_generate(s.settings, s.resolver, spec, body_text(req, rx))
+        match fwd {
+            .Ok(gemini_json) => write_json_str(mut tx, 200u16, "", gemini_json, date, close)
+            .RequiresTlsBoundary(msg) => write_json_error(mut tx, 501u16, msg, date, close)
+            .Failed(code, msg) => write_json_error(mut tx, code, msg, date, close)
+        }
         return
     }
 
@@ -330,6 +355,74 @@ priv fn handle_gateway_request(mut s: GatewayServer, req: http.WireRequest, rx: 
 
     if method == .Get && path == "/api/auth/me" {
         write_json_str(mut tx, 200u16, "", std.json.encode(AuthMeBody { authenticated: true, username: authed_user }), date, close)
+        return
+    }
+
+    if method == .Post && path == "/api/auth/disable" {
+        write_json_error(mut tx, 400u16, "Dashboard authentication cannot be disabled", date, close)
+        return
+    }
+
+    if method == .Post && path == "/api/auth/configure" {
+        let parsed = try {
+            std.json.Value.parse(body_text(req, rx))?
+        } catch {
+            std.json.Bad { .. } => {
+                write_json_error(mut tx, 400u16, "Invalid JSON", date, close)
+                return
+            }
+        }
+        let u = match parsed.get_view("username") { .Some(v) => (v.as_str() ?? "").trim(), .None => "" }
+        let p = match parsed.get_view("password") { .Some(v) => v.as_str() ?? "", .None => "" }
+        if u.is_empty() || p.len() < 16u64 {
+            write_json_error(mut tx, 400u16, "Username is required and password must be at least 16 characters", date, close)
+            return
+        }
+        let updates: Map<str, str> = Map.new()
+        updates.insert("DASHBOARD_USER", u)
+        updates.insert("DASHBOARD_PASSWORD", p)
+        try {
+            write_settings(s.paths, updates)?
+            reload_server_state(mut s)?
+        } catch {
+            std.sys.IoError { .. } => {
+                write_json_error(mut tx, 500u16, "Failed to update dashboard credentials", date, close)
+                return
+            }
+            agy_core.CoreError { message, .. } => {
+                write_json_error(mut tx, 400u16, message, date, close)
+                return
+            }
+        }
+        write_json_str(mut tx, 200u16, "", "{\"ok\":true}", date, close)
+        return
+    }
+
+    if method == .Post && path == "/api/failover/clear" {
+        write_json_str(mut tx, 200u16, "", "{\"ok\":true}", date, close)
+        return
+    }
+
+    if method == .Get && path == "/api/search" {
+        let qs = q.get_cloned("q") ?? ""
+        let lim = query_i64(q, "limit", 20i64)
+        let req_res = try { s.db.search_requests(qs, lim, 0i64)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+        let ses_res = try { s.db.search_sessions(qs, lim, 0i64)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+        let log_res = try { s.db.search_logs(qs, lim, 0i64)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+        let body = std.json.encode(UnifiedSearchBody {
+            requests: PagedReqBody { items: req_res.items, total: req_res.total },
+            sessions: PagedSessBody { items: ses_res.items, total: ses_res.total },
+            logs: PagedLogBody { items: log_res.items, total: log_res.total },
+        })
+        write_json_str(mut tx, 200u16, "", body, date, close)
+        return
+    }
+
+    if method == .Get && path == "/api/events" {
+        let stats_opt: Option<StatsSummary> = try { .Some(s.db.get_stats(false)?) } catch { err => { let _e = std.text.show(err); .None } }
+        let logs = try { s.db.get_recent_logs(20i64)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+        let body = std.json.encode(EventsSnapshotBody { ok: true, engine: "blood", stats: stats_opt, recentLogs: logs })
+        write_json_str(mut tx, 200u16, "", body, date, close)
         return
     }
 

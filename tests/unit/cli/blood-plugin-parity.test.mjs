@@ -8,6 +8,8 @@ import { cacheObservation } from '../../../src/features/plugin/lib/cache.mjs';
 import { fields as protoFields, first as protoFirst, string as protoString, milliseconds as protoMs } from '../../../src/features/plugin/lib/protobuf.mjs';
 import { estimateCost } from '../../../src/features/plugin/lib/pricing.mjs';
 import { normalizeSettings } from '../../../src/features/plugin/lib/settings.mjs';
+import { estimateModelContextWindow, parseContextWindowInput, resolveEffectiveContextWindow } from '../../../src/features/plugin/lib/model-context.mjs';
+import { shortSubagentModel, aggregateSubagentTotals } from '../../../src/features/plugin/lib/subagents.mjs';
 
 const REPO_ROOT = path.resolve(
   path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')),
@@ -86,6 +88,31 @@ test('agy-plugin CLI matches Node pricing, cache, protobuf, and settings parity'
     assert.equal(bloodSet.externalSubagents, nodeSet.externalSubagents);
     assert.equal(bloodSet.externalPermission, nodeSet.externalPermission);
     assert.equal(bloodSet.externalCodexEffort, nodeSet.externalCodexEffort);
+
+    // model_context parity
+    const nodeEst = estimateModelContextWindow('openai/gpt-6-astra');
+    const bloodCw = JSON.parse(runPlugin(dir, ['context-window', 'openai/gpt-6-astra', '-', '-', '-']));
+    assert.equal(bloodCw.ok, true);
+    assert.equal(bloodCw.maxTokens, nodeEst);
+    const nodeOver = resolveEffectiveContextWindow({ requestedContextWindow: '300k', catalogContext: 200000, model: 'claude-sonnet-5-5', catalogMeta: { contextWindow: 200000 } });
+    const bloodOver = JSON.parse(runPlugin(dir, ['context-window', 'claude-sonnet-5-5', '300k', '-', '200000']));
+    assert.equal(bloodOver.ok, nodeOver.ok);
+    assert.equal(bloodOver.code, nodeOver.code);
+    assert.equal(parseContextWindowInput('128k').tokens, 128000);
+
+    // subagents parity
+    assert.equal(runPlugin(dir, ['short-model', 'gemini-4-carbon (high)']).trim(), shortSubagentModel('gemini-4-carbon (high)'));
+    assert.equal(runPlugin(dir, ['short-model', 'claude-opus-5.5']).trim(), shortSubagentModel('claude-opus-5.5'));
+    const subRows = [
+      { totalTokens: 100, inputTokens: 80, cacheReadTokens: 20, outputTokens: 0, requestCount: 1, errorCount: 0, toolCount: 2, costUsd: 0.25 },
+      { totalTokens: 200, inputTokens: 120, cacheReadTokens: 80, outputTokens: 50, requestCount: 2, errorCount: 1, toolCount: 3, costUsd: 0.75 },
+    ];
+    const nodeTot = aggregateSubagentTotals(subRows.map((t) => ({ telemetry: t, costUsd: t.costUsd })));
+    const bloodTot = JSON.parse(runPlugin(dir, ['subagent-totals', JSON.stringify(subRows)]));
+    assert.equal(bloodTot.count, nodeTot.count);
+    assert.equal(bloodTot.totalTokens, nodeTot.totalTokens);
+    assert.equal(bloodTot.cacheHitPercent, nodeTot.cacheHitPercent);
+    assert.equal(bloodTot.costUsd, nodeTot.costUsd);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }

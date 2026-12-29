@@ -2,6 +2,16 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.18.0] - 2026-12-29
+
+### Fixed
+- **`blood/agy_gateway` live UTC SQL clock (`db.blood`)**: called `bsqlite.Database.set_clock_wall_ns(std.sys.Clock.wall().ns)` on open and before `get_stats`/`get_cost_aggregation` (previously `bsqlite` froze `date('now')` at `2026-12-15 16:00:00 UTC`), and set a 5s `set_busy_timeout` on file DBs.
+
+### Added
+- **`blood/agy_gateway` mapper, local HTTP forwarding, and extra control-plane routes (`mapper.blood`, `local_forward.blood`, `server.blood`)**: ported Gemini↔OpenAI request/response mapping, native plain-HTTP loopback forwarding for local providers (`ollama`/`vllm`/`lmstudio` over `std.sys.Net` with zero TLS; `https://` and non-loopback hosts continue returning `HTTP 501` per Decision 1), and `/api/auth/configure`, `/api/auth/disable`, `/api/failover/clear`, `/api/search`, `/api/events`.
+- **`blood/agy_plugin` pure engines (`model_context.blood`, `subagents.blood`)**: ported `parseContextWindowInput`, `estimateModelContextWindow`, `resolveEffectiveContextWindow`, `shortSubagentModel`, and `aggregateSubagentTotals` with CLI subcommands (`context-window`, `short-model`, `subagent-totals`), `self-test` checks, and Node parity assertions.
+- **`install.sh` & CI hardening**: unified `install.sh` with `install.ps1` to prefer `bin/agy-kit` or `target/blood/agy-kit` (`AGY_USE_NODE_CLI=1` fallback), added Clang 16+/lld setup to `.github/workflows/ci.yml` `blood-verify`, and wired `blood-verify` into `release-dry-run.needs`.
+
 ## [2.17.1] - 2026-12-29
 
 ### Added

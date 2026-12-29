@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
@@ -179,9 +180,10 @@ test('agy-gateway serves HTTP loopback APIs, enforces auth/origin, and shares SQ
       'req1:in',
       JSON.stringify({ contents: [{ parts: [{ text: 'prompt from node' }] }] }),
     );
+    const todayIso = new Date().toISOString();
     ndb.prepare(
       'INSERT OR REPLACE INTO requests (id, session_id, timestamp, model, resolved_model, provider, direction, type, content, prompt_tokens, output_tokens, attempts, cost, failover_events) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
-    ).run('req1:out', 'sess-node', '2026-12-29T01:00:01Z', 'demo', 'gpt-4o', 'openai', 'outgoing', 'text', 'reply from node', 100, 50, 1, 0.05, '[]');
+    ).run('req1:out', 'sess-node', todayIso, 'demo', 'gpt-4o', 'openai', 'outgoing', 'text', 'reply from node', 100, 50, 1, 0.05, '[]');
     ndb.prepare('INSERT INTO logs (timestamp, level, msg, meta) VALUES (?, ?, ?, ?)').run(
       '2026-12-29T01:00:00Z',
       'info',
@@ -272,6 +274,64 @@ test('agy-gateway serves HTTP loopback APIs, enforces auth/origin, and shares SQ
     const stats = await (await fetch(`${baseUrl}/api/stats`, { headers: { Cookie: cookieHeader } })).json();
     assert.equal(stats.totalRequests, 1);
     assert.equal(stats.totalTokens, 150);
+
+    // Real UTC wall clock check (bsqlite clock must NOT stay frozen at 2026-12-15)
+    const todayStats = await (await fetch(`${baseUrl}/api/stats?period=today`, { headers: { Cookie: cookieHeader } })).json();
+    assert.equal(todayStats.totalRequests, 1);
+    assert.equal(todayStats.totalTokens, 150);
+
+    // Additional control-plane routes (/api/auth/disable, /api/failover/clear, /api/search, /api/events)
+    assert.equal((await fetch(`${baseUrl}/api/auth/disable`, { method: 'POST', headers: { Cookie: cookieHeader } })).status, 400);
+    assert.equal((await fetch(`${baseUrl}/api/failover/clear`, { method: 'POST', headers: { Cookie: cookieHeader } })).status, 200);
+    const unified = await (await fetch(`${baseUrl}/api/search?q=reply`, { headers: { Cookie: cookieHeader } })).json();
+    assert.equal(unified.requests.total, 1);
+    const eventsSnap = await (await fetch(`${baseUrl}/api/events`, { headers: { Cookie: cookieHeader } })).json();
+    assert.equal(eventsSnap.ok, true);
+    assert.equal(eventsSnap.engine, 'blood');
+
+    // Plain loopback HTTP local provider forwarding (Ollama mock, zero TLS)
+    let capturedBody = null;
+    const mockOllama = http.createServer((req, res) => {
+      let raw = '';
+      req.on('data', (c) => { raw += c.toString('utf8'); });
+      req.on('end', () => {
+        capturedBody = JSON.parse(raw);
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({
+          choices: [{ message: { content: 'hello from local ollama' } }],
+          usage: { prompt_tokens: 11, completion_tokens: 4 },
+        }));
+      });
+    });
+    await new Promise((resolve) => mockOllama.listen(0, '127.0.0.1', resolve));
+    const ollamaPort = mockOllama.address().port;
+    try {
+      const cfgRes = await fetch(`${baseUrl}/api/config`, {
+        method: 'POST',
+        headers: { Cookie: cookieHeader, 'content-type': 'application/json' },
+        body: JSON.stringify({ PROVIDER_PRIORITY: 'ollama', OLLAMA_BASE_URL: `http://127.0.0.1:${ollamaPort}/v1` }),
+      });
+      assert.equal(cfgRes.status, 200);
+      const localGen = await fetch(`${baseUrl}/v1beta/models/demo:generateContent`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'ping local' }] }] }),
+      });
+      const localText = await localGen.text();
+      assert.equal(localGen.status, 200, `Expected 200 from local HTTP forward, got ${localGen.status}: ${localText}`);
+      const localBody = JSON.parse(localText);
+      assert.equal(localBody.candidates[0].content.parts[0].text, 'hello from local ollama');
+      assert.equal(localBody.usageMetadata.totalTokenCount, 15);
+      assert.equal(capturedBody.messages[0].content, 'ping local');
+      // Restore openai so nothing leaks
+      await fetch(`${baseUrl}/api/config`, {
+        method: 'POST',
+        headers: { Cookie: cookieHeader, 'content-type': 'application/json' },
+        body: JSON.stringify({ PROVIDER_PRIORITY: 'openai' }),
+      });
+    } finally {
+      mockOllama.close();
+    }
 
     const search = await (await fetch(`${baseUrl}/api/requests/search?q=reply`, { headers: { Cookie: cookieHeader } })).json();
     assert.equal(search.total, 1);

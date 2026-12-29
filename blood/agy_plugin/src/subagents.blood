@@ -1,0 +1,226 @@
+namespace agy_plugin
+
+@derive(Eq, Show, std.Json)
+pub struct SubagentTelemetryInput {
+    pub totalTokens: u64 = 0u64
+    pub inputTokens: u64 = 0u64
+    pub cacheReadTokens: u64 = 0u64
+    pub outputTokens: u64 = 0u64
+    pub requestCount: u64 = 0u64
+    pub errorCount: u64 = 0u64
+    pub toolCount: u64 = 0u64
+    pub costUsd: Option<f64> = .None
+}
+
+@derive(Eq, Show, std.Json)
+pub struct SubagentTotalsSummary {
+    pub count: u64
+    pub totalTokens: u64
+    pub inputTokens: u64
+    pub cacheReadTokens: u64
+    pub outputTokens: u64
+    pub cacheHitPercent: Option<f64>
+    pub requestCount: u64
+    pub errorCount: u64
+    pub toolCount: u64
+    pub costUsd: Option<f64>
+}
+
+priv fn capitalize_word(w: str) -> str {
+    if w.is_empty() {
+        return ""
+    }
+    let lower = std.text.ascii_lower_str(w)
+    let b0 = lower.byte(0u64)
+    let head_b = if b0 >= 'a' && b0 <= 'z' { b0 - 32u8 } else { b0 }
+    let out = std.bytes.Bytes.with_capacity(lower.len())
+    out.push_byte(head_b)
+    if lower.len() > 1u64 {
+        out.push_str(lower[1u64..lower.len()])
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+priv fn strip_paren_blocks(s: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(s.len())
+    let depth: u64 = 0u64
+    let last_space = true
+    for i in 0u64..s.len() {
+        let b = s.byte(i)
+        if b == '(' {
+            depth += 1u64
+            if !last_space {
+                out.push_byte(' ')
+                last_space = true
+            }
+        } else if b == ')' && depth > 0u64 {
+            depth -= 1u64
+        } else if depth == 0u64 {
+            let ws = b == ' ' || b == '\t' || b == '\n' || b == '\r'
+            if ws {
+                if !last_space {
+                    out.push_byte(' ')
+                    last_space = true
+                }
+            } else {
+                out.push_byte(b)
+                last_space = false
+            }
+        }
+    }
+    std.text.from_utf8_lossy(out.view_of()).trim()
+}
+
+priv fn is_generic_gemini_tier(lower: str) -> bool {
+    lower == "flash" || lower == "pro" || lower == "ultra" || lower == "nano"
+        || lower == "lite" || lower == "mini" || lower == "exp" || lower == "thinking"
+}
+
+priv fn is_ignored_gemini_extra(lower: str) -> bool {
+    lower == "low" || lower == "medium" || lower == "high" || lower == "xhigh"
+        || lower == "max" || lower == "minimal" || lower == "thinking" || lower == "preview" || lower == "exp"
+}
+
+priv fn split_dash_space(s: str) -> Vec<str> {
+    let out: Vec<str> = []
+    let start: Option<u64> = .None
+    for i in 0u64..s.len() {
+        let b = s.byte(i)
+        let sep = b == '-' || b == ' '
+        if sep {
+            if start is .Some(st) {
+                out.push(s[st..i].clone())
+                start = .None
+            }
+        } else if start is .None {
+            start = .Some(i)
+        }
+    }
+    if start is .Some(st) {
+        out.push(s[st..s.len()].clone())
+    }
+    out
+}
+
+priv fn is_ver_token(t: str) -> bool {
+    if t.is_empty() { return false }
+    let d = t.byte(0u64)
+    if d < '0' || d > '9' { return false }
+    for i in 1u64..t.len() {
+        let b = t.byte(i)
+        if !((b >= '0' && b <= '9') || b == '.') {
+            return false
+        }
+    }
+    true
+}
+
+pub fn short_subagent_model(label: str) -> str {
+    let raw = label.trim()
+    if raw.is_empty() || raw == "未知模型" {
+        return ""
+    }
+    let stripped = strip_paren_blocks(raw)
+    let lower_s = std.text.ascii_lower_str(stripped)
+    if lower_s.contains("orchestrator") {
+        let clean = stripped.clone()
+        if lower_s.starts_with("gemini-pro-") || lower_s.starts_with("gemini pro ") {
+            clean = stripped[11u64..stripped.len()].trim()
+        } else if lower_s.starts_with("gemini-pro") {
+            clean = stripped[10u64..stripped.len()].trim()
+        }
+        return if clean.is_empty() { "Orchestrator" } else { clean.clone() }
+    }
+    let toks = split_dash_space(stripped)
+    if toks.len() >= 3u64 && std.text.eq_ignore_ascii_case(toks[0u64], "gemini") && is_ver_token(toks[1u64]) {
+        let ver = toks[1u64]
+        let name = toks[2u64]
+        let nl = std.text.ascii_lower_str(name)
+        if !is_generic_gemini_tier(nl) {
+            return capitalize_word(name)
+        }
+        let extra = ""
+        if toks.len() >= 4u64 {
+            let e_low = std.text.ascii_lower_str(toks[3u64])
+            if !is_ignored_gemini_extra(e_low) {
+                extra = " ${capitalize_word(toks[3u64])}"
+            }
+        }
+        return "$ver ${capitalize_word(name)}$extra"
+    }
+    if toks.len() >= 2u64 && std.text.eq_ignore_ascii_case(toks[0u64], "claude") {
+        let fam_low = std.text.ascii_lower_str(toks[1u64])
+        if fam_low == "opus" || fam_low == "sonnet" || fam_low == "haiku" {
+            let fam = capitalize_word(toks[1u64])
+            if toks.len() >= 3u64 && is_ver_token(toks[2u64]) {
+                return "$fam ${toks[2u64]}"
+            }
+            return fam
+        }
+    }
+    if lower_s.starts_with("gpt-") || lower_s.starts_with("gpt ") {
+        let rest = stripped[4u64..stripped.len()].trim()
+        let rl = std.text.ascii_lower_str(rest)
+        if rl.starts_with("oss-") || rl.starts_with("oss ") {
+            return "GPT-OSS ${std.text.ascii_upper_str(rest[4u64..rest.len()].trim())}"
+        }
+        return "GPT-${std.text.ascii_upper_str(rest)}"
+    }
+    if stripped.len() > 18u64 {
+        let end = stripped.floor_char_boundary(18u64)
+        return stripped[0u64..end].clone()
+    }
+    stripped
+}
+
+pub fn aggregate_subagent_totals(entries: [SubagentTelemetryInput]) -> SubagentTotalsSummary {
+    let total_tokens: u64 = 0u64
+    let input_tokens: u64 = 0u64
+    let cache_read: u64 = 0u64
+    let output_tokens: u64 = 0u64
+    let req_count: u64 = 0u64
+    let err_count: u64 = 0u64
+    let tool_count: u64 = 0u64
+    let cost_sum: f64 = 0.0
+    let priced_count: u64 = 0u64
+    for i in 0u64..entries.len() {
+        let t = entries[i]
+        total_tokens += t.totalTokens
+        input_tokens += t.inputTokens
+        cache_read += t.cacheReadTokens
+        output_tokens += t.outputTokens
+        req_count += t.requestCount
+        err_count += t.errorCount
+        tool_count += t.toolCount
+        if t.costUsd is .Some(c) {
+            cost_sum += c
+            priced_count += 1u64
+        }
+    }
+    let total_in = input_tokens + cache_read
+    let hit_opt: Option<f64> = if total_in > 0u64 {
+        let raw = (cache_read.to_f64() / total_in.to_f64()) * 1000.0
+        .Some((raw + 0.5).to_i64().to_f64() / 10.0)
+    } else {
+        .None
+    }
+    let cost_opt: Option<f64> = if priced_count > 0u64 {
+        .Some(cost_sum)
+    } else if req_count == 0u64 {
+        .Some(0.0)
+    } else {
+        .None
+    }
+    SubagentTotalsSummary {
+        count: entries.len(),
+        totalTokens: total_tokens,
+        inputTokens: input_tokens,
+        cacheReadTokens: cache_read,
+        outputTokens: output_tokens,
+        cacheHitPercent: hit_opt,
+        requestCount: req_count,
+        errorCount: err_count,
+        toolCount: tool_count,
+        costUsd: cost_opt,
+    }
+}

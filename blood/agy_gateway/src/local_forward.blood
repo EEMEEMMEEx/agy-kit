@@ -1,0 +1,184 @@
+namespace agy_gateway
+
+pub enum LocalForwardResult {
+    Ok(str)
+    RequiresTlsBoundary(str)
+    Failed(u16, str)
+}
+
+priv struct LoopbackEndpoint {
+    pub host: str
+    pub port: u16
+    pub path: str
+}
+
+priv fn parse_loopback_http_endpoint(raw_url: str) -> Option<LoopbackEndpoint> {
+    if !raw_url.starts_with("http://") {
+        return .None
+    }
+    let rest = raw_url[7u64..raw_url.len()]
+    let path_start = rest.len()
+    for i in 0u64..rest.len() {
+        if rest.byte(i) == '/' {
+            path_start = i
+            break
+        }
+    }
+    let auth = rest[0u64..path_start]
+    let path = if path_start < rest.len() { rest[path_start..rest.len()].clone() } else { "/v1/chat/completions" }
+    let (host, port_s) = if auth.starts_with("[") {
+        let rb = try { auth.find("]")? } catch { NotFound => return .None }
+        if rb + 2u64 > auth.len() || auth.byte(rb + 1u64) != ':' {
+            return .None
+        }
+        (auth[1u64..rb].clone(), auth[(rb + 2u64)..auth.len()].clone())
+    } else {
+        let col = try { auth.find(":")? } catch { NotFound => return .None }
+        (auth[0u64..col].clone(), auth[(col + 1u64)..auth.len()].clone())
+    }
+    if !is_loopback(host) {
+        return .None
+    }
+    let p_u64 = try { std.num.parse_u64(port_s)? } catch { Malformed => return .None, std.Overflow => return .None }
+    if p_u64 == 0u64 || p_u64 > 65535u64 {
+        return .None
+    }
+    .Some(LoopbackEndpoint { host: host, port: p_u64.to_u16(), path: path })
+}
+
+priv fn extract_primary_provider_base_url(settings: Map<str, str>) -> (str, str) {
+    let prio = setting_str(settings, "PROVIDER_PRIORITY", "openai")
+    let parts = prio.split(",")
+    let prov = if parts.len() > 0u64 { parts[0u64].trim() } else { "openai" }
+    if prov.is_empty() { prov = "openai" }
+    let base_url = match builtin_provider_env_keys(prov) {
+        .Some(keys) => setting_str(settings, keys.base_url_env, default_base_url_for_provider(prov))
+        .None => default_base_url_for_provider(prov)
+    }
+    (prov, base_url)
+}
+
+priv fn dechunk_http_body(body: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(body.len())
+    let pos: u64 = 0u64
+    let n = body.len()
+    loop {
+        if pos >= n {
+            break
+        }
+        let line_end = try { body.find_from("\r\n", pos)? } catch { NotFound => break }
+        let size_raw = body[pos..line_end].trim()
+        let semi = try { size_raw.find(";")? } catch { NotFound => size_raw.len() }
+        let hex_sz = size_raw[0u64..semi].trim()
+        let chunk_len: u64 = 0u64
+        for i in 0u64..hex_sz.len() {
+            let b = hex_sz.byte(i)
+            let d: u64 = if b >= '0' && b <= '9' {
+                (b - '0').to_u64()
+            } else if b >= 'a' && b <= 'f' {
+                (b - 'a' + 10u8).to_u64()
+            } else if b >= 'A' && b <= 'F' {
+                (b - 'A' + 10u8).to_u64()
+            } else {
+                break
+            }
+            chunk_len = (chunk_len << 4u64) | d
+        }
+        if chunk_len == 0u64 {
+            break
+        }
+        let data_start = line_end + 2u64
+        if data_start + chunk_len > n {
+            break
+        }
+        out.push_str(body[data_start..(data_start + chunk_len)])
+        pos = data_start + chunk_len
+        if pos + 2u64 <= n && body.byte(pos) == 13u8 && body.byte(pos + 1u64) == 10u8 {
+            pos += 2u64
+        }
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+pub fn forward_local_http_generate(settings: Map<str, str>, resolver: ModelResolver, model_spec: str, gemini_body_json: str) -> LocalForwardResult needs { std.sys.Net } {
+    let (prov, base_url) = extract_primary_provider_base_url(settings)
+    if base_url.is_empty() || base_url.starts_with("https://") {
+        return .RequiresTlsBoundary("Upstream HTTPS provider '$prov' stays at the audited Rust/Node gateway boundary (Decision 1); Blood gateway forwards plain loopback HTTP providers (e.g. ollama/vllm/lmstudio) natively.")
+    }
+    let endpoint_url = try {
+        openai_endpoint(base_url, "chat/completions")?
+    } catch {
+        agy_core.CoreError { message, .. } => return .Failed(400u16, message)
+    }
+    let target = match parse_loopback_http_endpoint(endpoint_url) {
+        .Some(t) => t
+        .None => return .RequiresTlsBoundary("Non-loopback or HTTPS provider '$prov' stays at the audited Rust/Node gateway boundary (Decision 1).")
+    }
+    let colon_opt: Option<u64> = try { .Some(model_spec.find(":")?) } catch { NotFound => .None }
+    let model_alias = match colon_opt {
+        .Some(idx) => model_spec[0u64..idx].clone()
+        .None => model_spec.clone()
+    }
+    let fallbacks = resolver.get_fallback_models(model_alias, prov)
+    let resolved_model = if fallbacks.len() > 0u64 { fallbacks[0u64].clone() } else { model_alias }
+    let openai_req = try {
+        map_gemini_to_openai_request_json(resolved_model, gemini_body_json)?
+    } catch {
+        std.json.Bad { .. } => return .Failed(400u16, "Invalid Gemini request JSON")
+    }
+    let body_bytes = std.bytes.of_str(openai_req)
+    let body_len = body_bytes.len()
+    let req_head = "POST ${target.path} HTTP/1.1\r\nHost: ${target.host}:${target.port}\r\nContent-Type: application/json\r\nContent-Length: $body_len\r\nConnection: close\r\n\r\n"
+    let addr = std.sys.SocketAddr.v4(std.sys.Ipv4Addr.from_bits(0x7F00_0001u32), target.port)
+    let fd = try {
+        std.sys.Net.connect(addr, .Some(std.os.Timespec { sec: 5i64, nsec: 0i64 }))?
+    } catch {
+        std.sys.IoError { .. } => return .Failed(502u16, "Failed to connect to local HTTP provider '$prov' at 127.0.0.1:${target.port}")
+    }
+    let send_buf = std.bytes.of_str(req_head)
+    let sent_ok: bool = try {
+        std.sys.Net.send(fd, send_buf.view_of())?
+        std.sys.Net.send(fd, body_bytes.view_of())?
+        true
+    } catch {
+        std.sys.IoError { .. } => false
+    }
+    if !sent_ok {
+        std.sys.Net.close_quiet(move fd)
+        return .Failed(502u16, "Failed to send request to local HTTP provider '$prov'")
+    }
+    let rx = std.bytes.Bytes.with_capacity(8192u64)
+    loop {
+        let got: u64 = try {
+            std.sys.Net.recv_upto(fd, mut rx, 8192u64)?
+        } catch {
+            std.sys.IoError { .. } => 0u64
+        }
+        if got == 0u64 || rx.len() > 4_194_304u64 {
+            break
+        }
+    }
+    std.sys.Net.close_quiet(move fd)
+    let raw = std.text.from_utf8_lossy(rx.view_of())
+    let sep = try { raw.find("\r\n\r\n")? } catch { NotFound => return .Failed(502u16, "Invalid HTTP response from local provider '$prov'") }
+    let head_txt = raw[0u64..sep].clone()
+    let resp_body = raw[(sep + 4u64)..raw.len()]
+    let line_end = try { head_txt.find("\r\n")? } catch { NotFound => head_txt.len() }
+    let sline = head_txt[0u64..line_end]
+    let sp1 = try { sline.find(" ")? } catch { NotFound => return .Failed(502u16, "Malformed status line from local provider") }
+    let rest_s = sline[(sp1 + 1u64)..sline.len()].trim()
+    let sp2 = try { rest_s.find(" ")? } catch { NotFound => rest_s.len() }
+    let status_u64 = try { std.num.parse_u64(rest_s[0u64..sp2])? } catch { Malformed => 502u64, std.Overflow => 502u64 }
+    if status_u64 < 200u64 || status_u64 >= 300u64 {
+        return .Failed(status_u64.to_u16(), "Local provider '$prov' returned HTTP $status_u64")
+    }
+    let lower_head = std.text.ascii_lower_str(head_txt)
+    let is_chunked = lower_head.contains("transfer-encoding:") && lower_head.contains("chunked")
+    let clean_body = if is_chunked { dechunk_http_body(resp_body) } else { resp_body.clone() }
+    let mapped = try {
+        map_openai_to_gemini_response_json(clean_body)?
+    } catch {
+        std.json.Bad { .. } => return .Failed(502u16, "Invalid JSON reply from local provider '$prov'")
+    }
+    .Ok(mapped)
+}

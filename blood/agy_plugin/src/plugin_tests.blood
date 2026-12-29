@@ -111,3 +111,37 @@ test "external_mcp handles initialize, ping, tools/list, and Decision 1 boundary
         }
     }
 }
+
+test "model_context estimates windows, parses k/m overrides, and enforces hard limits" {
+    assert estimate_model_context_window("openai/gpt-6-astra") == 1_000_000u64
+    assert estimate_model_context_window("claude-sonnet-5-5") == 200_000u64
+    assert estimate_model_context_window("deepseek-v4") == 128_000u64
+    let p1 = parse_context_window_input(.Some("128k"))
+    assert p1.ok && p1.mode == "override" && p1.tokens == .Some(128_000u64)
+    let p2 = parse_context_window_input(.Some("500"))
+    assert !p2.ok && p2.code == .Some("INVALID_CONTEXT_WINDOW")
+    let eff = resolve_effective_context_window(ContextResolveInput {
+        requested: .Some("300k"),
+        runtimeObserved: .None,
+        catalogContext: .Some(200_000u64),
+        inputTokenLimit: .None,
+        model: "claude-sonnet-5-5",
+    })
+    assert !eff.ok && eff.code == .Some("CONTEXT_WINDOW_EXCEEDS_MODEL_LIMIT")
+}
+
+test "subagents shortens model labels and aggregates telemetry totals" {
+    assert short_subagent_model("gemini-4-carbon (high)") == "Carbon"
+    assert short_subagent_model("gemini-2.5-flash-thinking") == "2.5 Flash"
+    assert short_subagent_model("claude-opus-5.5") == "Opus 5.5"
+    assert short_subagent_model("gpt-oss-120b") == "GPT-OSS 120B"
+    let rows: Vec<SubagentTelemetryInput> = [
+        SubagentTelemetryInput { totalTokens: 100u64, inputTokens: 80u64, cacheReadTokens: 20u64, outputTokens: 0u64, requestCount: 1u64, errorCount: 0u64, toolCount: 2u64, costUsd: .Some(0.25) },
+        SubagentTelemetryInput { totalTokens: 200u64, inputTokens: 120u64, cacheReadTokens: 80u64, outputTokens: 50u64, requestCount: 2u64, errorCount: 1u64, toolCount: 3u64, costUsd: .Some(0.75) },
+    ]
+    let sum = aggregate_subagent_totals(rows.view_of())
+    assert sum.count == 2u64
+    assert sum.totalTokens == 300u64
+    assert sum.cacheHitPercent == .Some(33.3)
+    assert sum.costUsd == .Some(1.0)
+}
