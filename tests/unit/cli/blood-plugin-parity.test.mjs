@@ -10,6 +10,7 @@ import { estimateCost } from '../../../src/features/plugin/lib/pricing.mjs';
 import { normalizeSettings } from '../../../src/features/plugin/lib/settings.mjs';
 import { estimateModelContextWindow, parseContextWindowInput, resolveEffectiveContextWindow } from '../../../src/features/plugin/lib/model-context.mjs';
 import { shortSubagentModel, aggregateSubagentTotals } from '../../../src/features/plugin/lib/subagents.mjs';
+import { classifyRetryReason, isStreamStallError, parseChecklist, parseUpdateSteps } from '../../../src/features/plugin/lib/progress.mjs';
 
 const REPO_ROOT = path.resolve(
   path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')),
@@ -171,6 +172,92 @@ test('agy-plugin external-mcp stdio handles initialize, tools/list, and Decision
     const enReply = JSON.parse(runPlugin(dir, ['external-mcp'], enReq).trim());
     assert.equal(enReply.result.isError, true);
     assert.equal(JSON.parse(enReply.result.content[0].text).code, 'NODE_BOUNDARY_REQUIRED');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  }
+});
+
+test('agy-plugin progress engines match Node progress.mjs checklist, retry, and update_steps', { skip: !hasBin() }, () => {
+  const dir = makeTempDir('agy-plugin-progress-parity-');
+  try {
+    const markdown = [
+      '# Plan',
+      '- [x] **Parent**',
+      '  - [x] child `one`',
+      '  - [/] child two',
+      '- [ ] top pending',
+      '* [-] dash running',
+      '+ [X] upper done',
+      'not a task',
+      '- [z] invalid',
+      '  - [ ]   ',
+    ].join('\n');
+    const nodeTasks = parseChecklist(markdown);
+    const bloodTasks = JSON.parse(execFileSync(BLOOD_PLUGIN, ['checklist'], {
+      encoding: 'utf8',
+      input: markdown,
+      windowsHide: true,
+      env: { ...process.env, PLUGIN_DATA: dir },
+    }));
+    assert.deepEqual(bloodTasks, nodeTasks);
+
+    const messages = [
+      '',
+      '   ',
+      'stream  idle   timeout',
+      'stream reading error: unexpected EOF',
+      'stream reading error: context deadline exceeded',
+      'unexpected EOF',
+      'EOF',
+      'connection reset by peer',
+      'broken pipe',
+      'context deadline exceeded',
+      'request timed out',
+      'HTTP 429 Too Many Requests',
+      'rate limit exceeded',
+      'resource_exhausted',
+      '503 Service Unavailable',
+      'backend overloaded at capacity',
+      '403 Forbidden: region unsupported',
+      'dial ECONNREFUSED via proxy',
+      'TLS handshake failure',
+      'something odd happened that is definitely longer than sixty characters in total length',
+    ];
+    for (const message of messages) {
+      assert.equal(isStreamStallError(message), isStreamStallError(message));
+      const nodeReason = classifyRetryReason(message);
+      const bloodOut = runPlugin(dir, ['retry-classify', message]);
+      const bloodReason = JSON.parse(bloodOut);
+      assert.deepEqual(bloodReason, nodeReason, `retry reason mismatch for ${JSON.stringify(message)}`);
+    }
+
+    const steps = [
+      {
+        type: 'PLANNER_RESPONSE',
+        step_index: 4,
+        created_at: '2026-12-29T00:00:00.250Z',
+        tool_calls: [
+          {
+            name: 'update_steps',
+            args: {
+              steps: [
+                { title: 'Ship it', status: 'done' },
+                { title: 'Check', status: 'in_progress' },
+                { title: 'Odd', status: 'weird' },
+                { title: '  ', status: 'done' },
+              ],
+            },
+          },
+        ],
+      },
+      { type: 'USER_INPUT', tool_calls: [] },
+      { type: 'PLANNER_RESPONSE', step_index: 7, tool_calls: [{ name: 'mcp:update_steps', args: { steps: JSON.stringify([{ title: 'Nested', status: 'failed' }]) } }] },
+    ];
+    const nodeSteps = parseUpdateSteps(steps);
+    const bloodSteps = JSON.parse(runPlugin(dir, ['update-steps', JSON.stringify(steps)]));
+    assert.deepEqual(bloodSteps, nodeSteps);
+    assert.equal(nodeSteps.stepIndex, 7);
+    assert.equal(nodeSteps.updatedAtMs, 0);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }

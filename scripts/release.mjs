@@ -19,6 +19,23 @@ const OWNED_CARGO_MANIFESTS = [
   'native/patcher-cli/Cargo.toml',
 ];
 
+const OWNED_BLOOD_MANIFESTS = [
+  'blood/agy_shared/package.blood',
+  'blood/agy_core/package.blood',
+  'blood/agy_cli/package.blood',
+  'blood/agy_asar/package.blood',
+  'blood/agy_patcher/package.blood',
+  'blood/agy_gateway/package.blood',
+  'blood/agy_plugin/package.blood',
+];
+
+const BLOOD_BINARY_BASES = ['agy-kit', 'agy-patcher', 'agy-gateway', 'agy-plugin'];
+
+const BLOOD_VERSION_FIELDS = [
+  { file: 'blood/agy_shared/src/lib.blood', re: /(pub const KIT_VERSION_FALLBACK: str = ")([^"]+)(")/ },
+  { file: 'blood/agy_cli/src/migrate.blood', re: /(pub version: str = ")([^"]+)(")/ },
+];
+
 const SIDECAR_MANIFEST = 'src/features/plugin/sidecars/inspector/sidecar.json';
 const GENERATED_VERSION_FILE = 'src/shared/src/generated-version.mjs';
 
@@ -51,11 +68,13 @@ const STAGE_FILES = [
   'CHANGELOG.md',
   'install.ps1',
   'install.sh',
+  'workspace.blood',
 ];
 
 const STAGE_DIRS = [
   'assets',
   'bin',
+  'blood',
   'scripts',
   'src',
 ];
@@ -75,6 +94,72 @@ export function sha256File(filePath) {
   const hash = createHash('sha256');
   hash.update(fs.readFileSync(filePath));
   return hash.digest('hex');
+}
+
+export function bloodBinaryNames(platform = process.platform) {
+  const ext = platform === 'win32' ? '.exe' : '';
+  return BLOOD_BINARY_BASES.map((base) => `${base}${ext}`);
+}
+
+// Describes prebuilt Blood release binaries in target/blood without copying them.
+export function describeBloodBinaries(rootDir = getRootDir(), platform = process.platform) {
+  const srcDir = path.join(rootDir, 'target', 'blood');
+  const binaries = [];
+  for (const fileName of bloodBinaryNames(platform)) {
+    const src = path.join(srcDir, fileName);
+    let stat = null;
+    try {
+      stat = fs.lstatSync(src);
+    } catch {
+      stat = null;
+    }
+    if (!stat || !stat.isFile() || stat.size === 0) continue;
+    binaries.push({
+      name: fileName,
+      path: `target/blood/${fileName}`,
+      bytes: stat.size,
+      sha256: sha256File(src),
+    });
+  }
+  return { platform, binaries };
+}
+
+function stageBloodBinaries(rootDir, stageRoot, { requirePrebuilds = false } = {}) {
+  const srcDir = path.join(rootDir, 'target', 'blood');
+  const names = bloodBinaryNames();
+  const binaries = [];
+  const missing = [];
+  for (const fileName of names) {
+    const src = path.join(srcDir, fileName);
+    let stat = null;
+    try {
+      stat = fs.lstatSync(src);
+    } catch {
+      stat = null;
+    }
+    if (!stat || !stat.isFile() || stat.size === 0) {
+      missing.push(fileName);
+      continue;
+    }
+    const dst = path.join(stageRoot, 'bin', fileName);
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    fs.copyFileSync(src, dst);
+    if (process.platform !== 'win32') fs.chmodSync(dst, 0o755);
+    binaries.push({
+      name: fileName,
+      path: `bin/${fileName}`,
+      bytes: stat.size,
+      sha256: sha256File(dst),
+    });
+  }
+  if (missing.length > 0) {
+    const msg = `Missing prebuilt Blood release binaries in target/blood: ${missing.join(', ')}`;
+    if (requirePrebuilds) {
+      throw new Error(msg);
+    }
+    console.warn(`Warning: ${msg}`);
+  }
+  return { platform: process.platform, binaries };
 }
 
 function copyFilteredRecursive(src, dst) {
@@ -174,7 +259,7 @@ function stageRustRuntime(rootDir, stageRoot, { requirePrebuilds = false } = {})
 export function packageReleaseArchives(
   rootDir = getRootDir(),
   outDirRel = 'dist/release',
-  { requirePrebuilds = false } = {},
+  { requirePrebuilds = false, requireBlood = false } = {},
 ) {
   const check = checkVersionSync(rootDir);
   if (!check.ok) {
@@ -207,6 +292,7 @@ export function packageReleaseArchives(
     }
   }
   const nativePrebuilds = stageRustRuntime(rootDir, stageRoot, { requirePrebuilds });
+  const nativeBlood = stageBloodBinaries(rootDir, stageRoot, { requirePrebuilds: requireBlood });
 
   if (process.platform !== 'win32') {
     for (const execRel of ['install.sh', 'bin/agy-kit.mjs']) {
@@ -254,12 +340,13 @@ export function packageReleaseArchives(
       plugin: readPkgVersion('src/features/plugin/package.json'),
     },
     nativePrebuilds,
+    nativeBlood,
     assets,
   };
   const manifestPath = path.join(outDir, 'release-manifest.json');
   atomicWriteFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
-  return { outDir, version, tag, assets, nativePrebuilds, checksumPath, manifestPath };
+  return { outDir, version, tag, assets, nativePrebuilds, nativeBlood, checksumPath, manifestPath };
 }
 
 export function checkVersionSync(rootDir = getRootDir()) {
@@ -293,6 +380,34 @@ export function checkVersionSync(rootDir = getRootDir()) {
     const found = sidecar?.env?.AGY_KIT_VERSION;
     if (found !== expected) {
       mismatches.push({ file: SIDECAR_MANIFEST, found, expected });
+    }
+  }
+
+  for (const rel of OWNED_BLOOD_MANIFESTS) {
+    const full = path.join(rootDir, rel);
+    if (!fs.existsSync(full)) {
+      mismatches.push({ file: rel, found: null, expected });
+      continue;
+    }
+    const raw = fs.readFileSync(full, 'utf8');
+    const match = raw.match(/^\s*version:\s*"([^"]+)"/m);
+    const found = match ? match[1] : null;
+    if (found !== expected) {
+      mismatches.push({ file: rel, found, expected });
+    }
+  }
+
+  for (const entry of BLOOD_VERSION_FIELDS) {
+    const full = path.join(rootDir, entry.file);
+    if (!fs.existsSync(full)) {
+      mismatches.push({ file: entry.file, found: null, expected });
+      continue;
+    }
+    const raw = fs.readFileSync(full, 'utf8');
+    const match = raw.match(entry.re);
+    const found = match ? match[2] : null;
+    if (found !== expected) {
+      mismatches.push({ file: entry.file, found, expected });
     }
   }
 
@@ -350,6 +465,28 @@ export function syncVersions(rootDir = getRootDir()) {
     }
   }
 
+  for (const rel of OWNED_BLOOD_MANIFESTS) {
+    const full = path.join(rootDir, rel);
+    if (!fs.existsSync(full)) continue;
+    const raw = fs.readFileSync(full, 'utf8');
+    const next = raw.replace(/^(\s*version:\s*")([^"]+)(")/m, `$1${targetVersion}$3`);
+    if (next !== raw) {
+      atomicWriteFileSync(full, next);
+      updated.push(rel);
+    }
+  }
+
+  for (const entry of BLOOD_VERSION_FIELDS) {
+    const full = path.join(rootDir, entry.file);
+    if (!fs.existsSync(full)) continue;
+    const raw = fs.readFileSync(full, 'utf8');
+    const next = raw.replace(entry.re, `$1${targetVersion}$3`);
+    if (next !== raw) {
+      atomicWriteFileSync(full, next);
+      updated.push(entry.file);
+    }
+  }
+
   const genFull = path.join(rootDir, GENERATED_VERSION_FILE);
   const expectedContent = renderGeneratedVersionModule(targetVersion);
   const currentContent = fs.existsSync(genFull) ? fs.readFileSync(genFull, 'utf8') : '';
@@ -382,6 +519,7 @@ export function buildReleaseManifest(rootDir = getRootDir(), outRel = 'dist/rele
       shared: readPkgVersion('src/shared/package.json'),
       plugin: readPkgVersion('src/features/plugin/package.json'),
     },
+    nativeBlood: describeBloodBinaries(rootDir),
     assets,
   };
 
@@ -398,6 +536,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   } else if (args.has('--package')) {
     const res = packageReleaseArchives(undefined, undefined, {
       requirePrebuilds: args.has('--require-prebuilds'),
+      requireBlood: args.has('--require-blood'),
     });
     console.log(`Packaged agy-kit ${res.tag} (${res.assets.length} asset(s) + SHA256SUMS.txt) -> ${res.outDir}`);
   } else if (args.has('--manifest')) {

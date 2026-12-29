@@ -182,9 +182,11 @@ jobs:
   blood-verify:
     name: Blood Native Check, Build & Parity (ubuntu-latest)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       GIT_DEFAULT_HASH: sha256
       BLOOD_VERSION: '0.0.26'
+      BLOOD_TOOLCHAIN: local
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -211,6 +213,8 @@ jobs:
           echo "48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6  ${tmp}/${archive}" | sha256sum -c -
           mkdir -p "${HOME}/.local/blood"
           tar -xzf "${tmp}/${archive}" -C "${HOME}/.local/blood"
+          chmod +x "${HOME}/.local/blood/blood"
+          test -x "${HOME}/.local/blood/blood"
           echo "${HOME}/.local/blood" >> "$GITHUB_PATH"
       - name: Verify Blood workspace and build release binaries
         run: |
@@ -222,6 +226,10 @@ jobs:
           blood build agy_patcher.main --release -o target/blood/agy-patcher
           blood build agy_gateway.main --release -o target/blood/agy-gateway
           blood build agy_plugin.main --release -o target/blood/agy-plugin
+          test -x target/blood/agy-kit
+          test -x target/blood/agy-patcher
+          test -x target/blood/agy-gateway
+          test -x target/blood/agy-plugin
       - name: Run Blood-vs-Node parity suites
         run: npm run test:blood-parity
 

@@ -2,6 +2,15 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.19.0] - 2026-12-29
+
+### Added
+- **`blood/agy_plugin` progress engine (`progress.blood`)**: ported `parseChecklist`, `isStreamStallError`, `classifyRetryReason`, `friendlyToolLabel`, `parseUpdateSteps` (array and JSON-string `args.steps` plus ISO-8601 `created_at` parsing) into pure Blood with CLI subcommands `checklist` (stdin), `retry-classify RAW`, and `update-steps JSON`, `self-test` checks, native Blood tests, and Node parity assertions in `tests/unit/cli/blood-plugin-parity.test.mjs`.
+- **Release packaging of Blood artifacts (`scripts/release.mjs`)**: release archives now include `workspace.blood` and `blood/` sources, stage prebuilt `target/blood/{agy-kit,agy-patcher,agy-gateway,agy-plugin}` binaries into `bin/` (0755 on POSIX, `.exe` on Windows) with SHA-256 in a `nativeBlood` manifest block, support `--require-blood`, and `release:check`/`release:sync-version` now cover all 7 `blood/*/package.blood` manifests.
+
+### Changed
+- **CI `blood-verify` hardening (`.github/workflows/ci.yml`)**: sets `BLOOD_TOOLCHAIN: local` (no toolchain auto-dispatch), `chmod +x` + `test -x` after extracting the SHA-256-verified toolchain archive, asserts all 4 built binaries are executable, and caps the job at 30 minutes.
+
 ## [2.18.0] - 2026-12-29
 
 ### Fixed

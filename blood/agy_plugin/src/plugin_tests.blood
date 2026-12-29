@@ -145,3 +145,100 @@ test "subagents shortens model labels and aggregates telemetry totals" {
     assert sum.cacheHitPercent == .Some(33.3)
     assert sum.costUsd == .Some(1.0)
 }
+
+test "progress checklist keeps leaf tasks and strips markdown marks" {
+    let md = "# Plan\n- [x] **Parent**\n  - [x] child `one`\n  - [/] child two\n- [ ] top pending\n* [-] dash running\n+ [X] upper done\nnot a task\n- [z] invalid\n"
+    let tasks = parse_checklist(md)
+    assert tasks.len() == 5u64
+    assert tasks[0u64].title == "child one"
+    assert tasks[0u64].status == "complete"
+    assert tasks[1u64].title == "child two"
+    assert tasks[1u64].status == "running"
+    assert tasks[2u64].title == "top pending"
+    assert tasks[2u64].status == "pending"
+    assert tasks[3u64].title == "dash running"
+    assert tasks[3u64].status == "running"
+    assert tasks[4u64].title == "upper done"
+    assert tasks[4u64].status == "complete"
+    let with_empty = parse_checklist("- [x] done\n  - [ ]   ")
+    assert with_empty.len() == 1u64
+    assert with_empty[0u64].title == ""
+    assert with_empty[0u64].status == "pending"
+    assert parse_checklist("plain text").len() == 0u64
+}
+
+test "progress retry classification matches every category" {
+    assert classify_retry_reason("").is_none()
+    assert classify_retry_reason("   ").is_none()
+    match classify_retry_reason("stream  idle   timeout") {
+        .Some(r) => assert r.code == "stream-stall"
+        .None => assert false
+    }
+    match classify_retry_reason("stream reading error: unexpected EOF") {
+        .Some(r) => assert r.code == "stream-stall"
+        .None => assert false
+    }
+    assert is_stream_stall_error("stream reading error: context deadline exceeded")
+    assert !is_stream_stall_error("boom")
+    match classify_retry_reason("unexpected EOF") {
+        .Some(r) => assert r.code == "eof"
+        .None => assert false
+    }
+    match classify_retry_reason("connection reset by peer") {
+        .Some(r) => assert r.code == "eof"
+        .None => assert false
+    }
+    match classify_retry_reason("context deadline exceeded") {
+        .Some(r) => assert r.code == "timeout"
+        .None => assert false
+    }
+    match classify_retry_reason("HTTP 429 Too Many Requests") {
+        .Some(r) => assert r.code == "rate-limit"
+        .None => assert false
+    }
+    match classify_retry_reason("rate limit exceeded") {
+        .Some(r) => assert r.code == "rate-limit"
+        .None => assert false
+    }
+    match classify_retry_reason("503 Service Unavailable") {
+        .Some(r) => assert r.code == "unavailable"
+        .None => assert false
+    }
+    match classify_retry_reason("403 Forbidden: region unsupported") {
+        .Some(r) => assert r.code == "region"
+        .None => assert false
+    }
+    match classify_retry_reason("dial ECONNREFUSED via proxy") {
+        .Some(r) => assert r.code == "connection"
+        .None => assert false
+    }
+    match classify_retry_reason("something odd happened") {
+        .Some(r) => {
+            assert r.code == "other"
+            assert r.en == "something odd happened"
+            assert r.zh == r.en
+        }
+        .None => assert false
+    }
+}
+
+test "progress update_steps parses arrays, JSON strings, and ISO timestamps" {
+    let raw = "[{\"type\":\"PLANNER_RESPONSE\",\"step_index\":4,\"created_at\":\"2026-12-29T00:00:00.250Z\",\"tool_calls\":[{\"name\":\"update_steps\",\"args\":{\"steps\":[{\"title\":\"Ship it\",\"status\":\"done\"},{\"title\":\"Check\",\"status\":\"in_progress\"},{\"title\":\"Odd\",\"status\":\"weird\"}]}}]},{\"type\":\"USER_INPUT\",\"tool_calls\":[]}]"
+    let res = parse_update_steps_json(raw)
+    assert res.tasks.len() == 3u64
+    assert res.tasks[0u64].title == "Ship it"
+    assert res.tasks[0u64].status == "complete"
+    assert res.tasks[1u64].status == "running"
+    assert res.tasks[2u64].status == "pending"
+    assert res.updatedAtMs == .Some(1_798_502_400_250i64)
+    assert res.stepIndex == .Some(4i64)
+
+    let parsed = parse_update_steps_value(std.json.Value.parse("[{\"tool_calls\":[{\"name\":\"mcp:update_steps\",\"args\":{\"steps\":\"[{\\\"title\\\":\\\"Nested\\\",\\\"status\\\":\\\"failed\\\"}]\"}}]}]") catch { std.json.Bad { .. } => std.json.Value.Null })
+    assert parsed.tasks.len() == 1u64
+    assert parsed.tasks[0u64].title == "Nested"
+    assert parsed.tasks[0u64].status == "failed"
+    assert parsed.updatedAtMs == .Some(0i64)
+    assert parsed.stepIndex.is_none()
+    assert parse_iso8601_ms("2026-12-29T00:00:00Z") == .Some(1_798_502_400_000i64)
+    assert parse_iso8601_ms("not-a-date").is_none()
+}

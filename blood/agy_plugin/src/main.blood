@@ -12,7 +12,7 @@ priv fn out_line(line: str) needs { std.sys.Stdio } {
 
 priv fn print_help() needs { std.sys.Stdio } {
     out_line("Antigravity plugin native helper (Blood Phase 5)")
-    out_line("Commands: telemetry-hook [EVENT], external-mcp, pricing-estimate MODEL INPUT CACHE OUTPUT MODE DATE, cache-observe NOW_MS JSON, protobuf-decode HEX, settings-check JSON, context-window MODEL [REQUESTED] [RUNTIME] [CATALOG], short-model LABEL, subagent-totals JSON, self-test")
+    out_line("Commands: telemetry-hook [EVENT], external-mcp, pricing-estimate MODEL INPUT CACHE OUTPUT MODE DATE, cache-observe NOW_MS JSON, protobuf-decode HEX, settings-check JSON, context-window MODEL [REQUESTED] [RUNTIME] [CATALOG], short-model LABEL, subagent-totals JSON, checklist (stdin markdown), retry-classify RAW, update-steps JSON, self-test")
     out_line("Note: Electron CDP sidecar (native-host.mjs), Chromium DOM/locales, and audited HTTPS/DPAPI external-agent execution remain on Node per Decision 1.")
 }
 
@@ -52,6 +52,18 @@ priv fn run_self_test() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
     if short_subagent_model("gemini-4-carbon (high)") != "Carbon" { return 1u8 }
     let tot = aggregate_subagent_totals([SubagentTelemetryInput { totalTokens: 100u64, inputTokens: 80u64, cacheReadTokens: 20u64, outputTokens: 0u64, requestCount: 1u64, errorCount: 0u64, toolCount: 2u64, costUsd: .Some(0.5) }])
     if tot.count != 1u64 || tot.totalTokens != 100u64 { return 1u8 }
+
+    // progress checks
+    let cl = parse_checklist("- [x] done\n  - [/] working\n  - [ ] pending")
+    if cl.len() != 2u64 || cl[0u64].status != "running" || cl[0u64].title != "working" { return 1u8 }
+    let rr = classify_retry_reason("stream idle timeout")
+    match rr {
+        .Some(r) => if r.code != "stream-stall" { return 1u8 }
+        .None => return 1u8
+    }
+    if classify_retry_reason("   ").is_some() { return 1u8 }
+    let ups = parse_update_steps_json("[{\"type\":\"PLANNER_RESPONSE\",\"step_index\":4,\"created_at\":\"2026-12-29T00:00:00Z\",\"tool_calls\":[{\"name\":\"update_steps\",\"args\":{\"steps\":[{\"title\":\"Ship\",\"status\":\"done\"}]}}]}]")
+    if ups.tasks.len() != 1u64 || ups.tasks[0u64].status != "complete" || ups.stepIndex != .Some(4i64) { return 1u8 }
 
     out_line("{\"ok\":true,\"engine\":\"blood\",\"service\":\"agy-kit-plugin\",\"version\":\"${agy_shared.kit_version()}\"}")
     0u8
@@ -179,6 +191,41 @@ pub fn main() -> u8 {
                 }
             }
             out_line(std.json.encode(aggregate_subagent_totals(items.view_of())))
+            return 0u8
+        }
+        if cmd == "checklist" {
+            let md = try {
+                std.sys.Stdio.read_all_bytes(1_048_576u64)?.to_str()?
+            } catch {
+                std.sys.IoError { .. } => {
+                    std.sys.Stdio.eprintln("checklist: stdin read failed")
+                    ""
+                }
+                Malformed => {
+                    std.sys.Stdio.eprintln("checklist: invalid UTF-8 on stdin")
+                    ""
+                }
+            }
+            out_line(std.json.encode(parse_checklist(md)))
+            return 0u8
+        }
+        if cmd == "retry-classify" {
+            if args.len() < 2u64 {
+                std.sys.Stdio.eprintln("Usage: retry-classify RAW")
+                return 1u8
+            }
+            match classify_retry_reason(args[1u64]) {
+                .Some(r) => out_line(std.json.encode(r))
+                .None => out_line("null")
+            }
+            return 0u8
+        }
+        if cmd == "update-steps" {
+            if args.len() < 2u64 {
+                std.sys.Stdio.eprintln("Usage: update-steps JSON")
+                return 1u8
+            }
+            out_line(std.json.encode(parse_update_steps_json(args[1u64])))
             return 0u8
         }
         if cmd == "self-test" {

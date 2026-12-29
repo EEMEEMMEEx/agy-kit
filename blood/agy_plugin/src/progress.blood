@@ -1,0 +1,533 @@
+namespace agy_plugin
+
+// Pure-Blood port of src/features/plugin/lib/progress.mjs helpers:
+// parseChecklist, isStreamStallError, classifyRetryReason, friendlyToolLabel, and
+// parseUpdateSteps (without the optional `database.times` timing map, which is a
+// live in-process Map supplied by the Node reader; created_at is parsed instead).
+
+@derive(Eq, Show, std.Json)
+pub struct ChecklistTask {
+    pub title: str
+    pub status: str
+}
+
+@derive(Eq, Show, std.Json)
+pub struct RetryReason {
+    pub code: str
+    pub zh: str
+    pub en: str
+}
+
+@derive(Eq, Show, std.Json)
+pub struct UpdateStepTask {
+    pub title: str
+    pub status: str
+}
+
+@derive(Eq, Show, std.Json)
+pub struct ParsedUpdateSteps {
+    pub tasks: Vec<UpdateStepTask>
+    pub updatedAtMs: Option<i64>
+    pub stepIndex: Option<i64>
+}
+
+@derive(Eq, Show)
+priv struct RawChecklistTask {
+    depth: u64
+    title: str
+    status: str
+}
+
+priv fn is_ws_byte(b: u8) -> bool {
+    b == ' ' || b == '\t' || b == '\n' || b == '\r' || b == 0x0bu8 || b == 0x0cu8
+}
+
+priv fn is_word_byte(b: u8) -> bool {
+    (b >= 'a' && b <= 'z') || (b >= '0' && b <= '9') || b == '_'
+}
+
+priv fn find_opt(hay: str, needle: str, from: u64) -> Option<u64> {
+    try { .Some(std.text.find_from(hay, needle, from)?) } catch { NotFound => .None }
+}
+
+pub fn normalize_error_text(raw: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(raw.len())
+    let started = false
+    let pending_space = false
+    for i in 0u64..raw.len() {
+        let b = raw.byte(i)
+        if is_ws_byte(b) {
+            if started {
+                pending_space = true
+            }
+        } else {
+            if pending_space {
+                out.push_byte(' ')
+                pending_space = false
+            }
+            out.push_byte(b)
+            started = true
+        }
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+priv fn contains_word_lower(hay: str, needle: str) -> bool {
+    let from = 0u64
+    while from <= hay.len() {
+        match find_opt(hay, needle, from) {
+            .Some(idx) => {
+                let end = idx + needle.len()
+                let before_ok = idx == 0u64 || !is_word_byte(hay.byte(idx - 1u64))
+                let after_ok = end >= hay.len() || !is_word_byte(hay.byte(end))
+                if before_ok && after_ok {
+                    return true
+                }
+                from = idx + 1u64
+            }
+            .None => return false
+        }
+    }
+    false
+}
+
+pub fn is_stream_stall_error(raw: str) -> bool {
+    let text = normalize_error_text(raw)
+    if text.is_empty() {
+        return false
+    }
+    let lower = std.text.ascii_lower_str(text)
+    if lower.contains("stream idle timeout") {
+        return true
+    }
+    if find_opt(lower, "stream reading error", 0u64) is .Some(idx) {
+        let end = idx + 20u64
+        let boundary = end >= lower.len() || !is_word_byte(lower.byte(end))
+        if boundary {
+            let rest = lower[end..lower.len()]
+            if rest.contains("unexpected eof") || rest.contains("context deadline exceeded") || rest.contains("idle timeout") {
+                return true
+            }
+        }
+    }
+    false
+}
+
+pub fn classify_retry_reason(raw: str) -> Option<RetryReason> {
+    let text = normalize_error_text(raw)
+    if text.is_empty() {
+        return .None
+    }
+    let lower = std.text.ascii_lower_str(text)
+    if is_stream_stall_error(text) {
+        return .Some(RetryReason { code: "stream-stall", zh: "流式断流超时 (EOF/Idle)", en: "Stream stall timeout (EOF/Idle)" })
+    }
+    if lower.contains("unexpected eof") || contains_word_lower(lower, "eof") || lower.contains("connection reset") || lower.contains("broken pipe") {
+        return .Some(RetryReason { code: "eof", zh: "网络连接中断 (EOF)", en: "Connection dropped (EOF)" })
+    }
+    if lower.contains("context deadline exceeded") || lower.contains("timeout") || lower.contains("timedout") || lower.contains("timed out") {
+        return .Some(RetryReason { code: "timeout", zh: "请求超时", en: "Request timeout" })
+    }
+    if contains_word_lower(lower, "429") || lower.contains("resource_exhausted") || lower.contains("ratelimit") || lower.contains("rate limit") || lower.contains("too many requests") || lower.contains("quota") {
+        return .Some(RetryReason { code: "rate-limit", zh: "限流或配额不足 (429)", en: "Rate limited or quota (429)" })
+    }
+    if contains_word_lower(lower, "503") || contains_word_lower(lower, "502") || contains_word_lower(lower, "504") || lower.contains("unavailable") || lower.contains("overloaded") || lower.contains("capacity") || lower.contains("high demand") {
+        return .Some(RetryReason { code: "unavailable", zh: "上游服务繁忙 (503)", en: "Upstream busy (503)" })
+    }
+    if contains_word_lower(lower, "403") || lower.contains("region") || lower.contains("location") || lower.contains("country") || lower.contains("not available in your") || lower.contains("unsupported") {
+        return .Some(RetryReason { code: "region", zh: "地区或权限受限", en: "Region or access restricted" })
+    }
+    if lower.contains("econnrefused") || lower.contains("proxy") || lower.contains("tls") || lower.contains("handshake") || lower.contains("dns") || lower.contains("no such host") || lower.contains("network") {
+        return .Some(RetryReason { code: "connection", zh: "代理或网络连接异常", en: "Proxy or network error" })
+    }
+    let compact = prefix_js_units(text, 60u64)
+    .Some(RetryReason { code: "other", zh: compact.clone(), en: compact })
+}
+
+// Mirrors JS String.prototype.slice(0, maxUnits) with UTF-16 code-unit counting.
+priv fn prefix_js_units(s: str, max_units: u64) -> str {
+    let units = 0u64
+    let i = 0u64
+    while i < s.len() {
+        let b = s.byte(i)
+        let width: u64 = if b < 0x80u8 { 1u64 } else if b < 0xe0u8 { 2u64 } else if b < 0xf0u8 { 3u64 } else { 4u64 }
+        let cp_units: u64 = if width == 4u64 { 2u64 } else { 1u64 }
+        if units + cp_units > max_units {
+            break
+        }
+        units += cp_units
+        i += width
+    }
+    s[0u64..i].clone()
+}
+
+// friendlyToolLabel in progress.mjs is an identity map over the six known tools.
+pub fn friendly_tool_label(name: str) -> str {
+    name.trim().clone()
+}
+
+priv fn strip_md_marks(s: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(s.len())
+    let i = 0u64
+    while i < s.len() {
+        let b = s.byte(i)
+        if b == '`' {
+            i += 1u64
+        } else if b == '*' && i + 1u64 < s.len() && s.byte(i + 1u64) == '*' {
+            i += 2u64
+        } else {
+            out.push_byte(b)
+            i += 1u64
+        }
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+priv fn parse_checklist_line(line: str, mut out: Vec<RawChecklistTask>) {
+    let n = line.len()
+    let i = 0u64
+    while i < n && is_ws_byte(line.byte(i)) {
+        i += 1u64
+    }
+    let depth = i
+    if i >= n {
+        return
+    }
+    let marker = line.byte(i)
+    if !(marker == '-' || marker == '*' || marker == '+') {
+        return
+    }
+    i += 1u64
+    if i >= n || !is_ws_byte(line.byte(i)) {
+        return
+    }
+    while i < n && is_ws_byte(line.byte(i)) {
+        i += 1u64
+    }
+    if i >= n || line.byte(i) != '[' {
+        return
+    }
+    i += 1u64
+    if i >= n {
+        return
+    }
+    let sc = line.byte(i)
+    let status = if sc == 'x' || sc == 'X' {
+        "complete"
+    } else if sc == '/' || sc == '-' {
+        "running"
+    } else if sc == ' ' {
+        "pending"
+    } else {
+        return
+    }
+    i += 1u64
+    if i >= n || line.byte(i) != ']' {
+        return
+    }
+    i += 1u64
+    if i >= n || !is_ws_byte(line.byte(i)) {
+        return
+    }
+    // JS `\s+(.+)`: the separator needs at least one whitespace, and at least
+    // one character must remain for the greedy `.+` capture.
+    if n - i < 2u64 {
+        return
+    }
+    i += 1u64
+    while i < n - 1u64 && is_ws_byte(line.byte(i)) {
+        i += 1u64
+    }
+    let cleaned = strip_md_marks(line[i..n])
+    let title = cleaned.trim()
+    out.push(RawChecklistTask { depth, title: title.clone(), status })
+}
+
+pub fn parse_checklist(markdown: str) -> Vec<ChecklistTask> {
+    let raw: Vec<RawChecklistTask> = []
+    let line_start = 0u64
+    while line_start <= markdown.len() {
+        let line_end = match find_opt(markdown, "\n", line_start) {
+            .Some(nl) => nl
+            .None => markdown.len()
+        }
+        parse_checklist_line(markdown[line_start..line_end], mut raw)
+        if line_end >= markdown.len() {
+            break
+        }
+        line_start = line_end + 1u64
+    }
+    // Leaf tasks only: a parent and its children must not count the same work twice.
+    let out: Vec<ChecklistTask> = []
+    for i in 0u64..raw.len() {
+        let keep = if i + 1u64 >= raw.len() {
+            true
+        } else {
+            raw[i + 1u64].depth <= raw[i].depth
+        }
+        if keep {
+            out.push(ChecklistTask { title: raw[i].title.clone(), status: raw[i].status.clone() })
+        }
+    }
+    out
+}
+
+priv fn parse_digits(s: str, at: u64, count: u64) -> Option<i64> {
+    if at + count > s.len() {
+        return .None
+    }
+    let value = 0i64
+    for i in 0u64..count {
+        let b = s.byte(at + i)
+        if b < '0' || b > '9' {
+            return .None
+        }
+        value = value * 10i64 + (b - '0').to_i64()
+    }
+    .Some(value)
+}
+
+// Parses ISO-8601 UTC/offset timestamps into epoch milliseconds (Date.parse subset).
+pub fn parse_iso8601_ms(raw: str) -> Option<i64> {
+    let t = raw.trim()
+    if t.len() < 19u64 {
+        return .None
+    }
+    if t.byte(4u64) != '-' || t.byte(7u64) != '-' || t.byte(13u64) != ':' || t.byte(16u64) != ':' {
+        return .None
+    }
+    let sep = t.byte(10u64)
+    if sep != 'T' && sep != 't' && sep != ' ' {
+        return .None
+    }
+    let y = match parse_digits(t, 0u64, 4u64) { .Some(v) => v, .None => return .None }
+    let mo = match parse_digits(t, 5u64, 2u64) { .Some(v) => v, .None => return .None }
+    let d = match parse_digits(t, 8u64, 2u64) { .Some(v) => v, .None => return .None }
+    let h = match parse_digits(t, 11u64, 2u64) { .Some(v) => v, .None => return .None }
+    let mi = match parse_digits(t, 14u64, 2u64) { .Some(v) => v, .None => return .None }
+    let sec = match parse_digits(t, 17u64, 2u64) { .Some(v) => v, .None => return .None }
+    let i = 19u64
+    let ms = 0i64
+    if i < t.len() && t.byte(i) == '.' {
+        i += 1u64
+        let start = i
+        while i < t.len() && t.byte(i) >= '0' && t.byte(i) <= '9' {
+            i += 1u64
+        }
+        let digits = i - start
+        if digits == 0u64 {
+            return .None
+        }
+        let frac = 0i64
+        for k in 0u64..3u64 {
+            let digit = if k < digits { t.byte(start + k) - '0' } else { 0u8 }
+            frac = frac * 10i64 + digit.to_i64()
+        }
+        ms = frac
+    }
+    let offset_min = 0i64
+    let j = i
+    if j < t.len() {
+        let c = t.byte(j)
+        if c == 'Z' || c == 'z' {
+            i = j + 1u64
+        } else if c == '+' || c == '-' {
+            if j + 5u64 >= t.len() || t.byte(j + 3u64) != ':' {
+                return .None
+            }
+            let oh = match parse_digits(t, j + 1u64, 2u64) { .Some(v) => v, .None => return .None }
+            let om = match parse_digits(t, j + 4u64, 2u64) { .Some(v) => v, .None => return .None }
+            offset_min = oh * 60i64 + om
+            if c == '-' {
+                offset_min = 0i64 - offset_min
+            }
+            i = j + 6u64
+        } else {
+            return .None
+        }
+    }
+    if i != t.len() {
+        return .None
+    }
+    if mo < 1i64 || mo > 12i64 || d < 1i64 || d > 31i64 || h > 23i64 || mi > 59i64 || sec > 60i64 {
+        return .None
+    }
+    // Hinnant civil-to-days.
+    let y2 = if mo <= 2i64 { y - 1i64 } else { y }
+    let era = if y2 >= 0i64 { y2 / 400i64 } else { (y2 - 399i64) / 400i64 }
+    let yoe = y2 - era * 400i64
+    let mp = mo + if mo > 2i64 { -3i64 } else { 9i64 }
+    let doy = (153i64 * mp + 2i64) / 5i64 + d - 1i64
+    let doe = yoe * 365i64 + yoe / 4i64 - yoe / 100i64 + doy
+    let days = era * 146097i64 + doe - 719468i64
+    let total_sec = days * 86400i64 + h * 3600i64 + mi * 60i64 + sec - offset_min * 60i64
+    .Some(total_sec * 1000i64 + ms)
+}
+
+priv fn is_update_steps_call(name: str) -> bool {
+    if name == "update_steps" {
+        return true
+    }
+    if name.len() <= 12u64 || !name.ends_with("update_steps") {
+        return false
+    }
+    let prev = name.byte(name.len() - 13u64)
+    prev == ':' || prev == '.'
+}
+
+priv fn value_to_js_string(v: std.json.Value) -> str {
+    match v {
+        .Str { value } => value.clone()
+        .Bool { value } => if value { "true" } else { "false" }
+        .Number { .. } => std.json.encode(v)
+        .Null => ""
+        _ => "[object Object]"
+    }
+}
+
+priv fn step_type_blocks(step: std.json.Value) -> bool {
+    match step.get_view("type") {
+        .Some(v) => match v {
+            .Str { value } => !value.is_empty() && value != "PLANNER_RESPONSE"
+            .Null => false
+            _ => true
+        }
+        .None => false
+    }
+}
+
+priv fn step_index_of(step: std.json.Value) -> Option<i64> {
+    match step.get_view("step_index") {
+        .Some(v) => match v.as_i64() {
+            .Some(n) => if n >= 0i64 { .Some(n) } else { .None }
+            .None => .None
+        }
+        .None => .None
+    }
+}
+
+priv fn parsed_steps_items(raw_steps: std.json.Value) -> Option<Vec<std.json.Value>> {
+    let arr = match raw_steps {
+        .List { items } => items
+        .Str { value } => {
+            let parsed = try { std.json.Value.parse(value)? } catch { std.json.Bad { .. } => return .None }
+            match parsed {
+                .List { items } => items
+                _ => return .None
+            }
+        }
+        _ => return .None
+    }
+    let out: Vec<std.json.Value> = []
+    for i in 0u64..arr.len() {
+        out.push(arr[i].clone())
+    }
+    .Some(out)
+}
+
+priv fn collect_update_tasks(parsed: Vec<std.json.Value>) -> Vec<UpdateStepTask> {
+    let items_out: Vec<UpdateStepTask> = []
+    for pi in 0u64..parsed.len() {
+        let item = parsed[pi]
+        if !item.is_object() {
+            continue
+        }
+        let title_raw = match item.get_view("title") {
+            .Some(v) => value_to_js_string(v)
+            .None => ""
+        }
+        let title = title_raw.trim()
+        if title.is_empty() {
+            continue
+        }
+        let raw_status = match item.get_view("status") {
+            .Some(v) => match v.as_str() {
+                .Some(s) => std.text.ascii_lower_str(s.trim())
+                .None => ""
+            }
+            .None => ""
+        }
+        let status = if raw_status == "done" {
+            "complete"
+        } else if raw_status == "in_progress" {
+            "running"
+        } else if raw_status == "pending" {
+            "pending"
+        } else if raw_status == "skipped" {
+            "skipped"
+        } else if raw_status == "failed" {
+            "failed"
+        } else {
+            "pending"
+        }
+        items_out.push(UpdateStepTask { title: title.clone(), status })
+    }
+    items_out
+}
+
+pub fn parse_update_steps_value(root: std.json.Value) -> ParsedUpdateSteps {
+    let result = ParsedUpdateSteps { tasks: [], updatedAtMs: .None, stepIndex: .None }
+    let steps = match root {
+        .List { items } => items
+        _ => return result
+    }
+    for si in 0u64..steps.len() {
+        let step = steps[si]
+        if !step.is_object() || step_type_blocks(step) {
+            continue
+        }
+        let created_ms = match step.get_view("created_at") {
+            .Some(v) => match v.as_str() {
+                .Some(s) => match parse_iso8601_ms(s) { .Some(n) => n, .None => 0i64 }
+                .None => 0i64
+            }
+            .None => 0i64
+        }
+        let calls = match step.get_view("tool_calls") {
+            .Some(tc_v) => match tc_v {
+                .List { items } => items
+                _ => continue
+            }
+            .None => continue
+        }
+        for ci in 0u64..calls.len() {
+            let call = calls[ci]
+            if !call.is_object() {
+                continue
+            }
+            let cname = match call.get_view("name") {
+                .Some(v) => match v.as_str() { .Some(s) => s, .None => "" }
+                .None => ""
+            }
+            if !is_update_steps_call(cname) {
+                continue
+            }
+            let args_v = match call.get_view("args") {
+                .Some(a) => a
+                .None => continue
+            }
+            let raw_steps = match args_v.get_view("steps") {
+                .Some(s) => s
+                .None => continue
+            }
+            let parsed = match parsed_steps_items(raw_steps) {
+                .Some(p) => p
+                .None => continue
+            }
+            let items_out = collect_update_tasks(parsed)
+            if items_out.is_empty() {
+                continue
+            }
+            result.tasks = items_out
+            result.updatedAtMs = .Some(if created_ms > 0i64 { created_ms } else { 0i64 })
+            result.stepIndex = step_index_of(step)
+        }
+    }
+    result
+}
+
+pub fn parse_update_steps_json(raw_json: str) -> ParsedUpdateSteps {
+    let empty = ParsedUpdateSteps { tasks: [], updatedAtMs: .None, stepIndex: .None }
+    let root = try { std.json.Value.parse(raw_json)? } catch { std.json.Bad { .. } => return empty }
+    parse_update_steps_value(root)
+}
