@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.20.5] - 2026-12-29
+
+### Changed
+- **Release (`release.yml`, `scripts/release.mjs`):** added parallel `build-blood-binaries` matrix (`linux-x64`, `linux-arm64`, `win32-x64` required + `darwin-arm64` best-effort) with SHA-256 verified Blood `0.0.26` toolchains, multi-platform `bin/blood/<platform>-<arch>/` staging, and `--require-blood-platforms` validation.
+
 ## [2.20.4] - 2026-12-29
 
 ### Changed

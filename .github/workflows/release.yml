@@ -62,48 +62,168 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  release:
-    needs: [build-rust-prebuilds]
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
+  build-blood-binaries:
+    name: Build Blood binaries (${{ matrix.tag }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            tag: linux-x64
+            archive: blood-0.0.26-linux-x86_64.tar.gz
+            sha256: 48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6
+            continue_on_error: false
+          - os: ubuntu-24.04-arm
+            tag: linux-arm64
+            archive: blood-0.0.26-linux-arm64.tar.gz
+            sha256: 5dfb7513c951b806aa32caf6c2bfedefd07e509571634624f5f27062ad219870
+            continue_on_error: false
+          - os: windows-latest
+            tag: win32-x64
+            archive: blood-0.0.26-windows-x86_64.zip
+            sha256: 99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb
+            continue_on_error: false
+          - os: macos-latest
+            tag: darwin-arm64
+            archive: blood-0.0.26-macos-arm64.tar.gz
+            sha256: d057a989731a975d68da322a5cee546b72dff5a0553ae9a7df0bf3cdbe2bf028
+            continue_on_error: true
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.continue_on_error }}
+    timeout-minutes: 30
     env:
       GIT_DEFAULT_HASH: sha256
       BLOOD_VERSION: '0.0.26'
       BLOOD_TOOLCHAIN: local
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22.x'
-          cache: 'npm'
-      - name: Ensure Clang 16+ and lld
+      - name: Ensure Clang 16+ and lld (Linux)
+        if: runner.os == 'Linux'
         run: |
           if ! command -v clang >/dev/null 2>&1 || ! command -v ld.lld >/dev/null 2>&1; then
             sudo apt-get update
             sudo apt-get install -y clang lld
           fi
           clang --version
-      - name: Install pinned Blood toolchain (SHA-256 verified)
+      - name: Install pinned Blood toolchain (POSIX)
+        if: runner.os != 'Windows'
         run: |
           set -eu
-          archive="blood-${BLOOD_VERSION}-linux-x86_64.tar.gz"
+          archive="${{ matrix.archive }}"
+          expected="${{ matrix.sha256 }}"
           base="https://github.com/anomalyco/blood/releases/download/v${BLOOD_VERSION}"
           tmp="$(mktemp -d)"
           trap 'rm -rf "$tmp"' EXIT
           curl -fsSL "${base}/${archive}" -o "${tmp}/${archive}"
-          echo "48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6  ${tmp}/${archive}" | sha256sum -c -
+          if command -v sha256sum >/dev/null 2>&1; then
+            echo "${expected}  ${tmp}/${archive}" | sha256sum -c -
+          else
+            echo "${expected}  ${tmp}/${archive}" | shasum -a 256 -c -
+          fi
           mkdir -p "${HOME}/.local/blood"
           tar -xzf "${tmp}/${archive}" -C "${HOME}/.local/blood"
-          chmod +x "${HOME}/.local/blood/blood"
-          test -x "${HOME}/.local/blood/blood"
-          echo "${HOME}/.local/blood" >> "$GITHUB_PATH"
+          blood_bin="$(find "${HOME}/.local/blood" -maxdepth 2 -name blood -type f | head -n 1)"
+          test -n "${blood_bin}"
+          chmod +x "${blood_bin}"
+          echo "$(dirname "${blood_bin}")" >> "$GITHUB_PATH"
+      - name: Install pinned Blood toolchain (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $archive = '${{ matrix.archive }}'
+          $expected = '${{ matrix.sha256 }}'
+          $base = "https://github.com/anomalyco/blood/releases/download/v$env:BLOOD_VERSION"
+          $tmp = Join-Path $env:RUNNER_TEMP 'blood-dl'
+          $dst = Join-Path $env:RUNNER_TEMP 'blood-bin'
+          New-Item -ItemType Directory -Path $tmp, $dst -Force | Out-Null
+          $zipPath = Join-Path $tmp $archive
+          Invoke-WebRequest -Uri "$base/$archive" -OutFile $zipPath
+          $actual = (Get-FileHash -Algorithm SHA256 -Path $zipPath).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "SHA-256 mismatch for ${archive}: expected $expected got $actual" }
+          Expand-Archive -Path $zipPath -DestinationPath $dst -Force
+          $exe = Get-ChildItem -Path $dst -Filter 'blood.exe' -Recurse -File | Select-Object -First 1
+          if (-not $exe) { throw 'blood.exe not found in extracted archive' }
+          $exe.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Build Blood release binaries (POSIX)
+        if: runner.os != 'Windows'
+        run: |
+          set -eu
+          out="target/blood/${{ matrix.tag }}"
+          mkdir -p "$out"
+          blood --version
+          blood build agy_cli.main --release -o "${out}/agy-kit"
+          blood build agy_patcher.main --release -o "${out}/agy-patcher"
+          blood build agy_gateway.main --release -o "${out}/agy-gateway"
+          blood build agy_plugin.main --release -o "${out}/agy-plugin"
+          test -x "${out}/agy-kit"
+          test -x "${out}/agy-patcher"
+          test -x "${out}/agy-gateway"
+          test -x "${out}/agy-plugin"
+      - name: Build Blood release binaries (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $out = "target/blood/${{ matrix.tag }}"
+          New-Item -ItemType Directory -Path $out -Force | Out-Null
+          blood --version
+          blood build agy_cli.main --release -o "$out/agy-kit.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          blood build agy_patcher.main --release -o "$out/agy-patcher.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          blood build agy_gateway.main --release -o "$out/agy-gateway.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          blood build agy_plugin.main --release -o "$out/agy-plugin.exe"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($f in @('agy-kit.exe','agy-patcher.exe','agy-gateway.exe','agy-plugin.exe')) {
+            if (-not (Test-Path (Join-Path $out $f))) { throw "Missing built binary: $f" }
+          }
+      - name: Upload Blood release binaries
+        uses: actions/upload-artifact@v7
+        with:
+          name: blood-binaries-${{ matrix.tag }}
+          path: target/blood/${{ matrix.tag }}/**
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: [build-rust-prebuilds, build-blood-binaries]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    env:
+      GIT_DEFAULT_HASH: sha256
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22.x'
+          cache: 'npm'
       - name: Download Rust prebuilt binaries
         uses: actions/download-artifact@v8
         with:
           pattern: rust-prebuilds-*
           path: native
           merge-multiple: true
+      - name: Download Blood release binaries
+        uses: actions/download-artifact@v8
+        with:
+          pattern: blood-binaries-*
+          path: target/blood-artifacts
+          merge-multiple: false
+      - name: Arrange downloaded Blood binaries by platform tag
+        run: |
+          set -eu
+          mkdir -p target/blood
+          for dir in target/blood-artifacts/blood-binaries-*; do
+            [ -d "$dir" ] || continue
+            tag="${dir##*blood-binaries-}"
+            mkdir -p "target/blood/${tag}"
+            cp -a "${dir}/." "target/blood/${tag}/"
+          done
+          rm -rf target/blood-artifacts
+          ls -la target/blood
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Verify version and tag match
@@ -136,20 +256,9 @@ jobs:
           npm run test:gateway
           npm run test:patcher
           npm run test:plugin
-      - name: Build Blood release binaries
-        run: |
-          blood --version
-          blood build agy_cli.main --release -o target/blood/agy-kit
-          blood build agy_patcher.main --release -o target/blood/agy-patcher
-          blood build agy_gateway.main --release -o target/blood/agy-gateway
-          blood build agy_plugin.main --release -o target/blood/agy-plugin
-          test -x target/blood/agy-kit
-          test -x target/blood/agy-patcher
-          test -x target/blood/agy-gateway
-          test -x target/blood/agy-plugin
       - name: Package release archives and SHA-256 checksums
         run: |
-          node scripts/release.mjs --package --require-prebuilds --require-blood
+          node scripts/release.mjs --package --require-prebuilds --require-blood --require-blood-platforms=linux-x64,linux-arm64,win32-x64
           node -e "
             const fs = require('node:fs');
             const m = JSON.parse(fs.readFileSync('dist/release/release-manifest.json', 'utf8'));
@@ -163,8 +272,16 @@ jobs:
                 if (!bins.has(key)) throw new Error('Missing expected release prebuild: ' + key);
               }
             }
-            if (!Array.isArray(m.nativeBlood?.binaries) || m.nativeBlood.binaries.length !== 4) throw new Error('Missing expected Blood release binaries');
-            console.log('Verified all ' + bins.size + ' prebuilt binaries across ' + expectedCrates.length + ' crates and ' + expectedTags.length + ' platforms plus 4 Blood binaries');
+            const requiredBloodPlatforms = ['linux-x64', 'linux-arm64', 'win32-x64'];
+            const bloodPaths = new Set((m.nativeBlood?.binaries || []).map((b) => b.path));
+            for (const pTag of requiredBloodPlatforms) {
+              const ext = pTag.startsWith('win32-') ? '.exe' : '';
+              for (const base of ['agy-kit', 'agy-patcher', 'agy-gateway', 'agy-plugin']) {
+                const expectedPath = 'bin/blood/' + pTag + '/' + base + ext;
+                if (!bloodPaths.has(expectedPath)) throw new Error('Missing expected Blood release binary: ' + expectedPath);
+              }
+            }
+            console.log('Verified all ' + bins.size + ' Rust prebuilt binaries plus ' + bloodPaths.size + ' Blood binaries across platforms: ' + (m.nativeBlood?.platforms || []).join(', '));
           "
           (cd dist/release && sha256sum -c SHA256SUMS.txt)
       - name: Publish GitHub Release

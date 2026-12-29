@@ -30,6 +30,7 @@ const OWNED_BLOOD_MANIFESTS = [
 ];
 
 const BLOOD_BINARY_BASES = ['agy-kit', 'agy-patcher', 'agy-gateway', 'agy-plugin'];
+const BLOOD_PLATFORM_TAG_RE = /^(linux|darwin|win32)-(x64|arm64|ia32|arm)$/;
 
 const BLOOD_VERSION_FIELDS = [
   { file: 'blood/agy_shared/src/lib.blood', re: /(pub const KIT_VERSION_FALLBACK: str = ")([^"]+)(")/ },
@@ -100,16 +101,54 @@ export function bloodPlatformTag(platform = process.platform, arch = process.arc
   return `${platform}-${normalizedArch}`;
 }
 
-export function bloodBinaryNames(platform = process.platform) {
-  const ext = platform === 'win32' ? '.exe' : '';
+export function bloodBinaryNames(platformOrTag = process.platform) {
+  const ext = String(platformOrTag).startsWith('win32') ? '.exe' : '';
   return BLOOD_BINARY_BASES.map((base) => `${base}${ext}`);
+}
+
+function discoverBloodPlatformDirs(srcDir) {
+  if (!fs.existsSync(srcDir)) return [];
+  return fs
+    .readdirSync(srcDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && BLOOD_PLATFORM_TAG_RE.test(entry.name))
+    .map((entry) => entry.name)
+    .sort();
 }
 
 // Describes prebuilt Blood release binaries in target/blood without copying them.
 export function describeBloodBinaries(rootDir = getRootDir(), platform = process.platform, arch = process.arch) {
   const srcDir = path.join(rootDir, 'target', 'blood');
-  const tag = bloodPlatformTag(platform, arch);
+  const hostTag = bloodPlatformTag(platform, arch);
+  const platformDirs = discoverBloodPlatformDirs(srcDir);
   const binaries = [];
+  const platforms = [];
+
+  if (platformDirs.length > 0) {
+    for (const tag of platformDirs) {
+      let count = 0;
+      for (const fileName of bloodBinaryNames(tag)) {
+        const src = path.join(srcDir, tag, fileName);
+        let stat = null;
+        try {
+          stat = fs.lstatSync(src);
+        } catch {
+          stat = null;
+        }
+        if (!stat || !stat.isFile() || stat.size === 0) continue;
+        binaries.push({
+          name: fileName,
+          tag,
+          path: `target/blood/${tag}/${fileName}`,
+          bytes: stat.size,
+          sha256: sha256File(src),
+        });
+        count += 1;
+      }
+      if (count > 0) platforms.push(tag);
+    }
+    return { platform, arch, tag: hostTag, platforms, binaries };
+  }
+
   for (const fileName of bloodBinaryNames(platform)) {
     const src = path.join(srcDir, fileName);
     let stat = null;
@@ -121,43 +160,79 @@ export function describeBloodBinaries(rootDir = getRootDir(), platform = process
     if (!stat || !stat.isFile() || stat.size === 0) continue;
     binaries.push({
       name: fileName,
+      tag: hostTag,
       path: `target/blood/${fileName}`,
       bytes: stat.size,
       sha256: sha256File(src),
     });
   }
-  return { platform, arch, tag, binaries };
+  if (binaries.length > 0) platforms.push(hostTag);
+  return { platform, arch, tag: hostTag, platforms, binaries };
 }
 
-function stageBloodBinaries(rootDir, stageRoot, { requirePrebuilds = false } = {}) {
+function stageBloodBinaries(rootDir, stageRoot, { requirePrebuilds = false, requiredPlatforms = [] } = {}) {
   const srcDir = path.join(rootDir, 'target', 'blood');
-  const tag = bloodPlatformTag();
-  const names = bloodBinaryNames();
+  const hostTag = bloodPlatformTag();
+  const normalizedRequired = [...new Set(requiredPlatforms.map((s) => String(s).trim()).filter(Boolean))].sort();
+  const discoveredDirs = discoverBloodPlatformDirs(srcDir);
   const binaries = [];
+  const stagedPlatforms = [];
   const missing = [];
-  for (const fileName of names) {
-    const src = path.join(srcDir, fileName);
-    let stat = null;
-    try {
-      stat = fs.lstatSync(src);
-    } catch {
-      stat = null;
+
+  const stageOnePlatform = (tag, fromDir) => {
+    const names = bloodBinaryNames(tag);
+    const missingForTag = [];
+    let stagedCount = 0;
+    for (const fileName of names) {
+      const src = path.join(fromDir, fileName);
+      let stat = null;
+      try {
+        stat = fs.lstatSync(src);
+      } catch {
+        stat = null;
+      }
+      if (!stat || !stat.isFile() || stat.size === 0) {
+        missingForTag.push(`${tag}/${fileName}`);
+        continue;
+      }
+      const dst = path.join(stageRoot, 'bin', 'blood', tag, fileName);
+      fs.mkdirSync(path.dirname(dst), { recursive: true });
+      fs.copyFileSync(src, dst);
+      if (process.platform !== 'win32' && !tag.startsWith('win32-')) fs.chmodSync(dst, 0o755);
+      binaries.push({
+        name: fileName,
+        tag,
+        path: `bin/blood/${tag}/${fileName}`,
+        bytes: stat.size,
+        sha256: sha256File(dst),
+      });
+      stagedCount += 1;
     }
-    if (!stat || !stat.isFile() || stat.size === 0) {
-      missing.push(fileName);
-      continue;
+    if (stagedCount === names.length) {
+      stagedPlatforms.push(tag);
     }
-    const dst = path.join(stageRoot, 'bin', 'blood', tag, fileName);
-    fs.mkdirSync(path.dirname(dst), { recursive: true });
-    fs.copyFileSync(src, dst);
-    if (process.platform !== 'win32') fs.chmodSync(dst, 0o755);
-    binaries.push({
-      name: fileName,
-      path: `bin/blood/${tag}/${fileName}`,
-      bytes: stat.size,
-      sha256: sha256File(dst),
-    });
+    if (missingForTag.length > 0) {
+      missing.push(...missingForTag);
+    }
+  };
+
+  if (discoveredDirs.length > 0) {
+    for (const tag of discoveredDirs) {
+      stageOnePlatform(tag, path.join(srcDir, tag));
+    }
+  } else {
+    stageOnePlatform(hostTag, srcDir);
   }
+
+  const missingRequiredPlatforms = normalizedRequired.filter((tag) => !stagedPlatforms.includes(tag));
+  if (missingRequiredPlatforms.length > 0) {
+    const msg = `Missing required Blood release platform(s): ${missingRequiredPlatforms.join(', ')}`;
+    if (requirePrebuilds || normalizedRequired.length > 0) {
+      throw new Error(msg);
+    }
+    console.warn(`Warning: ${msg}`);
+  }
+
   if (missing.length > 0) {
     const msg = `Missing prebuilt Blood release binaries in target/blood: ${missing.join(', ')}`;
     if (requirePrebuilds) {
@@ -165,7 +240,7 @@ function stageBloodBinaries(rootDir, stageRoot, { requirePrebuilds = false } = {
     }
     console.warn(`Warning: ${msg}`);
   }
-  return { platform: process.platform, arch: process.arch, tag, binaries };
+  return { platform: process.platform, arch: process.arch, tag: hostTag, platforms: stagedPlatforms.sort(), binaries };
 }
 
 function copyFilteredRecursive(src, dst) {
@@ -265,7 +340,7 @@ function stageRustRuntime(rootDir, stageRoot, { requirePrebuilds = false } = {})
 export function packageReleaseArchives(
   rootDir = getRootDir(),
   outDirRel = 'dist/release',
-  { requirePrebuilds = false, requireBlood = false } = {},
+  { requirePrebuilds = false, requireBlood = false, requiredBloodPlatforms = [] } = {},
 ) {
   const check = checkVersionSync(rootDir);
   if (!check.ok) {
@@ -298,7 +373,10 @@ export function packageReleaseArchives(
     }
   }
   const nativePrebuilds = stageRustRuntime(rootDir, stageRoot, { requirePrebuilds });
-  const nativeBlood = stageBloodBinaries(rootDir, stageRoot, { requirePrebuilds: requireBlood });
+  const nativeBlood = stageBloodBinaries(rootDir, stageRoot, {
+    requirePrebuilds: requireBlood,
+    requiredPlatforms: requiredBloodPlatforms,
+  });
 
   if (process.platform !== 'win32') {
     for (const execRel of ['install.sh', 'bin/agy-kit.mjs']) {
@@ -535,7 +613,12 @@ export function buildReleaseManifest(rootDir = getRootDir(), outRel = 'dist/rele
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const args = new Set(process.argv.slice(2));
+  const argv = process.argv.slice(2);
+  const args = new Set(argv);
+  const requiredBloodPlatformsArg = argv.find((a) => a.startsWith('--require-blood-platforms='));
+  const requiredBloodPlatforms = requiredBloodPlatformsArg
+    ? requiredBloodPlatformsArg.slice('--require-blood-platforms='.length).split(',').map((s) => s.trim()).filter(Boolean)
+    : [];
   if (args.has('--sync-version')) {
     const res = syncVersions();
     console.log(`Synced agy-kit v${res.version} (${res.updated.length} file(s) updated)`);
@@ -543,6 +626,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
     const res = packageReleaseArchives(undefined, undefined, {
       requirePrebuilds: args.has('--require-prebuilds'),
       requireBlood: args.has('--require-blood'),
+      requiredBloodPlatforms,
     });
     console.log(`Packaged agy-kit ${res.tag} (${res.assets.length} asset(s) + SHA256SUMS.txt) -> ${res.outDir}`);
   } else if (args.has('--manifest')) {
