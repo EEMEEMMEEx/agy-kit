@@ -9,7 +9,7 @@ All notable changes to `agy-kit` are documented in this file.
 - **Plugin (`blood/agy_plugin`, `package.mjs`, `lifecycle.mjs`, `release.mjs`):** packaged optional `bin/blood/<platform>-<arch>/agy-plugin[.exe]` with POSIX `0o755` permissions, wired install-time `hooks.json` to `agy-plugin telemetry-hook` (keeping repo `hooks.json` on Node and `AGY_USE_NODE_HOOK=1` rollback), and delegated to `scripts/telemetry-hook.mjs` when `postCompactRehydrate` is enabled.
 
 ### Changed
-- **Release (`.github/workflows/release.yml`):** promoted `darwin-arm64` Blood build to required (`macos-15`, `continue_on_error: false`), added `--version` smoke tests for all 4 Blood binaries on POSIX and Windows before artifact upload, and noted that upstream `anomalyco/blood` `v0.0.26` does not publish `darwin-x64` or `win32-arm64` archives yet.
+- **Release (`.github/workflows/release.yml`):** kept `darwin-arm64` Blood build best-effort (`macos-15`, `continue_on_error: true`) because GitHub-hosted macOS arm64 runners queue-timeout, allowed the `release` job to proceed when Rust prebuilds succeed (`!cancelled()`), enforced required Blood platforms `linux-x64,linux-arm64,win32-x64`, added `--version` smoke tests for all 4 Blood binaries on POSIX and Windows before artifact upload, and noted that upstream `anomalyco/blood` `v0.0.26` does not publish `darwin-x64` or `win32-arm64` archives yet.
 - **Docs (`README.md`):** aligned native Blood `agy-kit` command coverage and `hooks.json` / `mcp_config.json` / `sidecar.json` runtime notes with current behavior.
 
 ## [2.20.5] - 2026-12-29

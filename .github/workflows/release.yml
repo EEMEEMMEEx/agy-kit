@@ -90,11 +90,13 @@ jobs:
             continue_on_error: false
           # Upstream anomalyco/blood v0.0.26 publishes archives for linux-x64, linux-arm64,
           # win32-x64, and darwin-arm64 only (no darwin-x64 or win32-arm64 archives yet).
+          # Keep darwin-arm64 best-effort: GitHub-hosted macOS arm64 runners are capacity-constrained
+          # and queue-timeout (cancelled after 15m); arm64 macOS falls back to Node when absent.
           - os: macos-15
             tag: darwin-arm64
             archive: blood-0.0.26-macos-arm64.tar.gz
             sha256: d057a989731a975d68da322a5cee546b72dff5a0553ae9a7df0bf3cdbe2bf028
-            continue_on_error: false
+            continue_on_error: true
     runs-on: ${{ matrix.os }}
     continue-on-error: ${{ matrix.continue_on_error }}
     timeout-minutes: 30
@@ -203,6 +205,7 @@ jobs:
 
   release:
     needs: [build-rust-prebuilds, build-blood-binaries]
+    if: ${{ !cancelled() && needs.build-rust-prebuilds.result == 'success' }}
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -272,7 +275,7 @@ jobs:
           npm run test:plugin
       - name: Package release archives and SHA-256 checksums
         run: |
-          node scripts/release.mjs --package --require-prebuilds --require-blood --require-blood-platforms=linux-x64,linux-arm64,win32-x64,darwin-arm64
+          node scripts/release.mjs --package --require-prebuilds --require-blood --require-blood-platforms=linux-x64,linux-arm64,win32-x64
           node -e "
             const fs = require('node:fs');
             const m = JSON.parse(fs.readFileSync('dist/release/release-manifest.json', 'utf8'));
@@ -286,7 +289,7 @@ jobs:
                 if (!bins.has(key)) throw new Error('Missing expected release prebuild: ' + key);
               }
             }
-            const requiredBloodPlatforms = ['linux-x64', 'linux-arm64', 'win32-x64', 'darwin-arm64'];
+            const requiredBloodPlatforms = ['linux-x64', 'linux-arm64', 'win32-x64'];
             const bloodPaths = new Set((m.nativeBlood?.binaries || []).map((b) => b.path));
             for (const pTag of requiredBloodPlatforms) {
               const ext = pTag.startsWith('win32-') ? '.exe' : '';

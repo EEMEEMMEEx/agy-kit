@@ -769,12 +769,14 @@ test('install.ps1 handles CLI flags without colliding with Mode ValidateSet', { 
   }
 });
 
-test('release workflow promotes darwin-arm64 Blood build and smoke-tests all four Blood binaries', () => {
+test('release workflow builds darwin-arm64 Blood best-effort and smoke-tests all four Blood binaries', () => {
   const workflowPath = path.join(getRootDir(), '.github', 'workflows', 'release.yml');
   const workflow = fs.readFileSync(workflowPath, 'utf8');
-  assert.match(workflow, /--require-blood-platforms=linux-x64,linux-arm64,win32-x64,darwin-arm64/);
-  assert.match(workflow, /requiredBloodPlatforms = \['linux-x64', 'linux-arm64', 'win32-x64', 'darwin-arm64'\]/);
-  assert.match(workflow, /os:\s*macos-15\s*\r?\n\s*tag:\s*darwin-arm64[\s\S]*?continue_on_error:\s*false/);
+  assert.match(workflow, /--require-blood-platforms=linux-x64,linux-arm64,win32-x64(?:\r?\n|$)/);
+  assert.doesNotMatch(workflow, /--require-blood-platforms=[^\r\n]*darwin-arm64/);
+  assert.match(workflow, /requiredBloodPlatforms = \['linux-x64', 'linux-arm64', 'win32-x64'\]/);
+  assert.match(workflow, /os:\s*macos-15\s*\r?\n\s*tag:\s*darwin-arm64[\s\S]*?continue_on_error:\s*true/);
+  assert.match(workflow, /release:\s*\r?\n\s*needs:\s*\[build-rust-prebuilds,\s*build-blood-binaries\]\s*\r?\n\s*if:\s*\$\{\{\s*!cancelled\(\)\s*&&\s*needs\.build-rust-prebuilds\.result\s*==\s*'success'\s*\}\}/);
   assert.match(workflow, /"\$\{out\}\/agy-kit" --version/);
   assert.match(workflow, /"\$\{out\}\/agy-plugin" --version/);
   assert.match(workflow, /& \$binPath --version/);
