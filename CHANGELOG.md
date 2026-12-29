@@ -2,6 +2,11 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.20.4] - 2026-12-29
+
+### Changed
+- **Dependencies:** bumped `chart.js` (`4.6.3 → 4.6.4`), `@typescript-eslint/eslint-plugin` (`^8.76.0 → ^8.77.0`), and lockfile entry for `@typescript-eslint/parser` via PR #22.
+
 ## [2.20.3] - 2026-12-29
 
 ### Changed
