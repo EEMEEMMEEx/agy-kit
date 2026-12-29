@@ -1,0 +1,113 @@
+namespace agy_plugin
+
+test "protobuf decodes varint, bytes, nested messages, and timestamps" {
+    let raw = decode_hex_bytes("089601120568656c6c6f")?
+    let fields = decode_proto_fields(raw.view_of())?
+    assert proto_first_varint(fields.view_of(), 1u64, 0i64) == 150i64
+    assert proto_first_string(fields.view_of(), 2u64) == "hello"
+
+    // Timestamp { seconds: 1700000000, nanos: 500000000 }
+    let ts_raw = decode_hex_bytes("0880e2cfaa061080cab5ee01")?
+    let ms = proto_timestamp_ms(ts_raw.view_of())?
+    match ms {
+        .Some(v) => assert v == 1_700_000_000_500.0
+        .None => assert false
+    }
+}
+
+test "cache_observation matches hit percent and assumed window" {
+    let reqs: Vec<CacheRequest> = [
+        CacheRequest { model: "gemini-4-carbon", timestampMs: 10_000i64, inputTokens: 750i64, cacheReadTokens: 250i64, hasError: false },
+        CacheRequest { model: "gemini-4-carbon", timestampMs: 20_000i64, inputTokens: 100i64, cacheReadTokens: 0i64, hasError: true },
+    ]
+    let obs = cache_observation(reqs.view_of(), 70_000i64)
+    match obs {
+        .Some(o) => {
+            assert o.lastRequestAtMs == 10_000i64
+            assert o.ageMs == 60_000i64
+            assert o.hitPercent == 25.0
+            assert o.assumedWindowMs == .Some(300_000i64)
+            assert o.remainingMs == .Some(240_000i64)
+            assert o.estimated
+        }
+        .None => assert false
+    }
+}
+
+test "plugin pricing resolves promo vs standard, custom prefix, and alias" {
+    let promo = estimate_plugin_cost("gemini-4-carbon", 1_000_000.0, 0.0, 0.0, "promo", "2026-11-30")
+    assert promo == .Some(2.0)
+    let std_after = estimate_plugin_cost("gemini-4-carbon", 1_000_000.0, 0.0, 0.0, "promo", "2026-12-02")
+    assert std_after == .Some(4.0)
+    let std_mode = estimate_plugin_cost("custom-claude-sonnet-5.5", 1_000_000.0, 1_000_000.0, 0.0, "standard", "2026-11-01")
+    assert std_mode == .Some(2.1)
+    assert plugin_model_key("Claude Sonnet 5.5 (Thinking)") == "claude-sonnet-5-5"
+}
+
+test "plugin settings validators reject unsafe ssh hosts and control chars" {
+    assert is_valid_sync_ssh_hosts("dev.local, host-2")
+    assert !is_valid_sync_ssh_hosts("-oProxyCommand=bad")
+    assert is_valid_sync_ssh_hosts("host;whoami")
+    assert !is_valid_sync_ssh_hosts("host|whoami")
+    assert normalize_sync_ssh_hosts("a, b a; c") == "a, b, c"
+    assert is_valid_external_token_field("high")
+    assert !is_valid_external_token_field("bad value")
+    let f = parse_plugin_settings_flags("{\"enabled\":false,\"externalSubagents\":true,\"externalPermission\":\"workspace-write\"}")
+    assert !f.enabled
+    assert f.externalSubagents
+    assert f.externalPermission == "workspace-write"
+}
+
+test "telemetry_hook appends JSONL when enabled and skips when disabled" {
+    provide { std.sys.Host } {
+        let td = std.r#test.TempDir.with_prefix("agy-plugin-tel-")?
+        defer { let _c: bool = try { td.close()?; true } catch { std.sys.IoError { .. } => false } }
+        let data_dir = td.path()
+        let transcript = agy_shared.join_native(td.path(), "transcript.jsonl")
+        let payload = "{\"transcriptPath\":\"${transcript.replace("\\", "\\\\")}\",\"conversationId\":\"c1\",\"invocationNum\":2,\"modelName\":\"gemini-4-carbon\"}"
+        let out = process_telemetry_hook("PreInvocation", payload, data_dir)
+        assert out == "{}\n"
+        let log_path = agy_shared.join_native(td.path(), "powertools-telemetry.jsonl")
+        let logged = std.sys.Fs.read_text(log_path)?
+        assert logged.contains("\"pluginId\":\"agy-kit\"")
+        assert logged.contains("\"event\":\"PreInvocation\"")
+        assert logged.contains("\"conversationId\":\"c1\"")
+
+        agy_core.atomic_write_text(agy_shared.join_native(data_dir, "settings.json"), "{\"enabled\":false}")?
+        let _o2 = process_telemetry_hook("PostInvocation", payload, data_dir)
+        let logged2 = std.sys.Fs.read_text(log_path)?
+        assert !logged2.contains("PostInvocation")
+    }
+}
+
+test "external_mcp handles initialize, ping, tools/list, and Decision 1 boundary" {
+    provide { std.sys.Host } {
+        let td = std.r#test.TempDir.with_prefix("agy-plugin-mcp-")?
+        defer { let _c: bool = try { td.close()?; true } catch { std.sys.IoError { .. } => false } }
+        let init_r = dispatch_mcp_json_line("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2024-11-05\"}}", td.path())
+        match init_r {
+            .Some(s) => assert s.contains("agy-kit_external")
+            .None => assert false
+        }
+        let tools_r = dispatch_mcp_json_line("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}", td.path())
+        match tools_r {
+            .Some(s) => {
+                assert s.contains("external_list_workers")
+                assert s.contains("external_ask")
+                assert s.contains("external_worker_run")
+            }
+            .None => assert false
+        }
+        let dis_r = dispatch_mcp_json_line("{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"external_ask\",\"arguments\":{\"prompt\":\"hi\"}}}", td.path())
+        match dis_r {
+            .Some(s) => assert s.contains("disabled")
+            .None => assert false
+        }
+        agy_core.atomic_write_text(agy_shared.join_native(td.path(), "settings.json"), "{\"enabled\":true,\"externalSubagents\":true}")?
+        let en_r = dispatch_mcp_json_line("{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"external_ask\",\"arguments\":{\"prompt\":\"hi\"}}}", td.path())
+        match en_r {
+            .Some(s) => assert s.contains("NODE_BOUNDARY_REQUIRED")
+            .None => assert false
+        }
+    }
+}

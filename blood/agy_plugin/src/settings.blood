@@ -1,0 +1,181 @@
+namespace agy_plugin
+
+@derive(Eq, Show, std.Json)
+pub struct PluginSettingsFlags {
+    pub enabled: bool = true
+    pub externalSubagents: bool = false
+    pub externalWorkerTarget: str = ""
+    pub externalPermission: str = "read-only"
+    pub externalCodexEffort: str = ""
+    pub externalCodexServiceTier: str = ""
+}
+
+priv fn is_control_char(b: u8) -> bool {
+    b < 0x20u8 || b == 0x7Fu8
+}
+
+priv fn is_ssh_host_unsafe_char(b: u8) -> bool {
+    b <= 0x20u8 || b == 0x7Fu8
+        || b == '`' || b == 39u8 || b == '"' || b == 92u8
+        || b == ';' || b == '$' || b == '|' || b == '&' || b == '<' || b == '>'
+}
+
+priv fn is_word_dash_byte(b: u8) -> bool {
+    (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_' || b == '-'
+}
+
+pub fn split_sync_ssh_hosts(raw: str) -> Vec<str> {
+    let out: Vec<str> = []
+    let start: Option<u64> = .None
+    for i in 0u64..raw.len() {
+        let b = raw.byte(i)
+        let sep = b == ',' || b == ';' || b == ' ' || b == '\t' || b == '\n' || b == '\r'
+        if sep {
+            if start is .Some(s) {
+                out.push(raw[s..i].clone())
+                start = .None
+            }
+        } else if start is .None {
+            start = .Some(i)
+        }
+    }
+    if start is .Some(s) {
+        out.push(raw[s..raw.len()].clone())
+    }
+    out
+}
+
+pub fn is_valid_sync_ssh_hosts(value: str) -> bool {
+    if value.len() > 512u64 {
+        return false
+    }
+    let hosts = split_sync_ssh_hosts(value)
+    if hosts.len() > 16u64 {
+        return false
+    }
+    for i in 0u64..hosts.len() {
+        let h = hosts[i]
+        if h.len() > 255u64 || h.starts_with("-") {
+            return false
+        }
+        for j in 0u64..h.len() {
+            if is_ssh_host_unsafe_char(h.byte(j)) {
+                return false
+            }
+        }
+    }
+    true
+}
+
+pub fn normalize_sync_ssh_hosts(value: str) -> str {
+    let seen: Set<str> = Set.new()
+    let out: Vec<str> = []
+    let hosts = split_sync_ssh_hosts(value)
+    for i in 0u64..hosts.len() {
+        let h = hosts[i]
+        if seen.insert(h.clone()) {
+            out.push(h.clone())
+        }
+    }
+    std.text.join(out, ", ")
+}
+
+pub fn is_valid_external_worker_target(value: str) -> bool {
+    if value.len() > 256u64 {
+        return false
+    }
+    for i in 0u64..value.len() {
+        if is_control_char(value.byte(i)) {
+            return false
+        }
+    }
+    value.trim().len() <= 200u64
+}
+
+pub fn is_valid_external_token_field(value: str) -> bool {
+    if value.len() > 64u64 {
+        return false
+    }
+    for i in 0u64..value.len() {
+        if is_control_char(value.byte(i)) {
+            return false
+        }
+    }
+    let t = value.trim()
+    if t.len() > 32u64 {
+        return false
+    }
+    for i in 0u64..t.len() {
+        if !is_word_dash_byte(t.byte(i)) {
+            return false
+        }
+    }
+    true
+}
+
+pub fn is_valid_external_permission(value: str) -> bool {
+    value == "read-only" || value == "workspace-write" || value == "workspace-exec" || value == "full-access"
+}
+
+pub fn parse_plugin_settings_flags(raw_json: str) -> PluginSettingsFlags {
+    let flags = PluginSettingsFlags {}
+    let val = try {
+        std.json.Value.parse(raw_json)?
+    } catch {
+        std.json.Bad { .. } => return flags
+    }
+    if val.get_view("enabled") is .Some(v) {
+        if v.as_bool() is .Some(b) { flags.enabled = b }
+    }
+    if val.get_view("externalSubagents") is .Some(v) {
+        if v.as_bool() is .Some(b) { flags.externalSubagents = b }
+    }
+    if val.get_view("externalWorkerTarget") is .Some(v) {
+        if v.as_str() is .Some(s) {
+            if is_valid_external_worker_target(s) { flags.externalWorkerTarget = s.trim() }
+        }
+    }
+    if val.get_view("externalPermission") is .Some(v) {
+        if v.as_str() is .Some(s) {
+            if is_valid_external_permission(s) { flags.externalPermission = s }
+        }
+    }
+    if val.get_view("externalCodexEffort") is .Some(v) {
+        if v.as_str() is .Some(s) {
+            if is_valid_external_token_field(s) { flags.externalCodexEffort = s.trim() }
+        }
+    }
+    if val.get_view("externalCodexServiceTier") is .Some(v) {
+        if v.as_str() is .Some(s) {
+            if is_valid_external_token_field(s) { flags.externalCodexServiceTier = s.trim() }
+        }
+    }
+    flags
+}
+
+pub fn resolve_plugin_data_dir() -> str needs { std.sys.Env } {
+    if std.sys.Env.var("PLUGIN_DATA") is .Some(v) {
+        let t = v.trim()
+        if !t.is_empty() { return t }
+    }
+    if std.sys.Env.var("AGY_KIT_DATA_DIR") is .Some(v) {
+        let t = v.trim()
+        if !t.is_empty() { return t }
+    }
+    let home = agy_shared.resolve_home_dir()
+    let p1 = agy_shared.join_native(home, ".gemini")
+    let p2 = agy_shared.join_native(p1, "antigravity")
+    let p3 = agy_shared.join_native(p2, "plugin_data")
+    agy_shared.join_native(p3, "agy-kit")
+}
+
+pub fn load_plugin_settings_flags(data_dir: str) -> PluginSettingsFlags needs { std.sys.Fs } {
+    let settings_path = agy_shared.join_native(data_dir, "settings.json")
+    let raw = try {
+        std.sys.Fs.read_text(settings_path)?
+    } catch {
+        std.sys.IoError { .. } => return PluginSettingsFlags {}
+        Malformed => return PluginSettingsFlags {}
+    }
+    parse_plugin_settings_flags(raw)
+}

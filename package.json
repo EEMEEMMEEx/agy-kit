@@ -1,6 +1,6 @@
 {
   "name": "agy-kit",
-  "version": "2.16.0",
+  "version": "2.17.1",
   "private": true,
   "description": "Unified Antigravity toolkit: native plugin UI, sidecar, patcher, local proxy, and model gateway",
   "type": "module",
@@ -28,6 +28,7 @@
     "verify:sidebar": "node src/features/patcher/scripts/verify-sidebar.mjs",
     "verify:sidebar:static": "node src/features/patcher/scripts/verify-sidebar.mjs --static",
     "test:parity": "node scripts/test-patcher-parity.mjs",
+    "test:blood-parity": "node --test tests/unit/cli/blood-parity.test.mjs tests/unit/cli/blood-patcher-parity.test.mjs tests/unit/cli/blood-gateway-parity.test.mjs tests/unit/cli/blood-plugin-parity.test.mjs",
     "build:shared": "node src/shared/scripts/build.mjs",
     "build:vendor": "node scripts/vendor-shared.mjs",
     "build:patcher": "tsc -p src/features/patcher/tsconfig.json && npm run build:vendor",

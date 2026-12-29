@@ -1,0 +1,138 @@
+namespace agy_plugin
+
+priv fn out_line(line: str) needs { std.sys.Stdio } {
+    let s = "$line\n"
+    let _w: bool = try {
+        std.sys.Stdio.write_out(std.bytes.of_str(s).view_of())?
+        true
+    } catch {
+        std.sys.IoError { .. } => false
+    }
+}
+
+priv fn print_help() needs { std.sys.Stdio } {
+    out_line("Antigravity plugin native helper (Blood Phase 5)")
+    out_line("Commands: telemetry-hook [EVENT], external-mcp, pricing-estimate MODEL INPUT CACHE OUTPUT MODE DATE, cache-observe NOW_MS JSON, protobuf-decode HEX, settings-check JSON, self-test")
+    out_line("Note: Electron CDP sidecar (native-host.mjs), Chromium DOM/locales, and audited HTTPS/DPAPI external-agent execution remain on Node per Decision 1.")
+}
+
+priv fn run_self_test() -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    // protobuf check
+    let pb = try { decode_hex_bytes("089601120568656c6c6f")? } catch { agy_core.CoreError { message, .. } => { std.sys.Stdio.eprintln(message); return 1u8 } }
+    let fields = try { decode_proto_fields(pb.view_of())? } catch { agy_core.CoreError { message, .. } => { std.sys.Stdio.eprintln(message); return 1u8 } }
+    if proto_first_varint(fields.view_of(), 1u64, 0i64) != 150i64 { return 1u8 }
+    if proto_first_string(fields.view_of(), 2u64) != "hello" { return 1u8 }
+    let _n = try { proto_nested_fields(fields.view_of(), 99u64)? } catch { agy_core.CoreError { .. } => return 1u8 }
+    let _ts = try { proto_timestamp_ms([])? } catch { agy_core.CoreError { .. } => return 1u8 }
+    let _sum = summarize_proto_fields_json(fields.view_of())
+
+    // cache check
+    let obs = cache_observation([CacheRequest { model: "gemini-4-carbon", timestampMs: 1000i64, inputTokens: 80i64, cacheReadTokens: 20i64, hasError: false }], 61_000i64)
+    if obs is .None { return 1u8 }
+
+    // pricing check
+    let cost = estimate_plugin_cost("claude-sonnet-5.5", 1_000_000.0, 0.0, 0.0, "standard", "2026-12-29")
+    match cost {
+        .Some(c) => if c != 2.0 { return 1u8 }
+        .None => return 1u8
+    }
+
+    // settings check
+    if !is_valid_sync_ssh_hosts("dev.local, box2") { return 1u8 }
+    if normalize_sync_ssh_hosts("a, b a") != "a, b" { return 1u8 }
+    let flags = parse_plugin_settings_flags("{\"enabled\":true,\"externalSubagents\":false}")
+    if !flags.enabled || flags.externalSubagents { return 1u8 }
+
+    // mcp dispatch check
+    if dispatch_mcp_json_line("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"ping\"}", ".") is .None { return 1u8 }
+
+    out_line("{\"ok\":true,\"engine\":\"blood\",\"service\":\"agy-kit-plugin\",\"version\":\"${agy_shared.kit_version()}\"}")
+    0u8
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() == 0u64 || args[0u64] == "--help" || args[0u64] == "-h" || args[0u64] == "help" {
+            print_help()
+            return 0u8
+        }
+        let cmd = args[0u64]
+        if cmd == "--version" || cmd == "-v" {
+            out_line("agy-plugin ${agy_shared.kit_version()} (blood)")
+            return 0u8
+        }
+        let data_dir = resolve_plugin_data_dir()
+        if cmd == "telemetry-hook" {
+            let ev = if args.len() > 1u64 { args[1u64] } else { "Unknown" }
+            return run_telemetry_hook_cmd(ev, data_dir)
+        }
+        if cmd == "external-mcp" {
+            return run_external_mcp_stdio(data_dir)
+        }
+        if cmd == "pricing-estimate" {
+            if args.len() < 7u64 {
+                std.sys.Stdio.eprintln("Usage: pricing-estimate MODEL INPUT CACHE OUTPUT MODE DATE")
+                return 1u8
+            }
+            let inp = try { std.num.parse_f64(args[2u64])? } catch { Malformed => { std.sys.Stdio.eprintln("Invalid input tokens"); return 1u8 } }
+            let cr = try { std.num.parse_f64(args[3u64])? } catch { Malformed => { std.sys.Stdio.eprintln("Invalid cache tokens"); return 1u8 } }
+            let outp = try { std.num.parse_f64(args[4u64])? } catch { Malformed => { std.sys.Stdio.eprintln("Invalid output tokens"); return 1u8 } }
+            match estimate_plugin_cost(args[1u64], inp, cr, outp, args[5u64], args[6u64]) {
+                .Some(c) => out_line(std.text.show(c))
+                .None => out_line("null")
+            }
+            return 0u8
+        }
+        if cmd == "cache-observe" {
+            if args.len() < 3u64 {
+                std.sys.Stdio.eprintln("Usage: cache-observe NOW_MS JSON")
+                return 1u8
+            }
+            let now_ms = try { std.num.parse_i64(args[1u64])? } catch { Malformed => { std.sys.Stdio.eprintln("Invalid now_ms"); return 1u8 }, std.Overflow => { std.sys.Stdio.eprintln("Overflow now_ms"); return 1u8 } }
+            let res = try {
+                cache_observation_from_json(args[2u64], now_ms)?
+            } catch {
+                std.json.Bad { .. } => {
+                    std.sys.Stdio.eprintln("Invalid cache JSON")
+                    return 1u8
+                }
+            }
+            out_line(res)
+            return 0u8
+        }
+        if cmd == "protobuf-decode" {
+            if args.len() < 2u64 {
+                std.sys.Stdio.eprintln("Usage: protobuf-decode HEX")
+                return 1u8
+            }
+            let res = try {
+                let bytes = decode_hex_bytes(args[1u64])?
+                let fields = decode_proto_fields(bytes.view_of())?
+                summarize_proto_fields_json(fields.view_of())
+            } catch {
+                agy_core.CoreError { message, .. } => {
+                    std.sys.Stdio.eprintln(message)
+                    return 1u8
+                }
+            }
+            out_line(res)
+            return 0u8
+        }
+        if cmd == "settings-check" {
+            if args.len() < 2u64 {
+                std.sys.Stdio.eprintln("Usage: settings-check JSON")
+                return 1u8
+            }
+            let flags = parse_plugin_settings_flags(args[1u64])
+            out_line(std.json.encode(flags))
+            return 0u8
+        }
+        if cmd == "self-test" {
+            return run_self_test()
+        }
+        std.sys.Stdio.eprintln("Unknown command: $cmd")
+        print_help()
+        1u8
+    }
+}

@@ -6,6 +6,7 @@ Workspace {
         "blood/agy_asar"
         "blood/agy_patcher"
         "blood/agy_gateway"
+        "blood/agy_plugin"
     ]
     grants: [
         Grant { via: ["http", "schedule"], caps: [.Clock] }

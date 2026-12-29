@@ -1,0 +1,102 @@
+namespace agy_plugin
+
+@derive(Eq, Show)
+pub struct CacheRequest {
+    pub model: str
+    pub timestampMs: i64
+    pub inputTokens: i64
+    pub cacheReadTokens: i64
+    pub hasError: bool
+}
+
+@derive(Eq, Show, std.Json)
+pub struct CacheObservation {
+    pub model: str
+    pub lastRequestAtMs: i64
+    pub ageMs: i64
+    pub hitPercent: f64
+    pub assumedWindowMs: Option<i64>
+    pub remainingMs: Option<i64>
+    pub serverExpiresAtMs: Option<i64>
+    pub estimated: bool
+}
+
+pub fn cache_observation(requests: [CacheRequest], now_ms: i64) -> Option<CacheObservation> {
+    let latest_idx: Option<u64> = .None
+    let latest_ts: i64 = -1i64
+    for i in 0u64..requests.len() {
+        let r = requests[i]
+        if r.timestampMs > 0i64 && (r.inputTokens + r.cacheReadTokens) > 0i64 && !r.hasError {
+            if latest_idx is .None || r.timestampMs > latest_ts {
+                latest_idx = .Some(i)
+                latest_ts = r.timestampMs
+            }
+        }
+    }
+    let idx = match latest_idx {
+        .Some(v) => v
+        .None => return .None
+    }
+    let latest = requests[idx]
+    let age_ms = now_ms - latest.timestampMs
+    if age_ms < 0i64 {
+        return .None
+    }
+    let total = latest.inputTokens + latest.cacheReadTokens
+    let raw_pct = (latest.cacheReadTokens.to_f64() / total.to_f64()) * 1000.0
+    let hit_pct = (raw_pct + 0.5).to_i64().to_f64() / 10.0
+    let lower_model = std.text.ascii_lower_str(latest.model)
+    let is_cached_family = lower_model.contains("gemini") || lower_model.contains("claude")
+    let window_opt: Option<i64> = if is_cached_family { .Some(300_000i64) } else { .None }
+    let rem_opt: Option<i64> = match window_opt {
+        .Some(w) => .Some(if w > age_ms { w - age_ms } else { 0i64 })
+        .None => .None
+    }
+    .Some(CacheObservation {
+        model: latest.model.clone(),
+        lastRequestAtMs: latest.timestampMs,
+        ageMs: age_ms,
+        hitPercent: hit_pct,
+        assumedWindowMs: window_opt,
+        remainingMs: rem_opt,
+        serverExpiresAtMs: .None,
+        estimated: true,
+    })
+}
+
+pub fn cache_observation_from_json(raw_json: str, now_ms: i64) -> str fails { std.json.Bad } {
+    let val = std.json.Value.parse(raw_json)?
+    let reqs: Vec<CacheRequest> = []
+    match val {
+        .List { items } => {
+            for i in 0u64..items.len() {
+                let it = items[i]
+                let model = match it.get_view("model") { .Some(v) => v.as_str() ?? "", .None => "" }
+                let ts = match it.get_view("timestampMs") { .Some(v) => v.as_f64() ?? 0.0, .None => 0.0 }
+                let inp = match it.get_view("inputTokens") { .Some(v) => v.as_f64() ?? 0.0, .None => 0.0 }
+                let cr = match it.get_view("cacheReadTokens") { .Some(v) => v.as_f64() ?? 0.0, .None => 0.0 }
+                let has_err = match it.get_view("error") {
+                    .Some(v) => match v {
+                        .Null => false
+                        .Bool { value } => value
+                        .Str { value } => !value.is_empty()
+                        _ => true
+                    }
+                    .None => false
+                }
+                reqs.push(CacheRequest {
+                    model: model,
+                    timestampMs: ts.to_i64(),
+                    inputTokens: inp.to_i64(),
+                    cacheReadTokens: cr.to_i64(),
+                    hasError: has_err,
+                })
+            }
+        }
+        _ => {}
+    }
+    match cache_observation(reqs.view_of(), now_ms) {
+        .Some(obs) => std.json.encode(obs)
+        .None => "null"
+    }
+}

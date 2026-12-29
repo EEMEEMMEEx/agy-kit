@@ -1,0 +1,134 @@
+namespace agy_plugin
+
+priv fn mcp_send_line(line: str) needs { std.sys.Stdio } {
+    let full = "$line\n"
+    let _w: bool = try {
+        std.sys.Stdio.write_out(std.bytes.of_str(full).view_of())?
+        true
+    } catch {
+        std.sys.IoError { .. } => false
+    }
+}
+
+priv fn mcp_send_result(id_raw: str, result_json: str) needs { std.sys.Stdio } {
+    mcp_send_line("{\"jsonrpc\":\"2.0\",\"id\":$id_raw,\"result\":$result_json}")
+}
+
+priv fn mcp_send_error(id_raw: str, code: i64, message: str) needs { std.sys.Stdio } {
+    let enc_msg = std.json.encode(message)
+    mcp_send_line("{\"jsonrpc\":\"2.0\",\"id\":$id_raw,\"error\":{\"code\":$code,\"message\":$enc_msg}}")
+}
+
+priv fn mcp_text_result(is_error: bool, payload_json: str) -> str {
+    let err_str = if is_error { "true" } else { "false" }
+    let enc = std.json.encode(payload_json)
+    "{\"isError\":$err_str,\"content\":[{\"type\":\"text\",\"text\":$enc}]}"
+}
+
+priv fn mcp_tools_json() -> str {
+    let t1 = "{\"name\":\"external_list_workers\",\"description\":\"Inspect whether Agy Kit external subagents are enabled in Settings, view configured default target and permission ceiling.\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"forceCodexCatalog\":{\"type\":\"boolean\"},\"conversationId\":{\"type\":\"string\"}},\"additionalProperties\":false}}"
+    let t2 = "{\"name\":\"external_ask\",\"description\":\"Send a single-turn prompt to the configured Direct-API or Native Codex target (HTTPS/DPAPI execution stays on the audited Node boundary per Decision 1).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"target\":{\"type\":\"string\"},\"prompt\":{\"type\":\"string\"},\"systemPrompt\":{\"type\":\"string\"},\"timeoutMs\":{\"type\":\"integer\"}},\"required\":[\"prompt\"],\"additionalProperties\":false}}"
+    let t3 = "{\"name\":\"external_worker_run\",\"description\":\"Delegate a local-codebase task to an external subagent (HTTPS/DPAPI execution stays on the audited Node boundary per Decision 1).\",\"inputSchema\":{\"type\":\"object\",\"properties\":{\"target\":{\"type\":\"string\"},\"prompt\":{\"type\":\"string\"},\"sessionId\":{\"type\":\"string\"},\"role\":{\"type\":\"string\"},\"cwd\":{\"type\":\"string\"},\"permission\":{\"type\":\"string\",\"enum\":[\"read-only\",\"workspace-write\",\"workspace-exec\",\"full-access\"]},\"waitOnly\":{\"type\":\"boolean\"},\"async\":{\"type\":\"boolean\"},\"waitMs\":{\"type\":\"integer\"}},\"additionalProperties\":false}}"
+    "{\"tools\":[$t1,$t2,$t3]}"
+}
+
+priv fn raw_id_json(val: std.json.Value) -> str {
+    match val.get_view("id") {
+        .Some(idv) => std.text.show(idv)
+        .None => "null"
+    }
+}
+
+priv fn handle_mcp_tool_call(params: std.json.Value, data_dir: str) -> str needs { std.sys.Fs } {
+    let name = match params.get_view("name") {
+        .Some(v) => v.as_str() ?? ""
+        .None => ""
+    }
+    let flags = load_plugin_settings_flags(data_dir)
+    if name == "external_list_workers" {
+        let en = if flags.enabled && flags.externalSubagents { "true" } else { "false" }
+        let tgt = std.json.encode(flags.externalWorkerTarget)
+        let perm = std.json.encode(flags.externalPermission)
+        let payload = "{\"ok\":true,\"engine\":\"blood\",\"enabled\":$en,\"defaultTarget\":$tgt,\"permissionCeiling\":$perm,\"activeWorkers\":[],\"recentWorkers\":[]}"
+        return mcp_text_result(false, payload)
+    }
+    if name == "external_ask" || name == "external_worker_run" {
+        if !flags.enabled || !flags.externalSubagents {
+            return mcp_text_result(false, "{\"ok\":false,\"disabled\":true,\"message\":\"External subagents are disabled in Agy Kit Settings.\"}")
+        }
+        return mcp_text_result(true, "{\"ok\":false,\"code\":\"NODE_BOUNDARY_REQUIRED\",\"message\":\"Outbound HTTPS Direct-API and OS DPAPI credential vault execution stay at the audited Node external-agent-mcp.mjs boundary (Decision 1).\"}")
+    }
+    let enc_name = std.json.encode(name)
+    mcp_text_result(true, "{\"ok\":false,\"error\":$enc_name}")
+}
+
+pub fn dispatch_mcp_json_line(line: str, data_dir: str) -> Option<str> needs { std.sys.Fs } {
+    let trimmed = line.trim()
+    if trimmed.is_empty() {
+        return .None
+    }
+    let msg = try {
+        std.json.Value.parse(trimmed)?
+    } catch {
+        std.json.Bad { .. } => return .Some("{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32700,\"message\":\"Parse error\"}}")
+    }
+    if !msg.is_object() {
+        return .Some("{\"jsonrpc\":\"2.0\",\"id\":null,\"error\":{\"code\":-32600,\"message\":\"Invalid Request\"}}")
+    }
+    let has_id = msg.get_view("id") is .Some(_)
+    if !has_id {
+        return .None
+    }
+    let id_raw = raw_id_json(msg)
+    let method = match msg.get_view("method") {
+        .Some(v) => v.as_str() ?? ""
+        .None => ""
+    }
+    if method == "initialize" {
+        let ver = match msg.get_view("params") {
+            .Some(p) => match p.get_view("protocolVersion") {
+                .Some(pv) => {
+                    let s = pv.as_str() ?? ""
+                    if s.trim().is_empty() { "2024-11-05" } else { s.trim() }
+                }
+                .None => "2024-11-05"
+            }
+            .None => "2024-11-05"
+        }
+        let enc_ver = std.json.encode(ver)
+        let enc_kit = std.json.encode(agy_shared.kit_version())
+        let res = "{\"protocolVersion\":$enc_ver,\"capabilities\":{\"tools\":{}},\"serverInfo\":{\"name\":\"agy-kit_external\",\"version\":$enc_kit}}"
+        return .Some("{\"jsonrpc\":\"2.0\",\"id\":$id_raw,\"result\":$res}")
+    }
+    if method == "ping" {
+        return .Some("{\"jsonrpc\":\"2.0\",\"id\":$id_raw,\"result\":{}}")
+    }
+    if method == "tools/list" {
+        return .Some("{\"jsonrpc\":\"2.0\",\"id\":$id_raw,\"result\":${mcp_tools_json()}}")
+    }
+    if method == "tools/call" {
+        let res = match msg.get_view("params") {
+            .Some(p) => handle_mcp_tool_call(p.clone(), data_dir)
+            .None => mcp_text_result(true, "{\"ok\":false,\"error\":\"Missing params\"}")
+        }
+        return .Some("{\"jsonrpc\":\"2.0\",\"id\":$id_raw,\"result\":$res}")
+    }
+    let enc_m = std.json.encode("Method not found: $method")
+    .Some("{\"jsonrpc\":\"2.0\",\"id\":$id_raw,\"error\":{\"code\":-32601,\"message\":$enc_m}}")
+}
+
+pub fn run_external_mcp_stdio(data_dir: str) -> u8 needs { std.sys.Fs, std.sys.Stdio } {
+    let raw = try {
+        std.sys.Stdio.read_all_bytes(16_777_216u64)?.to_str()?
+    } catch {
+        std.sys.IoError { .. } => return 1u8
+        Malformed => return 1u8
+    }
+    let lines = raw.split("\n")
+    for i in 0u64..lines.len() {
+        if dispatch_mcp_json_line(lines[i], data_dir) is .Some(reply) {
+            mcp_send_line(reply)
+        }
+    }
+    0u8
+}

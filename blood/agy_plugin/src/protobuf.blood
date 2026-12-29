@@ -1,0 +1,189 @@
+namespace agy_plugin
+
+@derive(Eq, Show)
+pub enum ProtoVal {
+    Varint(i64)
+    Bytes(Vec<u8>)
+}
+
+@derive(Eq, Show)
+pub struct ProtoField {
+    pub number: u64
+    pub value: ProtoVal
+}
+
+@derive(Eq, Show)
+pub struct ProtoDecodedField {
+    pub number: u64
+    pub kind: str
+    pub varint: Option<i64>
+    pub bytes_len: Option<u64>
+    pub text: Option<str>
+}
+
+priv fn read_varint(data: [u8], offset: u64) -> (u64, u64) fails { agy_core.CoreError } {
+    let val: u64 = 0u64
+    let shift: u64 = 0u64
+    let pos = offset
+    while shift < 70u64 && pos < data.len() {
+        let b = data[pos]
+        pos += 1u64
+        let low = (b & 0x7Fu8).to_u64()
+        if shift < 64u64 {
+            val = val | (low << shift)
+        }
+        if (b & 0x80u8) == 0u8 {
+            return (val, pos)
+        }
+        shift += 7u64
+    }
+    fail agy_core.CoreError { code: "PROTOBUF_INVALID_VARINT", message: "Invalid protobuf varint" }
+}
+
+pub fn decode_proto_fields(data: [u8]) -> Vec<ProtoField> fails { agy_core.CoreError } {
+    let out: Vec<ProtoField> = []
+    let pos: u64 = 0u64
+    while pos < data.len() {
+        let (key, next_pos) = read_varint(data, pos)?
+        pos = next_pos
+        let number = key >> 3u64
+        let wire = key & 7u64
+        if number == 0u64 {
+            fail agy_core.CoreError { code: "PROTOBUF_INVALID_FIELD", message: "Invalid protobuf field" }
+        }
+        if wire == 0u64 {
+            let (raw, np) = read_varint(data, pos)?
+            pos = np
+            out.push(ProtoField { number: number, value: .Varint(raw.to_i64()) })
+        } else if wire == 1u64 || wire == 2u64 || wire == 5u64 {
+            let len: u64 = if wire == 2u64 {
+                let (l, np) = read_varint(data, pos)?
+                pos = np
+                l
+            } else if wire == 1u64 {
+                8u64
+            } else {
+                4u64
+            }
+            if pos + len > data.len() {
+                fail agy_core.CoreError { code: "PROTOBUF_TRUNCATED", message: "Truncated protobuf" }
+            }
+            let slice: Vec<u8> = []
+            for i in pos..(pos + len) {
+                slice.push(data[i])
+            }
+            pos += len
+            out.push(ProtoField { number: number, value: .Bytes(slice) })
+        } else {
+            fail agy_core.CoreError { code: "PROTOBUF_UNSUPPORTED_WIRE", message: "Unsupported protobuf wire type" }
+        }
+    }
+    out
+}
+
+pub fn proto_first_varint(fields: [ProtoField], number: u64, fallback: i64) -> i64 {
+    for i in 0u64..fields.len() {
+        if fields[i].number == number {
+            if fields[i].value is .Varint(v) {
+                return v
+            }
+        }
+    }
+    fallback
+}
+
+pub fn proto_first_bytes(fields: [ProtoField], number: u64) -> Option<Vec<u8>> {
+    for i in 0u64..fields.len() {
+        if fields[i].number == number {
+            if fields[i].value is .Bytes(b) {
+                return .Some(b.clone())
+            }
+        }
+    }
+    .None
+}
+
+pub fn proto_first_string(fields: [ProtoField], number: u64) -> str {
+    match proto_first_bytes(fields, number) {
+        .Some(b) => std.text.from_utf8_lossy(b.view_of())
+        .None => ""
+    }
+}
+
+pub fn proto_nested_fields(fields: [ProtoField], number: u64) -> Vec<ProtoField> fails { agy_core.CoreError } {
+    match proto_first_bytes(fields, number) {
+        .Some(b) => decode_proto_fields(b.view_of())?
+        .None => []
+    }
+}
+
+pub fn proto_timestamp_ms(bytes: [u8]) -> Option<f64> fails { agy_core.CoreError } {
+    if bytes.is_empty() {
+        return .None
+    }
+    let map = decode_proto_fields(bytes)?
+    let secs = proto_first_varint(map.view_of(), 1u64, 0i64).to_f64()
+    let nanos = proto_first_varint(map.view_of(), 2u64, 0i64).to_f64()
+    .Some(secs * 1000.0 + nanos / 1_000_000.0)
+}
+
+priv fn hex_nibble(b: u8) -> Option<u8> {
+    if b >= '0' && b <= '9' { return .Some(b - '0') }
+    if b >= 'a' && b <= 'f' { return .Some(b - 'a' + 10u8) }
+    if b >= 'A' && b <= 'F' { return .Some(b - 'A' + 10u8) }
+    .None
+}
+
+pub fn decode_hex_bytes(hex: str) -> Vec<u8> fails { agy_core.CoreError } {
+    let clean = hex.trim()
+    if (clean.len() & 1u64) != 0u64 {
+        fail agy_core.CoreError { code: "INVALID_HEX", message: "Hex input must have even length" }
+    }
+    let out: Vec<u8> = []
+    let i: u64 = 0u64
+    while i < clean.len() {
+        let hi = match hex_nibble(clean.byte(i)) {
+            .Some(v) => v
+            .None => fail agy_core.CoreError { code: "INVALID_HEX", message: "Invalid hex digit" }
+        }
+        let lo = match hex_nibble(clean.byte(i + 1u64)) {
+            .Some(v) => v
+            .None => fail agy_core.CoreError { code: "INVALID_HEX", message: "Invalid hex digit" }
+        }
+        out.push((hi << 4u8) | lo)
+        i += 2u64
+    }
+    out
+}
+
+pub fn summarize_proto_fields_json(fields: [ProtoField]) -> str {
+    let out = "["
+    for i in 0u64..fields.len() {
+        if i > 0u64 { out.push(",") }
+        let f = fields[i]
+        match f.value {
+            .Varint(v) => {
+                out.push("{\"number\":${f.number},\"kind\":\"varint\",\"varint\":$v}")
+            }
+            .Bytes(b) => {
+                let txt: Option<str> = try {
+                    .Some(std.text.from_utf8(b)?)
+                } catch {
+                    Malformed => .None
+                }
+                let blen = b.len()
+                match txt {
+                    .Some(s) => {
+                        let enc = std.json.encode(s)
+                        out.push("{\"number\":${f.number},\"kind\":\"bytes\",\"bytesLen\":$blen,\"text\":$enc}")
+                    }
+                    .None => {
+                        out.push("{\"number\":${f.number},\"kind\":\"bytes\",\"bytesLen\":$blen}")
+                    }
+                }
+            }
+        }
+    }
+    out.push("]")
+    out
+}

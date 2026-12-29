@@ -2,6 +2,17 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.17.1] - 2026-12-29
+
+### Added
+- **Blood Phase 6 (CI & final docs)**: added `npm run test:blood-parity` in `package.json` and a SHA-256-verified `blood-verify` job in `.github/workflows/ci.yml` pinned to Blood `0.0.26` (`blood check`, `blood lint`, `blood test --engine native`, 4 release builds, and all 4 parity suites). Documented the complete ported-vs-retained/blocked boundary and remaining limitations in `README.md`.
+
+## [2.17.0] - 2026-12-29
+
+### Added
+- **Blood Phase 5 (`blood/agy_plugin`)**: ported standalone plugin backend engines and hook/MCP helpers into `target/blood/agy-plugin.exe` (zero external package deps): Antigravity local `protobuf` wire reader, `cache` observation window, `pricing` promo/standard/custom-prefix estimator, `settings` validator/flags loader (`syncSshHosts`, `externalWorkerTarget`, `externalPermission`, Codex effort/tier), drop-in `telemetry-hook` JSONL emitter, stdio JSON-RPC 2.0 `external-mcp` server (`initialize`, `ping`, `tools/list`, `tools/call` honoring `externalSubagents` disabled state and returning explicit `NODE_BOUNDARY_REQUIRED` per Decision 1), and `self-test`.
+- **Phase 5 Blood-vs-Node parity suite (`tests/unit/cli/blood-plugin-parity.test.mjs`)**: verifies exact parity against Node `protobuf.mjs`, `cache.mjs`, `pricing.mjs`, `settings.mjs`, `telemetry-hook.mjs` JSONL output, and `external-mcp` JSON-RPC flows on isolated temporary directories.
+
 ## [2.16.0] - 2026-12-29
 
 ### Added
