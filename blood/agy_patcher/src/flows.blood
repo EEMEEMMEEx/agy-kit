@@ -1,0 +1,281 @@
+namespace agy_patcher
+
+priv fn norm_prefix_path(raw: str, is_win: bool) -> str needs { std.sys.Fs } {
+    let resolved = std.sys.Fs.resolve(raw) catch {
+        std.sys.IoError { .. } => raw.clone()
+    }
+    let trimmed = if resolved.starts_with("\\\\?\\") {
+        resolved[4u64..resolved.len()].clone()
+    } else {
+        resolved
+    }
+    let out = std.bytes.Bytes.with_capacity(trimmed.len())
+    for i in 0u64..trimmed.len() {
+        let b = trimmed.byte(i)
+        if b == '\\' {
+            out.push_byte('/')
+        } else {
+            out.push_byte(b)
+        }
+    }
+    let s = std.text.from_utf8_lossy(out.view_of())
+    let cleaned = if s.len() > 1u64 && s.ends_with("/") {
+        s[0u64..(s.len() - 1u64)].clone()
+    } else {
+        s
+    }
+    if is_win { std.text.ascii_lower_str(cleaned) } else { cleaned }
+}
+
+pub fn ensure_outside_app(resources: str, state_home: str) needs { std.sys.Fs, std.sys.Env } fails { agy_core.CoreError } {
+    let is_win = agy_shared.host_platform() is .Win32
+    let app_root = agy_shared.parent_native(resources)
+    let base_app = if app_root.is_empty() { resources.clone() } else { app_root }
+    let abs_app = norm_prefix_path(base_app, is_win)
+    let abs_state = norm_prefix_path(state_home, is_win)
+    if abs_state == abs_app || abs_state.starts_with("$abs_app/") {
+        fail agy_core.core_err(
+            "UNSAFE_STATE_DIR",
+            "UNSAFE_STATE_DIR: state home ($state_home) must be outside app directory ($base_app) (safeguard S5)",
+        )
+    }
+}
+
+@derive(Eq, Show, std.Json)
+pub struct FlowResult {
+    pub ok: bool
+    @std.Json(omit_empty)
+    pub code: Option<str> = .None
+    @std.Json(omit_empty)
+    pub action: Option<str> = .None
+    @std.Json(omit_empty)
+    pub version: Option<str> = .None
+    @std.Json(omit_empty)
+    pub backupPath: Option<str> = .None
+    @std.Json(omit_empty)
+    pub restoredPath: Option<str> = .None
+    @std.Json(omit_empty)
+    pub sha256: Option<str> = .None
+    @std.Json(omit_empty)
+    pub message: Option<str> = .None
+}
+
+@derive(Eq, Show)
+pub struct BackupRequest {
+    pub resources: str
+    pub stateHome: str
+    pub skipProcessCheck: bool = false
+}
+
+@derive(Eq, Show)
+pub struct RestoreRequest {
+    pub resources: str
+    pub stateHome: str
+    pub versionOverride: Option<str> = .None
+    pub skipProcessCheck: bool = false
+}
+
+pub fn backup_original_verified(req: BackupRequest) -> (u8, FlowResult) needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { agy_core.CoreError, std.sys.IoError } {
+    ensure_outside_app(req.resources, req.stateHome)?
+    if !req.skipProcessCheck {
+        let guard = check_running_processes(req.resources)
+        if guard.blocked {
+            return (3u8, FlowResult {
+                ok: false,
+                code: guard.reason,
+                message: .Some("Close Antigravity before backing up or patching (safeguard S1)."),
+            })
+        }
+    }
+    let asar_path = agy_shared.join_native(req.resources, "app.asar")
+    if !(std.sys.Fs.exists(asar_path) ?? false) {
+        fail agy_core.core_err("ASAR_MISSING", "app.asar not found at $asar_path")
+    }
+    let version = read_asar_version(req.resources)
+    let sha = agy_asar.sha256_file(asar_path)?
+    let backup_dir = agy_shared.join_native(agy_shared.join_native(req.stateHome, "backups"), version)
+    let backup_asar = agy_shared.join_native(backup_dir, "app.asar")
+    let backup_sha = agy_shared.join_native(backup_dir, "sha256.txt")
+
+    if (std.sys.Fs.exists(backup_asar) ?? false) && (std.sys.Fs.exists(backup_sha) ?? false) {
+        let existing_sha = (std.sys.Fs.read_text(backup_sha) catch {
+            std.sys.IoError { .. } | std.Malformed { .. } => fail agy_core.core_err("BACKUP_CORRUPT", "BACKUP_CORRUPT: could not read existing backup sha256.txt")
+        }).trim()
+        let actual_sha = agy_asar.sha256_file(backup_asar)?
+        if std.text.eq_ignore_ascii_case(existing_sha, actual_sha) {
+            return (0u8, FlowResult {
+                ok: true,
+                action: .Some("preserved-existing-backup"),
+                version: .Some(version),
+                backupPath: .Some(backup_asar),
+                sha256: .Some(actual_sha),
+            })
+        }
+        fail agy_core.core_err("BACKUP_CORRUPT", "BACKUP_CORRUPT: existing backup failed SHA-256 verification")
+    }
+
+    std.sys.Fs.make_dir_all(backup_dir)?
+    let tmp = agy_shared.join_native(backup_dir, "app.asar.tmp")
+    let _ = std.sys.Fs.copy_file(asar_path, tmp)?
+    let copied_sha = agy_asar.sha256_file(tmp)?
+    if !std.text.eq_ignore_ascii_case(copied_sha, sha) {
+        let _ = try { std.sys.Fs.remove(tmp)?; true } catch { std.sys.IoError { .. } => false }
+        fail agy_core.core_err("BACKUP_VERIFY_FAILED", "BACKUP_VERIFY_FAILED: copied backup SHA-256 mismatch")
+    }
+    std.sys.Fs.rename(tmp, backup_asar)?
+    agy_core.atomic_write_text(backup_sha, "$sha\n")?
+
+    (0u8, FlowResult {
+        ok: true,
+        action: .Some("created-backup"),
+        version: .Some(version),
+        backupPath: .Some(backup_asar),
+        sha256: .Some(sha),
+    })
+}
+
+pub fn restore_original_verified(req: RestoreRequest) -> (u8, FlowResult) needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { agy_core.CoreError, std.sys.IoError } {
+    ensure_outside_app(req.resources, req.stateHome)?
+    if !req.skipProcessCheck {
+        let guard = check_running_processes(req.resources)
+        if guard.blocked {
+            return (3u8, FlowResult {
+                ok: false,
+                code: guard.reason,
+                message: .Some("Close Antigravity before restoring (safeguard S1)."),
+            })
+        }
+    }
+    let version = match req.versionOverride {
+        .Some(v) => v.clone()
+        .None => read_asar_version(req.resources)
+    }
+    let backup_dir = agy_shared.join_native(agy_shared.join_native(req.stateHome, "backups"), version)
+    let backup_asar = agy_shared.join_native(backup_dir, "app.asar")
+    let backup_sha = agy_shared.join_native(backup_dir, "sha256.txt")
+    if !(std.sys.Fs.exists(backup_asar) ?? false) || !(std.sys.Fs.exists(backup_sha) ?? false) {
+        fail agy_core.core_err("BACKUP_MISSING", "No verified backup found for version $version at $backup_dir")
+    }
+    let expected = (std.sys.Fs.read_text(backup_sha) catch {
+        std.sys.IoError { .. } | std.Malformed { .. } => fail agy_core.core_err("RESTORE_REFUSED", "RESTORE_REFUSED: could not read backup sha256.txt")
+    }).trim()
+    let actual = agy_asar.sha256_file(backup_asar)?
+    if !std.text.eq_ignore_ascii_case(expected, actual) {
+        fail agy_core.core_err("RESTORE_REFUSED", "RESTORE_REFUSED: backup SHA-256 verification failed")
+    }
+
+    let target_asar = agy_shared.join_native(req.resources, "app.asar")
+    let tmp = agy_shared.join_native(req.resources, "app.asar.restore.tmp")
+    let _ = std.sys.Fs.copy_file(backup_asar, tmp)?
+    let staged_sha = agy_asar.sha256_file(tmp)?
+    if !std.text.eq_ignore_ascii_case(staged_sha, expected) {
+        let _ = try { std.sys.Fs.remove(tmp)?; true } catch { std.sys.IoError { .. } => false }
+        fail agy_core.core_err("RESTORE_FAILED", "RESTORE_FAILED: staged restore SHA-256 mismatch")
+    }
+    std.sys.Fs.rename(tmp, target_asar)?
+
+    (0u8, FlowResult {
+        ok: true,
+        action: .Some("restored"),
+        version: .Some(version),
+        restoredPath: .Some(target_asar),
+        sha256: .Some(actual),
+    })
+}
+
+@derive(Eq, Show, std.Json)
+pub struct RepairStep {
+    pub id: str
+    pub reason: str
+}
+
+@derive(Eq, Show, std.Json)
+pub struct RepairPlan {
+    pub ok: bool
+    pub version: str
+    pub compatibility: CompatResult
+    pub sidebar: SidebarReport
+    pub steps: Vec<RepairStep>
+}
+
+@derive(Eq, Show)
+pub struct RepairRequest {
+    pub resources: str
+    pub stateHome: str
+    pub home: str
+    pub enableAutostart: bool = false
+}
+
+pub fn plan_repair(req: RepairRequest) -> RepairPlan needs { std.sys.Fs } {
+    let sidebar = static_sidebar_report(req.resources, req.home)
+    let version = read_asar_version(req.resources)
+    let asar_path = agy_shared.join_native(req.resources, "app.asar")
+    let asar_hash: Option<str> = try {
+        .Some(agy_asar.sha256_file(asar_path)?)
+    } catch {
+        std.sys.IoError { .. } => .None
+    }
+    let rr = read_ledger(req.stateHome)
+    let compat = compatibility_for(version, .Some(rr.ledger), asar_hash)
+
+    let steps: Vec<RepairStep> = []
+    if !sidebar.archiveOk {
+        steps.push(RepairStep {
+            id: "reapply",
+            reason: "Sidebar guard missing or outdated in app.asar",
+        })
+    }
+    if !sidebar.pluginOk {
+        steps.push(RepairStep {
+            id: "plugin-install",
+            reason: "Agy Kit plugin manifest missing",
+        })
+    }
+    let marker = agy_shared.join_native(req.stateHome, "autostart.json")
+    if req.enableAutostart || (std.sys.Fs.exists(marker) ?? false) {
+        steps.push(RepairStep {
+            id: "autostart-reinstall",
+            reason: if req.enableAutostart {
+                "Explicitly requested via --enable-autostart"
+            } else {
+                "Autostart opt-in marker detected"
+            },
+        })
+    }
+
+    RepairPlan {
+        ok: true,
+        version,
+        compatibility: compat,
+        sidebar,
+        steps,
+    }
+}
+
+@derive(Eq, Show, std.Json)
+pub struct MacosClonePlan {
+    pub ok: bool
+    pub source: str
+    pub destination: str
+    pub commands: Vec<str>
+}
+
+pub fn macos_clone_plan(source_app: str, dest_app: str) -> MacosClonePlan fails { agy_core.CoreError } {
+    let src_clean = source_app.trim()
+    let dst_clean = dest_app.trim()
+    if src_clean == dst_clean {
+        fail agy_core.core_err(
+            "MACOS_CLONE_REFUSED",
+            "MACOS_CLONE_REFUSED: destination must differ from source app bundle (never patch /Applications/Antigravity.app in place)",
+        )
+    }
+    MacosClonePlan {
+        ok: true,
+        source: src_clean.clone(),
+        destination: dst_clean.clone(),
+        commands: [
+            "ditto $src_clean $dst_clean",
+            "codesign --force --deep --sign - $dst_clean",
+        ],
+    }
+}

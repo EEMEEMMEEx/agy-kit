@@ -268,20 +268,21 @@ npm test
 
 Every push and pull request to `main` runs tests, lint, typecheck, and headless Chromium **WCAG 2.1 Level A/AA** accessibility audits.
 
-### Blood Native Migration (Phases 0–2, Blood `0.0.26`)
+### Blood Native Migration (Phases 0–3, Blood `0.0.26`)
 
-`workspace.blood` (pinned with `blood toolchain use 0.0.26`) contains the native Blood port of Phases 0–2 (`blood/agy_shared`, `blood/agy_core`, `blood/agy_cli`):
+`workspace.blood` (pinned with `blood toolchain use 0.0.26`) contains the native Blood port of Phases 0–3 (`blood/agy_shared`, `blood/agy_core`, `blood/agy_cli`, `blood/agy_asar`, `blood/agy_patcher`):
 
 ```bash
 blood check
 blood lint
 blood test
 blood build agy_cli.main --release -o target/blood/agy-kit.exe
-node --test tests/unit/cli/blood-parity.test.mjs tests/integration/installer-bootstrap.test.mjs
+blood build agy_patcher.main --release -o target/blood/agy-patcher.exe
+node --test tests/unit/cli/blood-parity.test.mjs tests/unit/cli/blood-patcher-parity.test.mjs tests/integration/installer-bootstrap.test.mjs
 ```
 
-- **Ported to Blood (Phases 0–2):** shared version/semver/schema/providers/paths (`agy_shared`), core state layout/durable atomic-fs/locks/logging/config/snapshot backup store (`agy_core`), and installer registry/journal/planner/rollback/migrate/updater/CLI (`agy_cli`). `install.ps1` automatically prefers `target/blood/agy-kit.exe` (`AGY_USE_NODE_CLI=1` forces Node fallback).
-- **Retained in JS/TS/Rust/PowerShell:** Antigravity Electron `app.asar` hooks (`src/features/patcher/src`), Chromium DOM/JSX/locales (`src/features/plugin/lib/native-*.js`, `locales/`), static dashboard UI, thin `install.ps1`/`install.sh` bootstraps, S3 JS/TS AST writer (`runtime-patch.mjs`), audited TLS/crypto/DPAPI paths (Blood `std.crypto` & `pkg/tls` are pre-alpha/unaudited), and Phases 3–5 modules pending subsequent checkpoints.
+- **Ported to Blood (Phases 0–3):** shared version/semver/schema/providers/paths (`agy_shared`), core state layout/durable atomic-fs/locks/logging/config/snapshot backup store (`agy_core`), installer registry/journal/planner/rollback/migrate/updater/CLI (`agy_cli`), Electron ASAR archive library (`agy_asar`), and patcher lifecycle CLI + pure-Blood JS anchor verifier (`agy_patcher`, **45/45** ADR-006 golden fixtures). `install.ps1` automatically prefers `target/blood/agy-kit.exe` (`AGY_USE_NODE_CLI=1` forces Node fallback).
+- **Retained in JS/TS/Rust/PowerShell:** Antigravity Electron `app.asar` hooks (`src/features/patcher/src`), Chromium DOM/JSX/locales (`src/features/plugin/lib/native-*.js`, `locales/`), static dashboard UI, thin `install.ps1`/`install.sh` bootstraps, S3 JS/TS AST writer (`runtime-patch.mjs`, delegated on `reapply --yes`), audited TLS/crypto/DPAPI paths (Blood `std.crypto` & `pkg/tls` are pre-alpha/unaudited), and Phases 4–5 modules pending subsequent checkpoints.
 
 <details>
   <summary><strong>All Development Scripts &amp; Accessibility Audit</strong></summary>

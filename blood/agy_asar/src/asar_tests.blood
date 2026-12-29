@@ -1,0 +1,48 @@
+namespace agy_asar
+
+test "round trips packed and unpacked entries and blocks traversal" {
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.with_prefix("agy-asar-test-")?
+        defer std.r#test.TempDir.close(move tmp)?
+
+        let src = tmp.join("src")?
+        let dist = agy_shared.join_native(src, "dist")
+        std.sys.Fs.make_dir_all(dist)?
+        std.sys.write_text(agy_shared.join_native(src, "package.json"), "{\"version\":\"2.42.0\"}")?
+        std.sys.write_text(agy_shared.join_native(dist, "main.js"), "console.log('hi');")?
+        let bin_data: Vec<u8> = [1u8, 2u8, 3u8, 4u8]
+        std.sys.Fs.write(agy_shared.join_native(dist, "native.bin"), bin_data)?
+
+        let out_asar = tmp.join("app.asar")?
+        pack_preserving_unpacked(src, out_asar, ["dist/native.bin"])?
+
+        let entries = list_entries(out_asar)?
+        assert entries.len() == 3u64
+        let saw_unpacked = false
+        for e in entries {
+            if e.path == "dist/native.bin" && e.unpacked {
+                saw_unpacked = true
+            }
+        }
+        assert saw_unpacked
+
+        assert read_file_text(out_asar, "package.json")? == "{\"version\":\"2.42.0\"}"
+        assert read_file_text(out_asar, "dist/main.js")? == "console.log('hi');"
+        let got_bin = read_file_bytes(out_asar, "dist/native.bin")?
+        assert got_bin.len() == 4u64
+        assert got_bin[0u64] == 1u8
+        assert got_bin[3u64] == 4u8
+
+        let blocked = try {
+            let _ = read_file_bytes(out_asar, "../secret")?
+            false
+        } catch {
+            agy_core.CoreError { code, .. } => code == "ASAR_TRAVERSAL"
+            std.sys.IoError { .. } => false
+        }
+        assert blocked
+
+        let hash = sha256_file(out_asar)?
+        assert hash.len() == 64u64
+    }
+}

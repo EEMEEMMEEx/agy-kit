@@ -3,6 +3,8 @@ Workspace {
         "blood/agy_shared"
         "blood/agy_core"
         "blood/agy_cli"
+        "blood/agy_asar"
+        "blood/agy_patcher"
     ]
     toolchain: "0.0.26"
 }

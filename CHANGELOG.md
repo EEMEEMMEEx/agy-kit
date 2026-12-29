@@ -2,6 +2,12 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.15.0] - 2026-12-29
+
+### Added
+- **Blood Phase 3 (`blood/agy_asar`, `blood/agy_patcher`)**: ported native Electron ASAR reader/writer (`pack_preserving_unpacked`, SHA-256, path-traversal guard, symlink refusal) and full patcher lifecycle CLI (`target/blood/agy-patcher.exe`: `compat`, `compat-record`, `ast-check`, `self-test`, `sidebar-check`, `asar-info`, `fingerprint`, `preflight`, `backup-original`, `restore`, `reapply`, `repair`, `macos-clone`), including a pure-Blood JS lexer and anchor verifier (`engine = "blood-anchor-preflight"`) and `patch_tx` state classification/verification helpers. Safeguard S3's full TS AST write path (`runtime-patch.mjs`) remains intentionally isolated on `reapply --yes`.
+- **Phase 3 Blood-vs-Node parity suite (`tests/unit/cli/blood-patcher-parity.test.mjs`)**: verifies fingerprint, ASAR listing, compatibility table & ledger drift roundtrips, sidebar guard & `self-test` checks, S2/S5 backup/restore (incl. corrupt-archive refusal without `--version`), `repair`, `macos-clone`, **45/45 ADR-006 golden AST fixtures**, and read-only parity on a temporary copy of the installed `app.asar` (live installation never touched).
+
 ## [2.14.0] - 2026-12-29
 
 ### Added

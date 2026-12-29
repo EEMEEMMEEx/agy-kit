@@ -1,0 +1,244 @@
+namespace agy_patcher
+
+pub const LEDGER_FILE: str = "compatibility-ledger.json"
+pub const LEDGER_SCHEMA: u64 = 1u64
+pub const MAX_LEDGER_ENTRIES: u64 = 50u64
+
+@derive(Eq, Show)
+pub struct LedgerEntry {
+    pub version: str
+    pub verdict: str
+    pub archiveSha256: Option<str>
+    pub lastChecked: str
+    pub source: str
+    pub rawJson: str
+}
+
+@derive(Eq, Show)
+pub struct Ledger {
+    pub schema: u64
+    pub entries: Vec<LedgerEntry>
+}
+
+@derive(Eq, Show)
+pub struct LedgerReadResult {
+    pub ledger: Ledger
+    pub path: str
+    pub warning: Option<str>
+}
+
+@derive(Eq, Show)
+pub struct VerdictLookup {
+    pub entry: LedgerEntry
+    pub stale: bool
+}
+
+pub fn empty_ledger() -> Ledger {
+    Ledger { schema: LEDGER_SCHEMA, entries: [] }
+}
+
+pub fn ledger_path(state_root: str) -> str {
+    agy_shared.join_native(state_root, LEDGER_FILE)
+}
+
+priv fn strip_utf8_bom(s: str) -> str {
+    if s.len() >= 3u64 && s.byte(0u64) == 239u8 && s.byte(1u64) == 187u8 && s.byte(2u64) == 191u8 {
+        s[3u64..s.len()].clone()
+    } else {
+        s.clone()
+    }
+}
+
+priv fn entry_from_json(key: str, val: std.json.Value) -> LedgerEntry {
+    let ver = if val.get_view("version") is .Some(v) {
+        v.as_str() ?? key.clone()
+    } else {
+        key.clone()
+    }
+    let verdict = if val.get_view("verdict") is .Some(v) {
+        v.as_str() ?? ""
+    } else {
+        ""
+    }
+    let sha: Option<str> = if val.get_view("archiveSha256") is .Some(v) {
+        v.as_str()
+    } else {
+        .None
+    }
+    let last_checked = if val.get_view("lastChecked") is .Some(v) {
+        v.as_str() ?? ""
+    } else {
+        ""
+    }
+    let source = if val.get_view("source") is .Some(v) {
+        v.as_str() ?? ""
+    } else {
+        ""
+    }
+    LedgerEntry {
+        version: ver,
+        verdict,
+        archiveSha256: sha,
+        lastChecked: last_checked,
+        source,
+        rawJson: val.encode(),
+    }
+}
+
+pub fn read_ledger(state_root: str) -> LedgerReadResult needs { std.sys.Fs } {
+    let file = ledger_path(state_root)
+    let st = try {
+        std.sys.Fs.lstat(file)?
+    } catch {
+        std.sys.IoError { kind, .. } => {
+            if kind is .NotFound || kind is .NotDir {
+                return LedgerReadResult { ledger: empty_ledger(), path: file, warning: .None }
+            }
+            return LedgerReadResult {
+                ledger: empty_ledger(),
+                path: file.clone(),
+                warning: .Some("Could not stat ledger $file"),
+            }
+        }
+    }
+    if !(st.kind is .File) {
+        return LedgerReadResult {
+            ledger: empty_ledger(),
+            path: file.clone(),
+            warning: .Some("Ignoring non-regular compatibility ledger at $file"),
+        }
+    }
+    let raw = try {
+        std.sys.Fs.read_text(file)?
+    } catch {
+        std.sys.IoError { .. } | std.Malformed { .. } => {
+            return LedgerReadResult {
+                ledger: empty_ledger(),
+                path: file.clone(),
+                warning: .Some("Could not read compatibility ledger at $file"),
+            }
+        }
+    }
+    let clean = strip_utf8_bom(raw)
+    let parsed = try {
+        std.json.Value.parse(clean)?
+    } catch {
+        std.json.Bad { .. } => {
+            return LedgerReadResult {
+                ledger: empty_ledger(),
+                path: file.clone(),
+                warning: .Some("Unrecognized compatibility ledger schema at $file"),
+            }
+        }
+    }
+    let schema_ok = if parsed.get_view("schema") is .Some(sv) {
+        (sv.as_u64() ?? 0u64) == LEDGER_SCHEMA
+    } else {
+        false
+    }
+    if !schema_ok {
+        return LedgerReadResult {
+            ledger: empty_ledger(),
+            path: file.clone(),
+            warning: .Some("Unrecognized compatibility ledger schema at $file"),
+        }
+    }
+    let entries: Vec<LedgerEntry> = []
+    if parsed.get_view("entries") is .Some(ev) {
+        match ev {
+            std.json.Value.Object { keys, values } => {
+                for i in 0u64..keys.len() {
+                    entries.push(entry_from_json(keys[i], values[i]))
+                }
+            }
+            _ => {}
+        }
+    }
+    LedgerReadResult {
+        ledger: Ledger { schema: LEDGER_SCHEMA, entries },
+        path: file,
+        warning: .None,
+    }
+}
+
+pub fn lookup_verdict(ledger: Ledger, version: str, archive_hash: Option<str>) -> Option<VerdictLookup> {
+    for i in 0u64..ledger.entries.len() {
+        let entry = ledger.entries[i]
+        if entry.version == version {
+            let stale = match (archive_hash, entry.archiveSha256) {
+                (.Some(cur), .Some(rec)) => !std.text.eq_ignore_ascii_case(cur, rec)
+                _ => false
+            }
+            return .Some(VerdictLookup { entry: entry.clone(), stale })
+        }
+    }
+    .None
+}
+
+pub fn encode_ledger_entries_json(ledger: Ledger) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_byte('{')
+    for i in 0u64..ledger.entries.len() {
+        if i > 0u64 {
+            out.push_byte(',')
+        }
+        let e = ledger.entries[i]
+        out.push_str(std.json.encode(e.version))
+        out.push_byte(':')
+        out.push_str(e.rawJson)
+    }
+    out.push_byte('}')
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+pub fn encode_ledger_json(ledger: Ledger) -> str {
+    let entries_json = encode_ledger_entries_json(ledger)
+    let raw = "{\"schema\":$LEDGER_SCHEMA,\"entries\":$entries_json}"
+    std.json.format_pretty(raw) catch { std.json.Bad { .. } => raw }
+}
+
+@derive(Eq, Show)
+pub struct RecordVerdictInput {
+    pub stateRoot: str
+    pub version: str
+    pub verdict: str
+    pub archiveSha256: Option<str>
+    pub source: str = "agy-patcher"
+}
+
+pub fn record_verdict(input: RecordVerdictInput) -> str needs { std.sys.Fs, std.sys.Clock } fails { std.sys.IoError } {
+    let rr = read_ledger(input.stateRoot)
+    let ledger = rr.ledger
+    let now = std.time.format_rfc3339(std.sys.Clock.wall())
+    let raw_sha = match input.archiveSha256 {
+        .Some(h) => std.json.encode(h)
+        .None => "null"
+    }
+    let raw_json = "{\"version\":${std.json.encode(input.version)},\"verdict\":${std.json.encode(input.verdict)},\"archiveSha256\":$raw_sha,\"lastChecked\":${std.json.encode(now)},\"source\":${std.json.encode(input.source)}}"
+    let next_entry = LedgerEntry {
+        version: input.version.clone(),
+        verdict: input.verdict.clone(),
+        archiveSha256: input.archiveSha256.clone(),
+        lastChecked: now,
+        source: input.source.clone(),
+        rawJson: raw_json,
+    }
+    let kept: Vec<LedgerEntry> = []
+    for e in move ledger.entries {
+        if e.version != input.version {
+            kept.push(move e)
+        }
+    }
+    kept.push(next_entry)
+
+    // Keep at most MAX_LEDGER_ENTRIES newest entries (sorted descending by lastChecked)
+    if kept.len() > MAX_LEDGER_ENTRIES {
+        kept.sort_by { (a: LedgerEntry, b: LedgerEntry) -> std.Ordering => b.lastChecked.cmp(a.lastChecked) }
+        kept.truncate(MAX_LEDGER_ENTRIES)
+    }
+
+    let final_ledger = Ledger { schema: LEDGER_SCHEMA, entries: kept }
+    let body = "${encode_ledger_json(final_ledger)}\n"
+    agy_core.atomic_write_text(rr.path, body)?
+    rr.path
+}

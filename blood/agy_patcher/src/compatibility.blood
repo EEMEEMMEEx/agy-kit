@@ -1,0 +1,184 @@
+namespace agy_patcher
+
+@derive(Copy, Eq, Show)
+pub struct SemverTriplet {
+    pub major: u64
+    pub minor: u64
+    pub patch: u64
+}
+
+pub fn compare_triplet(a: SemverTriplet, b: SemverTriplet) -> i32 {
+    if a.major != b.major { return if a.major > b.major { 1i32 } else { -1i32 } }
+    if a.minor != b.minor { return if a.minor > b.minor { 1i32 } else { -1i32 } }
+    if a.patch != b.patch { return if a.patch > b.patch { 1i32 } else { -1i32 } }
+    0i32
+}
+
+priv fn is_ascii_digit(b: u8) -> bool {
+    b >= '0' && b <= '9'
+}
+
+pub fn parse_version(raw: str) -> Option<SemverTriplet> {
+    let s = raw.trim()
+    let i: u64 = 0u64
+    let n = s.len()
+    let nums: Vec<u64> = []
+    while nums.len() < 3u64 {
+        if i >= n || !is_ascii_digit(s.byte(i)) {
+            return .None
+        }
+        let start = i
+        while i < n && is_ascii_digit(s.byte(i)) {
+            i += 1u64
+        }
+        let part = std.num.parse_u64(s[start..i]) catch {
+            std.Malformed { .. } | std.Overflow { .. } => return .None
+        }
+        nums.push(part)
+        if nums.len() < 3u64 {
+            if i >= n {
+                return .None
+            }
+            while i < n && !is_ascii_digit(s.byte(i)) {
+                i += 1u64
+            }
+        }
+    }
+    .Some(SemverTriplet { major: nums[0u64], minor: nums[1u64], patch: nums[2u64] })
+}
+
+@derive(Eq, Show)
+pub struct CompatRow {
+    pub id: str
+    pub label: str
+    pub min: SemverTriplet
+    pub max: SemverTriplet
+    pub verified: Vec<str>
+}
+
+pub fn compatibility_table() -> Vec<CompatRow> {
+    [
+        CompatRow {
+            id: "inline-endpoints",
+            label: "<= 2.31.x",
+            min: SemverTriplet { major: 0u64, minor: 0u64, patch: 0u64 },
+            max: SemverTriplet { major: 2u64, minor: 31u64, patch: 999u64 },
+            verified: ["2.0.6", "2.17.0"],
+        },
+        CompatRow {
+            id: "shared-ls-defaults-legacy",
+            label: "2.32.x - 2.33.x",
+            min: SemverTriplet { major: 2u64, minor: 32u64, patch: 0u64 },
+            max: SemverTriplet { major: 2u64, minor: 33u64, patch: 999u64 },
+            verified: ["2.32.1", "2.33.0"],
+        },
+        CompatRow {
+            id: "shared-ls-defaults-csrf",
+            label: "2.34.x - 2.39.x",
+            min: SemverTriplet { major: 2u64, minor: 34u64, patch: 0u64 },
+            max: SemverTriplet { major: 2u64, minor: 39u64, patch: 999u64 },
+            verified: ["2.35.2"],
+        },
+        CompatRow {
+            id: "shared-ls-defaults-http-port",
+            label: "2.40.1 - 2.43.x",
+            min: SemverTriplet { major: 2u64, minor: 40u64, patch: 1u64 },
+            max: SemverTriplet { major: 2u64, minor: 43u64, patch: 999u64 },
+            verified: ["2.40.1", "2.41.1", "2.42.0", "2.43.0", "2.43.1"],
+        },
+    ]
+}
+
+@derive(Eq, Show, std.Json)
+pub struct CompatResult {
+    pub version: str
+    pub status: str
+    @std.Json(omit_empty)
+    pub layoutId: Option<str> = .None
+    @std.Json(omit_empty)
+    pub label: Option<str> = .None
+    pub verified: bool
+    pub stale: bool
+}
+
+priv fn list_has_str(xs: [str], target: str) -> bool {
+    for i in 0u64..xs.len() {
+        if xs[i] == target {
+            return true
+        }
+    }
+    false
+}
+
+pub fn compatibility_for(version: str, ledger: Option<Ledger>, archive_hash: Option<str>) -> CompatResult {
+    let normalized = version.trim()
+    let parsed = match parse_version(normalized) {
+        .Some(v) => v
+        .None => {
+            return CompatResult {
+                version: if normalized.is_empty() { "unknown" } else { normalized },
+                status: "unknown",
+                verified: false,
+                stale: false,
+            }
+        }
+    }
+
+    let table = compatibility_table()
+    let matched_row: Option<CompatRow> = .None
+    for row in move table {
+        if compare_triplet(parsed, row.min) >= 0i32 && compare_triplet(parsed, row.max) <= 0i32 {
+            matched_row = .Some(row)
+            break
+        }
+    }
+
+    let local_lookup: Option<VerdictLookup> = if ledger is .Some(l) {
+        lookup_verdict(l, normalized, archive_hash)
+    } else {
+        .None
+    }
+    let stale = match local_lookup {
+        .Some(lk) => lk.stale
+        .None => false
+    }
+    let active_verdict = match local_lookup {
+        .Some(lk) => if lk.stale { "" } else { lk.entry.verdict.clone() }
+        .None => ""
+    }
+
+    if matched_row is .Some(r) {
+        let shipped = list_has_str(r.verified.view_of(), normalized)
+        let status = if shipped {
+            "verified"
+        } else if active_verdict == "verified-local" {
+            "verified-local"
+        } else if active_verdict == "failed-local" {
+            "failed-local"
+        } else {
+            "recognized"
+        }
+        return CompatResult {
+            version: normalized,
+            status,
+            layoutId: .Some(r.id),
+            label: .Some(r.label),
+            verified: shipped,
+            stale,
+        }
+    }
+
+    let status = if active_verdict == "verified-local" {
+        "verified-local"
+    } else if active_verdict == "failed-local" {
+        "failed-local"
+    } else {
+        "untested"
+    }
+    CompatResult {
+        version: normalized,
+        status,
+        verified: false,
+        stale,
+    }
+}

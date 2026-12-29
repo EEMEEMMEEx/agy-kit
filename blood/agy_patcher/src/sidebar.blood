@@ -1,0 +1,112 @@
+namespace agy_patcher
+
+pub const PATCH_MARKER: str = "/* agy-kit: vendor-runtime-v2 */"
+
+@derive(Eq, Show, std.Json)
+pub struct SidebarItemResult {
+    pub item: str
+    pub ok: bool
+}
+
+@derive(Eq, Show, std.Json)
+pub struct SidebarReport {
+    pub ok: bool
+    pub version: str
+    pub resources: str
+    pub archiveOk: bool
+    pub pluginOk: bool
+    pub passed: u64
+    pub total: u64
+    pub missing: Vec<str>
+    pub missingFlags: Vec<str>
+    pub results: Vec<SidebarItemResult>
+}
+
+pub fn read_asar_version(resources: str) -> str needs { std.sys.Fs } {
+    let asar_path = agy_shared.join_native(resources, "app.asar")
+    let raw = try {
+        agy_asar.read_file_text(asar_path, "package.json")?
+    } catch {
+        std.sys.IoError { .. } | agy_core.CoreError { .. } => return "unknown"
+    }
+    let val = try {
+        std.json.Value.parse(raw)?
+    } catch {
+        std.json.Bad { .. } => return "unknown"
+    }
+    if val.get_view("version") is .Some(v) {
+        if v.as_str() is .Some(s) {
+            return s
+        }
+    }
+    "unknown"
+}
+
+pub fn static_sidebar_report(resources: str, home: str) -> SidebarReport needs { std.sys.Fs } {
+    let asar_path = agy_shared.join_native(resources, "app.asar")
+    let version = read_asar_version(resources)
+
+    let main_opt: Option<str> = try {
+        .Some(agy_asar.read_file_text(asar_path, "dist/main.js")?)
+    } catch {
+        std.sys.IoError { .. } | agy_core.CoreError { .. } => .None
+    }
+    let preload_opt: Option<str> = try {
+        .Some(agy_asar.read_file_text(asar_path, "dist/preload.js")?)
+    } catch {
+        std.sys.IoError { .. } | agy_core.CoreError { .. } => .None
+    }
+
+    let main_patched = if main_opt is .Some(ms) { ms.contains(PATCH_MARKER) } else { false }
+    let has_retry = if preload_opt is .Some(ps) { ps.contains("__agyKitMendelFlagRetry") } else { false }
+    let has_mendel = if preload_opt is .Some(ps) { ps.contains("GetMendelFlags") } else { false }
+    let guard_present = main_patched && has_retry && has_mendel
+
+    let has_sidecars = if preload_opt is .Some(ps) { ps.contains("enable-sidecars") } else { false }
+    let has_plugins = if preload_opt is .Some(ps) { ps.contains("enable-plugins") } else { false }
+    let has_sidebar_redesign = if preload_opt is .Some(ps) { ps.contains("enable-sidebar-redesign") } else { false }
+
+    let missing_flags: Vec<str> = []
+    if !has_sidecars { missing_flags.push("enable-sidecars") }
+    if !has_plugins { missing_flags.push("enable-plugins") }
+    if !has_sidebar_redesign { missing_flags.push("enable-sidebar-redesign") }
+
+    let new_conv_ok = guard_present
+    let automations_ok = guard_present && has_sidecars
+    let plugins_ok = guard_present && has_plugins && has_sidebar_redesign
+
+    let plugins_dir = agy_shared.join_native(home, ".gemini/config/plugins/agy-kit")
+    let plugin_manifest = agy_shared.join_native(plugins_dir, "plugin.json")
+    let sidecar_manifest = agy_shared.join_native(plugins_dir, "sidecars/inspector/sidecar.json")
+    let plugin_ok = (std.sys.Fs.exists(plugin_manifest) ?? false) && (std.sys.Fs.exists(sidecar_manifest) ?? false)
+
+    let results: Vec<SidebarItemResult> = [
+        SidebarItemResult { item: "New Conversation", ok: new_conv_ok },
+        SidebarItemResult { item: "Automations", ok: automations_ok },
+        SidebarItemResult { item: "Plugins", ok: plugins_ok },
+        SidebarItemResult { item: "Agy Kit", ok: plugin_ok },
+    ]
+    let missing: Vec<str> = []
+    let passed: u64 = 0u64
+    for r in results {
+        if r.ok {
+            passed += 1u64
+        } else {
+            missing.push(r.item.clone())
+        }
+    }
+
+    let archive_ok = new_conv_ok && automations_ok && plugins_ok
+    SidebarReport {
+        ok: archive_ok && plugin_ok,
+        version,
+        resources: resources.clone(),
+        archiveOk: archive_ok,
+        pluginOk: plugin_ok,
+        passed,
+        total: 4u64,
+        missing,
+        missingFlags: missing_flags,
+        results,
+    }
+}

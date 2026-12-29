@@ -82,7 +82,7 @@ test "installer journal persists and reloads rolled-back state atomically" {
             stateDirOverride: tmp.join("state")?,
         })
 
-        let j = create_installer_journal("2.14.0", "install", ["plugin", "patch", "gateway"])
+        let j = create_installer_journal("2.15.0", "install", ["plugin", "patch", "gateway"])
         j.steps.push(JournalStep { component: "plugin", status: "verified", ts: "2026-12-29T00:00:00Z" })
         j.phase = "rolled-back"
         j.error = .Some("FAIL_gateway")
@@ -150,7 +150,7 @@ test "update planner produces expected ordered steps" {
         let opts = parse_update_apply_args(["--dry-run", "--skip-build"])
         assert opts.dryRun
         assert opts.skipBuild
-        let plan = plan_kit_update(opts, tmp.path(), "2.14.0")
+        let plan = plan_kit_update(opts, tmp.path(), "2.15.0")
         assert plan.ok
         assert plan.steps.len() == 3u64
         assert plan.steps[0u64].id == "patch-restore"
