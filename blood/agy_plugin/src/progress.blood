@@ -38,8 +38,69 @@ priv struct RawChecklistTask {
     status: str
 }
 
-priv fn is_ws_byte(b: u8) -> bool {
-    b == ' ' || b == '\t' || b == '\n' || b == '\r' || b == 0x0bu8 || b == 0x0cu8
+priv fn js_is_ws_cp(cp: u32) -> bool {
+    cp == 0x09u32 || cp == 0x0Au32 || cp == 0x0Bu32 || cp == 0x0Cu32 || cp == 0x0Du32
+        || cp == 0x20u32 || cp == 0xA0u32 || cp == 0x1680u32
+        || (cp >= 0x2000u32 && cp <= 0x200Au32)
+        || cp == 0x2028u32 || cp == 0x2029u32 || cp == 0x202Fu32
+        || cp == 0x205Fu32 || cp == 0x3000u32 || cp == 0xFEFFu32
+}
+
+priv fn utf8_cp_at(s: str, i: u64) -> (u32, u64) {
+    let n = s.len()
+    let b0 = s.byte(i)
+    if b0 < 0x80u8 {
+        return (b0.to_u32(), 1u64)
+    }
+    if (b0 & 0xE0u8) == 0xC0u8 && i + 1u64 < n {
+        let b1 = s.byte(i + 1u64)
+        let cp = ((b0 & 0x1Fu8).to_u32() << 6u32) | ((b1 & 0x3Fu8).to_u32())
+        return (cp, 2u64)
+    }
+    if (b0 & 0xF0u8) == 0xE0u8 && i + 2u64 < n {
+        let b1 = s.byte(i + 1u64)
+        let b2 = s.byte(i + 2u64)
+        let cp = ((b0 & 0x0Fu8).to_u32() << 12u32)
+            | ((b1 & 0x3Fu8).to_u32() << 6u32)
+            | ((b2 & 0x3Fu8).to_u32())
+        return (cp, 3u64)
+    }
+    if (b0 & 0xF8u8) == 0xF0u8 && i + 3u64 < n {
+        let b1 = s.byte(i + 1u64)
+        let b2 = s.byte(i + 2u64)
+        let b3 = s.byte(i + 3u64)
+        let cp = ((b0 & 0x07u8).to_u32() << 18u32)
+            | ((b1 & 0x3Fu8).to_u32() << 12u32)
+            | ((b2 & 0x3Fu8).to_u32() << 6u32)
+            | ((b3 & 0x3Fu8).to_u32())
+        return (cp, 4u64)
+    }
+    (0xFFFDu32, 1u64)
+}
+
+priv fn trim_js(s: str) -> str {
+    let start = 0u64
+    let n = s.len()
+    while start < n {
+        let (cp, step) = utf8_cp_at(s, start)
+        if !js_is_ws_cp(cp) {
+            break
+        }
+        start += step
+    }
+    let end = n
+    while end > start {
+        let k = end - 1u64
+        while k > start && (s.byte(k) & 0xC0u8) == 0x80u8 {
+            k -= 1u64
+        }
+        let (cp, _step) = utf8_cp_at(s, k)
+        if !js_is_ws_cp(cp) {
+            break
+        }
+        end = k
+    }
+    s[start..end].clone()
 }
 
 priv fn is_word_byte(b: u8) -> bool {
@@ -54,9 +115,11 @@ pub fn normalize_error_text(raw: str) -> str {
     let out = std.bytes.Bytes.with_capacity(raw.len())
     let started = false
     let pending_space = false
-    for i in 0u64..raw.len() {
-        let b = raw.byte(i)
-        if is_ws_byte(b) {
+    let i = 0u64
+    let n = raw.len()
+    while i < n {
+        let (cp, step) = utf8_cp_at(raw, i)
+        if js_is_ws_cp(cp) {
             if started {
                 pending_space = true
             }
@@ -65,9 +128,12 @@ pub fn normalize_error_text(raw: str) -> str {
                 out.push_byte(' ')
                 pending_space = false
             }
-            out.push_byte(b)
+            for k in i..(i + step) {
+                out.push_byte(raw.byte(k))
+            }
             started = true
         }
+        i += step
     }
     std.text.from_utf8_lossy(out.view_of())
 }
@@ -100,7 +166,12 @@ pub fn is_stream_stall_error(raw: str) -> bool {
     if lower.contains("stream idle timeout") {
         return true
     }
-    if find_opt(lower, "stream reading error", 0u64) is .Some(idx) {
+    let from = 0u64
+    while from < lower.len() {
+        let idx = match find_opt(lower, "stream reading error", from) {
+            .Some(v) => v
+            .None => break
+        }
         let end = idx + 20u64
         let boundary = end >= lower.len() || !is_word_byte(lower.byte(end))
         if boundary {
@@ -109,6 +180,7 @@ pub fn is_stream_stall_error(raw: str) -> bool {
                 return true
             }
         }
+        from = idx + 1u64
     }
     false
 }
@@ -186,10 +258,16 @@ priv fn strip_md_marks(s: str) -> str {
 priv fn parse_checklist_line(line: str, mut out: Vec<RawChecklistTask>) {
     let n = line.len()
     let i = 0u64
-    while i < n && is_ws_byte(line.byte(i)) {
-        i += 1u64
+    let depth = 0u64
+    // JS regex ^(\s*) counts UTF-16 code units for indentation depth.
+    while i < n {
+        let (cp, step) = utf8_cp_at(line, i)
+        if !js_is_ws_cp(cp) {
+            break
+        }
+        depth += if cp >= 0x10000u32 { 2u64 } else { 1u64 }
+        i += step
     }
-    let depth = i
     if i >= n {
         return
     }
@@ -198,11 +276,20 @@ priv fn parse_checklist_line(line: str, mut out: Vec<RawChecklistTask>) {
         return
     }
     i += 1u64
-    if i >= n || !is_ws_byte(line.byte(i)) {
+    if i >= n {
         return
     }
-    while i < n && is_ws_byte(line.byte(i)) {
-        i += 1u64
+    let (cp0, step0) = utf8_cp_at(line, i)
+    if !js_is_ws_cp(cp0) {
+        return
+    }
+    i += step0
+    while i < n {
+        let (cp, step) = utf8_cp_at(line, i)
+        if !js_is_ws_cp(cp) {
+            break
+        }
+        i += step
     }
     if i >= n || line.byte(i) != '[' {
         return
@@ -226,20 +313,58 @@ priv fn parse_checklist_line(line: str, mut out: Vec<RawChecklistTask>) {
         return
     }
     i += 1u64
-    if i >= n || !is_ws_byte(line.byte(i)) {
-        return
-    }
     // JS `\s+(.+)`: the separator needs at least one whitespace, and at least
     // one character must remain for the greedy `.+` capture.
-    if n - i < 2u64 {
+    if i >= n {
         return
     }
-    i += 1u64
-    while i < n - 1u64 && is_ws_byte(line.byte(i)) {
-        i += 1u64
+    let (cp1, step1) = utf8_cp_at(line, i)
+    if !js_is_ws_cp(cp1) {
+        return
     }
-    let cleaned = strip_md_marks(line[i..n])
-    let title = cleaned.trim()
+    let ws_count = 0u64
+    let last_capturable_start = i
+    let have_capturable = false
+    while i < n {
+        let (cp, step) = utf8_cp_at(line, i)
+        if !js_is_ws_cp(cp) {
+            break
+        }
+        ws_count += 1u64
+        if cp != 0x0Au32 && cp != 0x0Du32 && cp != 0x2028u32 && cp != 0x2029u32 {
+            last_capturable_start = i
+            have_capturable = true
+        }
+        i += step
+    }
+    let capture_start = if i >= n {
+        if ws_count < 2u64 || !have_capturable {
+            return
+        }
+        last_capturable_start
+    } else {
+        i
+    }
+    let cap_end = n
+    let k = capture_start
+    while k < n {
+        let b = line.byte(k)
+        if b == '\r' || b == '\n' {
+            cap_end = k
+            break
+        }
+        let (cp, step) = utf8_cp_at(line, k)
+        if cp == 0x2028u32 || cp == 0x2029u32 {
+            cap_end = k
+            break
+        }
+        k += step
+    }
+    if cap_end <= capture_start {
+        return
+    }
+    let cleaned = strip_md_marks(line[capture_start..cap_end])
+    let title = trim_js(cleaned)
     out.push(RawChecklistTask { depth, title: title.clone(), status })
 }
 
@@ -337,6 +462,9 @@ pub fn parse_iso8601_ms(raw: str) -> Option<i64> {
             }
             let oh = match parse_digits(t, j + 1u64, 2u64) { .Some(v) => v, .None => return .None }
             let om = match parse_digits(t, j + 4u64, 2u64) { .Some(v) => v, .None => return .None }
+            if oh >= 24i64 || om >= 60i64 {
+                return .None
+            }
             offset_min = oh * 60i64 + om
             if c == '-' {
                 offset_min = 0i64 - offset_min
@@ -349,7 +477,7 @@ pub fn parse_iso8601_ms(raw: str) -> Option<i64> {
     if i != t.len() {
         return .None
     }
-    if mo < 1i64 || mo > 12i64 || d < 1i64 || d > 31i64 || h > 23i64 || mi > 59i64 || sec > 60i64 {
+    if mo < 1i64 || mo > 12i64 || d < 1i64 || d > 31i64 || h > 23i64 || mi > 59i64 || sec >= 60i64 {
         return .None
     }
     // Hinnant civil-to-days.
@@ -381,6 +509,16 @@ priv fn value_to_js_string(v: std.json.Value) -> str {
         .Bool { value } => if value { "true" } else { "false" }
         .Number { .. } => std.json.encode(v)
         .Null => ""
+        .List { items } => {
+            let out = ""
+            for i in 0u64..items.len() {
+                if i > 0u64 {
+                    out.push(",")
+                }
+                out.push(value_to_js_string(items[i]))
+            }
+            out
+        }
         _ => "[object Object]"
     }
 }
@@ -433,7 +571,15 @@ priv fn collect_update_tasks(parsed: Vec<std.json.Value>) -> Vec<UpdateStepTask>
             continue
         }
         let title_raw = match item.get_view("title") {
-            .Some(v) => value_to_js_string(v)
+            .Some(v) => match v {
+                .Null => ""
+                .Bool { value } => if value { "true" } else { "" }
+                .Number { value } => {
+                    let is_zero = try { std.num.parse_f64(value.text)? == 0.0 } catch { Malformed => false }
+                    if is_zero { "" } else { value_to_js_string(v) }
+                }
+                _ => value_to_js_string(v)
+            }
             .None => ""
         }
         let title = title_raw.trim()

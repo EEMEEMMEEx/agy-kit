@@ -73,6 +73,50 @@ test "locks acquire, busy rejection, and release" {
 
         release_lock(h)
         assert !is_lock_active(lock_file, DEFAULT_LOCK_STALE_MS)
+
+        // A fresh lock with a dead PID is recoverable immediately.
+        let dead_rec = LockRecord { pid: 4_000_000_000u64, purpose: "dead-op", createdAt: std.sys.Clock.wall().ns / 1_000_000i64, nonce: "dead" }
+        atomic_write_text(lock_file, std.json.encode(dead_rec))?
+        assert !is_lock_active(lock_file, DEFAULT_LOCK_STALE_MS)
+        let h2 = acquire_lock(lock_file, "recover-dead", DEFAULT_LOCK_STALE_MS)?
+        assert is_lock_active(lock_file, DEFAULT_LOCK_STALE_MS)
+        release_lock(h2)
+
+        // A fresh incomplete/unreadable lock is treated as active (grace period).
+        atomic_write_text(lock_file, "{")?
+        assert is_lock_active(lock_file, DEFAULT_LOCK_STALE_MS) == false
+        let busy_partial = try {
+            let _ = acquire_lock(lock_file, "partial-op", DEFAULT_LOCK_STALE_MS)?
+            false
+        } catch {
+            CoreError { code, .. } => code == "LOCK_BUSY"
+            std.sys.IoError { .. } => false
+        }
+        assert busy_partial
+
+        // A stale lock (old record and dead PID) is recovered.
+        let stale_rec = LockRecord { pid: 4_000_000_000u64, purpose: "stale", createdAt: 1i64, nonce: "stale" }
+        atomic_write_text(lock_file, std.json.encode(stale_rec))?
+        let h3 = acquire_lock(lock_file, "recover-stale", DEFAULT_LOCK_STALE_MS)?
+        assert is_lock_active(lock_file, DEFAULT_LOCK_STALE_MS)
+        release_lock(h3)
+
+        // An active recovery mutex blocks acquisition; a stale recovery mutex is broken.
+        atomic_write_text(lock_file, std.json.encode(dead_rec))?
+        let active_recover = LockRecord { pid: std.sys.Process.pid().to_u64(), purpose: "lock-recover", createdAt: std.sys.Clock.wall().ns / 1_000_000i64, nonce: "r" }
+        atomic_write_text("${lock_file}.recover", std.json.encode(active_recover))?
+        let busy_recover = try {
+            let _ = acquire_lock(lock_file, "blocked-recover", DEFAULT_LOCK_STALE_MS)?
+            false
+        } catch {
+            CoreError { code, .. } => code == "LOCK_BUSY"
+            std.sys.IoError { .. } => false
+        }
+        assert busy_recover
+        let stale_recover = LockRecord { pid: std.sys.Process.pid().to_u64(), purpose: "lock-recover", createdAt: 1i64, nonce: "r-stale" }
+        atomic_write_text("${lock_file}.recover", std.json.encode(stale_recover))?
+        let h4 = acquire_lock(lock_file, "recover-mutex", DEFAULT_LOCK_STALE_MS)?
+        release_lock(h4)
     }
 }
 
@@ -87,4 +131,10 @@ test "config validation rejects plaintext secrets and unsafe keys" {
     assert validate_config_value(redacted_val).ok
 
     assert redact_secret_str("key=sk-abcdefghijklmnop Bearer tok_1234567890abcd") == "key=[REDACTED] Bearer [REDACTED]"
+    assert redact_secret_str("ghp_abcdefghijklmnopqrst") == "[REDACTED]"
+    assert redact_secret_str("token=gho_ABCDEFGHIJKLMNOPQRST") == "token=[REDACTED]"
+    assert redact_secret_str("Bearer\tabcdef123456") == "Bearer [REDACTED]"
+    assert redact_secret_str("Bearer\nabcdefghijklmnop") == "Bearer [REDACTED]"
+    assert redact_secret_str("xghp_abcdefghijklmnopqrst") == "xghp_abcdefghijklmnopqrst"
+    assert redact_secret_str("Bearer short") == "Bearer short"
 }

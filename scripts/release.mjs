@@ -33,7 +33,6 @@ const BLOOD_BINARY_BASES = ['agy-kit', 'agy-patcher', 'agy-gateway', 'agy-plugin
 
 const BLOOD_VERSION_FIELDS = [
   { file: 'blood/agy_shared/src/lib.blood', re: /(pub const KIT_VERSION_FALLBACK: str = ")([^"]+)(")/ },
-  { file: 'blood/agy_cli/src/migrate.blood', re: /(pub version: str = ")([^"]+)(")/ },
 ];
 
 const SIDECAR_MANIFEST = 'src/features/plugin/sidecars/inspector/sidecar.json';
@@ -96,14 +95,20 @@ export function sha256File(filePath) {
   return hash.digest('hex');
 }
 
+export function bloodPlatformTag(platform = process.platform, arch = process.arch) {
+  const normalizedArch = arch === 'amd64' ? 'x64' : arch === 'aarch64' ? 'arm64' : arch;
+  return `${platform}-${normalizedArch}`;
+}
+
 export function bloodBinaryNames(platform = process.platform) {
   const ext = platform === 'win32' ? '.exe' : '';
   return BLOOD_BINARY_BASES.map((base) => `${base}${ext}`);
 }
 
 // Describes prebuilt Blood release binaries in target/blood without copying them.
-export function describeBloodBinaries(rootDir = getRootDir(), platform = process.platform) {
+export function describeBloodBinaries(rootDir = getRootDir(), platform = process.platform, arch = process.arch) {
   const srcDir = path.join(rootDir, 'target', 'blood');
+  const tag = bloodPlatformTag(platform, arch);
   const binaries = [];
   for (const fileName of bloodBinaryNames(platform)) {
     const src = path.join(srcDir, fileName);
@@ -121,11 +126,12 @@ export function describeBloodBinaries(rootDir = getRootDir(), platform = process
       sha256: sha256File(src),
     });
   }
-  return { platform, binaries };
+  return { platform, arch, tag, binaries };
 }
 
 function stageBloodBinaries(rootDir, stageRoot, { requirePrebuilds = false } = {}) {
   const srcDir = path.join(rootDir, 'target', 'blood');
+  const tag = bloodPlatformTag();
   const names = bloodBinaryNames();
   const binaries = [];
   const missing = [];
@@ -141,13 +147,13 @@ function stageBloodBinaries(rootDir, stageRoot, { requirePrebuilds = false } = {
       missing.push(fileName);
       continue;
     }
-    const dst = path.join(stageRoot, 'bin', fileName);
+    const dst = path.join(stageRoot, 'bin', 'blood', tag, fileName);
     fs.mkdirSync(path.dirname(dst), { recursive: true });
     fs.copyFileSync(src, dst);
     if (process.platform !== 'win32') fs.chmodSync(dst, 0o755);
     binaries.push({
       name: fileName,
-      path: `bin/${fileName}`,
+      path: `bin/blood/${tag}/${fileName}`,
       bytes: stat.size,
       sha256: sha256File(dst),
     });
@@ -159,7 +165,7 @@ function stageBloodBinaries(rootDir, stageRoot, { requirePrebuilds = false } = {
     }
     console.warn(`Warning: ${msg}`);
   }
-  return { platform: process.platform, binaries };
+  return { platform: process.platform, arch: process.arch, tag, binaries };
 }
 
 function copyFilteredRecursive(src, dst) {

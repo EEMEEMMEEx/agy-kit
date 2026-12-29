@@ -148,6 +148,109 @@ priv fn delegate_root_node_cli(argv: [str]) -> u8 needs { std.sys.Fs, std.sys.Pr
     run_node_script(cli_script, root, argv)
 }
 
+priv fn copy_tree_recursive(src: str, dst: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.Fs.make_dir_all(dst)?
+    let entries = std.sys.Fs.list(src)?
+    for de in entries {
+        let s = agy_shared.join_native(src, de.name)
+        let d = agy_shared.join_native(dst, de.name)
+        match de.kind {
+            .Dir => copy_tree_recursive(s, d)?
+            .File => {
+                let _ = std.sys.Fs.copy_file_with(s, d, std.sys.CopyOptions {})?
+            }
+            _ => {}
+        }
+    }
+}
+
+priv fn remove_tree_quiet(path: str) needs { std.sys.Fs } {
+    if std.sys.Fs.exists(path) ?? false {
+        let _ = try { std.sys.Fs.remove_tree(path)?; true } catch { std.sys.IoError { .. } => false }
+    }
+}
+
+@derive(Eq, Show)
+pub struct PluginRollbackSnapshot {
+    pub hadPlugin: bool
+    pub pluginDir: str
+    pub backupDir: str
+    pub configPath: str
+    pub hadConfig: bool
+    pub configContent: str
+}
+
+priv fn snapshot_plugin_state(layout: agy_core.StateLayout) -> PluginRollbackSnapshot needs { std.sys.Fs, std.sys.Process, std.sys.Clock } fails { std.sys.IoError, agy_core.CoreError } {
+    let plugin_dir = layout.host.pluginInstallDir.clone()
+    let had_plugin = std.sys.Fs.exists(agy_shared.join_native(plugin_dir, "plugin.json")) ?? false
+    let backup_dir = agy_shared.join_native(layout.runDir, "rollback-plugin-${std.sys.Process.pid()}-${std.sys.Clock.wall().ns}")
+    if had_plugin {
+        copy_tree_recursive(plugin_dir, backup_dir)?
+    }
+    let cfg_path = layout.host.hostConfigFile.clone()
+    let had_cfg = std.sys.Fs.exists(cfg_path) ?? false
+    let cfg_content = if had_cfg {
+        std.sys.Fs.read_text(cfg_path) catch {
+            std.sys.IoError { .. } | std.Malformed { .. } => fail agy_core.core_err("SNAPSHOT_FAILED", "Failed to read host config for rollback: $cfg_path")
+        }
+    } else {
+        ""
+    }
+    PluginRollbackSnapshot {
+        hadPlugin: had_plugin,
+        pluginDir: plugin_dir,
+        backupDir: backup_dir,
+        configPath: cfg_path,
+        hadConfig: had_cfg,
+        configContent: cfg_content,
+    }
+}
+
+priv fn restore_plugin_snapshot(snap: PluginRollbackSnapshot) -> bool needs { std.sys.Fs } {
+    let ok = true
+    if snap.hadPlugin {
+        if std.sys.Fs.exists(snap.pluginDir) ?? false {
+            let rm_ok = try {
+                std.sys.Fs.remove_tree(snap.pluginDir)?
+                true
+            } catch {
+                std.sys.IoError { .. } => false
+            }
+            if !rm_ok { ok = false }
+        }
+        if ok {
+            let cp_ok = try {
+                copy_tree_recursive(snap.backupDir, snap.pluginDir)?
+                true
+            } catch {
+                std.sys.IoError { .. } => false
+            }
+            if !cp_ok { ok = false }
+        }
+    }
+    if snap.hadConfig {
+        let wr_ok = try {
+            agy_core.atomic_write_text(snap.configPath, snap.configContent)?
+            true
+        } catch {
+            std.sys.IoError { .. } => false
+        }
+        if !wr_ok { ok = false }
+    } else {
+        if std.sys.Fs.exists(snap.configPath) ?? false {
+            let rm_cfg = try {
+                std.sys.Fs.remove(snap.configPath)?
+                true
+            } catch {
+                std.sys.IoError { .. } => false
+            }
+            if !rm_cfg { ok = false }
+        }
+    }
+    remove_tree_quiet(snap.backupDir)
+    ok
+}
+
 priv fn build_layout(flags: ParsedFlags) -> agy_core.StateLayout needs { std.sys.Env } {
     let plat = agy_shared.host_platform()
     let home = if flags.home is .Some(h) { h.clone() } else { agy_shared.resolve_home_dir() }
@@ -277,6 +380,24 @@ priv fn handle_install(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Clock, std
     let journal = create_installer_journal(ver, "install", selected.view_of())
     let _ = try { let _ = save_installer_journal(layout, mut journal)?; true } catch { std.sys.IoError { .. } => false }
 
+    let plugin_snap: Option<PluginRollbackSnapshot> = if do_plugin {
+        let snap = try {
+            snapshot_plugin_state(layout)?
+        } catch {
+            std.sys.IoError { .. } => {
+                std.sys.Stdio.eprintln("Failed to snapshot previous plugin state")
+                return 1u8
+            }
+            agy_core.CoreError { message, .. } => {
+                std.sys.Stdio.eprintln(message)
+                return 1u8
+            }
+        }
+        .Some(snap)
+    } else {
+        .None
+    }
+
     let root = resolve_repo_root()
     let applied: Vec<str> = []
     let failed_code: u8 = 0u8
@@ -364,27 +485,40 @@ priv fn handle_install(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Clock, std
                 )
                 if rc != 0u8 { rb_ok = false }
             } else if comp == "plugin" {
-                let un_args: Vec<str> = ["--keep-settings"]
-                if flags.home is .Some(h) {
-                    un_args.push("--home")
-                    un_args.push(h.clone())
+                if plugin_snap is .Some(snap) && snap.hadPlugin {
+                    if !restore_plugin_snapshot(snap) { rb_ok = false }
+                } else {
+                    let un_args: Vec<str> = ["--keep-settings"]
+                    if flags.home is .Some(h) {
+                        un_args.push("--home")
+                        un_args.push(h.clone())
+                    }
+                    let rc = run_node_script(
+                        agy_shared.join_native(root, "src/features/plugin/scripts/uninstall.mjs"),
+                        agy_shared.join_native(root, "src/features/plugin"),
+                        un_args.view_of(),
+                    )
+                    if rc != 0u8 { rb_ok = false }
+                    if plugin_snap is .Some(snap) {
+                        if !restore_plugin_snapshot(snap) { rb_ok = false }
+                    }
                 }
-                let rc = run_node_script(
-                    agy_shared.join_native(root, "src/features/plugin/scripts/uninstall.mjs"),
-                    agy_shared.join_native(root, "src/features/plugin"),
-                    un_args.view_of(),
-                )
-                if rc != 0u8 { rb_ok = false }
             }
         }
         journal.phase = if rb_ok { "rolled-back" } else { "failed" }
         journal.error = .Some("Install failed at component $failed_comp (exit $failed_code)")
         let _ = try { let _ = save_installer_journal(layout, mut journal)?; true } catch { std.sys.IoError { .. } => false }
+        if plugin_snap is .Some(snap) {
+            remove_tree_quiet(snap.backupDir)
+        }
         return failed_code
     }
 
     journal.phase = "completed"
     let _ = try { let _ = save_installer_journal(layout, mut journal)?; true } catch { std.sys.IoError { .. } => false }
+    if plugin_snap is .Some(snap) {
+        remove_tree_quiet(snap.backupDir)
+    }
 
     if defer_plugin_success && do_plugin {
         write_stdout("Installed Agy Kit $ver.\n")
@@ -487,7 +621,19 @@ priv fn handle_config(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Process, st
             }
             i += 1u64
         }
-        if agy_shared.resolve_unified_pricing(model, provider) is .Some(resolved) {
+        let plat = agy_shared.host_platform()
+        let home = agy_shared.resolve_home_dir()
+        let kit = agy_shared.kit_paths(plat, home, std.sys.Env.var(agy_shared.APP_DATA_ENV))
+        let cfg_path = agy_shared.join_for(plat, kit.pluginDataDir, "kit-config.json")
+        let cfg_opt: Option<str> = if std.sys.Fs.exists(cfg_path) ?? false {
+            try { .Some(std.sys.Fs.read_text(cfg_path)?) } catch {
+                std.sys.IoError { .. } | std.Malformed { .. } => .None
+            }
+        } else {
+            .None
+        }
+        let cfg_raw = if cfg_opt is .Some(raw) { raw } else { "{\"pricingOverrides\":{}}" }
+        if agy_shared.resolve_unified_pricing_with_overrides(model, provider, cfg_raw) is .Some(resolved) {
             emit_json_str(std.json.encode(resolved), false)
             return 0u8
         }
@@ -500,45 +646,10 @@ priv fn handle_config(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Process, st
 }
 
 priv fn handle_migrate(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } {
-    // v2 migration lifecycle flags (--resume/--rollback-v1/--finalize) delegate to full sqlite-snapshot engine until Phase 3/4
-    for i in 0u64..args.len() {
-        let a = args[i]
-        if a == "--resume" || a == "--rollback-v1" || a == "--finalize" {
-            let full: Vec<str> = ["migrate"]
-            for j in 0u64..args.len() { full.push(args[j].clone()) }
-            return delegate_root_node_cli(full.view_of())
-        }
-    }
-    let flags = parse_flags(args)
-    let plat = agy_shared.host_platform()
-    let home = if flags.home is .Some(h) { h.clone() } else { agy_shared.resolve_home_dir() }
-    let ver = resolve_kit_version()
-    let res = try {
-        run_legacy_migrate(MigrateOptions {
-            platform: plat,
-            home,
-            stateOverride: flags.stateDir.clone(),
-            dryRun: flags.dryRun,
-            force: flags.force,
-            version: ver,
-        })?
-    } catch {
-        std.sys.IoError { .. } => {
-            std.sys.Stdio.eprintln("Migration failed due to filesystem I/O error")
-            return 1u8
-        }
-    }
-    if flags.json {
-        emit_json_str(std.json.encode(res), false)
-    } else if res.nothingToMigrate {
-        write_stdout("No legacy agy-kit or agy-kit installation found. Nothing to migrate.\n")
-    } else {
-        let mode = if res.dryRun { "[DRY-RUN] " } else { "" }
-        write_stdout("${mode}agy-kit migration summary:\n")
-        write_stdout("  - agy-kit: detected=${res.powertools.detected}, copied=${res.powertools.copied}, skipped=${res.powertools.skipped}, configUpdated=${res.powertools.configUpdated}\n")
-        write_stdout("  - agy-kit: detected=${res.addModel.detected}, preservedInPlace=${res.addModel.preservedInPlace}, deployments=${res.addModel.deploymentCount}, gatewayFiles=${res.addModel.gatewayFileCount}\n")
-    }
-    0u8
+    // Route all migrate operations (plan, execute, resume, rollback-v1, finalize) through the v2 engine.
+    let full: Vec<str> = ["migrate"]
+    for j in 0u64..args.len() { full.push(args[j].clone()) }
+    delegate_root_node_cli(full.view_of())
 }
 
 priv fn handle_update(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } {

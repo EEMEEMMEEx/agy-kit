@@ -65,7 +65,7 @@ pub fn decode_proto_fields(data: [u8]) -> Vec<ProtoField> fails { agy_core.CoreE
             } else {
                 4u64
             }
-            if pos + len > data.len() {
+            if len > data.len() - pos {
                 fail agy_core.CoreError { code: "PROTOBUF_TRUNCATED", message: "Truncated protobuf" }
             }
             let slice: Vec<u8> = []

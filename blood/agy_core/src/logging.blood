@@ -16,9 +16,58 @@ pub fn is_sensitive_key(key: str) -> bool {
         || k == "gateway_token" || k == "gatewaytoken" || k == "gateway-token"
 }
 
-priv fn is_token_char(b: u8) -> bool {
+priv fn is_word_byte(b: u8) -> bool {
+    (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z') || (b >= '0' && b <= '9') || b == '_'
+}
+
+priv fn is_credential_char(b: u8) -> bool {
+    (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z') || (b >= '0' && b <= '9')
+        || b == '_' || b == '-'
+}
+
+priv fn is_bearer_char(b: u8) -> bool {
     (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z') || (b >= '0' && b <= '9')
         || b == '_' || b == '-' || b == '.' || b == '~' || b == '+' || b == '/' || b == '='
+}
+
+priv fn js_is_ws_cp(cp: u32) -> bool {
+    cp == 0x09u32 || cp == 0x0Au32 || cp == 0x0Bu32 || cp == 0x0Cu32 || cp == 0x0Du32
+        || cp == 0x20u32 || cp == 0xA0u32 || cp == 0x1680u32
+        || (cp >= 0x2000u32 && cp <= 0x200Au32)
+        || cp == 0x2028u32 || cp == 0x2029u32 || cp == 0x202Fu32
+        || cp == 0x205Fu32 || cp == 0x3000u32 || cp == 0xFEFFu32
+}
+
+priv fn utf8_cp_at(s: str, i: u64) -> (u32, u64) {
+    let n = s.len()
+    let b0 = s.byte(i)
+    if b0 < 0x80u8 {
+        return (b0.to_u32(), 1u64)
+    }
+    if (b0 & 0xE0u8) == 0xC0u8 && i + 1u64 < n {
+        let b1 = s.byte(i + 1u64)
+        let cp = ((b0 & 0x1Fu8).to_u32() << 6u32) | ((b1 & 0x3Fu8).to_u32())
+        return (cp, 2u64)
+    }
+    if (b0 & 0xF0u8) == 0xE0u8 && i + 2u64 < n {
+        let b1 = s.byte(i + 1u64)
+        let b2 = s.byte(i + 2u64)
+        let cp = ((b0 & 0x0Fu8).to_u32() << 12u32)
+            | ((b1 & 0x3Fu8).to_u32() << 6u32)
+            | ((b2 & 0x3Fu8).to_u32())
+        return (cp, 3u64)
+    }
+    if (b0 & 0xF8u8) == 0xF0u8 && i + 3u64 < n {
+        let b1 = s.byte(i + 1u64)
+        let b2 = s.byte(i + 2u64)
+        let b3 = s.byte(i + 3u64)
+        let cp = ((b0 & 0x07u8).to_u32() << 18u32)
+            | ((b1 & 0x3Fu8).to_u32() << 12u32)
+            | ((b2 & 0x3Fu8).to_u32() << 6u32)
+            | ((b3 & 0x3Fu8).to_u32())
+        return (cp, 4u64)
+    }
+    (0xFFFDu32, 1u64)
 }
 
 pub fn redact_secret_str(text: str) -> str {
@@ -26,39 +75,97 @@ pub fn redact_secret_str(text: str) -> str {
     let i: u64 = 0u64
     let n = text.len()
     while i < n {
+        let can_start = i == 0u64 || !is_word_byte(text.byte(i - 1u64))
         let rest = text[i..n]
-        if rest.starts_with("sk-") && n - i >= 15u64 {
+        if can_start && rest.starts_with("sk-") {
             let j = i + 3u64
-            while j < n && is_token_char(text.byte(j)) {
+            while j < n && is_credential_char(text.byte(j)) {
                 j += 1u64
             }
-            if j - i >= 15u64 {
-                out.push_str(REDACTED)
-                i = j
-                continue
+            let trimmed = j
+            while trimmed > i + 3u64 && !is_word_byte(text.byte(trimmed - 1u64)) {
+                trimmed -= 1u64
+            }
+            if trimmed - (i + 3u64) >= 12u64 && trimmed > i + 3u64 && is_word_byte(text.byte(trimmed - 1u64)) {
+                let next_ok = trimmed == n || !is_word_byte(text.byte(trimmed))
+                if next_ok {
+                    out.push_str(REDACTED)
+                    i = trimmed
+                    continue
+                }
             }
         }
-        if rest.starts_with("AIza") && n - i >= 24u64 {
+        if can_start && rest.starts_with("AIza") {
             let j = i + 4u64
-            while j < n && is_token_char(text.byte(j)) {
+            while j < n && is_credential_char(text.byte(j)) {
                 j += 1u64
             }
-            if j - i >= 24u64 {
-                out.push_str(REDACTED)
-                i = j
-                continue
+            let trimmed = j
+            while trimmed > i + 4u64 && !is_word_byte(text.byte(trimmed - 1u64)) {
+                trimmed -= 1u64
+            }
+            if trimmed - (i + 4u64) >= 20u64 && trimmed > i + 4u64 && is_word_byte(text.byte(trimmed - 1u64)) {
+                let next_ok = trimmed == n || !is_word_byte(text.byte(trimmed))
+                if next_ok {
+                    out.push_str(REDACTED)
+                    i = trimmed
+                    continue
+                }
             }
         }
-        if rest.starts_with("Bearer ") && n - i >= 19u64 {
-            let j = i + 7u64
-            while j < n && is_token_char(text.byte(j)) {
-                j += 1u64
+        if can_start && rest.starts_with("gh") && rest.len() >= 4u64 && text.byte(i + 3u64) == '_' {
+            let kind = text.byte(i + 2u64)
+            if kind == 'p' || kind == 'o' || kind == 'u' || kind == 's' || kind == 'r' {
+                let j = i + 4u64
+                while j < n {
+                    let b = text.byte(j)
+                    if (b >= 'A' && b <= 'Z') || (b >= 'a' && b <= 'z') || (b >= '0' && b <= '9') {
+                        j += 1u64
+                    } else {
+                        break
+                    }
+                }
+                if j - (i + 4u64) >= 20u64 {
+                    let next_ok = j == n || !is_word_byte(text.byte(j))
+                    if next_ok {
+                        out.push_str(REDACTED)
+                        i = j
+                        continue
+                    }
+                }
             }
-            if j - (i + 7u64) >= 12u64 {
-                out.push_str("Bearer ")
-                out.push_str(REDACTED)
-                i = j
-                continue
+        }
+        if can_start && rest.starts_with("Bearer") {
+            let j = i + 6u64
+            let ws_count = 0u64
+            while j < n {
+                let (cp, step) = utf8_cp_at(text, j)
+                if js_is_ws_cp(cp) {
+                    j += step
+                    ws_count += 1u64
+                } else {
+                    break
+                }
+            }
+            if ws_count >= 1u64 {
+                let tok_start = j
+                let k = j
+                while k < n && is_bearer_char(text.byte(k)) {
+                    k += 1u64
+                }
+                let trimmed = k
+                while trimmed > tok_start && !is_word_byte(text.byte(trimmed - 1u64)) {
+                    trimmed -= 1u64
+                }
+                if trimmed - tok_start >= 12u64 && trimmed > tok_start && is_word_byte(text.byte(trimmed - 1u64)) {
+                    let next_ok = trimmed == n || !is_word_byte(text.byte(trimmed))
+                    if next_ok {
+                        out.push_str("Bearer ")
+                        out.push_str(REDACTED)
+                        i = trimmed
+                        continue
+                    }
+                }
             }
         }
         out.push_byte(text.byte(i))

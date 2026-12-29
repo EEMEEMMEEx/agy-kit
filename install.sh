@@ -27,6 +27,31 @@ resolve_node_runtime() {
   return 1
 }
 
+blood_platform_tag() {
+  agy_blood_os=$(uname -s 2>/dev/null || printf 'Linux')
+  case "$agy_blood_os" in
+    Darwin) agy_blood_os='darwin' ;;
+    MINGW*|MSYS*|CYGWIN*|Windows_NT) agy_blood_os='win32' ;;
+    *) agy_blood_os='linux' ;;
+  esac
+  agy_blood_arch=$(uname -m 2>/dev/null || printf 'x86_64')
+  case "$agy_blood_arch" in
+    x86_64|amd64|AMD64) agy_blood_arch='x64' ;;
+    arm64|aarch64|ARM64) agy_blood_arch='arm64' ;;
+    i386|i686|x86) agy_blood_arch='ia32' ;;
+    armv7*|arm*) agy_blood_arch='arm' ;;
+    *) agy_blood_arch='x64' ;;
+  esac
+  printf '%s-%s\n' "$agy_blood_os" "$agy_blood_arch"
+}
+
+blood_binary_name() {
+  case "$1" in
+    win32-*) printf 'agy-kit.exe\n' ;;
+    *) printf 'agy-kit\n' ;;
+  esac
+}
+
 download_file() {
   url=$1
   dest=$2
@@ -263,12 +288,12 @@ main() {
 
   local_blood_cli=''
   local_cli=''
+  agy_blood_tag=$(blood_platform_tag)
+  agy_blood_bin=$(blood_binary_name "$agy_blood_tag")
   if [ -n "$payload_override" ]; then
     if [ "${AGY_USE_NODE_CLI:-0}" != '1' ]; then
-      if [ -x "$payload_override/bin/agy-kit" ]; then
-        local_blood_cli="$payload_override/bin/agy-kit"
-      elif [ -x "$payload_override/target/blood/agy-kit" ]; then
-        local_blood_cli="$payload_override/target/blood/agy-kit"
+      if [ -x "$payload_override/bin/blood/$agy_blood_tag/$agy_blood_bin" ]; then
+        local_blood_cli="$payload_override/bin/blood/$agy_blood_tag/$agy_blood_bin"
       fi
     fi
     if [ -f "$payload_override/bin/agy-kit.mjs" ]; then
@@ -276,15 +301,15 @@ main() {
     elif [ -f "$payload_override/packages/cli/bin/agy-kit.mjs" ]; then
       local_cli="$payload_override/packages/cli/bin/agy-kit.mjs"
     elif [ -z "$local_blood_cli" ]; then
-      printf 'Error: --payload-dir (%s) does not contain bin/agy-kit, bin/agy-kit.mjs or packages/cli/bin/agy-kit.mjs.\n' "$payload_override" >&2
+      printf 'Error: --payload-dir (%s) does not contain bin/blood/%s/%s, bin/agy-kit.mjs or packages/cli/bin/agy-kit.mjs.\n' "$payload_override" "$agy_blood_tag" "$agy_blood_bin" >&2
       exit 1
     fi
   elif [ -n "$agy_root" ]; then
     if [ "${AGY_USE_NODE_CLI:-0}" != '1' ]; then
-      if [ -x "$agy_root/bin/agy-kit" ]; then
-        local_blood_cli="$agy_root/bin/agy-kit"
-      elif [ -x "$agy_root/target/blood/agy-kit" ]; then
-        local_blood_cli="$agy_root/target/blood/agy-kit"
+      if [ -x "$agy_root/bin/blood/$agy_blood_tag/$agy_blood_bin" ]; then
+        local_blood_cli="$agy_root/bin/blood/$agy_blood_tag/$agy_blood_bin"
+      elif [ -x "$agy_root/target/blood/$agy_blood_bin" ]; then
+        local_blood_cli="$agy_root/target/blood/$agy_blood_bin"
       fi
     fi
     if [ -f "$agy_root/packages/cli/bin/agy-kit.mjs" ]; then
@@ -321,7 +346,13 @@ main() {
     exit 0
   fi
 
+  agy_runtime=$(resolve_node_runtime || true)
+
   if [ -n "$local_blood_cli" ]; then
+    if [ -n "$agy_runtime" ] && [ -z "${AGY_NODE_BIN:-}" ]; then
+      AGY_NODE_BIN="$agy_runtime"
+      export AGY_NODE_BIN
+    fi
     if [ "$dry_run" -eq 1 ]; then
       set -- --dry-run "$@"
     fi
@@ -334,7 +365,6 @@ main() {
     exec "$local_blood_cli" "$agy_cmd" "$@"
   fi
 
-  agy_runtime=$(resolve_node_runtime || true)
   if [ -z "$agy_runtime" ]; then
     printf '%s\n' 'Error: Install Node.js 22.13 or later, or start Antigravity first.' >&2
     exit 1

@@ -514,9 +514,16 @@ pub fn tokenize_js(file: str, src: str) -> Vec<Tok> fails { LexError } {
             // Treat non-ASCII BMP/SMP letters conservatively as identifier characters
             let start = i
             i += step
-            while i < n && src.byte(i) >= 128u8 {
-                let d2 = std.text.decode_char_bounded(src, i, n)
-                i += if d2.len > 0u64 { d2.len } else { 1u64 }
+            while i < n {
+                let bcur = src.byte(i)
+                if bcur >= 128u8 {
+                    let d2 = std.text.decode_char_bounded(src, i, n)
+                    i += if d2.len > 0u64 { d2.len } else { 1u64 }
+                } else if is_ident_cont(bcur) {
+                    i += 1u64
+                } else {
+                    break
+                }
             }
             let is_prop = tokens.len() > 0u64 && (tokens[tokens.len() - 1u64].is_punct(".") || tokens[tokens.len() - 1u64].is_punct("?."))
             tokens.push(Tok { kind: .Ident { val: src[start..i].clone() }, offset: start, newlineBefore: saw_nl })

@@ -234,9 +234,31 @@ pub fn resolve_plugin_rate(model_id: str, rates: [PluginPriceRate], pricing_mode
     })
 }
 
+priv fn pricing_key(raw_in: str) -> str {
+    let raw = raw_in.trim()
+    let lower = std.text.ascii_lower_str(raw)
+    if lower.contains("orchestrator") {
+        if lower.contains("hydrogen") {
+            return "gemini-4-hydrogen"
+        }
+        if lower.contains("neon") {
+            return "gemini-4-neon"
+        }
+        if lower.contains("argon") {
+            return "gemini-4-argon"
+        }
+        if lower.contains("carbon") {
+            return "gemini-4-carbon"
+        }
+        return "gemini-4-carbon"
+    }
+    plugin_model_key(raw)
+}
+
 pub fn estimate_plugin_cost(model_id: str, input_tokens: f64, cache_read_tokens: f64, output_tokens: f64, pricing_mode: str, date_iso: str) -> Option<f64> {
     let rates = default_plugin_rates()
-    let r = match resolve_plugin_rate(model_id, rates.view_of(), pricing_mode, date_iso) {
+    let key = pricing_key(model_id)
+    let r = match resolve_plugin_rate(key, rates.view_of(), pricing_mode, date_iso) {
         .Some(v) => v
         .None => return .None
     }

@@ -35,7 +35,7 @@ pub fn builtin_provider_env_keys(id: str) -> Option<ProviderEnvKeys> {
     }
     let is_local = id == "ollama" || id == "vllm" || id == "lmstudio"
     let upper = std.text.ascii_upper_str(id).replace("-", "_")
-    let api_key_env = if is_local { "" } else { "${upper}_API_KEY" }
+    let api_key_env = if is_local { "" } else if id == "zen" { "OPENCODE_API_KEY" } else { "${upper}_API_KEY" }
     let base_url_env = if id == "zen" { "OPENCODE_BASE_URL" } else { "${upper}_BASE_URL" }
     .Some(ProviderEnvKeys { api_key_env: api_key_env, base_url_env: base_url_env })
 }
@@ -248,16 +248,85 @@ pub fn initialize_gateway_config(paths: GatewayDataPaths) -> str needs { std.sys
     paths.envPath.clone()
 }
 
-priv fn unquote_env_value(raw: str) -> str {
-    let t = raw.trim()
-    if t.len() >= 2u64 && t.byte(0u64) == '"' && t.byte(t.len() - 1u64) == '"' {
-        let decoded = try { std.json.decode<str>(t)? } catch { std.json.Bad { .. } => return t[1u64..(t.len() - 1u64)].clone() }
-        return decoded
+priv fn expand_dotenv_double_quotes(inner: str) -> str {
+    let out = std.bytes.Bytes.with_capacity(inner.len())
+    let i: u64 = 0u64
+    let n = inner.len()
+    while i < n {
+        let b = inner.byte(i)
+        if b == 92u8 && i + 1u64 < n {
+            let nb = inner.byte(i + 1u64)
+            if nb == 'n' {
+                out.push_byte(10u8)
+                i += 2u64
+                continue
+            }
+            if nb == 'r' {
+                out.push_byte(13u8)
+                i += 2u64
+                continue
+            }
+        }
+        out.push_byte(b)
+        i += 1u64
     }
-    if t.len() >= 2u64 && t.byte(0u64) == 39u8 && t.byte(t.len() - 1u64) == 39u8 {
-        return t[1u64..(t.len() - 1u64)].clone()
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+priv fn parse_env_value(raw: str) -> str {
+    let s = raw.trim()
+    if s.is_empty() {
+        return ""
     }
-    t
+    let q = s.byte(0u64)
+    if q == '"' || q == 39u8 || q == 96u8 {
+        let i: u64 = 1u64
+        let found = false
+        let close: u64 = 0u64
+        while i < s.len() {
+            let b = s.byte(i)
+            if b == 92u8 && i + 1u64 < s.len() {
+                i += 2u64
+                continue
+            }
+            if b == q {
+                close = i
+                found = true
+                break
+            }
+            i += 1u64
+        }
+        if found {
+            let rem = s[(close + 1u64)..s.len()].trim()
+            if rem.is_empty() || rem.starts_with("#") {
+                let inner = s[1u64..close]
+                if q == '"' {
+                    return expand_dotenv_double_quotes(inner)
+                }
+                return inner.clone()
+            }
+        }
+    }
+    let cut: u64 = s.len()
+    for i in 0u64..s.len() {
+        if s.byte(i) == '#' {
+            cut = i
+            break
+        }
+    }
+    let u = s[0u64..cut].trim()
+    if u.len() >= 2u64 {
+        let f = u.byte(0u64)
+        let l = u.byte(u.len() - 1u64)
+        if (f == '"' || f == 39u8 || f == 96u8) && f == l {
+            let inner = u[1u64..(u.len() - 1u64)]
+            if f == '"' {
+                return expand_dotenv_double_quotes(inner)
+            }
+            return inner.clone()
+        }
+    }
+    u.clone()
 }
 
 pub fn parse_env_text(content: str) -> Map<str, str> {
@@ -279,7 +348,7 @@ pub fn parse_env_text(content: str) -> Map<str, str> {
         if key.is_empty() {
             continue
         }
-        let val = unquote_env_value(body[(eq + 1u64)..body.len()])
+        let val = parse_env_value(body[(eq + 1u64)..body.len()])
         out.insert(key, val)
     }
     out
@@ -333,13 +402,19 @@ pub fn write_settings(paths: GatewayDataPaths, updates: Map<str, str>) needs { s
             break
         }
     }
-    if workers_selected || updates.contains("WORKERS_AI_BASE_URL") {
-        let cand = if current.get_view("WORKERS_AI_BASE_URL") is .Some(v) {
+    if workers_selected {
+        let cand = if updates.get_view("WORKERS_AI_BASE_URL") is .Some(v) {
+            v.to_owned()
+        } else if current.get_view("WORKERS_AI_BASE_URL") is .Some(v) {
             v.to_owned()
         } else {
             std.sys.Env.var("WORKERS_AI_BASE_URL") ?? "https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/ai/v1"
         }
         let _ok = workers_ai_base_url(cand)?
+    } else if updates.get_view("WORKERS_AI_BASE_URL") is .Some(v) {
+        if !v.trim().is_empty() {
+            let _valid = workers_ai_base_url(v.to_owned())?
+        }
     }
 
     let sorted_keys: Vec<str> = []
@@ -373,7 +448,7 @@ pub fn mask_settings_json(settings: Map<str, str>) -> str {
         let k = sorted_keys[i]
         let v = if settings.get_view(k) is .Some(vv) { vv.to_owned() } else { "" }
         let upper = std.text.ascii_upper_str(k)
-        let is_secret = upper.contains("KEY") || upper.contains("TOKEN") || upper.contains("PASSWORD")
+        let is_secret = upper.contains("KEY") || upper.contains("TOKEN") || upper.contains("PASSWORD") || upper.contains("SECRET")
         let shown = if is_secret && !v.is_empty() { "********" } else { v }
         let ek = std.json.encode(k)
         let ev = std.json.encode(shown)

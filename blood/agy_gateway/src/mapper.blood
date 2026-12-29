@@ -1,5 +1,23 @@
 namespace agy_gateway
 
+priv fn mapper_json_truthy(v: std.json.Value) -> bool {
+    match v {
+        .Null => false
+        .Bool { value } => value
+        .Number { value } => {
+            let n: f64 = try {
+                std.num.parse_f64(value.text)?
+            } catch {
+                Malformed => 0.0
+            }
+            n != 0.0
+        }
+        .Str { value } => !value.is_empty()
+        .List { .. } => true
+        .Object { .. } => true
+    }
+}
+
 priv fn extract_system_text(val: std.json.Value) -> Option<str> {
     let si = match val.get_view("systemInstruction") {
         .Some(v) => v
@@ -10,7 +28,7 @@ priv fn extract_system_text(val: std.json.Value) -> Option<str> {
     }
     if si.as_str() is .Some(s) {
         let t = s.trim()
-        return if t.is_empty() { .None } else { .Some(t) }
+        return if t.is_empty() { .None } else { .Some(t.clone()) }
     }
     if si.get_view("parts") is .Some(pv) {
         if pv is .List { items } {
@@ -30,33 +48,377 @@ priv fn extract_system_text(val: std.json.Value) -> Option<str> {
     .None
 }
 
-priv fn collect_parts_text(content: std.json.Value) -> str {
-    if content.get_view("parts") is .Some(pv) {
-        if pv is .List { items } {
-            let chunks: Vec<str> = []
-            for i in 0u64..items.len() {
-                let p = items[i]
-                if p.get_view("text") is .Some(tv) {
-                    if tv.as_str() is .Some(s) {
-                        chunks.push(s)
+priv fn mapper_call_id(name: str, idx: u64) -> str {
+    let base = if name.is_empty() { "tool" } else { name }
+    let safe = std.bytes.Bytes.with_capacity(48u64)
+    let units: u64 = 0u64
+    let i: u64 = 0u64
+    while i < base.len() && units < 48u64 {
+        let b = base.byte(i)
+        if b < 128u8 {
+            let is_plain = (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_' || b == '-'
+            if units + 1u64 > 48u64 {
+                break
+            }
+            if is_plain {
+                safe.push_byte(b)
+            } else {
+                safe.push_byte('_')
+            }
+            units += 1u64
+            i += 1u64
+        } else {
+            let seq_len: u64 = if (b & 0xE0u8) == 0xC0u8 {
+                2u64
+            } else if (b & 0xF0u8) == 0xE0u8 {
+                3u64
+            } else if (b & 0xF8u8) == 0xF0u8 {
+                4u64
+            } else {
+                1u64
+            }
+            let u16_width: u64 = if seq_len == 4u64 { 2u64 } else { 1u64 }
+            if units + u16_width > 48u64 {
+                break
+            }
+            safe.push_byte('_')
+            if u16_width == 2u64 {
+                safe.push_byte('_')
+            }
+            units += u16_width
+            i += seq_len
+        }
+    }
+    let safe_str = std.text.from_utf8_lossy(safe.view_of())
+    "call_${safe_str}_$idx"
+}
+
+priv fn mapper_is_thought(p: std.json.Value) -> bool {
+    if p.get_view("thought") is .Some(tv) {
+        return mapper_json_truthy(tv)
+    }
+    false
+}
+
+priv fn mapper_part_text(p: std.json.Value) -> Option<str> {
+    if p.get_view("text") is .Some(tv) {
+        if tv.as_str() is .Some(s) {
+            if !s.is_empty() {
+                return .Some(s)
+            }
+        }
+    }
+    .None
+}
+
+priv fn mapper_image_json(url: str) -> str {
+    let eu = std.json.encode(url)
+    "{\"type\":\"image_url\",\"image_url\":{\"url\":$eu}}"
+}
+
+priv fn mapper_part_to_image_json(p: std.json.Value) -> Option<str> {
+    if p.get_view("text") is .Some(tv) {
+        if mapper_json_truthy(tv) {
+            return .None
+        }
+    }
+    let ptype = match p.get_view("type") {
+        .Some(tv) => tv.as_str() ?? ""
+        .None => ""
+    }
+    if ptype == "image" || ptype == "image_url" {
+        let url_txt = ""
+        let have_url_str = false
+        let url_decided = false
+        if p.get_view("image_url") is .Some(iuv) {
+            if iuv.get_view("url") is .Some(uv) {
+                if mapper_json_truthy(uv) {
+                    url_decided = true
+                    if uv.as_str() is .Some(us) {
+                        url_txt = us
+                        have_url_str = true
                     }
-                } else if p.get_view("functionResponse") is .Some(fr) {
-                    let resp = match fr.get_view("response") {
-                        .Some(rv) => std.text.show(rv)
-                        .None => "{}"
-                    }
-                    chunks.push(resp)
                 }
             }
-            return std.text.join(chunks, "\n")
+        }
+        if !url_decided {
+            if p.get_view("url") is .Some(uv2) {
+                if uv2.as_str() is .Some(us2) {
+                    url_txt = us2
+                    have_url_str = true
+                }
+            }
+        }
+        if have_url_str {
+            return .Some(mapper_image_json(url_txt))
         }
     }
-    if content.get_view("content") is .Some(cv) {
-        if cv.as_str() is .Some(s) {
-            return s
+    if p.get_view("inlineData") is .Some(iv) {
+        if iv.get_view("data") is .Some(dv) {
+            if mapper_json_truthy(dv) {
+                if iv.get_view("mimeType") is .Some(mv) {
+                    if mapper_json_truthy(mv) {
+                        let data_s = match dv.as_str() {
+                            .Some(s) => s
+                            .None => ""
+                        }
+                        let mime_s = match mv.as_str() {
+                            .Some(s) => if s.is_empty() { "image/png" } else { s }
+                            .None => "image/png"
+                        }
+                        if !data_s.is_empty() {
+                            let url = "data:$mime_s;base64,$data_s"
+                            return .Some(mapper_image_json(url))
+                        }
+                    }
+                }
+            }
         }
     }
-    ""
+    if p.get_view("image") is .Some(imv) {
+        if imv.as_str() is .Some(img) {
+            let url = if img.starts_with("data:") { img.clone() } else { "data:image/png;base64,$img" }
+            return .Some(mapper_image_json(url))
+        }
+    }
+    if p.get_view("fileData") is .Some(fdv) {
+        if fdv.get_view("fileUri") is .Some(uriv) {
+            if mapper_json_truthy(uriv) {
+                if fdv.get_view("mimeType") is .Some(mtv) {
+                    if mapper_json_truthy(mtv) {
+                        if uriv.as_str() is .Some(uri) {
+                            let low = std.text.ascii_lower_str(uri)
+                            if low.starts_with("http:") || low.starts_with("https:") || low.starts_with("data:") || low.starts_with("file:") {
+                                return .Some(mapper_image_json(uri))
+                            }
+                        }
+                        return .None
+                    }
+                }
+            }
+        }
+    }
+    .None
+}
+
+priv fn mapper_parse_json_args_json(v: std.json.Value) -> str {
+    match v {
+        .Str { value } => {
+            if value.is_empty() {
+                return "{}"
+            }
+            let parsed = try {
+                std.json.Value.parse(value)?
+            } catch {
+                std.json.Bad { .. } => return "{}"
+            }
+            std.text.show(parsed)
+        }
+        .Null => "{}"
+        .Bool { value } => if value { "true" } else { "{}" }
+        .Number { value } => {
+            let n: f64 = try {
+                std.num.parse_f64(value.text)?
+            } catch {
+                Malformed => 0.0
+            }
+            if n == 0.0 {
+                "{}"
+            } else {
+                std.text.show(v)
+            }
+        }
+        .List { .. } => std.text.show(v)
+        .Object { .. } => std.text.show(v)
+    }
+}
+
+priv fn mapper_result_content(v: std.json.Value) -> str {
+    match v {
+        .Str { value } => value.clone()
+        _ => mapper_parse_json_args_json(v)
+    }
+}
+
+priv fn mapper_int_constraint_json(s: str) -> Option<str> {
+    if s.is_empty() {
+        return .None
+    }
+    if s.len() > 1u64 && s.byte(0u64) == '0' {
+        return .None
+    }
+    let value: u64 = 0u64
+    for i in 0u64..s.len() {
+        let b = s.byte(i)
+        if b < '0' || b > '9' {
+            return .None
+        }
+        let d = (b - '0').to_u64()
+        if value > (9_007_199_254_740_991u64 - d) / 10u64 {
+            return .None
+        }
+        value = value * 10u64 + d
+    }
+    .Some("$value")
+}
+
+priv fn mapper_norm_type_str(s: str) -> str {
+    if s == "STRING" { return "string" }
+    if s == "INTEGER" { return "integer" }
+    if s == "BOOLEAN" { return "boolean" }
+    if s == "ARRAY" { return "array" }
+    if s == "OBJECT" { return "object" }
+    if s == "NUMBER" { return "number" }
+    if s == "NULL" { return "null" }
+    s.clone()
+}
+
+priv fn mapper_is_int_constraint_key(k: str) -> bool {
+    k == "minLength"
+        || k == "maxLength"
+        || k == "minItems"
+        || k == "maxItems"
+        || k == "minProperties"
+        || k == "maxProperties"
+        || k == "minContains"
+        || k == "maxContains"
+}
+
+priv fn mapper_is_schema_map_key(k: str) -> bool {
+    k == "$$defs"
+        || k == "definitions"
+        || k == "properties"
+        || k == "patternProperties"
+        || k == "dependentSchemas"
+        || k == "dependencies"
+}
+
+priv fn mapper_is_direct_schema_key(k: str) -> bool {
+    k == "additionalProperties"
+        || k == "unevaluatedProperties"
+        || k == "propertyNames"
+        || k == "additionalItems"
+        || k == "unevaluatedItems"
+        || k == "contains"
+        || k == "not"
+        || k == "if"
+        || k == "then"
+        || k == "else"
+        || k == "contentSchema"
+}
+
+priv fn mapper_is_schema_or_list_key(k: str) -> bool {
+    k == "items"
+        || k == "prefixItems"
+        || k == "allOf"
+        || k == "anyOf"
+        || k == "oneOf"
+}
+
+priv fn mapper_normalize_schema_json(v: std.json.Value) -> str {
+    match v {
+        .Object { keys, values } => {
+            let out = "{"
+            for i in 0u64..keys.len() {
+                if i > 0u64 {
+                    out.push(",")
+                }
+                let k = keys[i]
+                let ek = std.json.encode(k)
+                out.push("$ek:")
+                let val = values[i]
+                if mapper_is_int_constraint_key(k) {
+                    if val.as_str() is .Some(s) {
+                        if mapper_int_constraint_json(s) is .Some(num_txt) {
+                            out.push(num_txt)
+                            continue
+                        }
+                    }
+                    out.push(std.text.show(val))
+                } else if k == "type" {
+                    match val {
+                        .Str { value } => {
+                            let mapped = mapper_norm_type_str(value)
+                            out.push(std.json.encode(mapped))
+                        }
+                        .List { items } => {
+                            out.push("[")
+                            for j in 0u64..items.len() {
+                                if j > 0u64 {
+                                    out.push(",")
+                                }
+                                if items[j].as_str() is .Some(ts) {
+                                    let mapped = mapper_norm_type_str(ts)
+                                    out.push(std.json.encode(mapped))
+                                } else {
+                                    out.push(std.text.show(items[j]))
+                                }
+                            }
+                            out.push("]")
+                        }
+                        _ => out.push(std.text.show(val))
+                    }
+                } else if mapper_is_schema_map_key(k) {
+                    match val {
+                        .Object { keys: ckeys, values: cvals } => {
+                            out.push("{")
+                            for j in 0u64..ckeys.len() {
+                                if j > 0u64 {
+                                    out.push(",")
+                                }
+                                let eck = std.json.encode(ckeys[j])
+                                out.push("$eck:")
+                                let norm = mapper_normalize_schema_json(cvals[j])
+                                out.push(norm)
+                            }
+                            out.push("}")
+                        }
+                        _ => out.push(std.text.show(val))
+                    }
+                } else if mapper_is_direct_schema_key(k) {
+                    let norm = mapper_normalize_schema_json(val)
+                    out.push(norm)
+                } else if mapper_is_schema_or_list_key(k) {
+                    match val {
+                        .List { items } => {
+                            out.push("[")
+                            for j in 0u64..items.len() {
+                                if j > 0u64 {
+                                    out.push(",")
+                                }
+                                let norm = mapper_normalize_schema_json(items[j])
+                                out.push(norm)
+                            }
+                            out.push("]")
+                        }
+                        _ => {
+                            let norm = mapper_normalize_schema_json(val)
+                            out.push(norm)
+                        }
+                    }
+                } else {
+                    out.push(std.text.show(val))
+                }
+            }
+            out.push("}")
+            out
+        }
+        _ => std.text.show(v)
+    }
+}
+
+priv fn mapper_tool_params_json(d: std.json.Value) -> str {
+    if d.get_view("parametersJsonSchema") is .Some(pv) {
+        if !pv.is_null() {
+            return mapper_normalize_schema_json(pv)
+        }
+    }
+    if d.get_view("parameters") is .Some(pv) {
+        if !pv.is_null() {
+            return mapper_normalize_schema_json(pv)
+        }
+    }
+    "{\"type\":\"object\",\"properties\":{}}"
 }
 
 priv fn map_gemini_tools_json(val: std.json.Value) -> Option<str> {
@@ -74,10 +436,18 @@ priv fn map_gemini_tools_json(val: std.json.Value) -> Option<str> {
             if fdv is .List { items: decls } {
                 for j in 0u64..decls.len() {
                     let d = decls[j]
-                    let name = match d.get_view("name") { .Some(nv) => nv.as_str() ?? "", .None => "" }
-                    if name.is_empty() { continue }
-                    let desc = match d.get_view("description") { .Some(dv) => dv.as_str() ?? "", .None => "" }
-                    let params = match d.get_view("parameters") { .Some(pv) => std.text.show(pv), .None => "{\"type\":\"object\",\"properties\":{}}" }
+                    let name = match d.get_view("name") {
+                        .Some(nv) => nv.as_str() ?? ""
+                        .None => ""
+                    }
+                    if name.is_empty() {
+                        continue
+                    }
+                    let desc = match d.get_view("description") {
+                        .Some(dv) => dv.as_str() ?? ""
+                        .None => ""
+                    }
+                    let params = mapper_tool_params_json(d)
                     let en = std.json.encode(name)
                     let ed = std.json.encode(desc)
                     out.push("{\"type\":\"function\",\"function\":{\"name\":$en,\"description\":$ed,\"parameters\":$params}}")
@@ -88,29 +458,276 @@ priv fn map_gemini_tools_json(val: std.json.Value) -> Option<str> {
     if out.is_empty() { .None } else { .Some("[${std.text.join(out, ",")}]") }
 }
 
-pub fn map_gemini_to_openai_request_json(model: str, gemini_body_json: str) -> str fails { std.json.Bad } {
-    let val = std.json.Value.parse(gemini_body_json)?
+priv fn mapper_build_openai_request(model: str, root: std.json.Value, stream: bool) -> str {
     let msgs: Vec<str> = []
-    if extract_system_text(val) is .Some(sys) {
+    if extract_system_text(root) is .Some(sys) {
         let esys = std.json.encode(sys)
         msgs.push("{\"role\":\"system\",\"content\":$esys}")
     }
-    if val.get_view("contents") is .Some(cv) {
+    let call_index: u64 = 0u64
+    let recent_call_ids: Map<str, Vec<str>> = Map.new()
+    let pending_feedback: Vec<str> = []
+    if root.get_view("contents") is .Some(cv) {
         if cv is .List { items } {
-            for i in 0u64..items.len() {
-                let c = items[i]
-                let raw_role = match c.get_view("role") { .Some(rv) => rv.as_str() ?? "user", .None => "user" }
+            for ci in 0u64..items.len() {
+                let c = items[ci]
+                let raw_role = match c.get_view("role") {
+                    .Some(rv) => rv.as_str() ?? "user"
+                    .None => "user"
+                }
                 let role = if raw_role == "model" { "assistant" } else { raw_role }
-                let txt = collect_parts_text(c)
-                let er = std.json.encode(role)
-                let et = std.json.encode(txt)
-                msgs.push("{\"role\":$er,\"content\":$et}")
+                let parts: Vec<std.json.Value> = []
+                let parts_from_parts = false
+                if c.get_view("parts") is .Some(pv) {
+                    if pv is .List { items: pl } {
+                        for pi in 0u64..pl.len() {
+                            parts.push(pl[pi].clone())
+                        }
+                        parts_from_parts = true
+                    }
+                }
+                if !parts_from_parts {
+                    if c.get_view("content") is .Some(ccv) {
+                        if ccv is .List { items: cl } {
+                            for pi in 0u64..cl.len() {
+                                parts.push(cl[pi].clone())
+                            }
+                        }
+                    }
+                }
+                if parts.len() == 0u64 {
+                    if c.get_view("content") is .Some(ccv) {
+                        if ccv.as_str() is .Some(s) {
+                            if !s.is_empty() {
+                                for fi in 0u64..pending_feedback.len() {
+                                    msgs.push(pending_feedback[fi].clone())
+                                }
+                                pending_feedback.clear()
+                                let er = std.json.encode(role)
+                                let et = std.json.encode(s)
+                                msgs.push("{\"role\":$er,\"content\":$et}")
+                                continue
+                            }
+                        }
+                    }
+                }
+
+                let thought_parts = ""
+                let text_parts = ""
+                let image_parts: Vec<str> = []
+                let google_tool_calls: Vec<std.json.Value> = []
+                let google_tool_results: Vec<std.json.Value> = []
+                let sdk_tool_calls: Vec<std.json.Value> = []
+                let sdk_tool_results: Vec<std.json.Value> = []
+
+                for pi in 0u64..parts.len() {
+                    let p = parts[pi]
+                    let is_thought = mapper_is_thought(p)
+                    if mapper_part_text(p) is .Some(pt) {
+                        if is_thought {
+                            thought_parts.push(pt)
+                        } else {
+                            text_parts.push(pt)
+                        }
+                    }
+                    if mapper_part_to_image_json(p) is .Some(img_json) {
+                        image_parts.push(img_json)
+                    }
+                    if p.get_view("functionCall") is .Some(fcv) {
+                        if mapper_json_truthy(fcv) {
+                            google_tool_calls.push(p.clone())
+                        }
+                    }
+                    if p.get_view("functionResponse") is .Some(frv) {
+                        if mapper_json_truthy(frv) {
+                            google_tool_results.push(p.clone())
+                        }
+                    }
+                    if p.get_view("type") is .Some(tv) {
+                        if tv.as_str() is .Some(ts) {
+                            if ts == "tool-call" {
+                                sdk_tool_calls.push(p.clone())
+                            } else if ts == "tool-result" {
+                                sdk_tool_results.push(p.clone())
+                            }
+                        }
+                    }
+                }
+
+                if google_tool_results.len() > 0u64 {
+                    sdk_tool_calls.clear()
+                    sdk_tool_results.clear()
+                }
+                if google_tool_results.len() == 0u64 && sdk_tool_results.len() == 0u64 {
+                    for fi in 0u64..pending_feedback.len() {
+                        msgs.push(pending_feedback[fi].clone())
+                    }
+                    pending_feedback.clear()
+                }
+
+                if google_tool_calls.len() > 0u64 || sdk_tool_calls.len() > 0u64 {
+                    let use_google = google_tool_calls.len() > 0u64
+                    let count = if use_google { google_tool_calls.len() } else { sdk_tool_calls.len() }
+                    let tool_calls_json: Vec<str> = []
+                    for ti in 0u64..count {
+                        let p = if use_google { google_tool_calls[ti] } else { sdk_tool_calls[ti] }
+                        let name_set = false
+                        let name = "unknown"
+                        if p.get_view("functionCall") is .Some(fcv) {
+                            if fcv.get_view("name") is .Some(nv) {
+                                if nv.as_str() is .Some(ns) {
+                                    if !ns.is_empty() {
+                                        name = ns.clone()
+                                        name_set = true
+                                    }
+                                }
+                            }
+                        }
+                        if !name_set {
+                            if p.get_view("toolName") is .Some(tnv) {
+                                if tnv.as_str() is .Some(tns) {
+                                    if !tns.is_empty() {
+                                        name = tns.clone()
+                                    }
+                                }
+                            }
+                        }
+                        let args_json = "{}"
+                        let got_args = false
+                        if p.get_view("functionCall") is .Some(fcv) {
+                            if fcv.get_view("args") is .Some(av) {
+                                if mapper_json_truthy(av) {
+                                    args_json = mapper_parse_json_args_json(av)
+                                    got_args = true
+                                }
+                            }
+                        }
+                        if !got_args {
+                            if p.get_view("args") is .Some(av2) {
+                                if mapper_json_truthy(av2) {
+                                    args_json = mapper_parse_json_args_json(av2)
+                                }
+                            }
+                        }
+                        let id = mapper_call_id(name, call_index)
+                        call_index += 1u64
+                        let ids: Vec<str> = match recent_call_ids.shift_remove(name) {
+                            .Some(v) => v
+                            .None => []
+                        }
+                        ids.push(id.clone())
+                        recent_call_ids.insert(name.clone(), ids)
+                        let eid = std.json.encode(id)
+                        let en = std.json.encode(name)
+                        let ea = std.json.encode(args_json)
+                        tool_calls_json.push("{\"id\":$eid,\"type\":\"function\",\"function\":{\"name\":$en,\"arguments\":$ea}}")
+                    }
+                    let er = std.json.encode("assistant")
+                    let content_json = if text_parts.is_empty() { "null" } else { std.json.encode(text_parts) }
+                    let msg = "{\"role\":$er,\"content\":$content_json"
+                    if !thought_parts.is_empty() {
+                        let et = std.json.encode(thought_parts)
+                        msg.push(",\"reasoning_content\":$et")
+                    }
+                    msg.push(",\"tool_calls\":[${std.text.join(tool_calls_json, ",")}]}")
+                    msgs.push(msg)
+                } else if google_tool_results.len() > 0u64 || sdk_tool_results.len() > 0u64 {
+                    let use_google = google_tool_results.len() > 0u64
+                    let count = if use_google { google_tool_results.len() } else { sdk_tool_results.len() }
+                    for ri in 0u64..count {
+                        let p = if use_google { google_tool_results[ri] } else { sdk_tool_results[ri] }
+                        let name_found = false
+                        let rname = "unknown"
+                        if p.get_view("functionResponse") is .Some(frv) {
+                            if frv.get_view("name") is .Some(nv) {
+                                if nv.as_str() is .Some(ns) {
+                                    if !ns.is_empty() {
+                                        rname = ns.clone()
+                                        name_found = true
+                                    }
+                                }
+                            }
+                        }
+                        if !name_found {
+                            if p.get_view("toolName") is .Some(tnv) {
+                                if tnv.as_str() is .Some(tns) {
+                                    if !tns.is_empty() {
+                                        rname = tns.clone()
+                                    }
+                                }
+                            }
+                        }
+                        let content_str = "{}"
+                        let got_result = false
+                        if p.get_view("functionResponse") is .Some(frv) {
+                            if frv.get_view("response") is .Some(rv) {
+                                if mapper_json_truthy(rv) {
+                                    content_str = mapper_result_content(rv)
+                                    got_result = true
+                                }
+                            }
+                        }
+                        if !got_result {
+                            if p.get_view("result") is .Some(rv2) {
+                                if mapper_json_truthy(rv2) {
+                                    content_str = mapper_result_content(rv2)
+                                }
+                            }
+                        }
+                        let id = ""
+                        let got_id = false
+                        if recent_call_ids.shift_remove(rname) is .Some(ids) {
+                            if ids.len() > 0u64 {
+                                id = ids[0u64].clone()
+                                got_id = true
+                                if ids.len() > 1u64 {
+                                    recent_call_ids.insert(rname.clone(), ids.slice(1u64, ids.len()))
+                                }
+                            }
+                        }
+                        if !got_id {
+                            id = mapper_call_id(rname, call_index)
+                            call_index += 1u64
+                        }
+                        let eid = std.json.encode(id)
+                        let ec = std.json.encode(content_str)
+                        msgs.push("{\"role\":\"tool\",\"tool_call_id\":$eid,\"content\":$ec}")
+                    }
+                    if !text_parts.is_empty() {
+                        let et = std.json.encode(text_parts)
+                        pending_feedback.push("{\"role\":\"user\",\"content\":$et}")
+                    }
+                } else if image_parts.len() > 0u64 {
+                    let content_parts: Vec<str> = []
+                    if !text_parts.is_empty() {
+                        let et = std.json.encode(text_parts)
+                        content_parts.push("{\"type\":\"text\",\"text\":$et}")
+                    }
+                    for ii in 0u64..image_parts.len() {
+                        content_parts.push(image_parts[ii].clone())
+                    }
+                    let er = std.json.encode(role)
+                    msgs.push("{\"role\":$er,\"content\":[${std.text.join(content_parts, ",")}]}")
+                } else {
+                    let er = std.json.encode(role)
+                    let et = std.json.encode(text_parts)
+                    let msg = "{\"role\":$er,\"content\":$et"
+                    if !thought_parts.is_empty() {
+                        let eth = std.json.encode(thought_parts)
+                        msg.push(",\"reasoning_content\":$eth")
+                    }
+                    msg.push("}")
+                    msgs.push(msg)
+                }
             }
         }
     }
+    for fi in 0u64..pending_feedback.len() {
+        msgs.push(pending_feedback[fi].clone())
+    }
     let em = std.json.encode(model)
     let out = "{\"model\":$em,\"messages\":[${std.text.join(msgs, ",")}]"
-    if val.get_view("generationConfig") is .Some(gc) {
+    if root.get_view("generationConfig") is .Some(gc) {
         if gc.get_view("maxOutputTokens") is .Some(mv) {
             if mv.as_u64() is .Some(mt) { out.push(",\"max_tokens\":$mt") }
         }
@@ -134,26 +751,127 @@ pub fn map_gemini_to_openai_request_json(model: str, gemini_body_json: str) -> s
             }
         }
     }
-    if map_gemini_tools_json(val) is .Some(tools_json) {
+    if map_gemini_tools_json(root) is .Some(tools_json) {
         out.push(",\"tools\":$tools_json")
     }
-    out.push(",\"stream\":false}")
+    let stream_txt = if stream { "true" } else { "false" }
+    out.push(",\"stream\":$stream_txt}")
     out
+}
+
+pub fn map_gemini_to_openai_request_json(model: str, gemini_body_json: str) -> str fails { std.json.Bad } {
+    map_gemini_to_openai_request_json_impl(model, gemini_body_json, false)?
+}
+
+pub fn map_gemini_to_openai_request_json_stream(model: str, gemini_body_json: str, stream: bool) -> str fails { std.json.Bad } {
+    if !stream {
+        return map_gemini_to_openai_request_json(model, gemini_body_json)?
+    }
+    map_gemini_to_openai_request_json_impl(model, gemini_body_json, stream)?
+}
+
+priv fn map_gemini_to_openai_request_json_impl(model: str, gemini_body_json: str, stream: bool) -> str fails { std.json.Bad } {
+    let parsed = std.json.Value.parse(gemini_body_json)?
+    if parsed.get_view("request") is .Some(rv) {
+        if rv.is_object() {
+            return mapper_build_openai_request(model, rv, stream)
+        }
+    }
+    mapper_build_openai_request(model, parsed, stream)
+}
+
+priv fn mapper_extract_reasoning(msg: std.json.Value) -> str {
+    let fields = [
+        "reasoning_content",
+        "reasoning",
+        "reasoning_text",
+        "thinking",
+        "thinking_content",
+        "reasoning_content_blocks",
+        "reasoning_details",
+    ]
+    for i in 0u64..fields.len() {
+        if msg.get_view(fields[i]) is .Some(v) {
+            if v.as_str() is .Some(s) {
+                if !s.is_empty() {
+                    return s.clone()
+                }
+            }
+        }
+    }
+    ""
+}
+
+priv fn mapper_response_args_json(v: std.json.Value) -> str {
+    match v {
+        .Null => "{}"
+        .Str { value } => {
+            if value.is_empty() {
+                return "{}"
+            }
+            let parsed = try {
+                std.json.Value.parse(value)?
+            } catch {
+                std.json.Bad { .. } => return "{}"
+            }
+            std.text.show(parsed)
+        }
+        _ => std.text.show(v)
+    }
 }
 
 pub fn map_openai_to_gemini_response_json(openai_body_json: str) -> str fails { std.json.Bad } {
     let val = std.json.Value.parse(openai_body_json)?
-    let text = ""
-    if val.get_view("choices") is .Some(chv) {
-        if chv is .List { items } {
-            if items.len() > 0u64 {
-                if items[0u64].get_view("message") is .Some(mv) {
-                    if mv.get_view("content") is .Some(cv) {
-                        text = cv.as_str() ?? ""
+    if val.get_view("error") is .Some(ev) {
+        if mapper_json_truthy(ev) {
+            fail std.json.Bad { at: 0u64, field: .None, expected: "openai completion", found: std.json.Token.Other }
+        }
+    }
+    let choices = match val.get_view("choices") {
+        .Some(cv) => cv
+        .None => fail std.json.Bad { at: 0u64, field: .None, expected: "openai completion", found: std.json.Token.Other }
+    }
+    let items = match choices {
+        .List { items } => items
+        _ => fail std.json.Bad { at: 0u64, field: .None, expected: "openai completion", found: std.json.Token.Other }
+    }
+    if items.len() == 0u64 {
+        fail std.json.Bad { at: 0u64, field: .None, expected: "openai completion", found: std.json.Token.Other }
+    }
+    let msg = match items[0u64].get_view("message") {
+        .Some(mv) => mv
+        .None => fail std.json.Bad { at: 0u64, field: .None, expected: "openai completion", found: std.json.Token.Other }
+    }
+    if !msg.is_object() {
+        fail std.json.Bad { at: 0u64, field: .None, expected: "openai completion", found: std.json.Token.Other }
+    }
+    let text = match msg.get_view("content") {
+        .Some(cv) => cv.as_str() ?? ""
+        .None => ""
+    }
+    let reasoning = mapper_extract_reasoning(msg)
+    let tool_parts: Vec<str> = []
+    if msg.get_view("tool_calls") is .Some(tcv) {
+        if tcv is .List { items: tcs } {
+            for i in 0u64..tcs.len() {
+                let tc = tcs[i]
+                if tc.get_view("function") is .Some(fv) {
+                    let fname = match fv.get_view("name") {
+                        .Some(nv) => nv.as_str() ?? ""
+                        .None => ""
                     }
+                    let args_json = match fv.get_view("arguments") {
+                        .Some(av) => mapper_response_args_json(av)
+                        .None => "{}"
+                    }
+                    let en = std.json.encode(fname)
+                    tool_parts.push("{\"functionCall\":{\"name\":$en,\"args\":$args_json}}")
                 }
             }
         }
+    }
+    if text.is_empty() && reasoning.is_empty() && tool_parts.len() == 0u64 {
+        fail std.json.Bad { at: 0u64, field: .None, expected: "openai completion", found: std.json.Token.Other }
     }
     let prompt_tokens: u64 = 0u64
     let comp_tokens: u64 = 0u64
@@ -166,6 +884,173 @@ pub fn map_openai_to_gemini_response_json(openai_body_json: str) -> str fails { 
         }
     }
     let total = prompt_tokens + comp_tokens
-    let et = std.json.encode(text)
-    "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[{\"text\":$et}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":$prompt_tokens,\"candidatesTokenCount\":$comp_tokens,\"totalTokenCount\":$total}}"
+    let parts: Vec<str> = []
+    if !text.is_empty() {
+        let et = std.json.encode(text)
+        parts.push("{\"text\":$et}")
+    }
+    if !reasoning.is_empty() {
+        let er = std.json.encode(reasoning)
+        parts.push("{\"thought\":true,\"text\":$er}")
+    }
+    for i in 0u64..tool_parts.len() {
+        parts.push(tool_parts[i].clone())
+    }
+    "{\"candidates\":[{\"content\":{\"role\":\"model\",\"parts\":[${std.text.join(parts, ",")}]},\"finishReason\":\"STOP\"}],\"usageMetadata\":{\"promptTokenCount\":$prompt_tokens,\"candidatesTokenCount\":$comp_tokens,\"totalTokenCount\":$total}}"
+}
+
+@derive(Eq, Show)
+priv struct MapperToolCallAcc {
+    pub id: str
+    pub name: str
+    pub args: str
+}
+
+pub fn wrap_gemini_json_as_sse(gemini_json: str) -> str {
+    let out = ""
+    out.push("data: $gemini_json\n\n")
+    out
+}
+
+pub fn map_openai_sse_to_gemini_sse(openai_sse: str) -> str {
+    let out = ""
+    let saw_valid = false
+    let have_usage = false
+    let prompt_tokens: u64 = 0u64
+    let comp_tokens: u64 = 0u64
+    let tool_acc: Map<str, MapperToolCallAcc> = Map.new()
+    let lines = openai_sse.split("\n")
+    for li in 0u64..lines.len() {
+        let line = lines[li].trim()
+        if !line.starts_with("data:") {
+            continue
+        }
+        let payload = line[5u64..line.len()].trim()
+        if payload.is_empty() || payload == "[DONE]" {
+            continue
+        }
+        let val = try {
+            std.json.Value.parse(payload)?
+        } catch {
+            std.json.Bad { .. } => continue
+        }
+        saw_valid = true
+        if val.get_view("usage") is .Some(uv) {
+            if uv.get_view("prompt_tokens") is .Some(pv) {
+                if pv.as_u64() is .Some(pt) {
+                    prompt_tokens = pt
+                    have_usage = true
+                }
+            }
+            if uv.get_view("completion_tokens") is .Some(cv2) {
+                if cv2.as_u64() is .Some(ct) {
+                    comp_tokens = ct
+                    have_usage = true
+                }
+            }
+        }
+        if val.get_view("choices") is .Some(choices) {
+            if choices is .List { items } {
+                if items.len() > 0u64 {
+                    if items[0u64].get_view("delta") is .Some(delta) {
+                        let text = match delta.get_view("content") {
+                            .Some(cv) => cv.as_str() ?? ""
+                            .None => ""
+                        }
+                        if !text.is_empty() {
+                            let et = std.json.encode(text)
+                            out.push("data: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"text\":$et}]}}]}\n\n")
+                        }
+                        let reasoning = mapper_extract_reasoning(delta)
+                        if !reasoning.is_empty() {
+                            let er = std.json.encode(reasoning)
+                            out.push("data: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[{\"thought\":true,\"text\":$er}]}}]}\n\n")
+                        }
+                        if delta.get_view("tool_calls") is .Some(tcsv) {
+                            if tcsv is .List { items: tcs } {
+                                for ci in 0u64..tcs.len() {
+                                    let tc = tcs[ci]
+                                    let key = match tc.get_view("index") {
+                                        .Some(iv) => "idx:${std.text.show(iv)}"
+                                        .None => match tc.get_view("id") {
+                                            .Some(idv) => "id:${idv.as_str() ?? ""}"
+                                            .None => "pos:$ci"
+                                        }
+                                    }
+                                    let id = match tc.get_view("id") {
+                                        .Some(iv2) => iv2.as_str() ?? ""
+                                        .None => ""
+                                    }
+                                    let name = match tc.get_view("function") {
+                                        .Some(fv) => match fv.get_view("name") {
+                                            .Some(nv) => nv.as_str() ?? ""
+                                            .None => ""
+                                        }
+                                        .None => ""
+                                    }
+                                    let args = match tc.get_view("function") {
+                                        .Some(fv2) => match fv2.get_view("arguments") {
+                                            .Some(av) => av.as_str() ?? ""
+                                            .None => ""
+                                        }
+                                        .None => ""
+                                    }
+                                    let prev = match tool_acc.get_cloned(key) {
+                                        .Some(p) => p
+                                        .None => MapperToolCallAcc { id: "", name: "", args: "" }
+                                    }
+                                    let new_id = if !id.is_empty() { id.clone() } else { prev.id }
+                                    let new_name = if !name.is_empty() { name.clone() } else { prev.name }
+                                    let new_args = if prev.args.is_empty() { args.clone() } else { "${prev.args}$args" }
+                                    tool_acc.insert(key, MapperToolCallAcc { id: new_id, name: new_name, args: new_args })
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if !saw_valid {
+        return ""
+    }
+    let tool_parts: Vec<str> = []
+    if tool_acc.len() > 0u64 {
+        let keys: Vec<str> = []
+        let kview = tool_acc.keys_view()
+        for ki in 0u64..kview.len() {
+            keys.push(kview[ki].clone())
+        }
+        keys.sort()
+        for ki in 0u64..keys.len() {
+            let acc = match tool_acc.get_cloned(keys[ki]) {
+                .Some(a) => a
+                .None => continue
+            }
+            if acc.name.is_empty() {
+                continue
+            }
+            let args_obj = if acc.args.trim().is_empty() {
+                "{}"
+            } else {
+                try {
+                    let parsed_args = std.json.Value.parse(acc.args)?
+                    std.text.show(parsed_args)
+                } catch {
+                    std.json.Bad { .. } => "{}"
+                }
+            }
+            let en = std.json.encode(acc.name)
+            tool_parts.push("{\"functionCall\":{\"name\":$en,\"args\":$args_obj}}")
+        }
+    }
+    let final_parts = std.text.join(tool_parts, ",")
+    let usage_suffix = if have_usage {
+        let total = prompt_tokens + comp_tokens
+        ",\"usageMetadata\":{\"promptTokenCount\":$prompt_tokens,\"candidatesTokenCount\":$comp_tokens,\"totalTokenCount\":$total}"
+    } else {
+        ""
+    }
+    out.push("data: {\"candidates\":[{\"index\":0,\"content\":{\"role\":\"model\",\"parts\":[$final_parts]},\"finishReason\":\"STOP\"}]$usage_suffix}\n\n")
+    out
 }

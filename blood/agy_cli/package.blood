@@ -1,6 +1,6 @@
 Package {
     name: "agy_cli"
-    version: "2.20.0"
+    version: "2.20.1"
     entry: "agy_cli.main"
     deps: [
         Dep { name: "agy_shared" }

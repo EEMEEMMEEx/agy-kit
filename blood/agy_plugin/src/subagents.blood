@@ -81,38 +81,201 @@ priv fn is_ignored_gemini_extra(lower: str) -> bool {
         || lower == "max" || lower == "minimal" || lower == "thinking" || lower == "preview" || lower == "exp"
 }
 
-priv fn split_dash_space(s: str) -> Vec<str> {
-    let out: Vec<str> = []
-    let start: Option<u64> = .None
-    for i in 0u64..s.len() {
-        let b = s.byte(i)
-        let sep = b == '-' || b == ' '
-        if sep {
-            if start is .Some(st) {
-                out.push(s[st..i].clone())
-                start = .None
-            }
-        } else if start is .None {
-            start = .Some(i)
-        }
-    }
-    if start is .Some(st) {
-        out.push(s[st..s.len()].clone())
-    }
-    out
+priv fn model_find_opt(hay: str, needle: str, from: u64) -> Option<u64> {
+    try { .Some(std.text.find_from(hay, needle, from)?) } catch { NotFound => .None }
 }
 
-priv fn is_ver_token(t: str) -> bool {
-    if t.is_empty() { return false }
-    let d = t.byte(0u64)
-    if d < '0' || d > '9' { return false }
-    for i in 1u64..t.len() {
-        let b = t.byte(i)
-        if !((b >= '0' && b <= '9') || b == '.') {
+priv fn model_is_ascii_alnum(b: u8) -> bool {
+    (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9')
+}
+
+priv fn is_model_sep_cp(cp: u32) -> bool {
+    cp == 0x2Du32 || cp == 0x09u32 || cp == 0x0Au32 || cp == 0x0Bu32 || cp == 0x0Cu32 || cp == 0x0Du32
+        || cp == 0x20u32 || cp == 0xA0u32 || cp == 0x1680u32
+        || (cp >= 0x2000u32 && cp <= 0x200Au32)
+        || cp == 0x2028u32 || cp == 0x2029u32 || cp == 0x202Fu32
+        || cp == 0x205Fu32 || cp == 0x3000u32 || cp == 0xFEFFu32
+}
+
+priv fn model_utf8_cp_at(s: str, i: u64) -> (u32, u64) {
+    let n = s.len()
+    let b0 = s.byte(i)
+    if b0 < 0x80u8 {
+        return (b0.to_u32(), 1u64)
+    }
+    if (b0 & 0xE0u8) == 0xC0u8 && i + 1u64 < n {
+        let b1 = s.byte(i + 1u64)
+        let cp = ((b0 & 0x1Fu8).to_u32() << 6u32) | ((b1 & 0x3Fu8).to_u32())
+        return (cp, 2u64)
+    }
+    if (b0 & 0xF0u8) == 0xE0u8 && i + 2u64 < n {
+        let b1 = s.byte(i + 1u64)
+        let b2 = s.byte(i + 2u64)
+        let cp = ((b0 & 0x0Fu8).to_u32() << 12u32)
+            | ((b1 & 0x3Fu8).to_u32() << 6u32)
+            | ((b2 & 0x3Fu8).to_u32())
+        return (cp, 3u64)
+    }
+    if (b0 & 0xF8u8) == 0xF0u8 && i + 3u64 < n {
+        let b1 = s.byte(i + 1u64)
+        let b2 = s.byte(i + 2u64)
+        let b3 = s.byte(i + 3u64)
+        let cp = ((b0 & 0x07u8).to_u32() << 18u32)
+            | ((b1 & 0x3Fu8).to_u32() << 12u32)
+            | ((b2 & 0x3Fu8).to_u32() << 6u32)
+            | ((b3 & 0x3Fu8).to_u32())
+        return (cp, 4u64)
+    }
+    (0xFFFDu32, 1u64)
+}
+
+priv fn model_starts_with_bytes_at(s: str, at: u64, needle: str) -> bool {
+    if at + needle.len() > s.len() {
+        return false
+    }
+    for i in 0u64..needle.len() {
+        if s.byte(at + i) != needle.byte(i) {
             return false
         }
     }
     true
+}
+
+priv fn skip_model_seps(s: str, from: u64) -> u64 {
+    let k = from
+    let n = s.len()
+    while k < n {
+        let (cp, step) = model_utf8_cp_at(s, k)
+        if !is_model_sep_cp(cp) {
+            break
+        }
+        k += step
+    }
+    k
+}
+
+priv fn match_gemini_model(stripped: str, lower_s: str) -> Option<str> {
+    let n = stripped.len()
+    let from: u64 = 0u64
+    while from < n {
+        let idx = match model_find_opt(lower_s, "gemini", from) {
+            .Some(v) => v
+            .None => return .None
+        }
+        let k = skip_model_seps(stripped, idx + 6u64)
+        if k >= n || stripped.byte(k) < '0' || stripped.byte(k) > '9' {
+            from = idx + 1u64
+            continue
+        }
+        let ver_start = k
+        let vk = k
+        while vk < n && stripped.byte(vk) >= '0' && stripped.byte(vk) <= '9' {
+            vk += 1u64
+        }
+        let ver_end = if vk + 1u64 < n && stripped.byte(vk) == '.' && stripped.byte(vk + 1u64) >= '0' && stripped.byte(vk + 1u64) <= '9' {
+            let mk = vk + 2u64
+            while mk < n && stripped.byte(mk) >= '0' && stripped.byte(mk) <= '9' {
+                mk += 1u64
+            }
+            mk
+        } else {
+            vk
+        }
+        let name_start = skip_model_seps(stripped, ver_end)
+        if name_start == ver_end {
+            from = idx + 1u64
+            continue
+        }
+        let nk = name_start
+        while nk < n && model_is_ascii_alnum(stripped.byte(nk)) {
+            nk += 1u64
+        }
+        if nk == name_start {
+            from = idx + 1u64
+            continue
+        }
+        let name_end = nk
+        let extra_probe = skip_model_seps(stripped, name_end)
+        let extra_str = if extra_probe > name_end && extra_probe < n && model_is_ascii_alnum(stripped.byte(extra_probe)) {
+            let ek = extra_probe
+            while ek < n && model_is_ascii_alnum(stripped.byte(ek)) {
+                ek += 1u64
+            }
+            let et = stripped[extra_probe..ek].clone()
+            let el = std.text.ascii_lower_str(et)
+            if !is_ignored_gemini_extra(el) {
+                " ${capitalize_word(et)}"
+            } else {
+                ""
+            }
+        } else {
+            ""
+        }
+        let ver = stripped[ver_start..ver_end].clone()
+        let name = stripped[name_start..name_end].clone()
+        let nl = std.text.ascii_lower_str(name)
+        if !is_generic_gemini_tier(nl) {
+            return .Some(capitalize_word(name))
+        }
+        return .Some("$ver ${capitalize_word(name)}$extra_str")
+    }
+    .None
+}
+
+priv fn match_claude_model(stripped: str, lower_s: str) -> Option<str> {
+    let n = stripped.len()
+    let from: u64 = 0u64
+    while from < n {
+        let idx = match model_find_opt(lower_s, "claude", from) {
+            .Some(v) => v
+            .None => return .None
+        }
+        let after_sep = skip_model_seps(stripped, idx + 6u64)
+        if after_sep == idx + 6u64 {
+            from = idx + 1u64
+            continue
+        }
+        let fam: str = if model_starts_with_bytes_at(lower_s, after_sep, "opus") {
+            "opus"
+        } else if model_starts_with_bytes_at(lower_s, after_sep, "sonnet") {
+            "sonnet"
+        } else if model_starts_with_bytes_at(lower_s, after_sep, "haiku") {
+            "haiku"
+        } else {
+            ""
+        }
+        if fam.is_empty() {
+            from = idx + 1u64
+            continue
+        }
+        let after_fam = after_sep + fam.len()
+        let ver_probe = skip_model_seps(stripped, after_fam)
+        let ver_opt: Option<str> = if ver_probe > after_fam && ver_probe < n {
+            let vb = stripped.byte(ver_probe)
+            if (vb >= '0' && vb <= '9') || vb == '.' {
+                let vk = ver_probe
+                while vk < n {
+                    let b = stripped.byte(vk)
+                    if (b >= '0' && b <= '9') || b == '.' {
+                        vk += 1u64
+                    } else {
+                        break
+                    }
+                }
+                .Some(stripped[ver_probe..vk].clone())
+            } else {
+                .None
+            }
+        } else {
+            .None
+        }
+        let cap_fam = capitalize_word(fam)
+        return match ver_opt {
+            .Some(v) => .Some("$cap_fam $v")
+            .None => .Some(cap_fam.clone())
+        }
+    }
+    .None
 }
 
 pub fn short_subagent_model(label: str) -> str {
@@ -131,32 +294,11 @@ pub fn short_subagent_model(label: str) -> str {
         }
         return if clean.is_empty() { "Orchestrator" } else { clean.clone() }
     }
-    let toks = split_dash_space(stripped)
-    if toks.len() >= 3u64 && std.text.eq_ignore_ascii_case(toks[0u64], "gemini") && is_ver_token(toks[1u64]) {
-        let ver = toks[1u64]
-        let name = toks[2u64]
-        let nl = std.text.ascii_lower_str(name)
-        if !is_generic_gemini_tier(nl) {
-            return capitalize_word(name)
-        }
-        let extra = ""
-        if toks.len() >= 4u64 {
-            let e_low = std.text.ascii_lower_str(toks[3u64])
-            if !is_ignored_gemini_extra(e_low) {
-                extra = " ${capitalize_word(toks[3u64])}"
-            }
-        }
-        return "$ver ${capitalize_word(name)}$extra"
+    if match_gemini_model(stripped, lower_s) is .Some(v) {
+        return v
     }
-    if toks.len() >= 2u64 && std.text.eq_ignore_ascii_case(toks[0u64], "claude") {
-        let fam_low = std.text.ascii_lower_str(toks[1u64])
-        if fam_low == "opus" || fam_low == "sonnet" || fam_low == "haiku" {
-            let fam = capitalize_word(toks[1u64])
-            if toks.len() >= 3u64 && is_ver_token(toks[2u64]) {
-                return "$fam ${toks[2u64]}"
-            }
-            return fam
-        }
+    if match_claude_model(stripped, lower_s) is .Some(v) {
+        return v
     }
     if lower_s.starts_with("gpt-") || lower_s.starts_with("gpt ") {
         let rest = stripped[4u64..stripped.len()].trim()
@@ -166,11 +308,24 @@ pub fn short_subagent_model(label: str) -> str {
         }
         return "GPT-${std.text.ascii_upper_str(rest)}"
     }
-    if stripped.len() > 18u64 {
-        let end = stripped.floor_char_boundary(18u64)
-        return stripped[0u64..end].clone()
+    let units = 0u64
+    let cut_byte = 0u64
+    let i = 0u64
+    while i < stripped.len() {
+        let b = stripped.byte(i)
+        let width: u64 = if b < 0x80u8 { 1u64 } else if b < 0xe0u8 { 2u64 } else if b < 0xf0u8 { 3u64 } else { 4u64 }
+        let cp_units: u64 = if width == 4u64 { 2u64 } else { 1u64 }
+        if units + cp_units > 18u64 {
+            break
+        }
+        units += cp_units
+        i += width
+        cut_byte = i
     }
-    stripped
+    if cut_byte >= stripped.len() {
+        return stripped.clone()
+    }
+    stripped[0u64..cut_byte].clone()
 }
 
 pub fn aggregate_subagent_totals(entries: [SubagentTelemetryInput]) -> SubagentTotalsSummary {
@@ -199,8 +354,10 @@ pub fn aggregate_subagent_totals(entries: [SubagentTelemetryInput]) -> SubagentT
     }
     let total_in = input_tokens + cache_read
     let hit_opt: Option<f64> = if total_in > 0u64 {
-        let raw = (cache_read.to_f64() / total_in.to_f64()) * 1000.0
-        .Some((raw + 0.5).to_i64().to_f64() / 10.0)
+        let pct = (cache_read.to_f64() / total_in.to_f64()) * 100.0
+        let fixed = std.text.fmt_f64_fixed(pct, 1u64)
+        let rounded = try { std.num.parse_f64(fixed)? } catch { Malformed => 0.0 }
+        .Some(rounded)
     } else {
         .None
     }

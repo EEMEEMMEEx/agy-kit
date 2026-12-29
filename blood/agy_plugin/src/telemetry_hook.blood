@@ -18,9 +18,7 @@ pub fn resolve_telemetry_log_path(payload: std.json.Value) -> Option<str> {
             let clean = tp.trim()
             if !clean.is_empty() {
                 let dir = agy_shared.parent_native(clean)
-                if !dir.is_empty() {
-                    return .Some(agy_shared.join_native(dir, "powertools-telemetry.jsonl"))
-                }
+                return .Some(agy_shared.join_native(dir, "powertools-telemetry.jsonl"))
             }
         }
     }

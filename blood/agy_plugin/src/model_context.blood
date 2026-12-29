@@ -34,7 +34,7 @@ priv fn parse_positive_digits(s: str) -> Option<u64> {
         }
     }
     let n = try { std.num.parse_u64(s)? } catch { Malformed => return .None, std.Overflow => return .None }
-    if n > 0u64 { .Some(n) } else { .None }
+    if n > 0u64 && n <= 9_007_199_254_740_991u64 { .Some(n) } else { .None }
 }
 
 pub fn parse_context_window_input(raw: Option<str>) -> ContextWindowInputResult {
@@ -212,12 +212,12 @@ pub fn resolve_effective_context_window(inp: ContextResolveInput) -> EffectiveCo
             requested: .None,
         }
     }
-    let (eff_tok, eff_src, eff_kind): (u64, str, str) = if inp.runtimeObserved is .Some(rv) {
-        if rv > 0u64 { (rv, "runtime", "total") } else { (estimate_model_context_window(inp.model), "estimate", "total") }
-    } else if inp.catalogContext is .Some(cv) {
-        if cv > 0u64 { (cv, "catalog", "total") } else { (estimate_model_context_window(inp.model), "estimate", "total") }
-    } else if inp.inputTokenLimit is .Some(iv) {
-        if iv > 0u64 { (iv, "catalog", "input") } else { (estimate_model_context_window(inp.model), "estimate", "total") }
+    let (eff_tok, eff_src, eff_kind): (u64, str, str) = if inp.runtimeObserved is .Some(rv) && rv > 0u64 {
+        (rv, "runtime", "total")
+    } else if inp.catalogContext is .Some(cv) && cv > 0u64 {
+        (cv, "catalog", "total")
+    } else if inp.inputTokenLimit is .Some(iv) && iv > 0u64 {
+        (iv, "catalog", "input")
     } else {
         (estimate_model_context_window(inp.model), "estimate", "total")
     }

@@ -98,50 +98,6 @@ test "installer journal persists and reloads rolled-back state atomically" {
     }
 }
 
-test "legacy migrate dry-run and apply copy plugin data without clobbering" {
-    provide { std.sys.Host } {
-        let tmp = std.r#test.TempDir.with_prefix("agy-cli-mig-")?
-        defer std.r#test.TempDir.close(move tmp)?
-
-        let home = tmp.join("home")?
-        let plat = agy_shared.host_platform()
-        let legacy = agy_shared.legacy_powertools_paths(plat, home, .None)
-        let kit = agy_shared.kit_paths(plat, home, .None)
-
-        agy_core.atomic_write_text(agy_shared.join_native(legacy.pluginDataDir, "settings.json"), "{\"theme\":\"dark\"}")?
-
-        let dry = run_legacy_migrate(MigrateOptions {
-            platform: plat,
-            home: home.clone(),
-            dryRun: true,
-        })?
-        assert dry.ok
-        assert !dry.nothingToMigrate
-        assert dry.powertools.detected
-        assert dry.powertools.copied == 1u64
-        assert !(std.sys.Fs.exists(agy_shared.join_native(kit.pluginDataDir, "settings.json")) ?? false)
-
-        let live = run_legacy_migrate(MigrateOptions {
-            platform: plat,
-            home: home.clone(),
-            dryRun: false,
-        })?
-        assert live.ok
-        assert live.powertools.copied == 1u64
-        assert std.sys.Fs.read_text(agy_shared.join_native(kit.pluginDataDir, "settings.json"))? == "{\"theme\":\"dark\"}"
-
-        // Second run without --force skips existing file
-        let second = run_legacy_migrate(MigrateOptions {
-            platform: plat,
-            home,
-            dryRun: false,
-            force: false,
-        })?
-        assert second.powertools.copied == 0u64
-        assert second.powertools.skipped == 1u64
-    }
-}
-
 test "update planner produces expected ordered steps" {
     provide { std.sys.Host } {
         let tmp = std.r#test.TempDir.with_prefix("agy-cli-upd-")?

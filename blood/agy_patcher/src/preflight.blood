@@ -74,7 +74,7 @@ priv fn second_ws_token(line: str) -> str {
     line[start..i].clone()
 }
 
-pub fn check_running_processes(resources: str) -> PreflightReport needs { std.sys.Process, std.sys.Env } {
+pub fn check_running_processes(resources: str) -> PreflightReport needs { std.sys.Process } {
     let install_root = std.text.ascii_lower_str(agy_shared.parent_native(resources))
     let is_win = agy_shared.host_platform() is .Win32
 

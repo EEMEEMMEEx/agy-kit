@@ -212,6 +212,171 @@ pub fn load_model_resolver(path: str) -> ModelResolver needs { std.sys.Fs } {
     model_resolver_from_json_str(text)
 }
 
+priv fn is_unsafe_models_key(k: str) -> bool {
+    k == "__proto__" || k == "constructor" || k == "prototype"
+}
+
+priv fn value_has_unsafe_key(v: std.json.Value) -> bool {
+    match v {
+        .Object { keys, values } => {
+            for i in 0u64..keys.len() {
+                if is_unsafe_models_key(keys[i]) {
+                    return true
+                }
+                if value_has_unsafe_key(values[i]) {
+                    return true
+                }
+            }
+            false
+        }
+        .List { items } => {
+            for i in 0u64..items.len() {
+                if value_has_unsafe_key(items[i]) {
+                    return true
+                }
+            }
+            false
+        }
+        _ => false
+    }
+}
+
+priv fn is_json_integer_at_least(v: std.json.Value, min_val: f64) -> bool {
+    match v.as_f64() {
+        .Some(x) => {
+            if x < min_val || x > 9_007_199_254_740_991.0 {
+                return false
+            }
+            let i = x.to_i64()
+            i.to_f64() == x
+        }
+        .None => false
+    }
+}
+
+priv fn validate_models_payload(parsed: std.json.Value) -> Option<str> {
+    if value_has_unsafe_key(parsed) {
+        return .Some("Model configuration contains unsafe keys")
+    }
+    if parsed.get_view("_routing_mode") is .Some(rm) {
+        let ok = match rm.as_str() {
+            .Some(s) => s == "priority-chain" || s == "per-model-per-provider"
+            .None => false
+        }
+        if !ok {
+            return .Some("Invalid routing mode")
+        }
+    }
+    if parsed.get_view("_provider_models") is .Some(pmv) {
+        match pmv {
+            .Object { keys, values } => {
+                for i in 0u64..keys.len() {
+                    match values[i] {
+                        .Object { keys: pkeys, values: pvals } => {
+                            for j in 0u64..pkeys.len() {
+                                let route_ok = match pvals[j] {
+                                    .Str { value } => !value.trim().is_empty()
+                                    .List { items } => {
+                                        if items.len() == 0u64 {
+                                            false
+                                        } else {
+                                            let all_ok = for k in 0u64..items.len() {
+                                                if items[k].as_str() is .Some(s) {
+                                                    if s.trim().is_empty() {
+                                                        break false
+                                                    }
+                                                } else {
+                                                    break false
+                                                }
+                                            } else {
+                                                true
+                                            }
+                                            all_ok
+                                        }
+                                    }
+                                    _ => false
+                                }
+                                if !route_ok {
+                                    return .Some("Provider routes must contain a model name or a nonempty fallback list")
+                                }
+                            }
+                        }
+                        _ => return .Some("Every model needs a provider map")
+                    }
+                }
+            }
+            _ => return .Some("Provider model map must be an object")
+        }
+    }
+    if parsed.get_view("_compaction_threshold") is .Some(tv) {
+        match tv.as_f64() {
+            .Some(x) => {
+                if !(x > 0.0 && x < 1.0) {
+                    return .Some("Compaction threshold must be between 0 and 1")
+                }
+            }
+            .None => return .Some("Compaction threshold must be between 0 and 1")
+        }
+    }
+    if parsed.get_view("_compaction_tail_turns") is .Some(ttv) {
+        if !is_json_integer_at_least(ttv, 1.0) {
+            return .Some("Compaction must retain at least one turn")
+        }
+    }
+    if parsed.get_view("_context_windows") is .Some(cwv) {
+        match cwv {
+            .Object { keys: wkeys, values: wvals } => {
+                for i in 0u64..wkeys.len() {
+                    if !is_json_integer_at_least(wvals[i], 256.0) {
+                        return .Some("Context windows must contain positive token limits (at least 256)")
+                    }
+                }
+            }
+            _ => return .Some("Context windows must contain positive token limits (at least 256)")
+        }
+    }
+    if parsed.get_view("_model_capabilities") is .Some(mcv) {
+        match mcv {
+            .Object { keys: ckeys, values: cvals } => {
+                for i in 0u64..ckeys.len() {
+                    let caps = cvals[i]
+                    match caps {
+                        .Object { .. } => {
+                            if caps.get_view("supportsVision") is .Some(vv) {
+                                if vv.as_bool() is .None {
+                                    return .Some("supportsVision must be a boolean")
+                                }
+                            }
+                            if caps.get_view("supportsThinking") is .Some(tv) {
+                                if tv.as_bool() is .None {
+                                    return .Some("supportsThinking must be a boolean")
+                                }
+                            }
+                        }
+                        _ => return .Some("Model capabilities must contain objects")
+                    }
+                }
+            }
+            _ => return .Some("Model capabilities must be an alias map")
+        }
+    }
+    if parsed.get_view("_compaction_reasoning_effort") is .Some(ev) {
+        let effort_ok = match ev.as_str() {
+            .Some(s) => try {
+                let _eff = validate_compaction_effort(s)?
+                true
+            } catch {
+                agy_core.CoreError { .. } => false
+            }
+            .None => false
+        }
+        if !effort_ok {
+            return .Some("Invalid compaction reasoning effort")
+        }
+    }
+    .None
+}
+
 pub fn ModelResolver.save_to_path(mut r: ModelResolver, path: str, raw_json: str) needs { std.sys.Fs } fails { std.sys.IoError, agy_core.CoreError } {
     let parsed = try {
         std.json.Value.parse(raw_json)?
@@ -220,6 +385,9 @@ pub fn ModelResolver.save_to_path(mut r: ModelResolver, path: str, raw_json: str
     }
     if !parsed.is_object() {
         fail agy_core.CoreError { code: "INVALID_MODELS_JSON", message: "models.json must be a JSON object" }
+    }
+    if validate_models_payload(parsed) is .Some(err_msg) {
+        fail agy_core.CoreError { code: "INVALID_MODELS_JSON", message: err_msg }
     }
     let pretty = std.json.format_pretty(raw_json) ?? raw_json.clone()
     agy_core.atomic_write_text(path, pretty)?
@@ -237,21 +405,76 @@ pub fn ModelResolver.get_default_model(r: ModelResolver, provider_id: str) -> Op
     r.flat_map.get_cloned("default")
 }
 
-pub fn ModelResolver.get_providers_for_model(r: ModelResolver, model: str) -> Vec<str> {
-    let short = strip_models_prefix(model)
-    let chosen = match r.provider_map.get_view(model) {
-        .Some(m) => m
-        .None => match r.provider_map.get_view(short) {
-            .Some(m) => m
-            .None => return []
+priv fn find_primary_model(r: ModelResolver, model: str) -> Option<str> {
+    let keys = r.provider_map.keys_view()
+    let dash_model = "$model-"
+    for i in 0u64..keys.len() {
+        let k = keys[i]
+        if k == "default" || k == model {
+            continue
+        }
+        if k.starts_with(dash_model) {
+            return .Some(k.clone())
         }
     }
-    let out: Vec<str> = []
-    let keys = chosen.keys_view()
+    let stripped = if model.ends_with("-thinking") {
+        model[0u64..(model.len() - 9u64)].clone()
+    } else {
+        model.clone()
+    }
+    if stripped != model && r.provider_map.contains(stripped) {
+        return .Some(stripped.clone())
+    }
+    let dash_stripped = "$stripped-"
     for i in 0u64..keys.len() {
-        out.push(keys[i].clone())
+        let k = keys[i]
+        if k == "default" || k == stripped {
+            continue
+        }
+        if k.starts_with(dash_stripped) {
+            return .Some(k.clone())
+        }
+    }
+    .None
+}
+
+priv fn provider_keys_of(r: ModelResolver, key: str) -> Vec<str> {
+    let out: Vec<str> = []
+    if r.provider_map.get_view(key) is .Some(m) {
+        let keys = m.keys_view()
+        for i in 0u64..keys.len() {
+            out.push(keys[i].clone())
+        }
     }
     out
+}
+
+pub fn ModelResolver.get_providers_for_model(r: ModelResolver, model: str) -> Vec<str> {
+    let short = strip_models_prefix(model)
+    if r.provider_map.contains(model) {
+        return provider_keys_of(r, model)
+    }
+    if short != model && r.provider_map.contains(short) {
+        return provider_keys_of(r, short)
+    }
+    if find_primary_model(r, short) is .Some(primary) {
+        if primary != short && r.provider_map.contains(primary) {
+            return provider_keys_of(r, primary)
+        }
+    }
+    let keys = r.provider_map.keys_view()
+    let short_dash = "$short-"
+    for i in 0u64..keys.len() {
+        let key = keys[i]
+        if key == "default" || key == short {
+            continue
+        }
+        let key_dash = "$key-"
+        if short.starts_with(key_dash) || key.starts_with(short_dash) {
+            return provider_keys_of(r, key)
+        }
+    }
+    []
 }
 
 pub fn ModelResolver.get_fallback_models(r: ModelResolver, model: str, provider_id: str) -> Vec<str> {
@@ -264,6 +487,13 @@ pub fn ModelResolver.get_fallback_models(r: ModelResolver, model: str, provider_
     if r.provider_map.get_view(short) is .Some(m) {
         if m.get_view(provider_id) is .Some(list) {
             return list.to_owned()
+        }
+    }
+    if find_primary_model(r, short) is .Some(primary) {
+        if r.provider_map.get_view(primary) is .Some(m) {
+            if m.get_view(provider_id) is .Some(list) {
+                return list.to_owned()
+            }
         }
     }
     if r.flat_map.get_view(model) is .Some(flat) {

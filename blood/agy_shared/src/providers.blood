@@ -31,6 +31,7 @@ pub struct ResolvedPricing {
     pub provider: Option<str>
     pub input: f64
     pub output: f64
+    @std.Json(omit_empty)
     pub cache: Option<f64>
 }
 
@@ -81,22 +82,65 @@ priv fn strip_parenthesized(text: str) -> str {
     std.text.from_utf8_lossy(out.view_of())
 }
 
+priv fn js_is_ws_cp(cp: u32) -> bool {
+    cp == 0x09u32 || cp == 0x0Au32 || cp == 0x0Bu32 || cp == 0x0Cu32 || cp == 0x0Du32
+        || cp == 0x20u32 || cp == 0xA0u32 || cp == 0x1680u32
+        || (cp >= 0x2000u32 && cp <= 0x200Au32)
+        || cp == 0x2028u32 || cp == 0x2029u32 || cp == 0x202Fu32
+        || cp == 0x205Fu32 || cp == 0x3000u32 || cp == 0xFEFFu32
+}
+
+priv fn utf8_cp_at(s: str, i: u64) -> (u32, u64) {
+    let n = s.len()
+    let b0 = s.byte(i)
+    if b0 < 0x80u8 {
+        return (b0.to_u32(), 1u64)
+    }
+    if (b0 & 0xE0u8) == 0xC0u8 && i + 1u64 < n {
+        let b1 = s.byte(i + 1u64)
+        let cp = ((b0 & 0x1Fu8).to_u32() << 6u32) | ((b1 & 0x3Fu8).to_u32())
+        return (cp, 2u64)
+    }
+    if (b0 & 0xF0u8) == 0xE0u8 && i + 2u64 < n {
+        let b1 = s.byte(i + 1u64)
+        let b2 = s.byte(i + 2u64)
+        let cp = ((b0 & 0x0Fu8).to_u32() << 12u32)
+            | ((b1 & 0x3Fu8).to_u32() << 6u32)
+            | ((b2 & 0x3Fu8).to_u32())
+        return (cp, 3u64)
+    }
+    if (b0 & 0xF8u8) == 0xF0u8 && i + 3u64 < n {
+        let b1 = s.byte(i + 1u64)
+        let b2 = s.byte(i + 2u64)
+        let b3 = s.byte(i + 3u64)
+        let cp = ((b0 & 0x07u8).to_u32() << 18u32)
+            | ((b1 & 0x3Fu8).to_u32() << 12u32)
+            | ((b2 & 0x3Fu8).to_u32() << 6u32)
+            | ((b3 & 0x3Fu8).to_u32())
+        return (cp, 4u64)
+    }
+    (0xFFFDu32, 1u64)
+}
+
 priv fn collapse_ws_to_dash(text: str) -> str {
-    let trimmed = text.trim()
-    let out = std.bytes.Bytes.with_capacity(trimmed.len())
-    let in_ws = false
-    for i in 0u64..trimmed.len() {
-        let ch = trimmed.byte(i)
-        let ws = ch == ' ' || ch == '\t' || ch == '\n' || ch == '\r'
-        if ws {
-            if !in_ws {
-                out.push_byte('-')
-                in_ws = true
+    let out = std.bytes.Bytes.with_capacity(text.len())
+    let pending_dash = false
+    let i: u64 = 0u64
+    let n = text.len()
+    while i < n {
+        let (cp, step) = utf8_cp_at(text, i)
+        if js_is_ws_cp(cp) {
+            if out.len() > 0u64 {
+                pending_dash = true
             }
         } else {
-            out.push_byte(ch)
-            in_ws = false
+            if pending_dash {
+                out.push_byte('-')
+                pending_dash = false
+            }
+            out.push_str(text[i..(i + step)])
         }
+        i += step
     }
     std.text.from_utf8_lossy(out.view_of())
 }
@@ -142,6 +186,49 @@ pub fn get_unified_provider(id: str) -> Option<UnifiedProvider> {
         }
     }
     .None
+}
+
+pub fn resolve_unified_pricing_with_overrides(model: str, provider: str, overrides_json: str) -> Option<ResolvedPricing> {
+    let model_key = normalize_model_key(model)
+    let provider_key = std.text.ascii_lower_str(provider.trim())
+    if !model_key.is_empty() && !overrides_json.trim().is_empty() {
+        let parsed: Option<std.json.Value> = try {
+            .Some(std.json.Value.parse(overrides_json)?)
+        } catch {
+            std.json.Bad { .. } => .None
+        }
+        if parsed is .Some(root) {
+            if root.get_view("pricingOverrides") is .Some(ov) {
+                if ov.get_view(model_key) is .Some(entry) {
+                    let inp: f64 = 0.0
+                    let outp: f64 = 0.0
+                    let cache_opt: Option<f64> = .None
+                    let prov_opt: Option<str> = if provider_key.is_empty() { .None } else { .Some(provider_key.clone()) }
+                    if entry.get_view("input") is .Some(v) {
+                        if v.as_f64() is .Some(n) { inp = n }
+                    }
+                    if entry.get_view("output") is .Some(v) {
+                        if v.as_f64() is .Some(n) { outp = n }
+                    }
+                    if entry.get_view("cache") is .Some(v) {
+                        if v.as_f64() is .Some(n) { cache_opt = .Some(n) }
+                    }
+                    if entry.get_view("provider") is .Some(v) {
+                        if v.as_str() is .Some(s) { prov_opt = .Some(s.clone()) }
+                    }
+                    return .Some(ResolvedPricing {
+                        source: "user-override",
+                        model: model_key,
+                        provider: prov_opt,
+                        input: inp,
+                        output: outp,
+                        cache: cache_opt,
+                    })
+                }
+            }
+        }
+    }
+    resolve_unified_pricing(model, provider)
 }
 
 pub fn resolve_unified_pricing(model: str, provider: str) -> Option<ResolvedPricing> {

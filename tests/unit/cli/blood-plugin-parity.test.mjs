@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { cacheObservation } from '../../../src/features/plugin/lib/cache.mjs';
 import { fields as protoFields, first as protoFirst, string as protoString, milliseconds as protoMs } from '../../../src/features/plugin/lib/protobuf.mjs';
 import { estimateCost } from '../../../src/features/plugin/lib/pricing.mjs';
@@ -12,10 +13,7 @@ import { estimateModelContextWindow, parseContextWindowInput, resolveEffectiveCo
 import { shortSubagentModel, aggregateSubagentTotals } from '../../../src/features/plugin/lib/subagents.mjs';
 import { classifyRetryReason, isStreamStallError, parseChecklist, parseUpdateSteps } from '../../../src/features/plugin/lib/progress.mjs';
 
-const REPO_ROOT = path.resolve(
-  path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')),
-  '../../..',
-);
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const BIN_NAME = process.platform === 'win32' ? 'agy-plugin.exe' : 'agy-plugin';
 const BLOOD_PLUGIN = path.join(REPO_ROOT, 'target', 'blood', BIN_NAME);
 const NODE_TELEMETRY = path.join(REPO_ROOT, 'src', 'features', 'plugin', 'scripts', 'telemetry-hook.mjs');
@@ -180,32 +178,41 @@ test('agy-plugin external-mcp stdio handles initialize, tools/list, and Decision
 test('agy-plugin progress engines match Node progress.mjs checklist, retry, and update_steps', { skip: !hasBin() }, () => {
   const dir = makeTempDir('agy-plugin-progress-parity-');
   try {
-    const markdown = [
-      '# Plan',
-      '- [x] **Parent**',
-      '  - [x] child `one`',
-      '  - [/] child two',
-      '- [ ] top pending',
-      '* [-] dash running',
-      '+ [X] upper done',
-      'not a task',
-      '- [z] invalid',
-      '  - [ ]   ',
-    ].join('\n');
-    const nodeTasks = parseChecklist(markdown);
-    const bloodTasks = JSON.parse(execFileSync(BLOOD_PLUGIN, ['checklist'], {
-      encoding: 'utf8',
-      input: markdown,
-      windowsHide: true,
-      env: { ...process.env, PLUGIN_DATA: dir },
-    }));
-    assert.deepEqual(bloodTasks, nodeTasks);
+    const markdowns = [
+      [
+        '# Plan',
+        '- [x] **Parent**',
+        '  - [x] child `one`',
+        '  - [/] child two',
+        '- [ ] top pending',
+        '* [-] dash running',
+        '+ [X] upper done',
+        'not a task',
+        '- [z] invalid',
+        '  - [ ]   ',
+      ].join('\n'),
+      '\u3000- [ ] Task',
+      '  - [ ] parent\n\u3000- [ ] child',
+    ];
+    for (const markdown of markdowns) {
+      const nodeTasks = parseChecklist(markdown);
+      const bloodTasks = JSON.parse(execFileSync(BLOOD_PLUGIN, ['checklist'], {
+        encoding: 'utf8',
+        input: markdown,
+        windowsHide: true,
+        env: { ...process.env, PLUGIN_DATA: dir },
+      }));
+      assert.deepEqual(bloodTasks, nodeTasks);
+    }
 
     const messages = [
       '',
       '   ',
       'stream  idle   timeout',
+      'stream\u00a0idle\u00a0timeout',
+      'stream\u3000idle\u3000timeout',
       'stream reading error: unexpected EOF',
+      'stream reading errors: stream reading error: unexpected EOF',
       'stream reading error: context deadline exceeded',
       'unexpected EOF',
       'EOF',
@@ -258,6 +265,115 @@ test('agy-plugin progress engines match Node progress.mjs checklist, retry, and 
     assert.deepEqual(bloodSteps, nodeSteps);
     assert.equal(nodeSteps.stepIndex, 7);
     assert.equal(nodeSteps.updatedAtMs, 0);
+
+    const edgeCases = [
+      [{ created_at: '2026-12-29T00:00:60Z', tool_calls: [{ name: 'update_steps', args: { steps: [{ title: 'a', status: 'done' }] } }] }],
+      [{ created_at: '2026-12-29T00:00:00+25:00', tool_calls: [{ name: 'update_steps', args: { steps: [{ title: 'a', status: 'done' }] } }] }],
+      [{ created_at: '2026-12-29T00:00:00+00:60', tool_calls: [{ name: 'update_steps', args: { steps: [{ title: 'a', status: 'done' }] } }] }],
+      [{ tool_calls: [{ name: 'update_steps', args: { steps: [{ title: false, status: 'done' }, { title: 0, status: 'done' }, { title: [], status: 'done' }, { title: [1, 2], status: 'done' }] } }] }],
+    ];
+    for (const edge of edgeCases) {
+      assert.deepEqual(JSON.parse(runPlugin(dir, ['update-steps', JSON.stringify(edge)])), parseUpdateSteps(edge));
+    }
+
+    let invalidUtf8Status = 0;
+    try {
+      runPlugin(dir, ['checklist'], Buffer.from([0xff, 0xfe, 0x00]));
+    } catch (err) {
+      invalidUtf8Status = err.status;
+      assert.match(String(err.stderr ?? ''), /invalid UTF-8/);
+    }
+    assert.equal(invalidUtf8Status, 1);
+    assert.deepEqual(JSON.parse(runPlugin(dir, ['checklist'], '')), []);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  }
+});
+
+test('agy-plugin Group E edge cases match Node references', { skip: !hasBin() }, () => {
+  const dir = makeTempDir('agy-plugin-group-e-');
+  try {
+    // #69 protobuf huge length rejects without integer overflow
+    const overflowHex = '0af5ffffffffffffffff01';
+    assert.throws(() => protoFields(Buffer.from(overflowHex, 'hex')), /Truncated protobuf/);
+    let protobufStatus = 0;
+    try {
+      runPlugin(dir, ['protobuf-decode', overflowHex]);
+    } catch (err) {
+      protobufStatus = err.status;
+      assert.match(String(err.stderr ?? ''), /Truncated protobuf/);
+    }
+    assert.equal(protobufStatus, 1);
+
+    // #64 cost-specific orchestrator mapping
+    const argonRates = [
+      { model: 'gemini-4-carbon', input: 2, cache: 0.1, output: 10, until: '2026-12-01', next: { input: 4, cache: 0.2, output: 20 }, sourceType: 'official' },
+      { model: 'gemini-4-argon', input: 2, cache: 0.1, output: 10, until: '2026-12-01', next: { input: 4, cache: 0.2, output: 20 }, sourceType: 'official' },
+    ];
+    const nodeOrch = estimateCost({ model: 'Orchestrator (Argon)', inputTokens: 1_000_000, cacheReadTokens: 0, outputTokens: 0, timestampMs: Date.parse('2026-11-30T00:00:00Z') }, argonRates, { pricingMode: 'promo' });
+    const bloodOrch = Number(runPlugin(dir, ['pricing-estimate', 'Orchestrator (Argon)', '1000000', '0', '0', 'promo', '2026-11-30']).trim());
+    assert.equal(bloodOrch, nodeOrch);
+
+    // #62/#63 model context safe integer + zero-valued source skipping
+    const nodeTooLarge = resolveEffectiveContextWindow({ requestedContextWindow: '9007199254740992', model: 'openai/gpt-6-astra' });
+    const bloodTooLarge = JSON.parse(runPlugin(dir, ['context-window', 'openai/gpt-6-astra', '9007199254740992', '-', '-']));
+    assert.equal(bloodTooLarge.ok, nodeTooLarge.ok);
+    assert.equal(bloodTooLarge.code, nodeTooLarge.code);
+    const nodeZeroRuntime = resolveEffectiveContextWindow({ runtimeObservedWindow: 0, catalogMeta: { contextWindow: 128000 }, model: 'gpt-5' });
+    const bloodZeroRuntime = JSON.parse(runPlugin(dir, ['context-window', 'gpt-5', '-', '0', '128000']));
+    assert.equal(bloodZeroRuntime.maxTokens, nodeZeroRuntime.maxTokens);
+    assert.equal(bloodZeroRuntime.maxSource, nodeZeroRuntime.maxSource);
+
+    // #70/#71 subagent provider-qualified labels and UTF-16 truncation
+    for (const label of ['vendor/claude-opus-5.5', 'vendor/gemini-2.5-flash-thinking', '自定义模型一二三四五六七八九十', '自定义模型一二三四五六七八九十甲乙丙丁']) {
+      assert.equal(runPlugin(dir, ['short-model', label]).trim(), shortSubagentModel(label));
+    }
+
+    // #72 cache hit percent rounding
+    const roundingRows = [
+      { totalTokens: 80, inputTokens: 57, cacheReadTokens: 23, outputTokens: 0, requestCount: 1, errorCount: 0, toolCount: 0, costUsd: 0 },
+      { totalTokens: 2000, inputTokens: 1997, cacheReadTokens: 3, outputTokens: 0, requestCount: 1, errorCount: 0, toolCount: 0, costUsd: 0 },
+    ];
+    for (const [index, row] of roundingRows.entries()) {
+      const nodeRounding = aggregateSubagentTotals([{ telemetry: row, costUsd: row.costUsd }]);
+      const bloodRounding = JSON.parse(runPlugin(dir, ['subagent-totals', JSON.stringify([row])]));
+      assert.equal(bloodRounding.cacheHitPercent, nodeRounding.cacheHitPercent);
+      assert.equal(bloodRounding.cacheHitPercent, index === 0 ? 28.7 : 0.1);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  }
+});
+
+test('agy-plugin telemetry-hook handles relative transcript basename', { skip: !hasBin() }, () => {
+  const dir = makeTempDir('agy-plugin-tel-rel-');
+  const nodeCwd = path.join(dir, 'node');
+  const bloodCwd = path.join(dir, 'blood');
+  fs.mkdirSync(nodeCwd, { recursive: true });
+  fs.mkdirSync(bloodCwd, { recursive: true });
+  try {
+    const payload = JSON.stringify({ transcriptPath: 'transcript.jsonl', conversationId: 'rel-1', invocationNum: 1, modelName: 'gemini-4-carbon' });
+    execFileSync(process.execPath, [NODE_TELEMETRY, 'PreInvocation'], {
+      cwd: nodeCwd,
+      encoding: 'utf8',
+      input: payload,
+      windowsHide: true,
+      env: { ...process.env, PLUGIN_DATA: dir },
+    });
+    execFileSync(BLOOD_PLUGIN, ['telemetry-hook', 'PreInvocation'], {
+      cwd: bloodCwd,
+      encoding: 'utf8',
+      input: payload,
+      windowsHide: true,
+      env: { ...process.env, PLUGIN_DATA: dir },
+    });
+    const nodeEntry = JSON.parse(fs.readFileSync(path.join(nodeCwd, 'powertools-telemetry.jsonl'), 'utf8').trim());
+    const bloodEntry = JSON.parse(fs.readFileSync(path.join(bloodCwd, 'powertools-telemetry.jsonl'), 'utf8').trim());
+    assert.equal(bloodEntry.pluginId, nodeEntry.pluginId);
+    assert.equal(bloodEntry.event, nodeEntry.event);
+    assert.equal(bloodEntry.conversationId, nodeEntry.conversationId);
+    assert.equal(bloodEntry.invocationNum, nodeEntry.invocationNum);
+    assert.equal(bloodEntry.modelName, nodeEntry.modelName);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   }

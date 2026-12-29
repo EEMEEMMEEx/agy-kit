@@ -9,16 +9,18 @@ pub enum ProviderErrorClass {
 priv fn contains_api_error_5xx(msg: str) -> bool {
     let needle = "API error 5"
     let pos: u64 = 0u64
-    while pos + needle.len() + 2u64 <= msg.len() {
+    while pos + needle.len() <= msg.len() {
         let idx = try {
             msg.find_from(needle, pos)?
         } catch {
             NotFound => return false
         }
-        let d1 = msg.byte(idx + needle.len())
-        let d2 = msg.byte(idx + needle.len() + 1u64)
-        if d1 >= '0' && d1 <= '9' && d2 >= '0' && d2 <= '9' {
-            return true
+        if idx + needle.len() + 2u64 <= msg.len() {
+            let d1 = msg.byte(idx + needle.len())
+            let d2 = msg.byte(idx + needle.len() + 1u64)
+            if d1 >= '0' && d1 <= '9' && d2 >= '0' && d2 <= '9' {
+                return true
+            }
         }
         pos = idx + 1u64
     }

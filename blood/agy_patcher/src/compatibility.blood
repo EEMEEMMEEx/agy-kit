@@ -36,12 +36,10 @@ pub fn parse_version(raw: str) -> Option<SemverTriplet> {
         }
         nums.push(part)
         if nums.len() < 3u64 {
-            if i >= n {
+            if i >= n || s.byte(i) != '.' {
                 return .None
             }
-            while i < n && !is_ascii_digit(s.byte(i)) {
-                i += 1u64
-            }
+            i += 1u64
         }
     }
     .Some(SemverTriplet { major: nums[0u64], minor: nums[1u64], patch: nums[2u64] })

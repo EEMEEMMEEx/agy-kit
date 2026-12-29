@@ -132,8 +132,10 @@ priv fn copy_manifest_files(source_root: str, staging_root: str, entries: [TreeE
         if !parent.is_empty() {
             std.sys.Fs.make_dir_all(parent)?
         }
-        let bytes = std.sys.Fs.read(src)?
-        std.sys.Fs.write(dst, bytes)?
+        let copied = std.sys.Fs.copy_file_with(src, dst, std.sys.CopyOptions {})?
+        if copied == 0u64 {
+            // empty file copy still valid
+        }
         let copied_hash = sha256_file_hex(dst)?
         if copied_hash != e.sha256 {
             fail core_err("SNAPSHOT_COPY_MISMATCH", "SNAPSHOT_COPY_MISMATCH: Hash mismatch for \"${e.path}\"")

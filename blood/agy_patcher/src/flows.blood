@@ -27,7 +27,7 @@ priv fn norm_prefix_path(raw: str, is_win: bool) -> str needs { std.sys.Fs } {
     if is_win { std.text.ascii_lower_str(cleaned) } else { cleaned }
 }
 
-pub fn ensure_outside_app(resources: str, state_home: str) needs { std.sys.Fs, std.sys.Env } fails { agy_core.CoreError } {
+pub fn ensure_outside_app(resources: str, state_home: str) needs { std.sys.Fs } fails { agy_core.CoreError } {
     let is_win = agy_shared.host_platform() is .Win32
     let app_root = agy_shared.parent_native(resources)
     let base_app = if app_root.is_empty() { resources.clone() } else { app_root }
@@ -75,7 +75,7 @@ pub struct RestoreRequest {
     pub skipProcessCheck: bool = false
 }
 
-pub fn backup_original_verified(req: BackupRequest) -> (u8, FlowResult) needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { agy_core.CoreError, std.sys.IoError } {
+pub fn backup_original_verified(req: BackupRequest) -> (u8, FlowResult) needs { std.sys.Fs, std.sys.Process } fails { agy_core.CoreError, std.sys.IoError } {
     ensure_outside_app(req.resources, req.stateHome)?
     if !req.skipProcessCheck {
         let guard = check_running_processes(req.resources)
@@ -134,7 +134,7 @@ pub fn backup_original_verified(req: BackupRequest) -> (u8, FlowResult) needs { 
     })
 }
 
-pub fn restore_original_verified(req: RestoreRequest) -> (u8, FlowResult) needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { agy_core.CoreError, std.sys.IoError } {
+pub fn restore_original_verified(req: RestoreRequest) -> (u8, FlowResult) needs { std.sys.Fs, std.sys.Process } fails { agy_core.CoreError, std.sys.IoError } {
     ensure_outside_app(req.resources, req.stateHome)?
     if !req.skipProcessCheck {
         let guard = check_running_processes(req.resources)
@@ -207,7 +207,7 @@ pub struct RepairRequest {
 }
 
 pub fn plan_repair(req: RepairRequest) -> RepairPlan needs { std.sys.Fs } {
-    let sidebar = static_sidebar_report(req.resources, req.home)
+    let sidebar = static_sidebar_report(req.resources, req.home, req.stateHome)
     let version = read_asar_version(req.resources)
     let asar_path = agy_shared.join_native(req.resources, "app.asar")
     let asar_hash: Option<str> = try {

@@ -92,6 +92,25 @@ function Resolve-NodeRuntime {
   return $null
 }
 
+function Get-BloodPlatformTag {
+  $osName = 'linux'
+  try {
+    if ($env:OS -eq 'Windows_NT' -or [System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT) {
+      $osName = 'win32'
+    } elseif ([System.Runtime.InteropServices.RuntimeInformation]::IsOSPlatform([System.Runtime.InteropServices.OSPlatform]::OSX)) {
+      $osName = 'darwin'
+    }
+  } catch {
+    if ($env:OS -eq 'Windows_NT') { $osName = 'win32' }
+  }
+  $archName = 'x64'
+  $rawArch = if ($env:PROCESSOR_ARCHITECTURE) { $env:PROCESSOR_ARCHITECTURE.ToLowerInvariant() } else { '' }
+  if ($rawArch -eq 'arm64' -or $rawArch -eq 'aarch64') { $archName = 'arm64' }
+  elseif ($rawArch -eq 'x86' -or $rawArch -eq 'i386') { $archName = 'ia32' }
+  elseif ($rawArch -eq 'arm') { $archName = 'arm' }
+  return "$osName-$archName"
+}
+
 # Collapses trailing separators without corrupting filesystem roots such as
 # "/" or "C:\".
 function Normalize-InstallPath {
@@ -338,25 +357,25 @@ if ($reapplyRequested) {
 
 $subcommand = if ($Mode -eq 'Uninstall') { 'uninstall' } else { 'install' }
 $useNodeCli = ($env:AGY_USE_NODE_CLI -eq '1')
+$bloodTag = Get-BloodPlatformTag
+$bloodFileName = if ($bloodTag.StartsWith('win32-')) { 'agy-kit.exe' } else { 'agy-kit' }
 $localBloodCli = ''
 $localCli = ''
 if (-not [string]::IsNullOrWhiteSpace($resolvedPayloadDir)) {
   if (-not $useNodeCli) {
-    $payloadBloodBin = Join-Path $resolvedPayloadDir 'bin\agy-kit.exe'
-    $payloadBloodTarget = Join-Path $resolvedPayloadDir 'target\blood\agy-kit.exe'
-    if (Test-Path -LiteralPath $payloadBloodBin -PathType Leaf) { $localBloodCli = $payloadBloodBin }
-    elseif (Test-Path -LiteralPath $payloadBloodTarget -PathType Leaf) { $localBloodCli = $payloadBloodTarget }
+    $payloadBloodQualified = Join-Path $resolvedPayloadDir "bin\blood\$bloodTag\$bloodFileName"
+    if (Test-Path -LiteralPath $payloadBloodQualified -PathType Leaf) { $localBloodCli = $payloadBloodQualified }
   }
   $payloadV2 = Join-Path $resolvedPayloadDir 'bin\agy-kit.mjs'
   $payloadV1 = Join-Path $resolvedPayloadDir 'packages\cli\bin\agy-kit.mjs'
   if (Test-Path -LiteralPath $payloadV2 -PathType Leaf) { $localCli = $payloadV2 }
   elseif (Test-Path -LiteralPath $payloadV1 -PathType Leaf) { $localCli = $payloadV1 }
-  elseif (-not $localBloodCli) { Fail-Installer "PayloadDir ($resolvedPayloadDir) does not contain bin\agy-kit.exe, bin\agy-kit.mjs or packages\cli\bin\agy-kit.mjs." }
+  elseif (-not $localBloodCli) { Fail-Installer "PayloadDir ($resolvedPayloadDir) does not contain bin\blood\$bloodTag\$bloodFileName, bin\agy-kit.mjs or packages\cli\bin\agy-kit.mjs." }
 } elseif (-not $isPiped) {
   if (-not $useNodeCli) {
-    $checkoutBloodBin = Join-Path $PSScriptRoot 'bin\agy-kit.exe'
-    $checkoutBloodTarget = Join-Path $PSScriptRoot 'target\blood\agy-kit.exe'
-    if (Test-Path -LiteralPath $checkoutBloodBin -PathType Leaf) { $localBloodCli = $checkoutBloodBin }
+    $checkoutBloodQualified = Join-Path $PSScriptRoot "bin\blood\$bloodTag\$bloodFileName"
+    $checkoutBloodTarget = Join-Path $PSScriptRoot "target\blood\$bloodFileName"
+    if (Test-Path -LiteralPath $checkoutBloodQualified -PathType Leaf) { $localBloodCli = $checkoutBloodQualified }
     elseif (Test-Path -LiteralPath $checkoutBloodTarget -PathType Leaf) { $localBloodCli = $checkoutBloodTarget }
   }
   $checkoutV2 = Join-Path $PSScriptRoot 'bin\agy-kit.mjs'
@@ -522,7 +541,17 @@ if ($dryRunRequested -and $allowTempDownloadRequested -and -not $localCli) {
   Write-Host '[agy-kit] Mode: staged-temp-dry-run (ephemeral temp staging only; target Home/StateDir/AGY_KIT_HOME untouched)'
 }
 if ($localBloodCli -and $cli -eq $localBloodCli) {
-  & $localBloodCli $subcommand @($forwardArgs.ToArray())
+  $previousNodeBin = $env:AGY_NODE_BIN
+  if ($runtime -and -not $env:AGY_NODE_BIN) { $env:AGY_NODE_BIN = $runtime }
+  try {
+    & $localBloodCli $subcommand @($forwardArgs.ToArray())
+  } finally {
+    if ($null -eq $previousNodeBin) {
+      Remove-Item Env:\AGY_NODE_BIN -ErrorAction SilentlyContinue
+    } else {
+      $env:AGY_NODE_BIN = $previousNodeBin
+    }
+  }
 } else {
   & $runtime $cli $subcommand @($forwardArgs.ToArray())
 }

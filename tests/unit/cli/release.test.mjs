@@ -6,6 +6,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import {
+  bloodPlatformTag,
   buildReleaseManifest,
   checkVersionSync,
   packageReleaseArchives,
@@ -64,8 +65,6 @@ test('release version sync passes across owned workspace manifests', () => {
   }
   const sharedLib = fs.readFileSync(path.join(rootDir, 'blood/agy_shared/src/lib.blood'), 'utf8');
   assert.equal(sharedLib.match(/KIT_VERSION_FALLBACK: str = "([^"]+)"/)?.[1], version);
-  const migrateLib = fs.readFileSync(path.join(rootDir, 'blood/agy_cli/src/migrate.blood'), 'utf8');
-  assert.equal(migrateLib.match(/pub version: str = "([^"]+)"/)?.[1], version);
 });
 
 test('plugin About version and update endpoint resolve from the agy-kit repository', () => {
@@ -143,8 +142,10 @@ test('packageReleaseArchives creates .tar.gz, .zip, and matching SHA256SUMS.txt 
     assert.doesNotMatch(tarEntries, /(^|\/)(scratch|backups)\//);
     assert.doesNotMatch(tarEntries, /agy-kit\/native\/[^/]+\/(src|target)\//);
     assert.equal(res.nativePrebuilds.crates.length, 10);
+    const bloodTag = bloodPlatformTag();
+    assert.equal(res.nativeBlood.tag, bloodTag);
     const expectedBloodBins = ['agy-kit', 'agy-patcher', 'agy-gateway', 'agy-plugin'].map(
-      (base) => `agy-kit/bin/${base}${process.platform === 'win32' ? '.exe' : ''}`,
+      (base) => `agy-kit/bin/blood/${bloodTag}/${base}${process.platform === 'win32' ? '.exe' : ''}`,
     );
     if (expectedBloodBins.every((rel) => fs.existsSync(path.join(getRootDir(), 'target', 'blood', path.basename(rel))))) {
       assert.equal(res.nativeBlood.binaries.length, 4);

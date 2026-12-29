@@ -12,14 +12,12 @@ pub enum Platform {
     Linux
 }
 
-pub fn host_platform() -> Platform needs { std.sys.Env } {
-    if std.sys.Env.var("OS") is .Some(os_val) {
-        if std.text.ascii_lower_str(os_val).contains("windows") {
-            return .Win32
-        }
-    }
-    if std.sys.Env.var("USERPROFILE") is .Some(_) {
+pub fn host_platform() -> Platform {
+    if std.os.windows() {
         return .Win32
+    }
+    if std.os.macos() {
+        return .Darwin
     }
     .Linux
 }
@@ -50,7 +48,7 @@ pub fn is_absolute_for(p: Platform, raw: str) -> bool {
                 let d = s.byte(0u64)
                 let is_alpha = (d >= 'A' && d <= 'Z') || (d >= 'a' && d <= 'z')
                 if is_alpha {
-                    return s.len() == 2u64 || s.byte(2u64) == '\\' || s.byte(2u64) == '/'
+                    return s.len() >= 3u64 && (s.byte(2u64) == '\\' || s.byte(2u64) == '/')
                 }
             }
             if s.len() >= 2u64 && (s.byte(0u64) == '\\' || s.byte(0u64) == '/') && (s.byte(1u64) == '\\' || s.byte(1u64) == '/') {
@@ -85,6 +83,37 @@ pub fn normalize_for(p: Platform, raw: str) -> str {
                     if !rest.is_empty() && (rest.byte(0u64) == '\\' || rest.byte(0u64) == '/') {
                         is_abs = true
                     }
+                }
+            } else if s.len() >= 2u64
+                && (s.byte(0u64) == '\\' || s.byte(0u64) == '/')
+                && (s.byte(1u64) == '\\' || s.byte(1u64) == '/')
+            {
+                // UNC root: preserve \\server\share prefix
+                let k: u64 = 0u64
+                while k < s.len() && (s.byte(k) == '\\' || s.byte(k) == '/') {
+                    k += 1u64
+                }
+                let server_start = k
+                while k < s.len() && s.byte(k) != '\\' && s.byte(k) != '/' {
+                    k += 1u64
+                }
+                let server = s[server_start..k].clone()
+                while k < s.len() && (s.byte(k) == '\\' || s.byte(k) == '/') {
+                    k += 1u64
+                }
+                let share_start = k
+                while k < s.len() && s.byte(k) != '\\' && s.byte(k) != '/' {
+                    k += 1u64
+                }
+                let share = s[share_start..k].clone()
+                if share.is_empty() {
+                    prefix = "\\\\${server}"
+                } else {
+                    prefix = "\\\\${server}\\${share}"
+                }
+                rest = s[k..s.len()].clone()
+                if !rest.is_empty() && (rest.byte(0u64) == '\\' || rest.byte(0u64) == '/') {
+                    is_abs = true
                 }
             } else if s.byte(0u64) == '\\' || s.byte(0u64) == '/' {
                 is_abs = true
@@ -161,18 +190,26 @@ pub fn join_for(p: Platform, base: str, child: str) -> str {
 }
 
 pub fn join_native(base: str, child: str) -> str {
-    // Use forward-slash normalization safe for Windows/POSIX Blood Fs APIs
     if child.is_empty() {
         return base.clone()
     }
     if base.is_empty() {
         return child.clone()
     }
-    let sep = if base.contains("\\") { "\\" } else { "/" }
-    let trimmed = if base.ends_with("\\") || base.ends_with("/") {
-        base[0u64..(base.len() - 1u64)].clone()
+    let win = std.os.windows()
+    let sep = if win { "\\" } else { "/" }
+    let trimmed = if win {
+        if base.ends_with("\\") || base.ends_with("/") {
+            base[0u64..(base.len() - 1u64)].clone()
+        } else {
+            base.clone()
+        }
     } else {
-        base.clone()
+        if base.ends_with("/") {
+            base[0u64..(base.len() - 1u64)].clone()
+        } else {
+            base.clone()
+        }
     }
     "$trimmed$sep$child"
 }
@@ -219,6 +256,10 @@ pub fn resolve_home_dir() -> str needs { std.sys.Env } {
         if !t.is_empty() { return t }
     }
     if std.sys.Env.var("HOME") is .Some(h) {
+        let t = h.trim()
+        if !t.is_empty() { return t }
+    }
+    if std.sys.home_dir() is .Some(h) {
         let t = h.trim()
         if !t.is_empty() { return t }
     }

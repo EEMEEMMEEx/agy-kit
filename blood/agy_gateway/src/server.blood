@@ -11,20 +11,11 @@ struct HealthBody {
 }
 
 @derive(Eq, Show, std.Json)
-struct StatusBody {
-    pub ok: bool
-    pub service: str
-    pub engine: str
-    pub uptime: f64
-    pub aliases: u64
-    pub providers: Vec<ProviderStatusItem>
-    pub stats: Option<StatsSummary>
-}
-
-@derive(Eq, Show, std.Json)
 struct AuthMeBody {
     pub authenticated: bool
-    pub username: str
+    @std.Json(omit_empty)
+    pub username: Option<str> = .None
+    pub authEnabled: bool
 }
 
 @derive(Copy, Eq, Show, std.Json)
@@ -43,20 +34,105 @@ struct ReplayBody {
 
 @derive(Eq, Show, std.Json)
 struct PagedReqBody {
-    pub items: Vec<RequestRecord>
+    pub rows: Vec<RequestRecord>
     pub total: i64
 }
 
 @derive(Eq, Show, std.Json)
 struct PagedSessBody {
-    pub items: Vec<SessionRow>
+    pub rows: Vec<SessionRow>
     pub total: i64
 }
 
 @derive(Eq, Show, std.Json)
 struct PagedLogBody {
-    pub items: Vec<LogRow>
+    pub rows: Vec<LogRow>
     pub total: i64
+}
+
+@derive(Eq, Show, std.Json)
+struct ProvidersBody {
+    pub providers: Vec<ProviderMeta>
+}
+
+@derive(Eq, Show, std.Json)
+struct SessionSummary {
+    pub file: str
+    pub date: str
+    pub startTime: str
+    pub endTime: Option<str>
+    pub requestCount: i64
+    pub duration: Option<str>
+    pub models: Vec<str>
+    pub sizeBytes: i64
+}
+
+@derive(Eq, Show, std.Json)
+struct SessionContentBody {
+    pub file: str
+    pub content: str
+    pub truncated: bool
+    pub sizeBytes: i64
+}
+
+@derive(Eq, Show, std.Json)
+struct CostDayBody {
+    pub scope: str
+    pub date: str
+    pub total: CostDateTotal
+    pub byDay: Vec<CostRow>
+    pub byModel: Vec<CostRow>
+    pub byProvider: Vec<CostRow>
+}
+
+@derive(Eq, Show, std.Json)
+struct CostScopeBody {
+    pub scope: str
+    pub date: Option<str>
+    pub total: StatsSummary
+    pub byDay: Vec<CostRow>
+    pub byModel: Vec<CostRow>
+    pub byProvider: Vec<CostRow>
+}
+
+@derive(Eq, Show, std.Json)
+struct ReplayErrorBody {
+    pub ok: bool
+    pub error: str
+}
+
+@derive(Copy, Eq, Show, std.Json)
+struct FailoverCounters {
+    pub rateLimited429: u64
+    pub retries: u64
+    pub providerFailovers: u64
+    pub modelFallbacks: u64
+    pub exhausted: u64
+}
+
+@derive(Eq, Show, std.Json)
+struct FailoverDiagnostics {
+    pub startedAt: u64
+    pub capacity: u64
+    pub bucketMs: u64
+    pub counters: FailoverCounters
+    pub buckets: Vec<str>
+    pub events: Vec<str>
+}
+
+struct GenerationOutcome {
+    pub status: u16
+    pub body: str
+    pub error_message: str
+    pub sse: bool
+}
+
+struct GeneratedSummary {
+    pub text: str
+    pub thought: str
+    pub prompt_tokens: u64
+    pub output_tokens: u64
+    pub tool_calls_json: Option<str>
 }
 
 pub struct GatewayServer {
@@ -189,19 +265,579 @@ priv fn write_db_error(mut tx: std.bytes.Bytes, err: bsqlite.Error, date: [u8], 
     write_json_error(mut tx, 500u16, "Database error: $label", date, close)
 }
 
+priv fn clean_opt_str(v_opt: Option<str>) -> Option<str> {
+    match v_opt {
+        .Some(v) => {
+            let t = v.trim()
+            if t.is_empty() { .None } else { .Some(t.clone()) }
+        }
+        .None => .None
+    }
+}
+
+priv fn extract_conv_id(raw: str) -> str {
+    let parts = raw.split("/")
+    if parts.len() >= 2u64 {
+        return "${parts[0]}/${parts[1]}"
+    }
+    raw.clone()
+}
+
+priv fn setting_i64(settings: Map<str, str>, key: str, fallback: i64) -> i64 {
+    if settings.get_view(key) is .Some(raw) {
+        let t = raw.trim()
+        if !t.is_empty() {
+            let parsed: Option<i64> = try { .Some(std.num.parse_i64(t)?) } catch {
+                Malformed => .None
+                std.Overflow => .None
+            }
+            if parsed is .Some(n) {
+                return n
+            }
+        }
+    }
+    fallback
+}
+
+priv fn try_insert_record(mut db: GatewayDb, rec: RequestRecord) -> bool needs { std.sys.Fs } {
+    try {
+        db.insert_request(rec)?
+        true
+    } catch {
+        bsqlite.Error.Io | bsqlite.Error.Truncated | bsqlite.Error.Corrupt | bsqlite.Error.InvalidHeader | bsqlite.Error.Unsupported | bsqlite.Error.Sql { .. } | bsqlite.Error.NotFound | bsqlite.Error.Usage | bsqlite.Error.Ambiguous | bsqlite.Error.IntegerOverflow | bsqlite.Error.ResourceLimit | bsqlite.Error.Full | bsqlite.Error.BrokenPipe | bsqlite.Error.Busy | bsqlite.Error.Constraint | bsqlite.Error.Mismatch | bsqlite.Error.Transaction => false
+    }
+}
+
+priv fn extract_gemini_response_text(json: str) -> str {
+    let val_opt: Option<std.json.Value> = try { .Some(std.json.Value.parse(json)?) } catch { std.json.Bad { .. } => .None }
+    let out = ""
+    if val_opt is .Some(val) {
+        if val.get_view("candidates") is .Some(cv) {
+            if cv is .List { items: cands } {
+                if cands.len() > 0u64 {
+                    if cands[0u64].get_view("content") is .Some(ct) {
+                        if ct.get_view("parts") is .Some(pv) {
+                            if pv is .List { items: parts } {
+                                for i in 0u64..parts.len() {
+                                    let part = parts[i]
+                                    let is_thought = match part.get_view("thought") {
+                                        .Some(bv) => bv.as_bool() ?? false
+                                        .None => false
+                                    }
+                                    if !is_thought {
+                                        if part.get_view("text") is .Some(tv) {
+                                            if tv.as_str() is .Some(ts) {
+                                                out.push(ts)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+priv fn summarize_gemini_object(val: std.json.Value) -> GeneratedSummary {
+    let text = ""
+    let thought = ""
+    let calls: Vec<str> = []
+    let prompt_tokens: u64 = 0u64
+    let output_tokens: u64 = 0u64
+    if val.get_view("candidates") is .Some(cv) {
+        if cv is .List { items: cands } {
+            if cands.len() > 0u64 {
+                if cands[0u64].get_view("content") is .Some(ct) {
+                    if ct.get_view("parts") is .Some(pv) {
+                        if pv is .List { items: parts } {
+                            for i in 0u64..parts.len() {
+                                let part = parts[i]
+                                if part.get_view("text") is .Some(tv) {
+                                    if tv.as_str() is .Some(ts) {
+                                        let is_thought = match part.get_view("thought") {
+                                            .Some(bv) => bv.as_bool() ?? false
+                                            .None => false
+                                        }
+                                        if is_thought {
+                                            thought.push(ts)
+                                        } else {
+                                            text.push(ts)
+                                        }
+                                    }
+                                }
+                                if part.get_view("functionCall") is .Some(fcv) {
+                                    let fname = match fcv.get_view("name") {
+                                        .Some(nv) => nv.as_str() ?? ""
+                                        .None => ""
+                                    }
+                                    if !fname.is_empty() {
+                                        let args_txt = match fcv.get_view("args") {
+                                            .Some(av) => std.text.show(av)
+                                            .None => "{}"
+                                        }
+                                        let en = std.json.encode(fname)
+                                        calls.push("{\"name\":$en,\"args\":$args_txt}")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if val.get_view("usageMetadata") is .Some(uv) {
+        if uv.get_view("promptTokenCount") is .Some(pv) {
+            prompt_tokens = pv.as_u64() ?? 0u64
+        }
+        if uv.get_view("candidatesTokenCount") is .Some(cv2) {
+            output_tokens = cv2.as_u64() ?? 0u64
+        }
+    }
+    let calls_opt: Option<str> = if calls.is_empty() { .None } else { .Some("[${std.text.join(calls, ",")}]") }
+    GeneratedSummary {
+        text: text,
+        thought: thought,
+        prompt_tokens: prompt_tokens,
+        output_tokens: output_tokens,
+        tool_calls_json: calls_opt,
+    }
+}
+
+priv fn summarize_gemini_payload(payload: str, streaming: bool) -> GeneratedSummary {
+    if !streaming {
+        let parsed: Option<std.json.Value> = try { .Some(std.json.Value.parse(payload)?) } catch { std.json.Bad { .. } => .None }
+        if parsed is .Some(val) {
+            return summarize_gemini_object(val)
+        }
+        return GeneratedSummary { text: "", thought: "", prompt_tokens: 0u64, output_tokens: 0u64, tool_calls_json: .None }
+    }
+    let text = ""
+    let thought = ""
+    let tools_joined = ""
+    let prompt_tokens: u64 = 0u64
+    let output_tokens: u64 = 0u64
+    let lines = payload.split("\n")
+    for li in 0u64..lines.len() {
+        let line = lines[li].trim()
+        if !line.starts_with("data:") {
+            continue
+        }
+        let p = line[5u64..line.len()].trim()
+        if p.is_empty() || p == "[DONE]" {
+            continue
+        }
+        let parsed: Option<std.json.Value> = try { .Some(std.json.Value.parse(p)?) } catch { std.json.Bad { .. } => .None }
+        if parsed is .Some(val) {
+            let one = summarize_gemini_object(val)
+            if !one.text.is_empty() {
+                text.push(one.text)
+            }
+            if !one.thought.is_empty() {
+                thought.push(one.thought)
+            }
+            if one.prompt_tokens > 0u64 {
+                prompt_tokens = one.prompt_tokens
+            }
+            if one.output_tokens > 0u64 {
+                output_tokens = one.output_tokens
+            }
+            if one.tool_calls_json is .Some(tj) {
+                let arr = tj.trim()
+                if arr.len() >= 2u64 && arr.starts_with("[") && arr.ends_with("]") {
+                    let inner = arr[1u64..(arr.len() - 1u64)].trim()
+                    if !inner.is_empty() {
+                        if !tools_joined.is_empty() {
+                            tools_joined.push(",")
+                        }
+                        tools_joined.push(inner)
+                    }
+                }
+            }
+        }
+    }
+    let calls_opt: Option<str> = if tools_joined.is_empty() { .None } else { .Some("[${tools_joined}]") }
+    GeneratedSummary {
+        text: text,
+        thought: thought,
+        prompt_tokens: prompt_tokens,
+        output_tokens: output_tokens,
+        tool_calls_json: calls_opt,
+    }
+}
+
+struct GenerationErrorContext {
+    pub req_id: str
+    pub conversation: str
+    pub model_alias: str
+    pub provider: str
+    pub msg: str
+}
+
+priv fn record_generation_error(mut s: GatewayServer, ctx: GenerationErrorContext, start_ms: u64) needs { std.sys.Clock, std.sys.Fs } {
+    let elapsed = if now_ms() >= start_ms { (now_ms() - start_ms).to_i64() } else { 0i64 }
+    let rec = RequestRecord {
+        id: "${ctx.req_id}:out",
+        session_id: .Some(ctx.conversation.clone()),
+        timestamp: now_rfc3339(),
+        model: ctx.model_alias.clone(),
+        resolved_model: ctx.model_alias.clone(),
+        provider: ctx.provider.clone(),
+        direction: "outgoing",
+        kind: "error",
+        content: "",
+        prompt_tokens: 0i64,
+        output_tokens: 0i64,
+        tool_calls: .None,
+        error: .Some(ctx.msg.clone()),
+        duration_ms: .Some(elapsed),
+        attempts: 1i64,
+        cost: 0.0,
+        failover_events: .None,
+    }
+    let _ok = try_insert_record(mut s.db, rec)
+}
+
+priv fn execute_gateway_generation(mut s: GatewayServer, model_alias: str, input_val: std.json.Value, streaming: bool, conv_hint: Option<str>) -> GenerationOutcome needs { std.sys.Fs, std.sys.Clock, std.sys.Random, std.sys.Net } {
+    let contents_opt = input_val.get_view("contents")
+    let contents_val = match contents_opt {
+        .Some(v) => v
+        .None => return GenerationOutcome { status: 400u16, body: "", error_message: "contents must be an array", sse: false }
+    }
+    let is_list = match contents_val {
+        .List { .. } => true
+        _ => false
+    }
+    if !is_list {
+        return GenerationOutcome { status: 400u16, body: "", error_message: "contents must be an array", sse: false }
+    }
+    let content_json = std.text.show(contents_val)
+    let early = check_blocked(s.blocklist, [], model_alias, .Some(content_json.clone()))
+    if early.blocked {
+        let reason = early.reason ?? "Request blocked"
+        return GenerationOutcome { status: 403u16, body: "", error_message: reason, sse: false }
+    }
+    let now = now_rfc3339()
+    let start_ms = now_ms()
+    let req_id = try {
+        random_hex(8u64)?
+    } catch {
+        std.os.Errno { .. } => return GenerationOutcome { status: 500u16, body: "", error_message: "Failed to generate request id", sse: false }
+    }
+    let supplied = match conv_hint {
+        .Some(c) => c.clone()
+        .None => ""
+    }
+    let conversation = ""
+    if !supplied.is_empty() {
+        conversation = extract_conv_id(supplied)
+    } else if input_val.get_view("conversationId") is .Some(cv) {
+        let ics = cv.as_str() ?? ""
+        if !ics.is_empty() {
+            conversation = extract_conv_id(ics)
+        }
+    }
+    if conversation.is_empty() {
+        conversation = req_id.clone()
+    }
+    let _sess = try { s.db.upsert_session(conversation, .Some(now.clone()), .None, .None)?; true } catch { bsqlite.Error.Io | bsqlite.Error.Truncated | bsqlite.Error.Corrupt | bsqlite.Error.InvalidHeader | bsqlite.Error.Unsupported | bsqlite.Error.Sql { .. } | bsqlite.Error.NotFound | bsqlite.Error.Usage | bsqlite.Error.Ambiguous | bsqlite.Error.IntegerOverflow | bsqlite.Error.ResourceLimit | bsqlite.Error.Full | bsqlite.Error.BrokenPipe | bsqlite.Error.Busy | bsqlite.Error.Constraint | bsqlite.Error.Mismatch | bsqlite.Error.Transaction => false }
+    let snapshot_json = std.text.show(input_val)
+    let _snap = try { s.db.save_request_snapshot("${req_id}:in", snapshot_json)?; true } catch { bsqlite.Error.Io | bsqlite.Error.Truncated | bsqlite.Error.Corrupt | bsqlite.Error.InvalidHeader | bsqlite.Error.Unsupported | bsqlite.Error.Sql { .. } | bsqlite.Error.NotFound | bsqlite.Error.Usage | bsqlite.Error.Ambiguous | bsqlite.Error.IntegerOverflow | bsqlite.Error.ResourceLimit | bsqlite.Error.Full | bsqlite.Error.BrokenPipe | bsqlite.Error.Busy | bsqlite.Error.Constraint | bsqlite.Error.Mismatch | bsqlite.Error.Transaction => false }
+    let incoming = RequestRecord {
+        id: "${req_id}:in",
+        session_id: .Some(conversation.clone()),
+        timestamp: now.clone(),
+        model: model_alias.clone(),
+        resolved_model: "",
+        provider: "",
+        direction: "incoming",
+        kind: "text",
+        content: content_json.clone(),
+        prompt_tokens: 0i64,
+        output_tokens: 0i64,
+        tool_calls: .None,
+        error: .None,
+        duration_ms: .None,
+        attempts: 1i64,
+        cost: 0.0,
+        failover_events: .None,
+    }
+    let _in_rec = try_insert_record(mut s.db, incoming)
+    let candidates = local_forward_candidates(s.settings, s.resolver, model_alias)
+    let primary = if candidates.len() > 0u64 { candidates[0u64].clone() } else { "" }
+    let blocked = check_blocked(s.blocklist, candidates.view_of(), model_alias, .Some(content_json.clone()))
+    if blocked.blocked {
+        let reason = blocked.reason ?? "Request blocked"
+        record_generation_error(mut s, GenerationErrorContext { req_id: req_id.clone(), conversation: conversation.clone(), model_alias: model_alias.clone(), provider: primary.clone(), msg: reason.clone() }, start_ms)
+        return GenerationOutcome { status: 403u16, body: "", error_message: reason, sse: false }
+    }
+    let now_lim = now_ms()
+    let prov_opt: Option<str> = if primary.is_empty() { .None } else { .Some(primary.clone()) }
+    let decision = s.rate_limiter.check_rate_limit(prov_opt, now_lim)
+    if !decision.allowed {
+        let msg = "Gateway rate limit exceeded"
+        record_generation_error(mut s, GenerationErrorContext { req_id: req_id.clone(), conversation: conversation.clone(), model_alias: model_alias.clone(), provider: primary.clone(), msg: msg.clone() }, start_ms)
+        return GenerationOutcome { status: 429u16, body: "", error_message: msg, sse: false }
+    }
+    s.rate_limiter.record_request(prov_opt, now_lim)
+    let outcome = forward_local_http_generate_action(s.settings, s.resolver, model_alias, snapshot_json, streaming)
+    match outcome {
+        .Ok(provider, resolved_model, payload) => {
+            let summary = summarize_gemini_payload(payload, streaming)
+            let prompt_tokens = if summary.prompt_tokens > 0u64 { summary.prompt_tokens } else { estimate_tokens(snapshot_json) }
+            let combined = summary.text.clone()
+            combined.push(summary.thought)
+            let output_tokens = if summary.output_tokens > 0u64 { summary.output_tokens } else { estimate_tokens(combined) }
+            let cost = s.pricing.calculate_cost(provider, resolved_model, prompt_tokens, output_tokens)
+            let elapsed = if now_ms() >= start_ms { (now_ms() - start_ms).to_i64() } else { 0i64 }
+            let kind = if summary.tool_calls_json is .Some(_) { "tool-call" } else { "text" }
+            let outgoing = RequestRecord {
+                id: "${req_id}:out",
+                session_id: .Some(conversation.clone()),
+                timestamp: now_rfc3339(),
+                model: model_alias.clone(),
+                resolved_model: resolved_model.clone(),
+                provider: provider.clone(),
+                direction: "outgoing",
+                kind: kind,
+                content: summary.text.clone(),
+                prompt_tokens: prompt_tokens.to_i64(),
+                output_tokens: output_tokens.to_i64(),
+                tool_calls: summary.tool_calls_json.clone(),
+                error: .None,
+                duration_ms: .Some(elapsed),
+                attempts: 1i64,
+                cost: cost,
+                failover_events: .Some("[]"),
+            }
+            let _out_rec = try_insert_record(mut s.db, outgoing)
+            let outgoing_count = 0i64
+            let rows_opt: Option<Vec<RequestRecord>> = try { .Some(s.db.get_session_content(conversation)?) } catch { bsqlite.Error.Io | bsqlite.Error.Truncated | bsqlite.Error.Corrupt | bsqlite.Error.InvalidHeader | bsqlite.Error.Unsupported | bsqlite.Error.Sql { .. } | bsqlite.Error.NotFound | bsqlite.Error.Usage | bsqlite.Error.Ambiguous | bsqlite.Error.IntegerOverflow | bsqlite.Error.ResourceLimit | bsqlite.Error.Full | bsqlite.Error.BrokenPipe | bsqlite.Error.Busy | bsqlite.Error.Constraint | bsqlite.Error.Mismatch | bsqlite.Error.Transaction => .None }
+            if rows_opt is .Some(rows) {
+                for i in 0u64..rows.len() {
+                    if rows[i].direction == "outgoing" {
+                        outgoing_count += 1i64
+                    }
+                }
+            }
+            let _end = try { s.db.upsert_session(conversation, .None, .Some(now_rfc3339()), .Some(outgoing_count))?; true } catch { bsqlite.Error.Io | bsqlite.Error.Truncated | bsqlite.Error.Corrupt | bsqlite.Error.InvalidHeader | bsqlite.Error.Unsupported | bsqlite.Error.Sql { .. } | bsqlite.Error.NotFound | bsqlite.Error.Usage | bsqlite.Error.Ambiguous | bsqlite.Error.IntegerOverflow | bsqlite.Error.ResourceLimit | bsqlite.Error.Full | bsqlite.Error.BrokenPipe | bsqlite.Error.Busy | bsqlite.Error.Constraint | bsqlite.Error.Mismatch | bsqlite.Error.Transaction => false }
+            GenerationOutcome { status: 200u16, body: payload, error_message: "", sse: streaming }
+        }
+        .RequiresTlsBoundary(msg) => {
+            record_generation_error(mut s, GenerationErrorContext { req_id: req_id.clone(), conversation: conversation.clone(), model_alias: model_alias.clone(), provider: primary.clone(), msg: msg.clone() }, start_ms)
+            GenerationOutcome { status: 501u16, body: "", error_message: msg, sse: false }
+        }
+        .Failed(code, msg) => {
+            record_generation_error(mut s, GenerationErrorContext { req_id: req_id.clone(), conversation: conversation.clone(), model_alias: model_alias.clone(), provider: primary.clone(), msg: msg.clone() }, start_ms)
+            GenerationOutcome { status: code, body: "", error_message: msg, sse: false }
+        }
+    }
+}
+
+priv fn build_provider_env_json(settings: Map<str, str>) -> str {
+    let out = "{"
+    let first = true
+    let fixed = ["PROVIDER", "LOG_LEVEL", "PROXY_PORT", "API_PORT", "PROVIDER_PRIORITY", "PROXY_RETRIES", "PROXY_BACKOFF_MS"]
+    for i in 0u64..fixed.len() {
+        let k = fixed[i]
+        let v = if settings.get_view(k) is .Some(raw) { raw.to_owned() } else { "" }
+        first = append_json_kv(mut out, first, k, v)
+    }
+    let metas = builtin_provider_metadata()
+    for i in 0u64..metas.len() {
+        let meta = metas[i]
+        if !meta.envKey.is_empty() {
+            let api_key = provider_api_key_for_meta(meta, settings)
+            first = append_json_kv(mut out, first, meta.envKey, mask_key_value(api_key))
+        }
+        let bv = if settings.get_view(meta.baseUrlEnv) is .Some(raw) { raw.to_owned() } else { "" }
+        first = append_json_kv(mut out, first, meta.baseUrlEnv, bv)
+    }
+    let strip_raw = setting_str(settings, "CONTEXT_STRIP_MODE", "passthrough")
+    let _last = append_json_kv(mut out, first, "CONTEXT_STRIP_MODE", strip_raw)
+    out.push("}")
+    out
+}
+
+priv fn build_status_json(mut s: GatewayServer) -> str needs { std.sys.Fs, std.sys.Clock } {
+    let priority = parse_priority_list(s.settings)
+    let provider = setting_str(s.settings, "PROVIDER", priority[0u64].clone())
+    let configured = configured_for_settings(s.settings)
+    let elapsed = if now_ms() >= s.started_ms { (now_ms() - s.started_ms).to_f64() / 1000.0 } else { 0.0 }
+    let base_url = ""
+    let metas = builtin_provider_metadata()
+    for i in 0u64..metas.len() {
+        let meta = metas[i]
+        if meta.id == provider {
+            let raw = if s.settings.get_view(meta.baseUrlEnv) is .Some(v) { v.to_owned() } else { "" }
+            if !raw.is_empty() {
+                base_url = raw
+            } else {
+                base_url = meta.baseUrl.clone()
+            }
+            break
+        }
+    }
+    let log_level = setting_str(s.settings, "LOG_LEVEL", "info")
+    let retries = setting_i64(s.settings, "PROXY_RETRIES", 2i64)
+    let backoff = setting_i64(s.settings, "PROXY_BACKOFF_MS", 1000i64)
+    let rl_global = setting_i64(s.settings, "RATE_LIMIT_GLOBAL", 0i64)
+    let rl_provider = setting_i64(s.settings, "RATE_LIMIT_PROVIDER", 0i64)
+    let rl_window = setting_i64(s.settings, "RATE_LIMIT_WINDOW_MS", 60000i64)
+    let dash_auth = !s.dashboard_user.is_empty() && !s.dashboard_password.is_empty()
+    let webhook = setting_str(s.settings, "FAILOVER_WEBHOOK_URL", "")
+    let strip_raw = std.text.ascii_lower_str(setting_str(s.settings, "CONTEXT_STRIP_MODE", "passthrough"))
+    let strip_mode = if strip_raw == "strip" || strip_raw == "lite" { strip_raw.clone() } else { "passthrough" }
+    let comp_env = std.text.ascii_lower_str(setting_str(s.settings, "COMPACTION_ENABLED", ""))
+    let comp_enabled = if comp_env == "false" { false } else { s.resolver.compaction_enabled }
+    let comp_thresh_env = setting_str(s.settings, "COMPACTION_THRESHOLD", "")
+    let comp_thresh = if !comp_thresh_env.is_empty() { comp_thresh_env } else { std.text.show(s.resolver.compaction_threshold) }
+    let comp_model = setting_str(s.settings, "COMPACTION_MODEL", s.resolver.compaction_model)
+    let comp_tail_env = setting_str(s.settings, "COMPACTION_TAIL_TURNS", "")
+    let comp_tail = if !comp_tail_env.is_empty() { comp_tail_env } else { std.text.show(s.resolver.compaction_tail_turns) }
+    let comp_reason = setting_str(s.settings, "COMPACTION_REASONING_EFFORT", s.resolver.compaction_reasoning_effort)
+    let env_json = build_provider_env_json(s.settings)
+    let providers_json = std.json.encode(build_providers_list(s.settings))
+    let stats_opt: Option<StatsSummary> = try { .Some(s.db.get_stats(true)?) } catch { bsqlite.Error.Io | bsqlite.Error.Truncated | bsqlite.Error.Corrupt | bsqlite.Error.InvalidHeader | bsqlite.Error.Unsupported | bsqlite.Error.Sql { .. } | bsqlite.Error.NotFound | bsqlite.Error.Usage | bsqlite.Error.Ambiguous | bsqlite.Error.IntegerOverflow | bsqlite.Error.ResourceLimit | bsqlite.Error.Full | bsqlite.Error.BrokenPipe | bsqlite.Error.Busy | bsqlite.Error.Constraint | bsqlite.Error.Mismatch | bsqlite.Error.Transaction => .None }
+    let stats_json = match stats_opt {
+        .Some(st) => std.json.encode(st)
+        .None => "null"
+    }
+    let failover = FailoverDiagnostics {
+        startedAt: s.started_ms,
+        capacity: 200u64,
+        bucketMs: 60000u64,
+        counters: FailoverCounters { rateLimited429: 0u64, retries: 0u64, providerFailovers: 0u64, modelFallbacks: 0u64, exhausted: 0u64 },
+        buckets: [],
+        events: [],
+    }
+    let failover_json = std.json.encode(failover)
+    let kv = agy_shared.kit_version()
+    let kit_tag = "v$kv"
+    let e_service = std.json.encode(SERVICE_NAME)
+    let e_provider = std.json.encode(provider)
+    let e_base = std.json.encode(base_url)
+    let e_log = std.json.encode(log_level)
+    let e_webhook = std.json.encode(webhook)
+    let e_strip = std.json.encode(strip_mode)
+    let e_thresh = std.json.encode(comp_thresh)
+    let e_comp_model = std.json.encode(comp_model)
+    let e_comp_tail = std.json.encode(comp_tail)
+    let e_comp_reason = std.json.encode(comp_reason)
+    let e_kit_version = std.json.encode(kv)
+    let e_kit_tag = std.json.encode(kit_tag)
+    let priority_json = std.json.encode(priority)
+    let cfg_txt = if configured { "true" } else { "false" }
+    let dauth_txt = if dash_auth { "true" } else { "false" }
+    let comp_enabled_txt = if comp_enabled { "true" } else { "false" }
+    let body = "{"
+    body.push("\"ok\":true")
+    body.push(",\"service\":$e_service")
+    body.push(",\"engine\":\"blood\"")
+    body.push(",\"uptime\":$elapsed")
+    body.push(",\"aliases\":${s.resolver.alias_count()}")
+    body.push(",\"kitVersion\":$e_kit_version")
+    body.push(",\"kitTag\":$e_kit_tag")
+    body.push(",\"provider\":$e_provider")
+    body.push(",\"baseUrl\":$e_base")
+    body.push(",\"configured\":$cfg_txt")
+    body.push(",\"apiPort\":${s.api_port}")
+    body.push(",\"proxyPort\":${s.proxy_port}")
+    body.push(",\"logLevel\":$e_log")
+    body.push(",\"retries\":$retries")
+    body.push(",\"backoffMs\":$backoff")
+    body.push(",\"rateLimitGlobal\":$rl_global")
+    body.push(",\"rateLimitProvider\":$rl_provider")
+    body.push(",\"rateLimitWindow\":$rl_window")
+    body.push(",\"dashboardAuth\":$dauth_txt")
+    body.push(",\"failoverWebhookUrl\":$e_webhook")
+    body.push(",\"contextStripMode\":$e_strip")
+    body.push(",\"compactionEnabled\":$comp_enabled_txt")
+    body.push(",\"compactionThreshold\":$e_thresh")
+    body.push(",\"compactionModel\":$e_comp_model")
+    body.push(",\"compactionTailTurns\":$e_comp_tail")
+    body.push(",\"compactionReasoningEffort\":$e_comp_reason")
+    body.push(",\"providerPriority\":$priority_json")
+    body.push(",\"providers\":$providers_json")
+    body.push(",\"env\":$env_json")
+    body.push(",\"stats\":$stats_json")
+    body.push(",\"failover\":$failover_json")
+    body.push("}")
+    body
+}
+
+priv fn list_sessions_for_date(mut s: GatewayServer, date: str) -> Vec<SessionSummary> needs { std.sys.Fs } {
+    let rows = try { s.db.get_sessions_for_date(date)? } catch { bsqlite.Error.Io | bsqlite.Error.Truncated | bsqlite.Error.Corrupt | bsqlite.Error.InvalidHeader | bsqlite.Error.Unsupported | bsqlite.Error.Sql { .. } | bsqlite.Error.NotFound | bsqlite.Error.Usage | bsqlite.Error.Ambiguous | bsqlite.Error.IntegerOverflow | bsqlite.Error.ResourceLimit | bsqlite.Error.Full | bsqlite.Error.BrokenPipe | bsqlite.Error.Busy | bsqlite.Error.Constraint | bsqlite.Error.Mismatch | bsqlite.Error.Transaction => return [] }
+    let out: Vec<SessionSummary> = []
+    for i in 0u64..rows.len() {
+        let sr = rows[i]
+        let contents = try { s.db.get_session_content(sr.id)? } catch { bsqlite.Error.Io | bsqlite.Error.Truncated | bsqlite.Error.Corrupt | bsqlite.Error.InvalidHeader | bsqlite.Error.Unsupported | bsqlite.Error.Sql { .. } | bsqlite.Error.NotFound | bsqlite.Error.Usage | bsqlite.Error.Ambiguous | bsqlite.Error.IntegerOverflow | bsqlite.Error.ResourceLimit | bsqlite.Error.Full | bsqlite.Error.BrokenPipe | bsqlite.Error.Busy | bsqlite.Error.Constraint | bsqlite.Error.Mismatch | bsqlite.Error.Transaction => [] }
+        let models: Vec<str> = []
+        for ci in 0u64..contents.len() {
+            let m = contents[ci].model.clone()
+            if m.is_empty() {
+                continue
+            }
+            let seen = for j in 0u64..models.len() {
+                if models[j] == m {
+                    break true
+                }
+            } else {
+                false
+            }
+            if !seen {
+                models.push(m)
+            }
+        }
+        let duration = format_duration_seconds(sr.started_at, sr.ended_at)
+        out.push(SessionSummary {
+            file: sr.id.clone(),
+            date: date.clone(),
+            startTime: sr.started_at.clone(),
+            endTime: sr.ended_at.clone(),
+            requestCount: sr.request_count,
+            duration: duration,
+            models: models,
+            sizeBytes: 0i64,
+        })
+    }
+    out
+}
+
+priv fn build_events_sse_payload(mut s: GatewayServer) -> str needs { std.sys.Fs } {
+    let payload = ""
+    append_sse_event(mut payload, "connected", "{}")
+    payload.push("retry: 3000\n\n")
+    append_sse_event(mut payload, "cleared", "{}")
+    let logs = try { s.db.get_recent_logs(50i64)? } catch { bsqlite.Error.Io | bsqlite.Error.Truncated | bsqlite.Error.Corrupt | bsqlite.Error.InvalidHeader | bsqlite.Error.Unsupported | bsqlite.Error.Sql { .. } | bsqlite.Error.NotFound | bsqlite.Error.Usage | bsqlite.Error.Ambiguous | bsqlite.Error.IntegerOverflow | bsqlite.Error.ResourceLimit | bsqlite.Error.Full | bsqlite.Error.BrokenPipe | bsqlite.Error.Busy | bsqlite.Error.Constraint | bsqlite.Error.Mismatch | bsqlite.Error.Transaction => [] }
+    let li = logs.len()
+    while li > 0u64 {
+        li -= 1u64
+        append_sse_event(mut payload, "log", std.json.encode(logs[li]))
+    }
+    let reqs = try { s.db.get_all_requests(1i64, 0i64)? } catch { bsqlite.Error.Io | bsqlite.Error.Truncated | bsqlite.Error.Corrupt | bsqlite.Error.InvalidHeader | bsqlite.Error.Unsupported | bsqlite.Error.Sql { .. } | bsqlite.Error.NotFound | bsqlite.Error.Usage | bsqlite.Error.Ambiguous | bsqlite.Error.IntegerOverflow | bsqlite.Error.ResourceLimit | bsqlite.Error.Full | bsqlite.Error.BrokenPipe | bsqlite.Error.Busy | bsqlite.Error.Constraint | bsqlite.Error.Mismatch | bsqlite.Error.Transaction => [] }
+    if reqs.len() > 0u64 {
+        append_sse_event(mut payload, "request", std.json.encode(reqs[0u64]))
+    } else {
+        append_sse_event(mut payload, "request", "{}")
+    }
+    payload
+}
+
+priv fn is_static_ext_path(path: str) -> bool {
+    let lower = std.text.ascii_lower_str(path)
+    lower.ends_with(".css") || lower.ends_with(".js") || lower.ends_with(".json") || lower.ends_with(".png") || lower.ends_with(".jpg") || lower.ends_with(".svg") || lower.ends_with(".ico")
+}
+
 @derive(Eq, Show, std.Json)
 struct UnifiedSearchBody {
     pub requests: PagedReqBody
     pub sessions: PagedSessBody
     pub logs: PagedLogBody
-}
-
-@derive(Eq, Show, std.Json)
-struct EventsSnapshotBody {
-    pub ok: bool
-    pub engine: str
-    pub stats: Option<StatsSummary>
-    pub recentLogs: Vec<LogRow>
 }
 
 priv fn handle_gateway_request(mut s: GatewayServer, req: http.WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) needs { std.sys.Fs, std.sys.Clock, std.sys.Random, std.sys.Env, std.sys.Net } {
@@ -262,22 +898,121 @@ priv fn handle_gateway_request(mut s: GatewayServer, req: http.WireRequest, rx: 
             write_json_error(mut tx, 403u16, "Origin or host rejected", date, close)
             return
         }
+        if !authorized(auth_hdr, goog_key, s.token) {
+            write_json_error(mut tx, 401u16, "Unauthorized", date, close)
+            return
+        }
         let spec = if path.starts_with("/v1beta/models/") {
             path[15u64..path.len()].clone()
         } else {
             path[11u64..path.len()].clone()
         }
-        let fwd = forward_local_http_generate(s.settings, s.resolver, spec, body_text(req, rx))
-        match fwd {
-            .Ok(gemini_json) => write_json_str(mut tx, 200u16, "", gemini_json, date, close)
-            .RequiresTlsBoundary(msg) => write_json_error(mut tx, 501u16, msg, date, close)
-            .Failed(code, msg) => write_json_error(mut tx, code, msg, date, close)
+        let streaming = spec.ends_with(":streamGenerateContent")
+        let model_alias = if streaming && spec.len() > 22u64 {
+            spec[0u64..(spec.len() - 22u64)].clone()
+        } else if spec.ends_with(":generateContent") && spec.len() > 16u64 {
+            spec[0u64..(spec.len() - 16u64)].clone()
+        } else {
+            ""
         }
+        if model_alias.is_empty() {
+            write_json_error(mut tx, 404u16, "Unknown gateway endpoint", date, close)
+            return
+        }
+        let raw_body = body_text(req, rx)
+        let parsed = try {
+            std.json.Value.parse(raw_body)?
+        } catch {
+            std.json.Bad { .. } => {
+                write_json_error(mut tx, 400u16, "Request must be valid JSON", date, close)
+                return
+            }
+        }
+        let request_truthy = match parsed.get_view("request") {
+            .Some(rv) => match rv {
+                .Null => false
+                .Bool { value } => value
+                .Str { value } => !value.is_empty()
+                _ => true
+            }
+            .None => false
+        }
+        let input_raw = if request_truthy {
+            match parsed.get_view("request") {
+                .Some(rv) => std.text.show(rv)
+                .None => raw_body.clone()
+            }
+        } else {
+            raw_body.clone()
+        }
+        let input_val = try {
+            std.json.Value.parse(input_raw)?
+        } catch {
+            std.json.Bad { .. } => {
+                write_json_error(mut tx, 400u16, "Request must be valid JSON", date, close)
+                return
+            }
+        }
+        let hdr_conv = clean_opt_str(http.header_str_opt(req, rx, "x-antigravity-conversation-id"))
+        let parsed_conv = clean_opt_str(match parsed.get_view("conversationId") {
+            .Some(v) => v.as_str()
+            .None => .None
+        })
+        let input_conv = clean_opt_str(match input_val.get_view("conversationId") {
+            .Some(v) => v.as_str()
+            .None => .None
+        })
+        let parsed_req_id = clean_opt_str(match parsed.get_view("requestId") {
+            .Some(v) => v.as_str()
+            .None => .None
+        })
+        let conv_hint = if hdr_conv is .Some(_) { hdr_conv } else if parsed_conv is .Some(_) { parsed_conv } else if input_conv is .Some(_) { input_conv } else { parsed_req_id }
+        let outcome = execute_gateway_generation(mut s, model_alias, input_val, streaming, conv_hint)
+        if outcome.status == 200u16 {
+            if streaming { write_sse_response(mut tx, outcome.body, date, close) } else { write_json_str(mut tx, 200u16, "", outcome.body, date, close) }
+        } else {
+            write_json_error(mut tx, outcome.status, outcome.error_message, date, close)
+        }
+        return
+    }
+
+    if !origin_ok {
+        write_json_error(mut tx, 403u16, "Origin or host rejected", date, close)
         return
     }
 
     // Static dashboard assets
     if method == .Get && !path.starts_with("/api/") {
+        if path == "/tokens.css" || path == "/login" || path == "/login.html" {
+            if resolve_dashboard_asset(path) is .Some(spec) {
+                if read_dashboard_asset_bytes(s.assets_root, spec) is .Some(bytes) {
+                    write_static_response(mut tx, spec.content_type, bytes.view_of(), date, close)
+                    return
+                }
+            }
+            write_json_error(mut tx, 404u16, "Not found", date, close)
+            return
+        }
+        if path == "/favicon.ico" {
+            write_json_error(mut tx, 404u16, "Not found", date, close)
+            return
+        }
+        if is_static_ext_path(path) {
+            if resolve_dashboard_asset(path) is .Some(spec) {
+                if read_dashboard_asset_bytes(s.assets_root, spec) is .Some(bytes) {
+                    write_static_response(mut tx, spec.content_type, bytes.view_of(), date, close)
+                    return
+                }
+            }
+        }
+        let dash_authed = check_dash_session_user(mut s, req, rx)
+        if dash_authed is .None {
+            let raw_q = http.query_text(rx, req.head)
+            let target = if raw_q.is_empty() { path.clone() } else { "${path}?${raw_q}" }
+            let enc = encode_uri_component(target)
+            write_redirect_response(mut tx, 302u16, "/login.html?next=$enc", date, close)
+            return
+        }
         if resolve_dashboard_asset(path) is .Some(spec) {
             if read_dashboard_asset_bytes(s.assets_root, spec) is .Some(bytes) {
                 write_static_response(mut tx, spec.content_type, bytes.view_of(), date, close)
@@ -290,9 +1025,22 @@ priv fn handle_gateway_request(mut s: GatewayServer, req: http.WireRequest, rx: 
         return
     }
 
-    // Dashboard API origin check
-    if !origin_ok {
-        write_json_error(mut tx, 403u16, "Origin or host rejected", date, close)
+    // Public auth status endpoint
+    if method == .Get && path == "/api/auth/me" {
+        let me_user: Option<str> = match get_cookie_value(http.header_str_opt(req, rx, "cookie"), "ag_session") {
+            .Some(tok) => match s.sessions.get(tok) {
+                .Some(sess) => .Some(sess.username)
+                .None => .None
+            }
+            .None => .None
+        }
+        if me_user is .Some(u) {
+            let body = std.json.encode(AuthMeBody { authenticated: true, username: .Some(u), authEnabled: true })
+            write_json_str(mut tx, 200u16, "", body, date, close)
+        } else {
+            let body = std.json.encode(AuthMeBody { authenticated: false, username: .None, authEnabled: true })
+            write_json_str(mut tx, 401u16, "", body, date, close)
+        }
         return
     }
 
@@ -345,16 +1093,8 @@ priv fn handle_gateway_request(mut s: GatewayServer, req: http.WireRequest, rx: 
     }
 
     // Authenticated dashboard routes
-    let authed_user = match check_dash_session_user(mut s, req, rx) {
-        .Some(u) => u
-        .None => {
-            write_json_error(mut tx, 401u16, "Authentication required", date, close)
-            return
-        }
-    }
-
-    if method == .Get && path == "/api/auth/me" {
-        write_json_str(mut tx, 200u16, "", std.json.encode(AuthMeBody { authenticated: true, username: authed_user }), date, close)
+    if check_dash_session_user(mut s, req, rx) is .None {
+        write_json_error(mut tx, 401u16, "Authentication required", date, close)
         return
     }
 
@@ -403,41 +1143,45 @@ priv fn handle_gateway_request(mut s: GatewayServer, req: http.WireRequest, rx: 
         return
     }
 
+    if method == .Get && path == "/api/providers" {
+        let body = std.json.encode(ProvidersBody { providers: builtin_provider_metadata() })
+        write_json_str(mut tx, 200u16, "", body, date, close)
+        return
+    }
+
     if method == .Get && path == "/api/search" {
-        let qs = q.get_cloned("q") ?? ""
-        let lim = query_i64(q, "limit", 20i64)
-        let req_res = try { s.db.search_requests(qs, lim, 0i64)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
-        let ses_res = try { s.db.search_sessions(qs, lim, 0i64)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
-        let log_res = try { s.db.search_logs(qs, lim, 0i64)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+        let qs_raw = q.get_cloned("q") ?? ""
+        let qs = qs_raw.trim().clone()
+        if qs.is_empty() {
+            let body = std.json.encode(UnifiedSearchBody {
+                requests: PagedReqBody { rows: [], total: 0i64 },
+                sessions: PagedSessBody { rows: [], total: 0i64 },
+                logs: PagedLogBody { rows: [], total: 0i64 },
+            })
+            write_json_str(mut tx, 200u16, "", body, date, close)
+            return
+        }
+        let (per, offset) = pagination_params(q, 20i64)
+        let req_res = try { s.db.search_requests(qs, per, offset)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+        let ses_res = try { s.db.search_sessions(qs, per, offset)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+        let log_res = try { s.db.search_logs(qs, per, offset)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
         let body = std.json.encode(UnifiedSearchBody {
-            requests: PagedReqBody { items: req_res.items, total: req_res.total },
-            sessions: PagedSessBody { items: ses_res.items, total: ses_res.total },
-            logs: PagedLogBody { items: log_res.items, total: log_res.total },
+            requests: PagedReqBody { rows: req_res.items, total: req_res.total },
+            sessions: PagedSessBody { rows: ses_res.items, total: ses_res.total },
+            logs: PagedLogBody { rows: log_res.items, total: log_res.total },
         })
         write_json_str(mut tx, 200u16, "", body, date, close)
         return
     }
 
     if method == .Get && path == "/api/events" {
-        let stats_opt: Option<StatsSummary> = try { .Some(s.db.get_stats(false)?) } catch { err => { let _e = std.text.show(err); .None } }
-        let logs = try { s.db.get_recent_logs(20i64)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
-        let body = std.json.encode(EventsSnapshotBody { ok: true, engine: "blood", stats: stats_opt, recentLogs: logs })
-        write_json_str(mut tx, 200u16, "", body, date, close)
+        let payload = build_events_sse_payload(mut s)
+        write_sse_response(mut tx, payload, date, close)
         return
     }
 
     if method == .Get && path == "/api/status" {
-        let stats_opt: Option<StatsSummary> = try { .Some(s.db.get_stats(false)?) } catch { err => { let _e = std.text.show(err); .None } }
-        let elapsed = if now_ms() >= s.started_ms { (now_ms() - s.started_ms).to_f64() / 1000.0 } else { 0.0 }
-        let body = std.json.encode(StatusBody {
-            ok: true,
-            service: SERVICE_NAME,
-            engine: "blood",
-            uptime: elapsed,
-            aliases: s.resolver.alias_count(),
-            providers: build_providers_list(s.settings),
-            stats: stats_opt,
-        })
+        let body = build_status_json(mut s)
         write_json_str(mut tx, 200u16, "", body, date, close)
         return
     }
@@ -548,20 +1292,26 @@ priv fn handle_gateway_request(mut s: GatewayServer, req: http.WireRequest, rx: 
     }
 
     if method == .Get && path == "/api/cost" {
-        let period = q.get_cloned("period") ?? "day"
-        let rows = try {
-            if period == "day" {
-                s.db.get_cost_by_day(query_i64(q, "limit", 30i64))?
-            } else {
-                s.db.get_cost_aggregation(period, false)?
-            }
-        } catch {
-            err => {
-                write_db_error(mut tx, err, date, close)
-                return
-            }
+        let date_raw = q.get_cloned("date") ?? ""
+        let date_filter = date_raw.trim().clone()
+        let all_raw = q.get_cloned("all") ?? ""
+        let all_flag = all_raw == "1" || all_raw == "true"
+        if !date_filter.is_empty() && is_iso_date(date_filter) {
+            let total = try { s.db.get_cost_for_date(date_filter)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+            let by_model = try { s.db.get_cost_by_model_for_date(date_filter)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+            let by_prov = try { s.db.get_cost_by_provider_for_date(date_filter)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+            let by_day: Vec<CostRow> = [CostRow { key: date_filter.clone(), requests: total.requests, prompt_tokens: total.prompt_tokens, output_tokens: total.output_tokens, total_cost: total.total_cost }]
+            let body = std.json.encode(CostDayBody { scope: "day", date: date_filter, total: total, byDay: by_day, byModel: by_model, byProvider: by_prov })
+            write_json_str(mut tx, 200u16, "", body, date, close)
+            return
         }
-        write_json_str(mut tx, 200u16, "", std.json.encode(rows), date, close)
+        let by_day = try { s.db.get_cost_by_day(90i64)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+        let by_model = try { s.db.get_cost_aggregation("model", !all_flag)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+        let by_prov = try { s.db.get_cost_aggregation("provider", !all_flag)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+        let total = try { s.db.get_stats(!all_flag)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+        let scope = if all_flag { "all" } else { "today" }
+        let body = std.json.encode(CostScopeBody { scope: scope, date: .None, total: total, byDay: by_day, byModel: by_model, byProvider: by_prov })
+        write_json_str(mut tx, 200u16, "", body, date, close)
         return
     }
 
@@ -615,9 +1365,91 @@ priv fn handle_gateway_request(mut s: GatewayServer, req: http.WireRequest, rx: 
     }
 
     if method == .Get && path == "/api/requests/search" {
-        let qs = q.get_cloned("q") ?? ""
-        let res = try { s.db.search_requests(qs, query_i64(q, "limit", 50i64), query_i64(q, "offset", 0i64))? } catch { err => { write_db_error(mut tx, err, date, close); return } }
-        write_json_str(mut tx, 200u16, "", std.json.encode(PagedReqBody { items: res.items, total: res.total }), date, close)
+        let qs_raw = q.get_cloned("q") ?? ""
+        let qs = qs_raw.trim().clone()
+        if qs.is_empty() {
+            let body = std.json.encode(PagedReqBody { rows: [], total: 0i64 })
+            write_json_str(mut tx, 200u16, "", body, date, close)
+            return
+        }
+        let (per, offset) = pagination_params(q, 50i64)
+        let res = try { s.db.search_requests(qs, per, offset)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+        write_json_str(mut tx, 200u16, "", std.json.encode(PagedReqBody { rows: res.items, total: res.total }), date, close)
+        return
+    }
+
+    if method == .Post && path == "/api/replay" {
+        let raw_body = body_text(req, rx)
+        let parsed = try {
+            std.json.Value.parse(raw_body)?
+        } catch {
+            std.json.Bad { .. } => {
+                write_json_error(mut tx, 400u16, "Invalid JSON", date, close)
+                return
+            }
+        }
+        let req_id_opt: Option<str> = clean_opt_str(match parsed.get_view("requestId") {
+            .Some(v) => v.as_str()
+            .None => .None
+        })
+        let request_id = match req_id_opt {
+            .Some(v) => v
+            .None => {
+                let body = std.json.encode(ReplayErrorBody { ok: false, error: "A saved requestId is required" })
+                write_json_str(mut tx, 400u16, "", body, date, close)
+                return
+            }
+        }
+        let saved_opt = try { s.db.get_replay_request(request_id)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+        let saved = match saved_opt {
+            .Some(r) => r
+            .None => {
+                let body = std.json.encode(ReplayErrorBody { ok: false, error: "Original request snapshot is unavailable for this history entry" })
+                write_json_str(mut tx, 404u16, "", body, date, close)
+                return
+            }
+        }
+        let model_opt: Option<str> = match parsed.get_view("model") {
+            .Some(v) => match v.as_str() {
+                .Some(ms) => .Some(ms)
+                .None => .None
+            }
+            .None => .Some(saved.model.clone())
+        }
+        let model_clean = clean_opt_str(model_opt)
+        let model = match model_clean {
+            .Some(m) => if s.resolver.flat_map.contains(m) || s.resolver.provider_map.contains(m) { m } else { "" }
+            .None => ""
+        }
+        if model.is_empty() {
+            let body = std.json.encode(ReplayErrorBody { ok: false, error: "Select a configured model alias" })
+            write_json_str(mut tx, 400u16, "", body, date, close)
+            return
+        }
+        let input_val = try {
+            std.json.Value.parse(saved.input_json)?
+        } catch {
+            std.json.Bad { .. } => {
+                let body = std.json.encode(ReplayErrorBody { ok: false, error: "Original request snapshot is invalid" })
+                write_json_str(mut tx, 400u16, "", body, date, close)
+                return
+            }
+        }
+        let replay_hex = try {
+            random_hex(8u64)?
+        } catch {
+            std.os.Errno { .. } => "replay"
+        }
+        let outcome = execute_gateway_generation(mut s, model, input_val, false, .Some("replay-${replay_hex}"))
+        if outcome.status == 200u16 {
+            let text = extract_gemini_response_text(outcome.body)
+            let enc_text = std.json.encode(text)
+            let body = "{\"ok\":true,\"text\":${enc_text},\"response\":${outcome.body}}"
+            write_json_str(mut tx, 200u16, "", body, date, close)
+        } else {
+            let body = std.json.encode(ReplayErrorBody { ok: false, error: outcome.error_message })
+            write_json_str(mut tx, outcome.status, "", body, date, close)
+        }
         return
     }
 
@@ -627,22 +1459,62 @@ priv fn handle_gateway_request(mut s: GatewayServer, req: http.WireRequest, rx: 
         return
     }
 
-    if method == .Get && (path == "/api/sessions/content" || path == "/api/sessions/requests") {
-        let sid = q.get_cloned("id") ?? ""
-        let rows = try { s.db.get_session_content(sid)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+    if method == .Get && path == "/api/sessions/content" {
+        let file_raw = q.get_cloned("file") ?? ""
+        let file = file_raw.trim().clone()
+        if file.is_empty() {
+            write_json_error(mut tx, 400u16, "file param required", date, close)
+            return
+        }
+        let rows = try { s.db.get_session_content(file)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+        let content = std.json.encode_pretty(rows)
+        let size = content.len().to_i64()
+        let body = std.json.encode(SessionContentBody { file: file, content: content, truncated: false, sizeBytes: size })
+        write_json_str(mut tx, 200u16, "", body, date, close)
+        return
+    }
+
+    if method == .Get && path == "/api/sessions/requests" {
+        let file_raw = q.get_cloned("file") ?? ""
+        let file = file_raw.trim().clone()
+        if file.is_empty() {
+            write_json_error(mut tx, 400u16, "file param required", date, close)
+            return
+        }
+        let rows = try { s.db.get_session_content(file)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
         write_json_str(mut tx, 200u16, "", std.json.encode(rows), date, close)
         return
     }
 
     if method == .Get && path == "/api/sessions" {
-        let qs = q.get_cloned("q") ?? ""
-        let res = try { s.db.search_sessions(qs, query_i64(q, "limit", 50i64), query_i64(q, "offset", 0i64))? } catch { err => { write_db_error(mut tx, err, date, close); return } }
-        write_json_str(mut tx, 200u16, "", std.json.encode(PagedSessBody { items: res.items, total: res.total }), date, close)
+        let date_raw = q.get_cloned("date") ?? ""
+        let date_filter = date_raw.trim().clone()
+        if !date_filter.is_empty() {
+            let sessions = list_sessions_for_date(mut s, date_filter)
+            write_json_str(mut tx, 200u16, "", std.json.encode(sessions), date, close)
+            return
+        }
+        let dates = try { s.db.get_session_dates()? } catch { err => { write_db_error(mut tx, err, date, close); return } }
+        write_json_str(mut tx, 200u16, "", std.json.encode(dates), date, close)
         return
     }
 
-    if method == .Delete && path.starts_with("/api/sessions/") {
-        let sid = path[14u64..path.len()].clone()
+    if method == .Delete && (path == "/api/sessions" || path.starts_with("/api/sessions/")) {
+        let file_opt: Option<str> = if path == "/api/sessions" {
+            let raw = q.get_cloned("file") ?? ""
+            let t = raw.trim().clone()
+            if t.is_empty() { .None } else { .Some(t) }
+        } else {
+            let sub = path[14u64..path.len()].clone()
+            if sub.is_empty() { .None } else { .Some(sub) }
+        }
+        let sid = match file_opt {
+            .Some(v) => v
+            .None => {
+                write_json_error(mut tx, 400u16, "file param required", date, close)
+                return
+            }
+        }
         try { s.db.delete_session(sid)? } catch { err => { write_db_error(mut tx, err, date, close); return } }
         write_json_str(mut tx, 200u16, "", "{\"ok\":true}", date, close)
         return
@@ -651,7 +1523,7 @@ priv fn handle_gateway_request(mut s: GatewayServer, req: http.WireRequest, rx: 
     if method == .Get && path == "/api/logs" {
         if q.get_view("q") is .Some(qs) {
             let res = try { s.db.search_logs(qs, query_i64(q, "limit", 100i64), query_i64(q, "offset", 0i64))? } catch { err => { write_db_error(mut tx, err, date, close); return } }
-            write_json_str(mut tx, 200u16, "", std.json.encode(PagedLogBody { items: res.items, total: res.total }), date, close)
+            write_json_str(mut tx, 200u16, "", std.json.encode(PagedLogBody { rows: res.items, total: res.total }), date, close)
             return
         }
         let rows = try { s.db.get_recent_logs(query_i64(q, "limit", 100i64))? } catch { err => { write_db_error(mut tx, err, date, close); return } }
@@ -756,6 +1628,7 @@ priv fn find_header_end(buf: [u8]) -> Option<u64> {
 }
 
 priv fn handle_single_connection(move fd: std.os.Fd, mut server: GatewayServer, date: [u8]) needs { std.sys.Net, std.sys.Fs, std.sys.Clock, std.sys.Random, std.sys.Env } {
+    let _blocking: bool = try { std.sys.Net.set_nonblocking(fd, false)?; true } catch { std.sys.IoError { .. } => false }
     let rx = std.bytes.Bytes.with_capacity(4096u64)
     let head_end_opt: Option<u64> = .None
     loop {
@@ -820,13 +1693,69 @@ priv fn handle_single_connection(move fd: std.os.Fd, mut server: GatewayServer, 
     std.sys.Net.close_quiet(move fd)
 }
 
-priv fn serve_on_listener(listener: std.os.Fd, mut server: GatewayServer) needs { std.sys.Net, std.sys.Clock, std.sys.Fs, std.sys.Random, std.sys.Env } fails { std.sys.IoError } {
-    let date_cache = http.DateCache.new()
-    while !server.stop_requested {
-        let conn = std.sys.Net.accept(listener)?
-        let now = date_cache.now()
-        handle_single_connection(move conn, mut server, now.date)
+priv fn env_or_setting_str(settings: Map<str, str>, key: str, fallback: str) -> str needs { std.sys.Env } {
+    if std.sys.Env.var(key) is .Some(v) {
+        let t = v.trim()
+        if !t.is_empty() {
+            return t.clone()
+        }
     }
+    setting_str(settings, key, fallback)
+}
+
+priv fn resolve_listen_port(settings: Map<str, str>, key: str, fallback: u16) -> Option<u16> needs { std.sys.Env } {
+    let raw = env_or_setting_str(settings, key, "${fallback}")
+    let t = raw.trim()
+    if t.is_empty() {
+        return .Some(fallback)
+    }
+    let n_opt: Option<u64> = try {
+        .Some(std.num.parse_u64(t)?)
+    } catch {
+        Malformed => .None
+        std.Overflow => .None
+    }
+    match n_opt {
+        .Some(n) => if n <= 65535u64 { .Some(n.to_u16()) } else { .None }
+        .None => .None
+    }
+}
+
+priv fn bind_listener_addr(host: str, port: u16) -> Option<std.os.Fd> needs { std.sys.Net } {
+    let normalized = if host == "localhost" {
+        "127.0.0.1"
+    } else if host.starts_with("[") && host.ends_with("]") && host.len() > 2u64 {
+        host[1u64..(host.len() - 1u64)].clone()
+    } else {
+        host.clone()
+    }
+    let addr_opt: Option<std.sys.SocketAddr> = try {
+        .Some(std.sys.SocketAddr.parse_ip(normalized, port)?)
+    } catch {
+        std.Malformed { .. } => .None
+    }
+    if addr_opt is .None {
+        return .None
+    }
+    let addr = addr_opt ?? std.sys.SocketAddr.v4(std.sys.Ipv4Addr.LOCALHOST, port)
+    let fd_opt: Option<std.os.Fd> = try {
+        let fd = std.sys.Net.listen(addr, std.sys.ListenOptions {})?
+        let nb_ok: bool = try {
+            std.sys.Net.set_nonblocking(fd, true)?
+            true
+        } catch {
+            std.sys.IoError { .. } => false
+        }
+        if nb_ok {
+            .Some(fd)
+        } else {
+            std.sys.Net.close_quiet(move fd)
+            .None
+        }
+    } catch {
+        std.sys.IoError { .. } => .None
+    }
+    fd_opt
 }
 
 @derive(Eq, Show, std.Json)
@@ -838,7 +1767,7 @@ struct RuntimeMarker {
     pub service: str
 }
 
-pub fn run_serve(paths: GatewayDataPaths, assets_root: str) -> u8 needs { std.sys.Fs, std.sys.Random, std.sys.Clock, std.sys.Net, std.sys.Env, std.sys.Stdio } {
+pub fn run_serve(paths: GatewayDataPaths, assets_root: str) -> u8 needs { std.sys.Fs, std.sys.Random, std.sys.Clock, std.sys.Net, std.sys.Env, std.sys.Stdio, std.sys.Poll } {
     let server = try {
         new_gateway_server(paths, assets_root)?
     } catch {
@@ -855,43 +1784,182 @@ pub fn run_serve(paths: GatewayDataPaths, assets_root: str) -> u8 needs { std.sy
             return 1u8
         }
     }
-    let listen_port = server.proxy_port
-    let bind_bits = 0x7F00_0001u32
-    let listener = try {
-        http.listen_on(bind_bits, listen_port)?
-    } catch {
-        std.sys.IoError { path, .. } => {
+    let host_raw = env_or_setting_str(server.settings, "AG_GATEWAY_HOST", "127.0.0.1")
+    let bind_raw = host_raw.trim().clone()
+    let bind_host = if bind_raw.starts_with("[") && bind_raw.ends_with("]") && bind_raw.len() > 2u64 {
+        bind_raw[1u64..(bind_raw.len() - 1u64)].clone()
+    } else {
+        bind_raw
+    }
+    server.bind_host = bind_host.clone()
+    let remote_raw = env_or_setting_str(server.settings, "AG_GATEWAY_REMOTE", "false")
+    let remote = remote_raw.trim().clone()
+    let is_loopback = bind_host == "127.0.0.1" || bind_host == "localhost" || bind_host == "::1"
+    if !is_loopback && remote != "true" {
+        server.db.close()
+        std.sys.Stdio.eprintln("Non-loopback binding requires AG_GATEWAY_REMOTE=true")
+        return 1u8
+    }
+    let proxy_res = resolve_listen_port(server.settings, "PROXY_PORT", 51000u16)
+    let api_res = resolve_listen_port(server.settings, "API_PORT", 51001u16)
+    if proxy_res is .None || api_res is .None {
+        server.db.close()
+        std.sys.Stdio.eprintln("Invalid listening port")
+        return 1u8
+    }
+    let proxy_cfg = match proxy_res { .Some(v) => v, .None => 51000u16 }
+    let api_cfg = match api_res { .Some(v) => v, .None => 51001u16 }
+    let shared = proxy_cfg == api_cfg && proxy_cfg != 0u16
+    let proxy_opt = bind_listener_addr(bind_host, proxy_cfg)
+    let proxy_listener = match proxy_opt {
+        .Some(fd) => fd
+        .None => {
             server.db.close()
-            std.sys.Stdio.eprintln("Failed to bind 127.0.0.1:$listen_port: $path")
+            std.sys.Stdio.eprintln("Failed to bind $bind_host:$proxy_cfg")
             return 1u8
         }
     }
-    let actual_port = try {
-        std.sys.Net.local_port(listener)?
-    } catch {
-        std.sys.IoError { .. } => listen_port
+    let proxy_raw = std.os.into_raw(move proxy_listener)
+    let api_raw: Option<i32> = if shared { .None } else {
+        match bind_listener_addr(bind_host, api_cfg) {
+            .Some(fd) => .Some(std.os.into_raw(move fd))
+            .None => {
+                let pf = std.os.from_raw(proxy_raw)
+                std.sys.Net.close_quiet(move pf)
+                server.db.close()
+                std.sys.Stdio.eprintln("Failed to bind $bind_host:$api_cfg")
+                return 1u8
+            }
+        }
     }
-    server.proxy_port = actual_port
-    server.api_port = actual_port
+    let p_fd = std.os.from_raw(proxy_raw)
+    let proxy_actual = try { std.sys.Net.local_port(p_fd)? } catch { std.sys.IoError { .. } => proxy_cfg }
+    let _ = std.os.into_raw(move p_fd)
+    let api_actual: u16 = if shared { proxy_actual } else {
+        match api_raw {
+            .Some(araw) => {
+                let a_fd = std.os.from_raw(araw)
+                let ap = try { std.sys.Net.local_port(a_fd)? } catch { std.sys.IoError { .. } => api_cfg }
+                let _ = std.os.into_raw(move a_fd)
+                ap
+            }
+            .None => api_cfg
+        }
+    }
+    server.proxy_port = proxy_actual
+    server.api_port = api_actual
+    let poll_opt: Option<std.sys.Poller> = try { .Some(std.sys.Poll.open()?) } catch { std.sys.IoError { .. } => .None }
+    let poll = match poll_opt {
+        .Some(p) => p
+        .None => {
+            let pf = std.os.from_raw(proxy_raw)
+            std.sys.Net.close_quiet(move pf)
+            if api_raw is .Some(araw) {
+                let af = std.os.from_raw(araw)
+                std.sys.Net.close_quiet(move af)
+            }
+            server.db.close()
+            std.sys.Stdio.eprintln("Failed to initialize poller")
+            return 1u8
+        }
+    }
+    let reg_proxy_ok: bool = try {
+        std.sys.Poll.register(mut poll, proxy_raw, std.sys.Token { raw: 1u64 }, std.sys.Interest.of(.Readable))?
+        true
+    } catch {
+        std.sys.IoError { .. } => false
+    }
+    let reg_api_ok: bool = if api_raw is .Some(araw) {
+        try {
+            std.sys.Poll.register(mut poll, araw, std.sys.Token { raw: 2u64 }, std.sys.Interest.of(.Readable))?
+            true
+        } catch {
+            std.sys.IoError { .. } => false
+        }
+    } else { true }
+    if !reg_proxy_ok || !reg_api_ok {
+        std.sys.Poll.close(mut poll) ?? ()
+        let pf = std.os.from_raw(proxy_raw)
+        std.sys.Net.close_quiet(move pf)
+        if api_raw is .Some(araw) {
+            let af = std.os.from_raw(araw)
+            std.sys.Net.close_quiet(move af)
+        }
+        server.db.close()
+        std.sys.Stdio.eprintln("Failed to register listener")
+        return 1u8
+    }
     let marker = std.json.encode(RuntimeMarker {
-        host: "127.0.0.1",
-        generationPort: actual_port,
-        dashboardPort: actual_port,
+        host: bind_host.clone(),
+        generationPort: proxy_actual,
+        dashboardPort: api_actual,
         engine: "blood",
         service: SERVICE_NAME,
     })
     let _mw: bool = try { agy_core.atomic_write_text(paths.runtimePath, marker)?; true } catch { std.sys.IoError { .. } => false }
-    let res = try {
-        serve_on_listener(listener, mut server)?
-        0u8
-    } catch {
-        std.sys.IoError { path, .. } => {
-            std.sys.Stdio.eprintln("Gateway server error: $path")
-            1u8
+    let date_cache = http.DateCache.new()
+    let ready = Vec.with_capacity(std.sys.Poll.batch_capacity())
+    let loop_failed = false
+    while !server.stop_requested {
+        let wait_ok: bool = try {
+            let _ = std.sys.Poll.wait(mut poll, mut ready, .Some(100_000_000u64))?
+            true
+        } catch {
+            std.sys.IoError { .. } => false
+        }
+        if !wait_ok {
+            loop_failed = true
+            break
+        }
+        for i in 0u64..ready.len() {
+            let ev = ready[i]
+            if !ev.readable && !ev.error && !ev.hangup {
+                continue
+            }
+            let listen_raw: i32 = if ev.token.raw == 1u64 {
+                proxy_raw
+            } else if ev.token.raw == 2u64 {
+                match api_raw { .Some(r) => r, .None => -1i32 }
+            } else {
+                -1i32
+            }
+            if listen_raw < 0i32 {
+                continue
+            }
+            while !server.stop_requested {
+                let l = std.os.from_raw(listen_raw)
+                let conn_opt: Option<std.os.Fd> = try {
+                    .Some(std.sys.Net.accept_nonblocking(l)?)
+                } catch {
+                    std.sys.IoError { .. } => .None
+                }
+                let _ = std.os.into_raw(move l)
+                match conn_opt {
+                    .Some(conn) => {
+                        let now = date_cache.now()
+                        handle_single_connection(move conn, mut server, now.date)
+                    }
+                    .None => break
+                }
+            }
+            if server.stop_requested {
+                break
+            }
         }
     }
-    std.sys.Net.close_quiet(move listener)
+    std.sys.Poll.close(mut poll) ?? ()
+    let pf_end = std.os.from_raw(proxy_raw)
+    std.sys.Net.close_quiet(move pf_end)
+    if api_raw is .Some(araw) {
+        let af_end = std.os.from_raw(araw)
+        std.sys.Net.close_quiet(move af_end)
+    }
     server.db.close()
     let _rm: bool = try { std.sys.Fs.remove(paths.runtimePath)?; true } catch { std.sys.IoError { .. } => false }
-    res
+    if loop_failed {
+        std.sys.Stdio.eprintln("Gateway server error")
+        1u8
+    } else {
+        0u8
+    }
 }

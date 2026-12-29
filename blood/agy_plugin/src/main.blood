@@ -194,17 +194,21 @@ pub fn main() -> u8 {
             return 0u8
         }
         if cmd == "checklist" {
-            let md = try {
-                std.sys.Stdio.read_all_bytes(1_048_576u64)?.to_str()?
+            let md_opt: Option<str> = try {
+                .Some(std.sys.Stdio.read_all_bytes(1_048_576u64)?.to_str()?)
             } catch {
                 std.sys.IoError { .. } => {
                     std.sys.Stdio.eprintln("checklist: stdin read failed")
-                    ""
+                    .None
                 }
                 Malformed => {
                     std.sys.Stdio.eprintln("checklist: invalid UTF-8 on stdin")
-                    ""
+                    .None
                 }
+            }
+            let md = match md_opt {
+                .Some(v) => v
+                .None => return 1u8,
             }
             out_line(std.json.encode(parse_checklist(md)))
             return 0u8

@@ -2,6 +2,14 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.20.1] - 2026-12-29
+
+### Fixed
+- **Blood `0.0.26` review hardening (all 7 packages):** resolved 78 CodeRabbit findings across `agy_shared`, `agy_core`, `agy_cli`, `agy_asar`, `agy_patcher`, `agy_gateway`, `agy_plugin`, installers, release tooling, and parity tests.
+- **`agy_gateway` dashboard & data integrity:** generation requires bearer/token auth; unauthenticated dashboard visits redirect to `/login.html?next=...`; restored provider/status/cost/session/search/replay contracts; persisted incoming/outgoing requests, snapshots, usage, and session lifecycle; added SSE `streamGenerateContent` and `EventSource` `/api/events`; honored `PROXY_PORT`/`API_PORT`, `AG_GATEWAY_HOST`, IPv6, and `AG_GATEWAY_REMOTE` guard; preserved dotenv trailing comments and masked `SECRET` keys.
+- **`agy_gateway` forwarding & mapping:** provider routing/fallback candidates, provider authorization headers, IPv6 Host bracketing, UTF-8 chunk dechunking, truncated/incomplete HTTP rejection, tool/thought/image/function-call mapping, and loopback-only Decision 1 boundary enforcement.
+- **Release & docs:** removed stale `migrate.blood` version sync entry, synced single authoritative version `2.20.1` across manifests/binaries, and added gateway contract/integration parity coverage.
+
 ## [2.20.0] - 2026-12-29
 
 ### Added

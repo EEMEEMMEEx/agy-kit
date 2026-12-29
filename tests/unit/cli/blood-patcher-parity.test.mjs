@@ -5,19 +5,18 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import * as asar from '@electron/asar';
 import { compatibilityFor } from '../../../src/features/patcher/scripts/compatibility.mjs';
 import { recordVerdict, readLedger } from '../../../src/features/patcher/scripts/compatibility-ledger.mjs';
-import { fingerprint } from '../../../src/features/patcher/scripts/deploy.mjs';
+import { fingerprint, stateDirectory } from '../../../src/features/patcher/scripts/deploy.mjs';
 import { planRuntimePatch } from '../../../src/features/patcher/scripts/runtime-patch.mjs';
 import { staticSidebarReport } from '../../../src/features/patcher/scripts/verify-sidebar.mjs';
 
-const REPO_ROOT = path.resolve(
-  path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')),
-  '../../..',
-);
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const BIN_NAME = process.platform === 'win32' ? 'agy-patcher.exe' : 'agy-patcher';
 const BLOOD_PATCHER = path.join(REPO_ROOT, 'target', 'blood', BIN_NAME);
+const PACKAGE_VERSION = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8')).version;
 const sha256 = (value) => crypto.createHash('sha256').update(value).digest('hex');
 
 const CUSTOM_PRELOAD_STUB =
@@ -79,6 +78,22 @@ async function createSampleAsar(targetDir, version, { withMarker = false, withGu
   }
 }
 
+function writeValidPatchState({ stateHome, origResources, patchedResources, version = '2.42.0' }) {
+  const original = fingerprint(origResources);
+  const patched = fingerprint(patchedResources);
+  const slug = String(version).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 50) || 'unknown';
+  const backupId = `v-${slug}-${sha256(JSON.stringify(original)).slice(0, 16)}`;
+  const stateDir = stateDirectory(patchedResources, { stateHome });
+  const backupDir = path.join(stateDir, 'backups', backupId);
+  fs.mkdirSync(backupDir, { recursive: true });
+  fs.copyFileSync(path.join(origResources, 'app.asar'), path.join(backupDir, 'app.asar'));
+  fs.writeFileSync(
+    path.join(stateDir, 'state.json'),
+    JSON.stringify({ schema: 2, version, backupId, original, patched }, null, 2) + '\n',
+  );
+  return { stateDir, backupDir, backupId, original, patched };
+}
+
 test('Blood agy-patcher matches Node fingerprint, asar-info, compat, and ledger drift', { skip: !hasBin() }, async () => {
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-bl-patcher-'));
   try {
@@ -96,7 +111,7 @@ test('Blood agy-patcher matches Node fingerprint, asar-info, compat, and ledger 
       ['dist/main.js', 'dist/preload.js', 'package.json'],
     );
 
-    for (const ver of ['2.42.0', '2.42.1', '2.43.1', '2.44.0', 'not-a-version']) {
+    for (const ver of ['2.42.0', '2.42.1', '2.43.1', '2.44.0', '2.42.0-beta.1', '2..42..0', 'not-a-version']) {
       const nodeCompat = compatibilityFor(ver);
       const bOut = runPatcher(['compat', '--version', ver, '--state-home', stateHome]);
       assert.equal(bOut.compatibility.status, nodeCompat.status, `status mismatch for ${ver}`);
@@ -134,28 +149,71 @@ test('Blood agy-patcher sidebar-check, self-test, backup-original/restore, repai
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-bl-flows-'));
   try {
     const stateHome = path.join(work, 'state');
+    const emptyStateHome = path.join(work, 'empty-state');
+    const emptyHome = path.join(work, 'empty-home');
     const resources = path.join(work, 'app', 'resources');
     const archive = await createSampleAsar(resources, '2.42.0', { withMarker: false, withGuard: true });
     const expectedFp = fingerprint(resources);
 
+    const versionOut = execFileSync(BLOOD_PATCHER, ['--version'], { encoding: 'utf8', windowsHide: true }).trim();
+    assert.equal(versionOut, `agy-patcher ${PACKAGE_VERSION}`);
+
     // Unpatched sample archive: both Node and Blood report archiveOk === false
-    const nodeRep = staticSidebarReport({ resources, stateHome, home: path.join(work, 'empty-home') });
-    const bRep = runPatcherAllowFail(['sidebar-check', '--resources', resources, '--json']);
+    const nodeRep = staticSidebarReport({ resources, stateHome, home: emptyHome });
+    const bRep = runPatcherAllowFail(['sidebar-check', '--resources', resources, '--state-home', stateHome, '--home', emptyHome, '--json']);
     assert.equal(Boolean(bRep.json?.archiveOk), Boolean(nodeRep.archiveOk));
 
     // self-test fails on unpatched archive
-    const stUnpatched = runPatcherAllowFail(['self-test', '--resources', resources]);
+    const stUnpatched = runPatcherAllowFail(['self-test', '--resources', resources, '--state-home', stateHome]);
     assert.notEqual(stUnpatched.status, 0);
     assert.equal(stUnpatched.json?.ok, false);
 
-    // Patched sample archive: sidebar-check archiveOk === true and self-test passes
+    // Marker-only archive without recorded restore state must NOT pass (Node reports unmanaged/archiveOk=false)
     const patchedResources = path.join(work, 'patched', 'resources');
     await createSampleAsar(patchedResources, '2.42.0', { withMarker: true, withGuard: true });
-    const bPatchedSb = runPatcherAllowFail(['sidebar-check', '--resources', patchedResources, '--json']);
-    assert.equal(bPatchedSb.json?.archiveOk, true);
-    const stPatched = runPatcher(['self-test', '--resources', patchedResources]);
+    const nodeNoState = staticSidebarReport({ resources: patchedResources, stateHome: emptyStateHome, home: emptyHome });
+    const bPatchedSbNoState = runPatcherAllowFail(['sidebar-check', '--resources', patchedResources, '--state-home', emptyStateHome, '--home', emptyHome, '--json']);
+    assert.equal(Boolean(bPatchedSbNoState.json?.archiveOk), Boolean(nodeNoState.archiveOk));
+    assert.equal(bPatchedSbNoState.json?.archiveOk, false);
+    const stPatchedNoState = runPatcherAllowFail(['self-test', '--resources', patchedResources, '--state-home', emptyStateHome]);
+    assert.notEqual(stPatchedNoState.status, 0);
+    assert.equal(stPatchedNoState.json?.ok, false);
+    assert.equal(stPatchedNoState.json?.status, 'unmanaged');
+
+    // Missing restore state makes repair plan request reapply
+    const planNoState = runPatcher(['repair', '--resources', patchedResources, '--state-home', emptyStateHome]);
+    assert.ok(planNoState.steps.some((step) => step.id === 'reapply'));
+
+    // Valid recorded state + verified backup makes self-test and sidebar-check pass
+    const recorded = writeValidPatchState({ stateHome, origResources: resources, patchedResources });
+    const stPatched = runPatcher(['self-test', '--resources', patchedResources, '--state-home', stateHome]);
     assert.equal(stPatched.ok, true);
+    assert.equal(stPatched.status, 'patched');
     assert.equal(stPatched.canonicalCount, 1);
+    const bPatchedSb = runPatcherAllowFail(['sidebar-check', '--resources', patchedResources, '--state-home', stateHome, '--home', emptyHome, '--json']);
+    assert.equal(bPatchedSb.json?.archiveOk, true);
+    assert.equal(bPatchedSb.json?.passed, 3);
+    assert.equal(bPatchedSb.json?.pluginOk, false);
+
+    // Corrupting the original backup fails both self-test and sidebar archive check
+    fs.writeFileSync(path.join(recorded.backupDir, 'app.asar'), 'corrupt-backup');
+    const stBadBackup = runPatcherAllowFail(['self-test', '--resources', patchedResources, '--state-home', stateHome]);
+    assert.notEqual(stBadBackup.status, 0);
+    assert.equal(stBadBackup.json?.ok, false);
+    const bSbBadBackup = runPatcherAllowFail(['sidebar-check', '--resources', patchedResources, '--state-home', stateHome, '--home', emptyHome, '--json']);
+    assert.equal(bSbBadBackup.json?.archiveOk, false);
+
+    // Explicit text targets retain marker-only verification
+    const textTarget = path.join(work, 'text-target.js');
+    fs.writeFileSync(textTarget, '/* agy-kit: vendor-runtime-v2 */\nconsole.log("text target");\n');
+    const stText = runPatcher(['self-test', '--target', textTarget]);
+    assert.equal(stText.ok, true);
+    assert.equal(stText.canonicalCount, 1);
+
+    // Option token in place of flag value must be rejected
+    const missingFlag = runPatcherAllowFail(['backup-original', '--resources', resources, '--state-home', '--skip-process-check']);
+    assert.notEqual(missingFlag.status, 0);
+    assert.match(missingFlag.stderr, /requires --state-home/);
 
     // Backup/restore (S2/S5) on isolated temp copy
     const badS5 = runPatcherAllowFail(['backup-original', '--resources', resources, '--state-home', path.join(resources, 'bad'), '--skip-process-check']);
@@ -188,10 +246,26 @@ test('Blood agy-patcher sidebar-check, self-test, backup-original/restore, repai
     assert.notEqual(cloneBad.status, 0);
 
     // reapply --dry-run produces safe plan without mutating anything
-    const dryReapply = runPatcher(['reapply', '--resources', resources, '--state-home', stateHome, '--dry-run']);
+    const dryReapply = runPatcher(['reapply', '--resources', resources, '--state-home', emptyStateHome, '--dry-run']);
     assert.equal(dryReapply.mode, 'dry-run');
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
+  }
+});
+
+test('Blood agy-patcher ast-check keeps ASCII continuations in Unicode identifiers', { skip: !hasBin() }, () => {
+  const fixturesDir = path.join(REPO_ROOT, 'native', 'research', 'ast-fixtures');
+  const fixture = JSON.parse(fs.readFileSync(path.join(fixturesDir, '2.17-inline-endpoints.json'), 'utf8'));
+  fixture.inputs['dist/main.js'] = "const 模块require = () => {}; 模块require('./proxy');\n" + fixture.inputs['dist/main.js'];
+  const fixtureDir = fs.mkdtempSync(path.join(os.tmpdir(), 'agy-bl-unicode-'));
+  try {
+    const fixturePath = path.join(fixtureDir, 'unicode-ident.json');
+    fs.writeFileSync(fixturePath, JSON.stringify(fixture));
+    const res = runPatcherAllowFail(['ast-check', fixturePath]);
+    assert.equal(res.status, 0, JSON.stringify(res));
+    assert.equal(res.json?.ok, true);
+  } finally {
+    fs.rmSync(fixtureDir, { recursive: true, force: true });
   }
 });
 

@@ -14,8 +14,15 @@ priv fn flag_value(args: [str], name: str) -> Option<str> {
     let i: u64 = 0u64
     while i < args.len() {
         let a = args[i]
-        if a == name && i + 1u64 < args.len() {
-            return .Some(args[i + 1u64].clone())
+        if a == name {
+            if i + 1u64 >= args.len() {
+                return .None
+            }
+            let next = args[i + 1u64]
+            if next.starts_with("-") {
+                return .None
+            }
+            return .Some(next.clone())
         }
         if a.starts_with(prefix) {
             return .Some(a[prefix.len()..a.len()].clone())
@@ -74,7 +81,11 @@ priv fn encode_compat_response(path: str, warning: Option<str>, compat: Option<C
 pub fn run_patcher_args(argv: [str]) -> u8 needs { std.sys.Fs, std.sys.Clock, std.sys.Process, std.sys.Env, std.sys.Stdio } {
     if argv.len() == 0u64 || argv[0u64] == "-h" || argv[0u64] == "--help" || argv[0u64] == "help" {
         write_out("agy-patcher (Blood) — read-only diagnostics, ASAR inspector, compatibility ledger, verified backup/restore\n")
-        write_out("Usage: agy-patcher <compat|compat-record|ast-check|self-test|sidebar-check|asar-info|fingerprint|preflight|backup-original|restore|reapply|repair|macos-clone> [options]\n")
+        write_out("Usage: agy-patcher [--version] <compat|compat-record|ast-check|self-test|sidebar-check|asar-info|fingerprint|preflight|backup-original|restore|reapply|repair|macos-clone> [options]\n")
+        return 0u8
+    }
+    if argv[0u64] == "--version" || argv[0u64] == "-V" || argv[0u64] == "-v" || argv[0u64] == "version" {
+        write_out("agy-patcher ${agy_shared.kit_version()}\n")
         return 0u8
     }
     let cmd = argv[0u64]
@@ -135,30 +146,60 @@ pub fn run_patcher_args(argv: [str]) -> u8 needs { std.sys.Fs, std.sys.Clock, st
     }
 
     if cmd == "self-test" {
-        let target = match flag_value(args, "--target") {
-            .Some(t) => t
-            .None => {
-                match flag_value(args, "--resources") {
-                    .Some(r) => agy_shared.join_native(r, "app.asar")
-                    .None => { std.sys.Stdio.eprintln("self-test requires --target FILE or --resources PATH"); return 1u8 }
-                }
+        let target_flag = flag_value(args, "--target")
+        let resources_flag = flag_value(args, "--resources")
+        let has_target = target_flag is .Some(_)
+        let has_resources = resources_flag is .Some(_)
+        let resources = if has_target {
+            match target_flag { .Some(t) => agy_shared.parent_native(t), .None => "" }
+        } else {
+            match resources_flag { .Some(r) => r.clone(), .None => "" }
+        }
+        let target = if has_target {
+            match target_flag { .Some(t) => t.clone(), .None => "" }
+        } else if has_resources {
+            agy_shared.join_native(resources, "app.asar")
+        } else {
+            std.sys.Stdio.eprintln("self-test requires --target FILE or --resources PATH")
+            return 1u8
+        }
+        if !(std.sys.Fs.exists(target) ?? false) {
+            std.sys.Stdio.eprintln("Failed reading $target")
+            return 1u8
+        }
+        let treat_as_asar = if has_target { target.ends_with(".asar") } else { true }
+        if treat_as_asar {
+            let home = agy_shared.resolve_home_dir()
+            let state_override = flag_value(args, "--state-home")
+            let state_home = resolve_state_home(home, state_override)
+            let state_check = verify_asar_patch_state(resources, state_home)
+            let text_opt: Option<str> = try {
+                .Some(agy_asar.read_file_text(target, "dist/main.js")?)
+            } catch {
+                agy_core.CoreError { .. } | std.sys.IoError { .. } => .None
             }
+            let text = text_opt ?? ""
+            let verify = verify_patched_text(text, ["__legacy_model_patch__"])
+            let problems: Vec<str> = []
+            for i in 0u64..state_check.problems.len() {
+                problems.push(state_check.problems[i].clone())
+            }
+            for i in 0u64..verify.problems.len() {
+                problems.push(verify.problems[i].clone())
+            }
+            let ok = state_check.ok && verify.ok
+            let ok_str = if ok { "true" } else { "false" }
+            let count = count_marker_occurrences(text, CANONICAL_RUNTIME_MARKER)
+            let probs_json = std.json.encode(problems)
+            emit_json("{\"ok\":$ok_str,\"status\":${std.json.encode(state_check.status)},\"sha256\":${std.json.encode(state_check.archiveHash)},\"canonicalCount\":$count,\"problems\":$probs_json}")
+            return if ok { 0u8 } else { 1u8 }
         }
         let raw_bytes = try {
             std.sys.Fs.read(target)?
         } catch {
             std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("Failed reading $path"); return 1u8 }
         }
-        let text = if target.ends_with(".asar") {
-            try {
-                agy_asar.read_file_text(target, "dist/main.js")?
-            } catch {
-                agy_core.CoreError { message, .. } => { std.sys.Stdio.eprintln(message); return 1u8 }
-                std.sys.IoError { path, .. } => { std.sys.Stdio.eprintln("Failed reading dist/main.js from $path"); return 1u8 }
-            }
-        } else {
-            std.text.from_utf8_lossy(raw_bytes.view_of())
-        }
+        let text = std.text.from_utf8_lossy(raw_bytes.view_of())
         let cls = classify_target_state(ClassifyInput { liveBytes: raw_bytes })
         let verify = verify_patched_text(text, ["__legacy_model_patch__"])
         let ok_str = if verify.ok { "true" } else { "false" }
@@ -189,8 +230,13 @@ pub fn run_patcher_args(argv: [str]) -> u8 needs { std.sys.Fs, std.sys.Clock, st
             .Some(r) => r
             .None => { std.sys.Stdio.eprintln("sidebar-check requires --resources PATH"); return 1u8 }
         }
-        let home = agy_shared.resolve_home_dir()
-        let report = static_sidebar_report(resources, home)
+        let home = match flag_value(args, "--home") {
+            .Some(h) => h
+            .None => agy_shared.resolve_home_dir()
+        }
+        let state_override = flag_value(args, "--state-home")
+        let state_home = resolve_state_home(home, state_override)
+        let report = static_sidebar_report(resources, home, state_home)
         emit_json(std.json.encode(report))
         return if report.ok { 0u8 } else { 1u8 }
     }

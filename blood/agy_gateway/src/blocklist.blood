@@ -122,17 +122,24 @@ pub fn check_blocked(data: BlocklistData, providers: [str], model: str, content:
     }
 
     if content is .Some(text) {
-        let lower_text = std.text.ascii_lower_str(text)
+        let hay = std.bytes.of_str(text)
         for ci in 0u64..data.contentPatterns.len() {
             let pat = data.contentPatterns[ci]
             if !is_safe_pattern(pat) {
                 continue
             }
-            let lower_pat = std.text.ascii_lower_str(pat)
-            if lower_text.contains(lower_pat) {
-                return BlockResult {
-                    blocked: true,
-                    reason: .Some("Content matches blocked pattern: $pat"),
+            let pattern = "(?i)$pat"
+            let compiled: Option<regex.Matcher> = try {
+                .Some(regex.Matcher.compile(pattern, regex.CompileOptions {})?)
+            } catch {
+                regex.Refused { .. } => .None
+            }
+            if compiled is .Some(m) {
+                if m.is_match_bytes_at(hay.view_of(), 0u64) {
+                    return BlockResult {
+                        blocked: true,
+                        reason: .Some("Content matches blocked pattern: $pat"),
+                    }
                 }
             }
         }
