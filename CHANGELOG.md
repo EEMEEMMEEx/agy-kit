@@ -2,6 +2,13 @@
 
 All notable changes to `agy-kit` are documented in this file.
 
+## [2.20.0] - 2026-12-29
+
+### Added
+- **Post-Compaction Memory Rehydration (`src/features/plugin/lib/rehydrate.mjs`)**: pure Node.js ESM bounded transcript tail scanner (`≤2 MB`), secret/PII redactor, git workspace summary collector, `≤45 KB` handoff snapshot builder, livelock guard, opt-in hook integration (`telemetry-hook.mjs`), and a **Copy Handoff** action in the Context popover (`rehydrate.snapshot`).
+- **Context Treemap Inspector (`src/features/plugin/lib/treemap.mjs`, `native-ui.js`)**: squarified 2D treemap layout with **Rows / Treemap** view toggle, click-to-drill-down breadcrumb into category children, tiny-item tail aggregation, and synchronized hover state.
+- **LS Watchdog & Sleep/Wake CDP Bridge Recovery (`src/features/plugin/lib/ls-watchdog.mjs`, `native-host.mjs`)**: Language Server console freeze signature detection, two-phase zero-growth streaming stall tracker with async tool and `/swarm` subtree exemptions, wall-clock suspend/resume wake detector for automatic stale CDP socket & WSL bridge recovery, and a non-intrusive watchdog banner with one-click diagnostics copy.
+
 ## [2.19.0] - 2026-12-29
 
 ### Added

@@ -24,7 +24,7 @@
     const roots = new Map(), pending = new Map(), changedLabels = new Map(), haloKeys = new WeakMap(), subagentExpandKeys = new WeakMap(), proxiedSubagentNodes = new Set(), subagentTipTargets = new Set(), modelFlexAnchors = new WeakMap(), responseDoneCache = new WeakMap();
     let sequence = 0, state = null, lastId = '', busy = false, disposed = false, lastDocStyleKey = '';
     let notify = null;
-    const defaults = { enabled: true, customCssEnabled: false, sshCommandPaste: true, pasteCollapse: false, pasteCollapseThreshold: 2000, sidebarFolderDrop: true, sidebarFolderDropPin: false, customFont: '', customFontWeight: 0, compact: true, userBubbleTint: false, userBubblePreset: 'accent', userBubbleColor: '#2F75C3', userBubbleStrength: 20, contextRing: true, speedStats: true, composerIndicatorTone: 'semantic', composerIndicatorCompact: false, composerQuota: false, composerQuotaWindow: 'auto', timing: true, toolDetails: true, turnMeta: false, responseBranch: true, bundledRules: true, messageEdit: true, fileContextMenu: true, sessionSearch: true, autoAllow: false, autoAllowScope: 'once', autoAllowTurboOnly: true, progress: true, progressOrb: true, overviewQuota: false, overviewCodexQuota: false, titlebarQuickPanel: false, composerQuotaHalo: false, composerQuotaHaloWindow: 'auto', composerQuotaHaloTone: 'semantic', composerWorkingBeam: false, composerWorkingBeamPalette: 'gemini', composerWorkingBeamSpeed: 100, sidebarRunningBeam: false, sidebarRunningBeamPalette: 'sync', sidebarRunningBeamStyle: 'sweep', sidebarRunningBeamSpeed: 100, sidebarHideNativeSpinner: true, sidebarRunningGroup: false, sidebarRunningGroupKeepUnread: false, sidebarRunningGroupKeepRead: false, subagentTelemetry: true, keepTurnOutline:true, keepOverviewOpen:true, pinOverview:false, taskbarBadge:true, macAutoRelaunch:true, autoCheckUpdates:true, autoInstallUpdates:false, updateChannel:'stable', multiAccount:false, accountSwitcher:true, accountViewMode:'list', accountQuotaWindow:'5h', autoSwitchAccount:false, autoSwitchQuotaGroup:'any', proxyEnabled:false, proxyUrl:'', proxyBypass:'localhost,127.0.0.1,::1', proxyForceHttp1:false, syncEnabled:false, syncDir:'', syncDeviceName:'', syncSshHosts:'', syncPrivacyMode:false, syncSharedQuotaPool:false, stageUpdates:true, efficientIO:false, language: 'zh-CN', overviewRange: 'weeklyQuota', pricingMode: 'standard', tokenUnit: 'compact', currency: 'USD', contextLimit: 0, sidebarProjectLimit: 0, betaThinkingTranslate: false, betaActivityTranslate: false, betaSidebarTitleTranslate: false, betaThinkingEngine: 'free', betaThinkingDisplay: 'replace', betaThinkingTrigger: 'auto', betaComposerPredict: false, betaAiModel: '', betaAiTranslateModel: '', betaAiPredictModel: '', externalSubagents: false, externalWorkerTarget: '', externalCodexEffort: '', externalCodexServiceTier: '', externalPermission: 'read-only', ...(globalThis.__agyDefaultSettings && typeof globalThis.__agyDefaultSettings === 'object' ? globalThis.__agyDefaultSettings : {}) };
+    const defaults = { enabled: true, customCssEnabled: false, sshCommandPaste: true, pasteCollapse: false, pasteCollapseThreshold: 2000, sidebarFolderDrop: true, sidebarFolderDropPin: false, customFont: '', customFontWeight: 0, compact: true, userBubbleTint: false, userBubblePreset: 'accent', userBubbleColor: '#2F75C3', userBubbleStrength: 20, contextRing: true, speedStats: true, composerIndicatorTone: 'semantic', composerIndicatorCompact: false, composerQuota: false, composerQuotaWindow: 'auto', timing: true, toolDetails: true, turnMeta: false, responseBranch: true, bundledRules: true, messageEdit: true, fileContextMenu: true, sessionSearch: true, autoAllow: false, autoAllowScope: 'once', autoAllowTurboOnly: true, progress: true, progressOrb: true, overviewQuota: false, overviewCodexQuota: false, titlebarQuickPanel: false, composerQuotaHalo: false, composerQuotaHaloWindow: 'auto', composerQuotaHaloTone: 'semantic', composerWorkingBeam: false, composerWorkingBeamPalette: 'gemini', composerWorkingBeamSpeed: 100, sidebarRunningBeam: false, sidebarRunningBeamPalette: 'sync', sidebarRunningBeamStyle: 'sweep', sidebarRunningBeamSpeed: 100, sidebarHideNativeSpinner: true, sidebarRunningGroup: false, sidebarRunningGroupKeepUnread: false, sidebarRunningGroupKeepRead: false, subagentTelemetry: true, keepTurnOutline:true, keepOverviewOpen:true, pinOverview:false, taskbarBadge:true, macAutoRelaunch:true, autoCheckUpdates:true, autoInstallUpdates:false, updateChannel:'stable', multiAccount:false, accountSwitcher:true, accountViewMode:'list', accountQuotaWindow:'5h', autoSwitchAccount:false, autoSwitchQuotaGroup:'any', proxyEnabled:false, proxyUrl:'', proxyBypass:'localhost,127.0.0.1,::1', proxyForceHttp1:false, syncEnabled:false, syncDir:'', syncDeviceName:'', syncSshHosts:'', syncPrivacyMode:false, syncSharedQuotaPool:false, stageUpdates:true, efficientIO:false, language: 'zh-CN', overviewRange: 'weeklyQuota', pricingMode: 'standard', tokenUnit: 'compact', currency: 'USD', contextLimit: 0, sidebarProjectLimit: 0, contextViewMode: 'rows', postCompactRehydrate: false, postCompactRehydrateMaxKb: 45, lsWatchdog: true, lsWatchdogStallMs: 45000, betaThinkingTranslate: false, betaActivityTranslate: false, betaSidebarTitleTranslate: false, betaThinkingEngine: 'free', betaThinkingDisplay: 'replace', betaThinkingTrigger: 'auto', betaComposerPredict: false, betaAiModel: '', betaAiTranslateModel: '', betaAiPredictModel: '', externalSubagents: false, externalWorkerTarget: '', externalCodexEffort: '', externalCodexServiceTier: '', externalPermission: 'read-only', ...(globalThis.__agyDefaultSettings && typeof globalThis.__agyDefaultSettings === 'object' ? globalThis.__agyDefaultSettings : {}) };
     const FALLBACK_CURRENCY_META = {
       USD: { code: 'USD', symbol: '$', decimals: 2, fallback: 1, min: 1, max: 1, label: 'USD ($)' },
       CNY: { code: 'CNY', symbol: '¥', decimals: 2, fallback: 6.7, min: 3, max: 15, label: 'CNY (¥)' },
@@ -612,6 +612,25 @@
       .agy-ctx-row-expandable[aria-expanded="true"] .agy-ctx-chevron{transform:rotate(90deg)}
       .agy-ctx-children{margin:1px 0 4px 4px;padding-left:14px;border-left:1px solid color-mix(in srgb,var(--border) 85%,transparent)}
       .agy-ctx-child-row{padding:2px 0;font-size:11px;line-height:1.35}
+      .agy-ctx-view-toggle{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:7px;background:var(--agy-pop-surface,var(--secondary));border:0.5px solid var(--agy-pop-sep,var(--border))}
+      .agy-ctx-view-btn{display:inline-flex;align-items:center;justify-content:center;width:22px;height:18px;border:0;border-radius:5px;background:transparent;color:var(--muted-foreground);cursor:pointer;padding:0;transition:background-color 120ms ease,color 120ms ease}
+      .agy-ctx-view-btn:hover{color:var(--foreground)}
+      .agy-ctx-view-btn[aria-pressed="true"]{background:var(--agy-pop-bg-solid,var(--background));color:var(--foreground);box-shadow:0 1px 2px rgba(0,0,0,0.08)}
+      .agy-ctx-treemap-wrap{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+      .agy-ctx-treemap-crumb{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted-foreground)}
+      .agy-ctx-treemap-crumb button{border:0;background:transparent;color:var(--agy-pop-accent,var(--primary));cursor:pointer;padding:0 2px;font:inherit}
+      .agy-ctx-treemap{position:relative;width:100%;height:164px;border-radius:8px;overflow:hidden;background:var(--agy-pop-surface,var(--secondary));border:0.5px solid var(--agy-pop-sep,var(--border))}
+      .agy-ctx-treemap-tile{position:absolute;box-sizing:border-box;border:1px solid var(--agy-pop-bg-solid,var(--background));padding:4px 5px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;overflow:hidden;text-align:left;color:#fff;cursor:default;transition:filter 120ms ease,opacity 120ms ease}
+      .agy-ctx-treemap-tile[data-drillable="true"]{cursor:pointer}
+      .agy-ctx-treemap-tile:hover,.agy-ctx-treemap-tile[data-active="true"]{filter:brightness(1.12);z-index:2}
+      .agy-ctx-treemap-tile[data-dimmed="true"]{opacity:.42}
+      .agy-ctx-treemap-tile:focus-visible{outline:2px solid var(--agy-pop-accent,var(--primary));outline-offset:-2px;z-index:3}
+      .agy-ctx-treemap-label{font-size:10.5px;font-weight:600;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,0.35)}
+      .agy-ctx-treemap-meta{font-size:10px;line-height:1.1;opacity:.92;font-variant-numeric:tabular-nums;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,0.35)}
+      .agy-ctx-footer-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;padding-top:6px;border-top:0.5px solid var(--agy-pop-sep,var(--border))}
+      .agy-ctx-action-btn{display:inline-flex;align-items:center;gap:5px;border:0.5px solid var(--agy-pop-sep,var(--border));background:var(--agy-pop-surface,var(--secondary));color:var(--foreground);border-radius:6px;padding:3px 8px;font-size:11px;font-weight:500;cursor:pointer;transition:background-color 120ms ease}
+      .agy-ctx-action-btn:hover{background:var(--agy-pop-hover,color-mix(in srgb,var(--foreground) 10%,transparent))}
+      .agy-watchdog-banner{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;padding:5px 8px;border-radius:7px;background:color-mix(in srgb,var(--warning,#d97706) 14%,transparent);border:0.5px solid color-mix(in srgb,var(--warning,#d97706) 42%,transparent);font-size:11px;color:var(--foreground)}
       .agy-step-cache-bar{display:flex;height:7px;gap:2px;border-radius:9999px;overflow:hidden;background:color-mix(in srgb,var(--agy-pop-text,var(--foreground)) 11%,transparent);margin-bottom:6px}
       :is([data-testid="agy-context-popup"],[data-testid="agy-stats-popup"]){
         --agy-pop-bg:rgba(246,246,248,0.88);
@@ -5204,8 +5223,53 @@
       useRevision();
       const [hoveredKey, setHoveredKey] = typeof R.useState === 'function' ? R.useState(null) : [null, () => {}];
       const [expandedKeys, setExpandedKeys] = typeof R.useState === 'function' ? R.useState({}) : [{}, () => {}];
+      const [viewMode, setViewMode] = typeof R.useState === 'function' ? R.useState(() => options.contextViewMode === 'treemap' ? 'treemap' : 'rows') : [options.contextViewMode === 'treemap' ? 'treemap' : 'rows', () => {}];
+      const [drillKey, setDrillKey] = typeof R.useState === 'function' ? R.useState(null) : [null, () => {}];
+      const [handoffCopied, setHandoffCopied] = typeof R.useState === 'function' ? R.useState(false) : [false, () => {}];
+      const [watchdogInfo, setWatchdogInfo] = typeof R.useState === 'function' ? R.useState(null) : [null, () => {}];
       const liveData = (!isSubagent && data?.conversationId ? stateForConversation(data.conversationId) : null) || data;
       const cw = liveData?.contextWindow || {};
+      if (typeof R.useEffect === 'function') {
+        R.useEffect(() => {
+          if (isSubagent || options.lsWatchdog === false || !liveData?.conversationId) return;
+          let cancelled = false;
+          request('watchdog.status', { conversationId: liveData.conversationId })
+            .then(res => { if (!cancelled && res?.ok) setWatchdogInfo(res); })
+            .catch(() => {});
+          return () => { cancelled = true; };
+        }, [isSubagent, liveData?.conversationId, options.lsWatchdog]);
+      }
+      const switchViewMode = nextMode => {
+        setViewMode(nextMode);
+        setDrillKey(null);
+        if (options.contextViewMode !== nextMode) {
+          request('settings.set', { settings: { contextViewMode: nextMode } }).then(acceptSettings).catch(() => {});
+        }
+      };
+      const copyHandoff = async () => {
+        if (!liveData?.conversationId) return;
+        try {
+          const res = await request('rehydrate.snapshot', { conversationId: liveData.conversationId, refresh: true });
+          const md = typeof res?.markdown === 'string' ? res.markdown : '';
+          if (md && navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(md);
+            setHandoffCopied(true);
+            setTimeout(() => setHandoffCopied(false), 1800);
+          }
+        } catch {}
+      };
+      const ListIconSvg = () => h('svg', { width: 12, height: 12, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', 'aria-hidden': true },
+        h('path', { d: 'M3 4h10M3 8h10M3 12h7' }));
+      const TreemapIconSvg = () => h('svg', { width: 12, height: 12, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinejoin: 'round', 'aria-hidden': true },
+        h('rect', { x: 2, y: 2, width: 6.5, height: 12, rx: 1 }),
+        h('rect', { x: 10, y: 2, width: 4, height: 5.5, rx: 1 }),
+        h('rect', { x: 10, y: 9, width: 4, height: 5, rx: 1 }));
+      const CopyIconSvg = () => h('svg', { width: 11, height: 11, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('rect', { x: 5.5, y: 5.5, width: 8, height: 8, rx: 1.5 }),
+        h('path', { d: 'M3.5 10.5H3a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v.5' }));
+      const AlertIconSvg = () => h('svg', { width: 12, height: 12, viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
+        h('path', { d: 'M8 2.2 14 13H2L8 2.2Z' }),
+        h('path', { d: 'M8 6.2v3.1M8 11.3h.01' }));
       const categories = [...(Array.isArray(cw.categories) ? cw.categories : [])].sort((a, b) => {
         const ra = categoryRank(a.label), rb = categoryRank(b.label);
         if (ra !== rb) return ra - rb;
@@ -5247,15 +5311,35 @@
         h('div', { className: 'flex flex-col', 'data-testid': 'agy-context-breakdown' },
           h('div', { className: 'agy-pop-header', 'data-pt-tip': sectionTip },
             h('span', { className: 'agy-pop-title' }, uiText('上下文窗口', 'Context')),
-            cw.compactedPending
-              ? h('span', {
-                  className: 'agy-pop-scope-pill',
-                  'data-tone': 'accent',
-                  'data-testid': 'agy-compact-pending-badge'
-                }, uiText('刚完成压缩（估）', 'Compacted (est.)'))
-              : cw.compactions > 0 && h('span', {
-                  className: 'agy-pop-scope-pill'
-                }, uiText(`已压缩 ${cw.compactions} 次`, `Compacted ${cw.compactions}x`))),
+            h('div', { className: 'inline-flex items-center gap-1.5' },
+              cw.compactedPending
+                ? h('span', {
+                    className: 'agy-pop-scope-pill',
+                    'data-tone': 'accent',
+                    'data-testid': 'agy-compact-pending-badge'
+                  }, uiText('刚完成压缩（估）', 'Compacted (est.)'))
+                : cw.compactions > 0 && h('span', {
+                    className: 'agy-pop-scope-pill'
+                  }, uiText(`已压缩 ${cw.compactions} 次`, `Compacted ${cw.compactions}x`)),
+              !isSubagent && globalThis.__agyTreemap && h('div', { className: 'agy-ctx-view-toggle', role: 'group', 'aria-label': uiText('上下文视图模式', 'Context view mode') },
+                h('button', {
+                  type: 'button',
+                  className: 'agy-ctx-view-btn',
+                  'data-testid': 'agy-ctx-view-rows',
+                  'aria-pressed': viewMode === 'rows',
+                  'aria-label': t('Rows'),
+                  'data-pt-tip': t('Rows'),
+                  onClick: () => switchViewMode('rows')
+                }, ListIconSvg()),
+                h('button', {
+                  type: 'button',
+                  className: 'agy-ctx-view-btn',
+                  'data-testid': 'agy-ctx-view-treemap',
+                  'aria-pressed': viewMode === 'treemap',
+                  'aria-label': t('Treemap'),
+                  'data-pt-tip': t('Treemap'),
+                  onClick: () => switchViewMode('treemap')
+                }, TreemapIconSvg())))),
           h('div', { className: 'agy-pop-hero', 'data-pt-tip': sectionTip },
             h('span', { className: 'agy-pop-hero-val' }, usedHeadline),
             h('span', { className: 'agy-pop-hero-cap' }, capacityRight)),
@@ -5280,7 +5364,47 @@
                 style: { width: `${Math.max(0.4, segmentWidthPct(c))}%`, background: colorFor(c, origIdx), height: '100%', borderRadius: 2 }
               });
             })),
-          h('div', { className: 'agy-pop-group' },
+          viewMode === 'treemap' && !isSubagent && globalThis.__agyTreemap
+            ? (() => {
+                const tm = globalThis.__agyTreemap.buildTreemapNodes(categories, { includeFree: false, drillKey });
+                const rects = globalThis.__agyTreemap.layoutSquarifiedTreemap(tm.nodes, { width: 100, height: 100 });
+                return h('div', { className: 'agy-ctx-treemap-wrap', 'data-testid': 'agy-ctx-treemap' },
+                  tm.parent && h('div', { className: 'agy-ctx-treemap-crumb' },
+                    h('button', { type: 'button', onClick: () => setDrillKey(null) }, t('All categories')),
+                    h('span', null, '/'),
+                    h('span', { className: 'text-foreground font-medium truncate' }, contextCategoryName(tm.parent.label))),
+                  h('div', { className: 'agy-ctx-treemap', role: 'region', 'aria-label': t('Treemap') },
+                    ...rects.map((rect, idx) => {
+                      const tileColor = rect.isOther ? 'var(--muted-foreground)' : colorFor({ key: rect.key, label: rect.label }, rect.colorIndex ?? idx);
+                      const showLabel = rect.w >= 16 && rect.h >= 16;
+                      const showMeta = rect.w >= 20 && rect.h >= 24;
+                      const tip = `${tm.parent ? contextChildName(rect.label) : contextCategoryName(rect.label)} — ${tokens(rect.tokens)} (${rect.share}%)${rect.hasChildren ? ' · Click to drill down' : ''}`;
+                      return h('button', {
+                        key: rect.key,
+                        type: 'button',
+                        className: 'agy-ctx-treemap-tile',
+                        'data-testid': `agy-ctx-treemap-tile-${rect.key}`,
+                        'data-drillable': rect.hasChildren ? 'true' : undefined,
+                        'data-active': hoveredKey === rect.key ? 'true' : undefined,
+                        'data-dimmed': hoveredKey && hoveredKey !== rect.key ? 'true' : undefined,
+                        'data-pt-tip': tip,
+                        'aria-label': tip,
+                        onMouseEnter: () => setHoveredKey(rect.key),
+                        onMouseLeave: () => setHoveredKey(null),
+                        onClick: () => { if (rect.hasChildren) setDrillKey(rect.key); },
+                        style: {
+                          left: `${rect.x}%`,
+                          top: `${rect.y}%`,
+                          width: `${rect.w}%`,
+                          height: `${rect.h}%`,
+                          background: tileColor
+                        }
+                      },
+                        showLabel && h('span', { className: 'agy-ctx-treemap-label' }, tm.parent ? contextChildName(rect.label) : contextCategoryName(rect.label)),
+                        showMeta && h('span', { className: 'agy-ctx-treemap-meta' }, `${tokens(rect.tokens)} · ${rect.share}%`));
+                    })));
+              })()
+            : h('div', { className: 'agy-pop-group' },
             ...categories.map((c, i) => {
               const rowKey = c.key || c.label;
               const parentNorm = String(c.label || '').trim().toLowerCase();
@@ -5382,7 +5506,23 @@
                 h('span', { style: { width: 8, height: 8, borderRadius: 9999, flexShrink: 0, background: 'var(--chart-2, var(--warning))' } }),
                 h('span', { className: 'truncate text-secondary-foreground' }, uiText('本步新增输入', 'New input'))),
               h('span', { className: 'text-muted-foreground text-right whitespace-nowrap' }, tokens(cw.inputTokens)),
-              h('span', { className: 'text-foreground font-medium text-right whitespace-nowrap', style: { minWidth: '3.6em' } }, stepNewPct)))),
+              h('span', { className: 'text-foreground font-medium text-right whitespace-nowrap', style: { minWidth: '3.6em' } }, stepNewPct))),
+          !isSubagent && watchdogInfo?.state === 'stalled' && h('div', { className: 'agy-watchdog-banner', 'data-testid': 'agy-watchdog-banner', role: 'status' },
+            h('span', { className: 'inline-flex items-center gap-1.5 min-w-0' },
+              AlertIconSvg(),
+              h('span', { className: 'truncate' }, `${t('Possible stream stall')} (${watchdogInfo.reason})`)),
+            h('button', {
+              type: 'button',
+              className: 'agy-ctx-action-btn shrink-0',
+              onClick: () => { navigator.clipboard?.writeText?.(JSON.stringify(watchdogInfo, null, 2)).catch(() => {}); }
+            }, t('Copy diagnostics'))),
+          !isSubagent && liveData?.conversationId && h('div', { className: 'agy-ctx-footer-bar' },
+            h('button', {
+              type: 'button',
+              className: 'agy-ctx-action-btn',
+              'data-testid': 'agy-ctx-copy-handoff',
+              onClick: copyHandoff
+            }, CopyIconSvg(), h('span', null, handoffCopied ? t('Copied handoff') : t('Copy Handoff'))))),
         showOrchestrator && h(R.Fragment, null,
           separator('models-separator'),
           h('div', { className: 'flex flex-col px-2 pt-1 pb-1.5 gap-2', 'data-testid': 'agy-model-contexts' },

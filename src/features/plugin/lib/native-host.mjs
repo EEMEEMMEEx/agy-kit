@@ -42,6 +42,8 @@ import { createThinkingTranslator } from './translator.mjs';
 import { createConversationTitleAutoRenamer } from './conversation-title-translator.mjs';
 import { createIntentPredictor } from './intent-predictor.mjs';
 import { sanitizeAutoAllowLogEntry } from './native-auto-allow.mjs';
+import { createRehydrateGuard, extractRehydrateContext } from './rehydrate.mjs';
+import { createStreamStallTracker, createWakeDetector } from './ls-watchdog.mjs';
 export { sanitizeAutoAllowLogEntry };
 
 const isAuxSessionRequest = r => r?.kind === 'compaction' || r?.role === 'compaction' || r?.kind === 'checkpoint' || r?.role === 'checkpoint';
@@ -444,14 +446,15 @@ function loadNativeBundle() {
   const cache = readFileSync(join(dir, 'cache.mjs'), 'utf8').replaceAll('export function', 'function');
   const accountHelpers = readFileSync(join(dir, 'account-helpers.mjs'), 'utf8').replaceAll('export function', 'function');
   const zhTw = readFileSync(join(dir, 'zh-tw.mjs'), 'utf8').replaceAll('export function', 'function');
+  const treemap = readFileSync(join(dir, 'treemap.mjs'), 'utf8').replaceAll('export function', 'function');
   const bindings = readFileSync(join(dir, 'native-bindings.js'), 'utf8');
   const sshPaste = readFileSync(join(dir, 'native-ssh-paste.mjs'), 'utf8').replaceAll('export function', 'function');
   const sidebarDrop = readFileSync(join(dir, 'native-sidebar-drop.mjs'), 'utf8').replaceAll('export function', 'function');
   const composerDrop = readFileSync(join(dir, 'native-composer-drop.mjs'), 'utf8').replaceAll('export function', 'function');
   const autoAllow = readFileSync(join(dir, 'native-auto-allow.mjs'), 'utf8').replaceAll('export function', 'function');
   const scripts = [sshPaste, sidebarDrop, composerDrop, autoAllow, ...['native-client.js', 'native-i18n.js', 'calendar-vendor.js', 'native-fonts.js', 'native-panels.js', 'native-sidebar-monitor.js', 'native-ui.js'].map(name => readFileSync(join(dir, name), 'utf8'))].join('\n');
-  const bundleHash = createHash('sha256').update([pluginVersion, dashboard, cache, accountHelpers, zhTw, bindings, scripts].join('\n')).digest('hex').slice(0, 16);
-  return { dashboard, cache, accountHelpers, zhTw, bindings, scripts, bundleHash };
+  const bundleHash = createHash('sha256').update([pluginVersion, dashboard, cache, accountHelpers, zhTw, treemap, bindings, scripts].join('\n')).digest('hex').slice(0, 16);
+  return { dashboard, cache, accountHelpers, zhTw, treemap, bindings, scripts, bundleHash };
 }
 
 export function nativeBundleHash() {
@@ -459,7 +462,7 @@ export function nativeBundleHash() {
 }
 
 export function nativeSource(origin,declaredNames=[],{dataDir=join(homedir(),'.gemini','antigravity','plugin_data','agy-kit'), settingsObj=createSettingsStore(dataDir).get(), fxRate, fxRates, customCss, customCssRevision=0, bundle}={}) {
-  const { dashboard, cache, accountHelpers, zhTw, bindings, scripts, bundleHash } = bundle || loadNativeBundle();
+  const { dashboard, cache, accountHelpers, zhTw, treemap, bindings, scripts, bundleHash } = bundle || loadNativeBundle();
   const aliases=['B','HC','IC','JC','KC','GC','Uy','XP','UP','TP','VP','dq','k0','Sy','kT','lT','mT','nT','um','HU','I','tc','Wb','IJ','LN','VD','Wz','YF','MUa','Gy','Shd','createProjectMsg','convActions'];
   const customI18n=loadCustomI18n(dataDir,settingsObj.language);
   const resolvedCustomCss=typeof customCss==='string'?customCss:(customCssActive(settingsObj)?loadCustomCss(dataDir):'');
@@ -485,7 +488,7 @@ globalThis.__agyLocalePack=${JSON.stringify(getLocalePack(settingsObj.language))
 globalThis.__agyCustomI18n=${JSON.stringify(customI18n)};
 globalThis.__agyCustomCss=${JSON.stringify(resolvedCustomCss)};
 globalThis.__agyCustomCssRevision=${JSON.stringify(customCssRevision)};
-globalThis.__agyProject=${JSON.stringify(projectInfo())};\nglobalThis.__agyPlatform=${JSON.stringify(process.platform)};\n(()=>{${dashboard}\n${cache}\n${accountHelpers}\n${zhTw}\nglobalThis.__agyToZhTw=toZhTw;\nglobalThis.__agyDashboard={modelIdentity,timestampToMs,resolveWeeklyQuotaWindow,dateRange,summarizeRequests,subscriptionIdentity,cacheObservation,distributionModels,summarizeDevices,distributionDevices,projectIdentity,summarizeProjects,distributionProjects,annotateCacheAnomalies,isBufferedTailFlush,resolveRequestSpeed,robustPeakTps};\nglobalThis.__agyAccounts={resolveCurrentAccount,quotaGroupMeta,resolveModelQuotaGroup,accountBucketStatus,summarizeAccountQuota,formatRelativeTime,formatResetCountdown,formatCompactCountdown,accountInitials,selectAutoSwitchCandidate};})();\n${bindings}\nglobalThis.__agyNativeBootPending=true;\n(function boot(){if(!document.head||!document.body||!globalThis.ReactDOM?.createRoot||!globalThis.createFileRoute){setTimeout(boot,100);return;}try{globalThis.__agyKit?.dispose();const resolved=globalThis.__agyResolveNativeBindings(${JSON.stringify(declaredNames)});globalThis.__agyNativeBindings=resolved.bindings;globalThis.__agyNativeBindingNames=resolved.names;delete globalThis.__agyCompatibilityError;(function({${aliases.join(',')}}){\n${scripts}\n})(resolved.bindings);}catch(error){globalThis.__agyCompatibilityError=error.message;console.error(error);}finally{delete globalThis.__agyNativeBootPending;}})();\n}`;
+globalThis.__agyProject=${JSON.stringify(projectInfo())};\nglobalThis.__agyPlatform=${JSON.stringify(process.platform)};\n(()=>{${dashboard}\n${cache}\n${accountHelpers}\n${zhTw}\n${treemap}\nglobalThis.__agyToZhTw=toZhTw;\nglobalThis.__agyTreemap={buildTreemapNodes,layoutSquarifiedTreemap};\nglobalThis.__agyDashboard={modelIdentity,timestampToMs,resolveWeeklyQuotaWindow,dateRange,summarizeRequests,subscriptionIdentity,cacheObservation,distributionModels,summarizeDevices,distributionDevices,projectIdentity,summarizeProjects,distributionProjects,annotateCacheAnomalies,isBufferedTailFlush,resolveRequestSpeed,robustPeakTps};\nglobalThis.__agyAccounts={resolveCurrentAccount,quotaGroupMeta,resolveModelQuotaGroup,accountBucketStatus,summarizeAccountQuota,formatRelativeTime,formatResetCountdown,formatCompactCountdown,accountInitials,selectAutoSwitchCandidate};})();\n${bindings}\nglobalThis.__agyNativeBootPending=true;\n(function boot(){if(!document.head||!document.body||!globalThis.ReactDOM?.createRoot||!globalThis.createFileRoute){setTimeout(boot,100);return;}try{globalThis.__agyKit?.dispose();const resolved=globalThis.__agyResolveNativeBindings(${JSON.stringify(declaredNames)});globalThis.__agyNativeBindings=resolved.bindings;globalThis.__agyNativeBindingNames=resolved.names;delete globalThis.__agyCompatibilityError;(function({${aliases.join(',')}}){\n${scripts}\n})(resolved.bindings);}catch(error){globalThis.__agyCompatibilityError=error.message;console.error(error);}finally{delete globalThis.__agyNativeBootPending;}})();\n}`;
 }
 
 export function swarmI18nSource(settingsObj, { dataDir = join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'agy-kit'), customCss, customCssRevision = 0 } = {}) {
@@ -582,10 +585,13 @@ const isTransientTimeoutError = error => {
   return name === 'TimeoutError' || name === 'AbortError' || code === 'ABORT_ERR' || code === 'UND_ERR_HEADERS_TIMEOUT' || code === 'UND_ERR_BODY_TIMEOUT';
 };
 
-export function startNativeIntegration({ parseSessionData, portFile, dataDir = join(homedir(),'.gemini','antigravity','plugin_data','agy-kit'), onStatus = console.log, onMissingDebugPort, onDebugPortReady, connect=connectCdp,discover=nativeDeclarations, remoteTelemetry, wsl = isWslEnvironment(), createCdpBridge = createWslCdpBridge, scheduleRelaunch = scheduleRelaunchWithDebugPort, verifyRelaunch = verifyRelaunchStarted, installUpdate = startUpdate, settings = createSettingsStore(dataDir), accountsStore, accountsVault, sshHostAccountsStore, fxStore, macLauncher, windowsLauncher, detectProxies: detectProxiesOverride, translator: translatorOverride, titleRenamer: titleRenamerOverride, conversationServiceFetcher, intentPredictor: intentPredictorOverride, aiProvidersStore: aiProvidersStoreOverride, aiProvider: aiProviderOverride, externalAgent: externalAgentOverride, platform = process.platform, home, env = process.env, pluginDir = defaultPluginDir, forceReload = false }) {
+export function startNativeIntegration({ parseSessionData, portFile, dataDir = join(homedir(),'.gemini','antigravity','plugin_data','agy-kit'), onStatus = console.log, onMissingDebugPort, onDebugPortReady, connect=connectCdp,discover=nativeDeclarations, remoteTelemetry, wsl = isWslEnvironment(), createCdpBridge = createWslCdpBridge, scheduleRelaunch = scheduleRelaunchWithDebugPort, verifyRelaunch = verifyRelaunchStarted, installUpdate = startUpdate, settings = createSettingsStore(dataDir), accountsStore, accountsVault, sshHostAccountsStore, fxStore, macLauncher, windowsLauncher, detectProxies: detectProxiesOverride, translator: translatorOverride, titleRenamer: titleRenamerOverride, conversationServiceFetcher, intentPredictor: intentPredictorOverride, aiProvidersStore: aiProvidersStoreOverride, aiProvider: aiProviderOverride, externalAgent: externalAgentOverride, platform = process.platform, home, env = process.env, pluginDir = defaultPluginDir, forceReload = false, nowFn = Date.now }) {
   const bootBundle = loadNativeBundle();
   const expectedBundleHash = bootBundle.bundleHash;
   const resolvedHome = home || installationPaths().home;
+  const rehydrateGuard = createRehydrateGuard(dataDir);
+  const wakeDetector = createWakeDetector({ nowFn });
+  const watchdog = createStreamStallTracker();
   const pricing = createPricingStore(dataDir, { home: resolvedHome, env });
   const fx = fxStore || createExchangeRateStore(dataDir, { home: resolvedHome, env });
   const quota = createQuotaTracker(dataDir);
@@ -1075,6 +1081,16 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
       if (event.method === 'Runtime.executionContextsCleared') {
         contexts.clear();
         invalidateProbe();
+        return;
+      }
+      if (event.method === 'Runtime.consoleAPICalled' && (event.params?.type === 'error' || event.params?.type === 'warning')) {
+        if (settings.get().lsWatchdog !== false) {
+          const text = (Array.isArray(event.params?.args) ? event.params.args : [])
+            .map(a => (typeof a?.value === 'string' ? a.value : typeof a?.description === 'string' ? a.description : ''))
+            .filter(Boolean)
+            .join(' ');
+          if (text) watchdog.recordConsoleMessage(text, nowFn());
+        }
         return;
       }
       return dispatchBinding?.(event);
@@ -2440,6 +2456,38 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
           const limit = Number.isInteger(request.limit) && request.limit > 0 ? Math.min(request.limit, AUTO_ALLOW_LOG_MAX_ENTRIES) : 50;
           reply = { ok: true, items: readAutoAllowLog(dataDir, { limit }) };
         }
+        else if (request.method === 'rehydrate.snapshot') {
+          const cid = typeof request.conversationId === 'string' ? request.conversationId.trim() : '';
+          const refresh = request.refresh === true;
+          const cachedMd = !refresh && cid ? rehydrateGuard.readSnapshot(cid) : null;
+          if (cachedMd) {
+            reply = { ok: true, conversationId: cid, markdown: cachedMd, bytes: Buffer.byteLength(cachedMd, 'utf8'), cached: true };
+          } else {
+            const appDir = getAppDataDir();
+            const transcriptPath = cid ? join(appDir, 'brain', cid, '.system_generated', 'logs', 'transcript.jsonl') : '';
+            const maxBytes = (currentSettings.postCompactRehydrateMaxKb || 45) * 1024;
+            const extracted = extractRehydrateContext({
+              transcriptPath,
+              workspaceDir: typeof request.workspaceDir === 'string' ? request.workspaceDir.trim() : '',
+              conversationId: cid,
+              maxBytes
+            });
+            if (cid && extracted.ok && extracted.markdown) {
+              rehydrateGuard.recordSnapshot(cid, `manual:${nowFn()}`, extracted.markdown);
+            }
+            reply = { ...extracted, cached: false };
+          }
+        }
+        else if (request.method === 'watchdog.status') {
+          const cid = typeof request.conversationId === 'string' ? request.conversationId.trim() : '';
+          if (cid && request.observation && typeof request.observation === 'object') {
+            watchdog.observeConversation(cid, request.observation, nowFn());
+          }
+          const evalResult = currentSettings.lsWatchdog === false
+            ? { state: 'healthy', reason: 'disabled', conversationId: cid, stalledForMs: 0, consoleMatch: null, activeToolName: '' }
+            : watchdog.evaluate(cid, nowFn(), { stallMsOverride: currentSettings.lsWatchdogStallMs });
+          reply = { ok: true, ...evalResult, lastWakeRecoveryAt: wakeDetector.getLastWakeAtMs() };
+        }
         else throw new Error('不支持的操作');
       } catch (error) { reply = { error: error.message, ...(error?.code ? { errorCode: String(error.code) } : {}) }; }
       try {
@@ -2487,6 +2535,24 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
     if (stopped || polling) return;
     polling = true;
     try {
+      const wake = wakeDetector.tick();
+      if (wake.woke) {
+        for (const [, staleClient] of clients) {
+          abortClientBetaRequests(staleClient);
+          try { staleClient.socket.close(); } catch {}
+        }
+        clients.clear();
+        for (const [, staleSwarm] of swarmClients) {
+          try { staleSwarm.socket.close(); } catch {}
+        }
+        swarmClients.clear();
+        if (wslBridge) {
+          try { wslBridge.close?.(); } catch {}
+          wslBridge = null;
+          usingWslBridge = false;
+        }
+        status('已从休眠恢复调试连接');
+      }
       pollCodexWorkerCompletion();
       const port = Number(readFileSync(activePortFile, 'utf8').split('\n')[0]);
       if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('调试端口不可用');

@@ -43,7 +43,7 @@ pub struct MigrateOptions {
     pub stateOverride: str = ""
     pub dryRun: bool = false
     pub force: bool = false
-    pub version: str = "2.19.0"
+    pub version: str = "2.20.0"
 }
 
 priv fn list_files_recursive(root_dir: str, rel: str, mut out: Vec<str>) needs { std.sys.Fs } {
